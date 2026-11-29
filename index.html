@@ -285,6 +285,7 @@
         /* Уведомления */
         .notif-item { background: #0a0a0a; padding: 15px; border-radius: 10px; margin-bottom: 10px; border-left: 3px solid #333; }
         .notif-item.unread { border-left-color: var(--accent); }
+        .notif-item .sender { color: var(--accent); font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; display: block; }
         .notif-item p { margin: 0 0 5px 0; color: #fff; font-size: 0.95rem; }
         .notif-item small { color: #666; font-size: 0.75rem; }
 
@@ -305,6 +306,7 @@
     </div>
     <p class="subtitle">Lumoplatform</p>
 
+    <input type="text" id="nickname" placeholder="Ваш Никнейм" class="hidden">
     <input type="email" id="email" placeholder="Email">
     <input type="password" id="password" placeholder="Пароль">
     <button class="main-btn" onclick="handleAuth()" id="auth-btn">Войти</button>
@@ -406,7 +408,8 @@
             <div class="profile-card">
                 <div class="avatar-large" id="big-avatar">S</div>
                 <div class="profile-info">
-                    <h2 id="profile-email">email</h2>
+                    <h2 id="profile-nickname">Nickname</h2>
+                    <p id="profile-id" style="color: var(--accent); font-weight: 800; font-size: 1rem; margin-bottom: 5px;">ID: 00000000</p>
                     <p id="profile-platform">Платформа: ---</p>
                 </div>
             </div>
@@ -531,6 +534,10 @@
 
     window.toggleMode = () => {
         isLogin = !isLogin;
+        const nickInput = document.getElementById('nickname');
+        if(isLogin) nickInput.classList.add('hidden');
+        else nickInput.classList.remove('hidden');
+        
         document.getElementById('auth-btn').innerText = isLogin ? 'Войти' : 'Регистрация';
         document.getElementById('toggle-text').innerText = isLogin ? 'Нет аккаунта? Регистрация' : 'Уже есть аккаунт? Войти';
         document.getElementById('message').innerText = '';
@@ -539,17 +546,27 @@
     window.handleAuth = async () => {
         const email = document.getElementById('email').value;
         const password = document.getElementById('password').value;
+        const nickname = document.getElementById('nickname').value.trim();
         const msgEl = document.getElementById('message');
         msgEl.innerText = '';
+        
         if (!email || !password) return msgEl.innerText = 'Заполните поля';
+        if (!isLogin && !nickname) return msgEl.innerText = 'Придумайте никнейм';
+
         const btn = document.getElementById('auth-btn');
         btn.innerText = '...';
+
         if (isLogin) {
             const { data, error } = await supabase.auth.signInWithPassword({ email, password });
             if (error) { msgEl.innerText = error.message; btn.innerText = 'Войти'; } 
             else { initApp(data.user); }
         } else {
-            const { data, error } = await supabase.auth.signUp({ email, password });
+            // При регистрации передаем ник в метаданные
+            const { data, error } = await supabase.auth.signUp({ 
+                email, 
+                password,
+                options: { data: { nickname: nickname } }
+            });
             if (error) { msgEl.innerText = error.message; btn.innerText = 'Регистрация'; } 
             else { msgEl.innerText = 'Успешно!'; setTimeout(() => initApp(data.user), 1000); }
         }
@@ -561,6 +578,7 @@
         document.getElementById('auth-screen').classList.remove('hidden');
         document.getElementById('email').value = '';
         document.getElementById('password').value = '';
+        document.getElementById('nickname').value = '';
         toggleSidebar();
     };
 
@@ -569,12 +587,16 @@
         document.getElementById('auth-screen').classList.add('hidden');
         document.getElementById('app-screen').classList.add('active');
         
+        // Ждем немного, чтобы триггер БД успел создать профиль
+        await new Promise(r => setTimeout(r, 500)); 
+        
         const { data } = await supabase.from('profiles').select('*').eq('id', user.id).single();
         
         let platform = user.app_metadata.provider === 'email' ? 'Сайт' : user.app_metadata.provider;
         
-        document.getElementById('big-avatar').innerText = user.email.charAt(0).toUpperCase();
-        document.getElementById('profile-email').innerText = user.email;
+        document.getElementById('big-avatar').innerText = (data?.nickname || user.email).charAt(0).toUpperCase();
+        document.getElementById('profile-nickname').innerText = data?.nickname || 'Пользователь';
+        document.getElementById('profile-id').innerText = 'ID: ' + (data?.display_id || '---');
         document.getElementById('profile-platform').innerText = "Платформа: " + platform;
         
         if (data) {
@@ -584,13 +606,10 @@
                 document.getElementById('claim-btn').disabled = true;
                 document.getElementById('claim-btn').style.background = '#333';
             }
-        } else {
-            await supabase.from('profiles').insert([{ id: user.id, email: user.email, gold: 0 }]);
-            updateGoldUI(0);
         }
         
         switchPage('home', document.querySelector('.nav-item'));
-        checkUnreadNotifications(); // Проверяем уведомления при входе
+        checkUnreadNotifications();
     }
 
     function updateGoldUI(gold) {
@@ -657,19 +676,18 @@
             return;
         }
 
-        // Отмечаем все как прочитанные
         await supabase.from('messages').update({ is_read: true }).eq('user_id', currentUser.id).eq('is_read', false);
         document.getElementById('notif-dot').style.display = 'none';
 
         listEl.innerHTML = data.map(msg => `
             <div class="notif-item ${msg.is_read ? '' : 'unread'}">
+                <span class="sender">От: ${msg.sender_name}</span>
                 <p>${msg.text}</p>
                 <small>${new Date(msg.created_at).toLocaleString()}</small>
             </div>
         `).join('');
     }
 
-    // Проверка уведомлений каждые 30 секунд
     setInterval(checkUnreadNotifications, 30000);
 
     // --- ИГРОВАЯ ЛОГИКА ---
