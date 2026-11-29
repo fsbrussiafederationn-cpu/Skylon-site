@@ -3,143 +3,168 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SKYLON Lumoplatform</title>
+    <title>SKYLON</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800;900&display=swap');
         
         :root { 
-            --bg: #0a0a0a; 
-            --surface: #141414; 
-            --surface-light: #1f1f1f;
-            --primary: #ff6a00; 
-            --primary-glow: rgba(255, 106, 0, 0.4);
+            --bg: #050505; 
+            --surface: #111111; 
+            --surface-light: #1a1a1a;
+            --accent: #ff6a00; 
             --text: #ffffff; 
-            --text-muted: #888;
-            --tg: #0088cc; 
+            --text-muted: #666;
         }
         
         * { box-sizing: border-box; font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
         
         body { 
-            background: var(--bg); 
+            background-color: var(--bg); 
             color: var(--text); 
             min-height: 100vh; 
-            background: radial-gradient(circle at top right, rgba(255, 106, 0, 0.15) 0%, transparent 40%), 
-                        radial-gradient(circle at bottom left, rgba(255, 106, 0, 0.05) 0%, transparent 40%);
             overflow-x: hidden;
+            /* Убираем белый фон, делаем глубокий черный с легким градиентом */
+            background-image: radial-gradient(circle at 50% 0%, #1a1a1a 0%, #050505 60%);
         }
 
-        /* --- АВТОРИЗАЦИЯ --- */
+        /* Скрываем скроллбар для чистоты */
+        ::-webkit-scrollbar { width: 0px; background: transparent; }
+
+        .hidden { display: none !important; }
+
+        /* --- ЭКРАН АВТОРИЗАЦИИ --- */
         .auth-container { 
-            background: var(--surface); 
-            padding: 2.5rem 2rem; 
+            background: rgba(17, 17, 17, 0.8); 
+            backdrop-filter: blur(20px);
+            padding: 3rem 2rem; 
             border-radius: 24px; 
             width: 90%; 
             max-width: 400px; 
             text-align: center; 
             border: 1px solid #222; 
-            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
             position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            animation: fadeIn 0.5s ease;
         }
-        h1.logo { color: #fff; margin: 0 0 5px 0; letter-spacing: 4px; font-size: 2.2rem; font-weight: 800; }
-        h1.logo span { color: var(--primary); }
-        p.subtitle { color: var(--text-muted); margin-bottom: 2.5rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 3px; font-weight: 600; }
-        input { width: 100%; padding: 14px 16px; margin: 10px 0; background: #0a0a0a; border: 1px solid #333; color: white; border-radius: 12px; transition: 0.3s; font-size: 1rem; }
-        input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.1); }
-        button.main-btn { width: 100%; padding: 15px; background: linear-gradient(90deg, #ff6a00, #ff8c00); color: #fff; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; margin-top: 15px; transition: 0.3s; font-size: 1rem; letter-spacing: 1px; box-shadow: 0 4px 15px var(--primary-glow); }
-        button.main-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px var(--primary-glow); }
-        .toggle { margin-top: 25px; color: var(--text-muted); font-size: 0.9rem; cursor: pointer; transition: 0.3s; }
-        .toggle:hover { color: var(--primary); }
-        .msg { font-size: 0.85rem; margin-top: 15px; min-height: 20px; }
-        .error { color: #ff4444; }
-        .success { color: #00ffcc; }
-        .hidden { display: none !important; }
+        
+        /* Анимированный логотип */
+        .logo-anim {
+            font-size: 2.5rem; font-weight: 900; letter-spacing: 6px;
+            background: linear-gradient(90deg, #444, #fff, #444);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shine 3s linear infinite;
+            cursor: pointer;
+            user-select: none;
+            display: inline-block;
+            margin-bottom: 5px;
+        }
+        @keyframes shine { to { background-position: 200% center; } }
 
-        /* --- ПРИЛОЖЕНИЕ (APP) --- */
+        /* Анимация разбегания букв */
+        .scatter span { display: inline-block; transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55); }
+        .scatter:hover span:nth-child(odd) { transform: translateY(-15px) rotate(10deg); }
+        .scatter:hover span:nth-child(even) { transform: translateY(15px) rotate(-10deg); }
+
+        p.subtitle { color: var(--text-muted); margin-bottom: 2.5rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 4px; font-weight: 600; }
+        input { width: 100%; padding: 15px; margin: 10px 0; background: #000; border: 1px solid #333; color: white; border-radius: 12px; transition: 0.3s; font-size: 1rem; }
+        input:focus { outline: none; border-color: #555; }
+        button.main-btn { width: 100%; padding: 15px; background: #fff; color: #000; border: none; border-radius: 12px; font-weight: 800; cursor: pointer; margin-top: 15px; transition: 0.3s; font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; }
+        button.main-btn:hover { background: #ccc; }
+        .toggle { margin-top: 25px; color: var(--text-muted); font-size: 0.9rem; cursor: pointer; transition: 0.3s; }
+        .toggle:hover { color: #fff; }
+        .msg { font-size: 0.85rem; margin-top: 15px; min-height: 20px; color: #ff4444; }
+
+        /* --- ПРИЛОЖЕНИЕ --- */
         .app-layout { display: none; min-height: 100vh; flex-direction: column; }
         .app-layout.active { display: flex; }
 
         /* Верхняя панель */
         .topbar { 
             display: flex; justify-content: space-between; align-items: center; 
-            padding: 15px 20px; background: rgba(20, 20, 20, 0.8); 
-            backdrop-filter: blur(10px); border-bottom: 1px solid #222;
-            position: sticky; top: 0; z-index: 100;
+            padding: 20px; z-index: 100; position: relative;
         }
-        .burger { cursor: pointer; display: flex; flex-direction: column; gap: 5px; z-index: 101; }
-        .burger span { display: block; width: 25px; height: 3px; background: var(--primary); border-radius: 2px; transition: 0.3s; }
-        .topbar-right { display: flex; align-items: center; gap: 15px; }
-        .gold-balance { display: flex; align-items: center; gap: 5px; font-weight: 800; color: #ffcc00; font-size: 1.1rem; background: #222; padding: 5px 12px; border-radius: 20px; border: 1px solid #333; }
-        .gold-balance img { width: 20px; height: 20px; }
-        .avatar-small { width: 35px; height: 35px; background: linear-gradient(135deg, var(--primary), #ffcc00); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #000; }
+        .burger { cursor: pointer; display: flex; flex-direction: column; gap: 6px; z-index: 101; padding: 5px; }
+        .burger span { display: block; width: 30px; height: 2px; background: #fff; border-radius: 2px; transition: 0.3s; }
+        .topbar-right { display: flex; align-items: center; gap: 15px; font-weight: 800; font-size: 1.1rem; }
 
-        /* Боковое меню (выезжающее) */
-        .sidebar-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 200; opacity: 0; pointer-events: none; transition: 0.3s; backdrop-filter: blur(3px); }
+        /* Боковое меню (Плитки) */
+        .sidebar-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 200; opacity: 0; pointer-events: none; transition: 0.4s; backdrop-filter: blur(5px); }
         .sidebar-overlay.active { opacity: 1; pointer-events: all; }
         
         .sidebar { 
-            position: fixed; top: 0; left: -300px; width: 280px; height: 100%; 
-            background: var(--surface); border-right: 1px solid #222; z-index: 201;
+            position: fixed; top: 0; left: -320px; width: 300px; height: 100%; 
+            background: #080808; border-right: 1px solid #1a1a1a; z-index: 201;
             transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            display: flex; flex-direction: column; box-shadow: 5px 0 30px rgba(0,0,0,0.8);
+            display: flex; flex-direction: column; padding: 20px;
         }
-        .sidebar.open { transform: translateX(300px); }
-        .sidebar-header { padding: 20px; border-bottom: 1px solid #222; display: flex; justify-content: space-between; align-items: center; }
-        .close-btn { color: #888; font-size: 1.5rem; cursor: pointer; transition: 0.3s; }
+        .sidebar.open { transform: translateX(320px); }
+        .sidebar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .close-btn { color: #666; font-size: 1.5rem; cursor: pointer; transition: 0.3s; }
         .close-btn:hover { color: #fff; }
-        .nav-links { display: flex; flex-direction: column; padding: 15px 0; overflow-y: auto; }
+        
+        .nav-links { display: flex; flex-direction: column; gap: 10px; }
         .nav-item { 
-            padding: 15px 25px; color: #ccc; text-decoration: none; font-weight: 600; 
-            display: flex; align-items: center; gap: 15px; transition: 0.2s; cursor: pointer;
-            border-left: 3px solid transparent;
+            padding: 18px 20px; background: #111; color: #888; text-decoration: none; font-weight: 600; 
+            border-radius: 12px; transition: 0.3s; cursor: pointer; border: 1px solid #1a1a1a;
+            display: flex; align-items: center; justify-content: space-between;
         }
-        .nav-item:hover, .nav-item.active { background: #1a1a1a; color: var(--primary); border-left-color: var(--primary); }
-        .sidebar-footer { margin-top: auto; padding: 20px; border-top: 1px solid #222; }
-        .logout-btn { color: #ff4444; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 10px; background: none; border: none; font-size: 1rem; }
+        .nav-item:hover, .nav-item.active { background: #1a1a1a; color: #fff; border-color: #333; }
+        .nav-item::after { content: '→'; opacity: 0; transition: 0.3s; transform: translateX(-10px); }
+        .nav-item:hover::after { opacity: 1; transform: translateX(0); }
+
+        .sidebar-footer { margin-top: auto; padding-top: 20px; border-top: 1px solid #1a1a1a; }
+        .logout-btn { color: #ff4444; font-weight: 600; cursor: pointer; text-align: center; width: 100%; background: none; border: none; font-size: 1rem; padding: 15px; }
 
         /* Основной контент */
-        .main-content { flex: 1; padding: 20px; max-width: 800px; margin: 0 auto; width: 100%; }
+        .main-content { flex: 1; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 10px; }
         
-        .page-section { display: none; animation: slideUp 0.3s ease; }
-        .page-section.active { display: block; }
+        .page-section { display: none; width: 100%; max-width: 600px; animation: slideUp 0.4s ease; }
+        .page-section.active { display: flex; flex-direction: column; }
+
+        /* Центральный логотип на главной */
+        .main-logo-container {
+            display: flex; justify-content: center; align-items: center;
+            height: 50vh; width: 100%;
+        }
+        .main-logo {
+            font-size: 4rem; font-weight: 900; letter-spacing: 10px;
+            background: linear-gradient(135deg, #222 0%, #888 50%, #222 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+        }
 
         /* Карточки */
-        .card { background: var(--surface); border: 1px solid #222; border-radius: 16px; padding: 25px; margin-bottom: 20px; }
-        .card h2 { font-size: 1.3rem; margin-bottom: 15px; color: #fff; font-weight: 700; }
-        .card p { color: var(--text-muted); line-height: 1.5; margin-bottom: 20px; font-size: 0.95rem; }
+        .card { background: #111; border: 1px solid #1a1a1a; border-radius: 16px; padding: 25px; margin-bottom: 15px; width: 100%; }
+        .card h2 { font-size: 1.2rem; margin-bottom: 10px; color: #fff; }
+        .card p { color: #888; font-size: 0.9rem; margin-bottom: 20px; line-height: 1.5; }
         
         /* Профиль */
-        .profile-header { display: flex; align-items: center; gap: 20px; margin-bottom: 30px; background: linear-gradient(135deg, #1a1a1a, #111); padding: 25px; border-radius: 16px; border: 1px solid #333; }
-        .avatar-large { width: 80px; height: 80px; background: linear-gradient(135deg, var(--primary), #ffcc00); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #000; font-size: 2rem; box-shadow: 0 0 20px var(--primary-glow); }
-        .profile-info h2 { margin-bottom: 5px; font-size: 1.5rem; }
-        .profile-info p { margin: 0; color: #aaa; font-size: 0.9rem; }
+        .profile-card { display: flex; align-items: center; gap: 20px; background: #111; padding: 20px; border-radius: 16px; border: 1px solid #1a1a1a; margin-bottom: 20px; width: 100%; }
+        .avatar-large { width: 70px; height: 70px; background: #222; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; font-size: 1.8rem; border: 2px solid #333; }
+        .profile-info h2 { margin-bottom: 5px; font-size: 1.3rem; }
+        .profile-info p { margin: 0; color: #888; font-size: 0.85rem; }
+        
+        .balance-box { display: flex; flex-direction: column; gap: 5px; }
+        .balance-box span { color: #666; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; }
+        .balance-val { font-size: 2rem; font-weight: 900; color: #fff; }
 
         /* Кнопки */
-        .btn { display: inline-block; padding: 12px 24px; border-radius: 10px; font-weight: 600; text-decoration: none; text-align: center; cursor: pointer; transition: 0.3s; border: none; font-size: 1rem; width: 100%; }
-        .btn-orange { background: linear-gradient(90deg, #ff6a00, #ff8c00); color: #fff; box-shadow: 0 4px 15px rgba(255, 106, 0, 0.2); }
-        .btn-orange:hover { box-shadow: 0 6px 20px rgba(255, 106, 0, 0.4); transform: translateY(-2px); }
-        .btn-outline { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
-        .btn-outline:hover { background: rgba(255, 106, 0, 0.1); }
-        .btn-tg { background: var(--tg); color: #fff; }
-        .btn-tg:hover { background: #0077b3; }
+        .btn { display: flex; justify-content: center; align-items: center; padding: 15px; border-radius: 12px; font-weight: 700; text-decoration: none; cursor: pointer; transition: 0.3s; border: none; font-size: 0.95rem; width: 100%; }
+        .btn-white { background: #fff; color: #000; }
+        .btn-white:hover { background: #ccc; }
+        .btn-outline { background: transparent; color: #fff; border: 1px solid #333; }
+        .btn-outline:hover { background: #1a1a1a; }
 
-        /* Колесо фортуны */
-        .wheel-container { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 0; }
-        .wheel-result { font-size: 1.5rem; font-weight: 800; color: var(--primary); min-height: 40px; margin-top: 20px; text-align: center; }
-        .wheel-img { width: 200px; height: 200px; margin: 20px auto; border-radius: 50%; background: conic-gradient(from 0deg, #ff6a00 0deg 20deg, #222 20deg 60deg, #ff6a00 60deg 120deg, #222 120deg 200deg, #ff6a00 200deg 260deg, #222 260deg 320deg, #ff6a00 320deg 360deg); position: relative; border: 5px solid #333; box-shadow: 0 0 30px rgba(0,0,0,0.8), inset 0 0 20px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; transition: transform 3s cubic-bezier(0.2, 0.8, 0.3, 1); }
-        .wheel-img::after { content: 'SKYLON'; color: #fff; font-weight: 900; letter-spacing: 2px; font-size: 1.2rem; background: #111; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 10px #000; border: 2px solid var(--primary); }
-        .wheel-pointer { width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-top: 30px solid var(--primary); margin-bottom: -15px; z-index: 10; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.5)); }
+        /* Колесо */
+        .wheel-container { display: flex; flex-direction: column; align-items: center; padding: 20px 0; }
+        .wheel-result { font-size: 1.5rem; font-weight: 800; color: #fff; min-height: 40px; margin-top: 20px; text-align: center; }
+        .wheel-img { width: 220px; height: 220px; margin: 20px auto; border-radius: 50%; background: conic-gradient(from 0deg, #333 0deg 20deg, #111 20deg 60deg, #333 60deg 120deg, #111 120deg 200deg, #333 200deg 260deg, #111 260deg 320deg, #333 320deg 360deg); position: relative; border: 4px solid #222; display: flex; align-items: center; justify-content: center; transition: transform 3s cubic-bezier(0.2, 0.8, 0.3, 1); }
+        .wheel-img::after { content: 'S'; color: #fff; font-weight: 900; font-size: 2rem; background: #000; width: 70px; height: 70px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #333; }
+        .wheel-pointer { width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-top: 25px solid #fff; margin-bottom: -10px; z-index: 10; }
 
-        /* Реклама */
-        .ad-banner { position: fixed; bottom: 20px; right: 20px; width: 200px; background: #111; border: 1px solid #333; border-radius: 12px; padding: 10px; z-index: 50; box-shadow: 0 10px 30px rgba(0,0,0,0.8); transition: 0.3s; }
-        .ad-banner:hover { transform: translateY(-5px); border-color: var(--primary); }
-        .ad-banner a { display: block; text-decoration: none; color: #fff; }
-        .ad-banner img { width: 100%; border-radius: 8px; display: block; margin-bottom: 8px; }
-        .ad-banner p { font-size: 0.8rem; margin: 0; text-align: center; color: var(--primary); font-weight: 600; }
-
-        @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
     </style>
 </head>
@@ -147,15 +172,16 @@
 
 <!-- ЭКРАН АВТОРИЗАЦИИ -->
 <div class="auth-container" id="auth-screen">
-    <h1 class="logo">SKY<span>LON</span></h1>
+    <div class="logo-anim scatter" onclick="scatterText(this)">
+        <span>S</span><span>K</span><span>Y</span><span>L</span><span>O</span><span>N</span>
+    </div>
     <p class="subtitle">Lumoplatform</p>
 
-    <h3 id="form-title" style="margin-bottom: 15px; font-weight: 500;">Вход в систему</h3>
     <input type="email" id="email" placeholder="Email">
     <input type="password" id="password" placeholder="Пароль">
     <button class="main-btn" onclick="handleAuth()" id="auth-btn">Войти</button>
-    <div class="toggle" onclick="toggleMode()" id="toggle-text">Нет аккаунта? Зарегистрироваться</div>
-    <div id="message" class="msg error"></div>
+    <div class="toggle" onclick="toggleMode()" id="toggle-text">Нет аккаунта? Регистрация</div>
+    <div id="message" class="msg"></div>
 </div>
 
 <!-- ПРИЛОЖЕНИЕ -->
@@ -167,109 +193,104 @@
             <span></span><span></span><span></span>
         </div>
         <div class="topbar-right">
-            <div class="gold-balance">
-                <span id="gold-display">0</span> G
-            </div>
-            <div class="avatar-small" id="top-avatar">S</div>
+            <div id="gold-display">0 G</div>
         </div>
     </div>
 
-    <!-- Оверлей и Боковое меню -->
+    <!-- Меню -->
     <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
     <div class="sidebar" id="sidebar">
         <div class="sidebar-header">
-            <h2 style="color:var(--primary); font-weight:800; letter-spacing:2px;">SKYLON</h2>
+            <h2 style="color:#fff; font-weight:900; letter-spacing:2px;">МЕНЮ</h2>
             <div class="close-btn" onclick="toggleSidebar()">×</div>
         </div>
         <div class="nav-links">
-            <a class="nav-item active" onclick="switchPage('profile', this)">Профиль</a>
+            <a class="nav-item" onclick="switchPage('profile', this)">Личный кабинет</a>
             <a class="nav-item" onclick="switchPage('earn', this)">Заработать голду</a>
             <a class="nav-item" onclick="switchPage('wheel', this)">Крутить колесо</a>
             <a class="nav-item" onclick="switchPage('coop', this)">Сотрудничество</a>
             <a class="nav-item" onclick="switchPage('support', this)">Связь с админом</a>
         </div>
         <div class="sidebar-footer">
-            <button class="logout-btn" onclick="logout()">Выйти из аккаунта</button>
+            <button class="logout-btn" onclick="logout()">Выйти</button>
         </div>
     </div>
 
-    <!-- Контентная часть -->
+    <!-- Контент -->
     <div class="main-content">
         
-        <!-- Страница: Профиль -->
-        <div id="page-profile" class="page-section active">
-            <div class="profile-header">
+        <!-- Главный экран (ТОЛЬКО ЛОГОТИП) -->
+        <div id="page-home" class="page-section active">
+            <div class="main-logo-container">
+                <div class="main-logo scatter" onclick="scatterText(this)" id="home-logo">
+                    <span>S</span><span>K</span><span>Y</span><span>L</span><span>O</span><span>N</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Личный кабинет -->
+        <div id="page-profile" class="page-section">
+            <div class="profile-card">
                 <div class="avatar-large" id="big-avatar">S</div>
                 <div class="profile-info">
-                    <h2>Личный кабинет</h2>
-                    <p id="profile-email">загрузка...</p>
-                    <p style="margin-top: 5px; color: var(--primary); font-weight: 600;" id="profile-platform">Платформа: ---</p>
+                    <h2 id="profile-email">email</h2>
+                    <p id="profile-platform">Платформа: ---</p>
                 </div>
             </div>
             <div class="card">
                 <h2>Ваш баланс</h2>
-                <div style="font-size: 2.5rem; font-weight: 800; color: #ffcc00; display:flex; align-items:center; gap:10px;">
-                    <span id="gold-display-large">0</span> <span style="font-size: 1.5rem; color:#fff;">G</span>
+                <div class="balance-box">
+                    <span>Голда</span>
+                    <div class="balance-val" id="gold-display-large">0 G</div>
                 </div>
-                <p style="margin-top: 10px;">Голда — это внутренняя валюта платформы. Вы можете заработать её, выполняя задания.</p>
             </div>
         </div>
 
-        <!-- Страница: Заработать -->
+        <!-- Заработать -->
         <div id="page-earn" class="page-section">
             <div class="card">
                 <h2>Задание: Подписка на бота</h2>
-                <p>Нажмите кнопку /start в нашем Telegram боте, чтобы получить первые 10 голды на баланс. Бот автоматически проверит подписку.</p>
-                <a href="https://t.me/SkylonVerifiedBot?start=site" target="_blank" class="btn btn-tg" style="margin-bottom: 15px;">Перейти в бота @SkylonVerifiedBot</a>
-                <button class="btn btn-orange" id="claim-btn" onclick="claimReward()">Проверить и получить 10G</button>
+                <p>Нажмите кнопку /start в нашем Telegram боте, чтобы получить 10 голды.</p>
+                <a href="https://t.me/SkylonVerifiedBot?start=site" target="_blank" class="btn btn-outline" style="margin-bottom: 10px;">Перейти в бота</a>
+                <button class="btn btn-white" id="claim-btn" onclick="claimReward()">Проверить и получить 10G</button>
             </div>
         </div>
 
-        <!-- Страница: Колесо -->
+        <!-- Колесо -->
         <div id="page-wheel" class="page-section">
             <div class="card">
-                <h2>Крутить колесо фортуны</h2>
-                <p>Испытай удачу! Один спин стоит <b>50G</b>. Главный приз — <b>Karambit Gold</b> (шанс 0.0002%).</p>
+                <h2>Колесо фортуны</h2>
+                <p>Один спин — 50G. Главный приз — Karambit Gold (0.0002%).</p>
                 
                 <div class="wheel-container">
                     <div class="wheel-pointer"></div>
                     <div class="wheel-img" id="wheel"> </div>
                     <div class="wheel-result" id="wheel-result"></div>
-                    <button class="btn btn-orange" onclick="spinWheel()" id="spin-btn" style="margin-top: 20px;">Крутить за 50G</button>
+                    <button class="btn btn-white" onclick="spinWheel()" id="spin-btn" style="margin-top: 20px;">Крутить за 50G</button>
                 </div>
             </div>
         </div>
 
-        <!-- Страница: Сотрудничество -->
+        <!-- Сотрудничество -->
         <div id="page-coop" class="page-section">
             <div class="card">
                 <h2>Сотрудничество</h2>
-                <p>Хотите стать партнером платформы SKYLON или предложить взаимовыгодное сотрудничество? Напишите нашему менеджеру в Telegram.</p>
-                <a href="https://t.me/KRONGq" target="_blank" class="btn btn-orange">Связаться по вопросам сотрудничества</a>
+                <p>Хотите стать партнером SKYLON? Напишите нашему менеджеру.</p>
+                <a href="https://t.me/KRONGq" target="_blank" class="btn btn-white">Написать в Telegram</a>
             </div>
         </div>
 
-        <!-- Страница: Поддержка -->
+        <!-- Поддержка -->
         <div id="page-support" class="page-section">
             <div class="card">
                 <h2>Связь с администрацией</h2>
-                <p>Возникли вопросы или проблемы? Напишите нам в Telegram или на почту.</p>
-                <a href="https://t.me/Angelinaskylona" target="_blank" class="btn btn-tg" style="margin-bottom: 10px;">Telegram: @Angelinaskylona</a>
+                <p>Возникли вопросы? Мы всегда на связи.</p>
+                <a href="https://t.me/Angelinaskylona" target="_blank" class="btn btn-outline" style="margin-bottom: 10px;">Telegram: @Angelinaskylona</a>
                 <a href="mailto:skylon.verified@gmail.com" class="btn btn-outline">Почта: skylon.verified@gmail.com</a>
             </div>
         </div>
 
     </div>
-
-    <!-- Реклама -->
-    <div class="ad-banner">
-        <a href="https://drive.google.com/file/d/1YGASZZr2NJXk6TnqlyH9rubHIDdIr5sN/view" target="_blank">
-            <!-- Заглушка картинки, так как Google Drive не дает прямую ссылку. Заменим позже на прямую -->
-            <img src="https://via.placeholder.com/200x120/222/ff6a00?text=SKYLON+AD" alt="Реклама">
-            <p>Перейти по ссылке</p>
-        </a>
-    </div>
-
 </div>
 
 <script type="module">
@@ -283,16 +304,34 @@
     let isLogin = true;
     let isSpinning = false;
 
-    // Инициализация
+    // Анимация разбегания букв
+    window.scatterText = (el) => {
+        const spans = el.querySelectorAll('span');
+        spans.forEach(span => {
+            // Сбрасываем анимацию
+            span.style.transform = 'none';
+            // Принудительный рефлоу
+            void span.offsetWidth; 
+            // Задаем случайное смещение
+            const x = (Math.random() - 0.5) * 100;
+            const y = (Math.random() - 0.5) * 100;
+            const r = (Math.random() - 0.5) * 90;
+            span.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg)`;
+        });
+        // Возвращаем обратно
+        setTimeout(() => {
+            spans.forEach(span => span.style.transform = 'none');
+        }, 400);
+    };
+
     supabase.auth.getSession().then(({ data: { session } }) => {
         if (session) initApp(session.user);
     });
 
     window.toggleMode = () => {
         isLogin = !isLogin;
-        document.getElementById('form-title').innerText = isLogin ? 'Вход в систему' : 'Создать аккаунт';
-        document.getElementById('auth-btn').innerText = isLogin ? 'Войти' : 'Зарегистрироваться';
-        document.getElementById('toggle-text').innerText = isLogin ? 'Нет аккаунта? Зарегистрироваться' : 'Уже есть аккаунт? Войти';
+        document.getElementById('auth-btn').innerText = isLogin ? 'Войти' : 'Регистрация';
+        document.getElementById('toggle-text').innerText = isLogin ? 'Нет аккаунта? Регистрация' : 'Уже есть аккаунт? Войти';
         document.getElementById('message').innerText = '';
     };
 
@@ -302,10 +341,10 @@
         const msgEl = document.getElementById('message');
         msgEl.innerText = '';
         
-        if (!email || !password) return msgEl.innerText = 'Заполни все поля';
+        if (!email || !password) return msgEl.innerText = 'Заполните поля';
 
         const btn = document.getElementById('auth-btn');
-        btn.innerText = 'Загрузка...';
+        btn.innerText = '...';
 
         if (isLogin) {
             const { data, error } = await supabase.auth.signInWithPassword({ email, password });
@@ -313,8 +352,8 @@
             else { initApp(data.user); }
         } else {
             const { data, error } = await supabase.auth.signUp({ email, password });
-            if (error) { msgEl.innerText = error.message; btn.innerText = 'Зарегистрироваться'; } 
-            else { msgEl.innerText = 'Успешно! Выполняем вход...'; setTimeout(() => initApp(data.user), 1000); }
+            if (error) { msgEl.innerText = error.message; btn.innerText = 'Регистрация'; } 
+            else { msgEl.innerText = 'Успешно!'; setTimeout(() => initApp(data.user), 1000); }
         }
     };
 
@@ -324,6 +363,7 @@
         document.getElementById('auth-screen').classList.remove('hidden');
         document.getElementById('email').value = '';
         document.getElementById('password').value = '';
+        toggleSidebar();
     };
 
     async function initApp(user) {
@@ -331,17 +371,11 @@
         document.getElementById('auth-screen').classList.add('hidden');
         document.getElementById('app-screen').classList.add('active');
         
-        // Получаем данные профиля из БД
-        const { data, error } = await supabase.from('profiles').select('*').eq('id', user.id).single();
+        const { data } = await supabase.from('profiles').select('*').eq('id', user.id).single();
         
-        let platform = "Неизвестно";
-        if (user.app_metadata.provider === 'email') platform = "Email / Сайт";
-        else if (user.app_metadata.provider === 'google') platform = "Google";
-        else if (user.app_metadata.provider === 'yandex') platform = "Yandex";
+        let platform = user.app_metadata.provider === 'email' ? 'Сайт' : user.app_metadata.provider;
         
-        const initial = user.email.charAt(0).toUpperCase();
-        document.getElementById('big-avatar').innerText = initial;
-        document.getElementById('top-avatar').innerText = initial;
+        document.getElementById('big-avatar').innerText = user.email.charAt(0).toUpperCase();
         document.getElementById('profile-email').innerText = user.email;
         document.getElementById('profile-platform').innerText = "Платформа: " + platform;
         
@@ -353,17 +387,17 @@
                 document.getElementById('claim-btn').style.background = '#333';
             }
         } else {
-            // Если профиля нет (старый юзер), создаем
             await supabase.from('profiles').insert([{ id: user.id, email: user.email, gold: 0 }]);
             updateGoldUI(0);
         }
         
-        switchPage('profile', document.querySelector('.nav-item'));
+        // Возвращаемся на главный экран
+        switchPage('home', null);
     }
 
     function updateGoldUI(gold) {
-        document.getElementById('gold-display').innerText = gold;
-        document.getElementById('gold-display-large').innerText = gold;
+        document.getElementById('gold-display').innerText = gold + ' G';
+        document.getElementById('gold-display-large').innerText = gold + ' G';
     }
 
     window.toggleSidebar = () => {
@@ -372,92 +406,66 @@
     };
 
     window.switchPage = (pageId, el) => {
-        if(!el) el = event.currentTarget;
         document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
         document.getElementById('page-' + pageId).classList.add('active');
         
         document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-        el.classList.add('active');
+        if (el) el.classList.add('active');
         
-        if(window.innerWidth < 768) toggleSidebar(); // Автозакрытие меню на телефоне
+        if(window.innerWidth < 768 && el) toggleSidebar();
     };
 
-    // ЛОГИКА ЗАРАБОТКА
     window.claimReward = async () => {
         if (!currentUser) return;
         const btn = document.getElementById('claim-btn');
         btn.innerText = 'Проверка...';
-
-        // В реальности здесь должен быть запрос к Telegram API (через Edge Function).
-        // Пока имитируем успешную проверку.
         setTimeout(async () => {
             const { data } = await supabase.from('profiles').select('gold').eq('id', currentUser.id).single();
             const newGold = (data?.gold || 0) + 10;
-            
             await supabase.from('profiles').update({ gold: newGold, task_done: true }).eq('id', currentUser.id);
-            
             updateGoldUI(newGold);
             btn.innerText = 'Задание выполнено';
             btn.disabled = true;
             btn.style.background = '#333';
-            alert('Вам начислено 10G!');
-        }, 1500);
+        }, 1000);
     };
 
-    // ЛОГИКА КОЛЕСА
     window.spinWheel = async () => {
         if (!currentUser || isSpinning) return;
         
-        // Получаем текущий баланс
         const { data } = await supabase.from('profiles').select('gold').eq('id', currentUser.id).single();
         let currentGold = data?.gold || 0;
         
-        if (currentGold < 50) {
-            alert('Недостаточно голды! Нужно 50G.');
-            return;
-        }
+        if (currentGold < 50) { alert('Недостаточно голды! Нужно 50G.'); return; }
 
         isSpinning = true;
         const btn = document.getElementById('spin-btn');
         btn.innerText = 'Крутится...';
         btn.disabled = true;
         
-        // Списываем 50G
         currentGold -= 50;
         updateGoldUI(currentGold);
         await supabase.from('profiles').update({ gold: currentGold }).eq('id', currentUser.id);
 
-        // Генерация выигрыша
         const rand = Math.random() * 100;
         let resultText = '❌';
         let winGold = 0;
 
-        if (rand < 0.0002) {
-            resultText = 'Karambit Gold 🗡️';
-        } else if (rand < 2.0002) {
-            resultText = '1000 G 💰';
-            winGold = 1000;
-        } else if (rand < 5) {
-            resultText = 'Промокод 💌';
-        }
+        if (rand < 0.0002) { resultText = 'Karambit Gold'; } 
+        else if (rand < 2.0002) { resultText = '1000 G'; winGold = 1000; } 
+        else if (rand < 5) { resultText = 'Промокод'; }
 
-        // Анимация колеса
         const wheel = document.getElementById('wheel');
-        const spinDegrees = 360 * 5 + Math.floor(Math.random() * 360); // 5 полных оборотов
+        const spinDegrees = 360 * 5 + Math.floor(Math.random() * 360);
         wheel.style.transform = `rotate(${spinDegrees}deg)`;
 
         setTimeout(async () => {
             document.getElementById('wheel-result').innerText = resultText;
-            
             if (winGold > 0) {
                 currentGold += winGold;
                 updateGoldUI(currentGold);
                 await supabase.from('profiles').update({ gold: currentGold }).eq('id', currentUser.id);
-                alert(`Вы выиграли ${winGold} G!`);
-            } else if (resultText === 'Karambit Gold 🗡️' || resultText === 'Промокод 💌') {
-                alert(`Поздравляем! Вы выиграли: ${resultText}. Напишите админу для получения!`);
             }
-
             isSpinning = false;
             btn.innerText = 'Крутить за 50G';
             btn.disabled = false;
@@ -466,8 +474,6 @@
             setTimeout(() => wheel.style.transition = 'transform 3s cubic-bezier(0.2, 0.8, 0.3, 1)', 50);
         }, 3000);
     };
-
 </script>
-
 </body>
 </html>
