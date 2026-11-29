@@ -119,7 +119,11 @@ async function loadUsers() {
         <div class="row"><input type="text" id="banner-${u.id}" placeholder="URL баннера" value="${esc(u.banner_url || '')}"><button onclick="setBanner('${u.id}')">Баннер</button></div>
         <div class="row"><input type="text" id="msg-${u.id}" placeholder="Сообщение..."><button class="btn-msg" onclick="sendMessage('${u.id}')">Отправить</button></div>
       </div>
-      <div class="controls" style="border-color:#f44">
+      <div class="controls"><div>Уровень: ${esc(u.level || 1)} · XP: ${esc(u.xp || 0)} · Медали: ${esc(u.prestige || 0)}/5</div>
+<div class="row"><input type="number" id="xp-${u.id}" placeholder="XP (+/-)"><button onclick="changeXP('${u.id}')">XP</button></div>
+<div class="row"><input type="number" min="1" max="50" id="level-${u.id}" value="${esc(u.level || 1)}"><button onclick="changeLevel('${u.id}')">Уровень</button></div>
+<div class="row"><select id="medal-${u.id}">${['Нет','Бронза','Серебро','Золото','Элит Голд','Diamond'].map((n,i)=>`<option value="${i}" ${i===Number(u.prestige||0)?'selected':''}>${n}</option>`).join('')}</select><button onclick="changeMedal('${u.id}')">Медаль</button></div></div>
+<div class="controls" style="border-color:#f44">
         <select id="reason-${u.id}"><option value="4001">4001: Безопасность</option><option value="1001">1001: Злоупотребление</option></select>
         <select id="time-${u.id}"><option value="1">1 День</option><option value="7">7 Дней</option><option value="30">30 Дней</option><option value="9999">Навсегда</option></select>
         <button class="btn-danger" onclick="banUser('${u.id}')">Забанить</button>
@@ -170,6 +174,15 @@ window.showBans = async () => {
   $('log-modal').style.display = 'flex';
 };
 
+window.changeXP = id => {
+ const delta = Number($('xp-'+id).value); if (!Number.isSafeInteger(delta) || !delta || Math.abs(delta)>1000000) return alert('Введите целое число XP до 1000000');
+ let level=Number(U[id].level||1), xp=Math.max(0,Number(U[id].xp||0)+delta), prestige=Number(U[id].prestige||0);
+ while(prestige<5 && xp>=50+10*(level-1)){xp-=50+10*(level-1); if(level<50) level++; else {prestige++; level=prestige===5?50:1;}}
+ if(prestige===5) xp=0;
+ update(id,{xp,level,prestige},'xp',String(delta));
+};
+window.changeLevel = id => {const level=Number($('level-'+id).value); if(!Number.isInteger(level)||level<1||level>50)return alert('Уровень от 1 до 50'); update(id,{level,xp:0},'level',String(level));};
+window.changeMedal = id => {const prestige=Number($('medal-'+id).value); if(!Number.isInteger(prestige)||prestige<0||prestige>5)return; update(id,{prestige},'medal',String(prestige));};
 window.changeNick = id => { const n = $('nick-' + id).value.trim(); if (!n) return; update(id, { nickname: n }, 'nick', `С "${U[id].nickname}" на "${n}"`); };
 window.changeColor = id => update(id, { name_color: $('color-' + id).value });
 window.changeId = id => { const v = parseInt($('did-' + id).value); if (!(v >= 10000000 && v <= 99999999)) return alert('ID должен быть 8 знаков'); update(id, { display_id: v }, 'id', 'Новый ID: ' + v); };
