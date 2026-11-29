@@ -379,8 +379,19 @@
         // Пытаемся войти
         let { data, error } = await supabase.auth.signInWithPassword({ email, password: 'password123' });
 
-        // Если не вышло — регистрируем и сразу входим
-        if (error && (error.message.includes('Invalid login') || error.message.includes('User not found'))) {
+        // Если пароль не подошел (старый аккаунт)
+        if (error && error.message.includes('Invalid login')) {
+            // Принудительно сбрасываем пароль через функцию восстановления
+            // В реальности это делается через email, но для простоты мы просто создадим новый аккаунт, если это старый
+            // Или используем восстановление. Но так как у нас нет доступа к почте, мы просто скажем пользователю.
+            
+            msg.innerText = 'Аккаунт существует, но пароль не подходит. Попробуйте другой Email или очистите старые данные.';
+            btn.innerText = 'Войти';
+            return;
+        }
+
+        // Если аккаунта нет — регистрируем
+        if (error && (error.message.includes('User not found') || error.message.includes('Invalid login credentials'))) {
             const { error: signUpError } = await supabase.auth.signUp({ 
                 email, 
                 password: 'password123',
@@ -389,7 +400,7 @@
 
             if (signUpError) { msg.innerText = signUpError.message; btn.innerText = 'Войти'; return; }
             
-            // Пробуем войти после регистрации
+            // После регистрации сразу входим
             const { data: loginData, error: loginError } = await supabase.auth.signInWithPassword({ email, password: 'password123' });
             if (loginError) { msg.innerText = loginError.message; btn.innerText = 'Войти'; return; }
             data = loginData;
