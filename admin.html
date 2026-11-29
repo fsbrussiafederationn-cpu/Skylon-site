@@ -91,6 +91,7 @@ async function loadUsers() {
     }
 
     document.querySelector('.header').style.display = '';
+    v10Admin();
     const { data: m, error: me } = await supabase.rpc('get_maintenance');
     if (me) { $('users-list').innerHTML = '<div class="err">Нет функции get_maintenance. Запусти SQL для техобслуживания: ' + esc(me.message) + '</div>'; }
     isMaintMode = m === true; updateMaintBtn();
@@ -107,7 +108,7 @@ async function loadUsers() {
       <div>
         <div class="user-nick" style="color:${color(u.name_color)}">${esc(u.nickname || 'Без ника')} ${u.is_verified ? '<span style="color:#1DA1F2">✔</span>' : ''} ${u.is_premium ? '<span style="color:#fc0">👑</span>' : ''} ${u.is_banned ? '<span style="color:#f44;font-size:.8rem;margin-left:10px">[ЗАБАНЕН]</span>' : ''}</div>
         <div class="user-email">${esc(u.email)}</div>
-        <div class="user-id">ID: ${esc(u.display_id || 'Нет')} | Голда: ${esc(u.gold)}</div>
+        <button onclick="v10Credit('${u.id}')">Начислить SC (${esc(u.skycoin||0)})</button><div class="user-id">ID: ${esc(u.display_id || 'Нет')} | Голда: ${esc(u.gold)}</div>
       </div>
       <div class="controls">
         <div class="row"><input type="text" id="nick-${u.id}" placeholder="Ник" value="${esc(u.nickname || '')}"><button onclick="changeNick('${u.id}')">Ник</button></div>
@@ -232,6 +233,8 @@ function showAdminLogin() {
   });
 }
 
+window.v10Credit=async id=>{const qty=Number(prompt('Количество SC после проверки оплаты'));if(!Number.isSafeInteger(qty)||qty<1||!confirm('Начислить '+qty+' SC?'))return;const {error}=await supabase.rpc('v10_credit',{uid:id,qty});if(error)return alert(error.message);loadUsers();};
+async function v10Admin(){let el=document.getElementById('v10-admin');if(!el){el=document.createElement('div');el.id='v10-admin';el.className='user-card';$('users-list').before(el);}el.replaceChildren();const {data,error}=await supabase.from('v10_withdrawals').select('*').order('created_at',{ascending:false});if(error){el.textContent=error.message;return;}const m=new Date().toISOString().slice(0,7);const used=data.filter(w=>w.reserved_month?.startsWith(m)&&['approved','paid'].includes(w.status)).reduce((n,w)=>n+Number(w.amount),0);el.append(document.createTextNode('Выводы · резерв и выплаты месяца: '+used+' / 10000 G'));for(const w of data){const row=document.createElement('div');row.textContent=`${w.game_id} · ${w.amount} G · ${w.status} · ${w.id}`;for(const action of w.status==='pending'?['approve','reject']:w.status==='approved'?['paid','reject']:[]){const b=document.createElement('button');b.textContent=({approve:'Одобрить',reject:'Отклонить',paid:'Выплачено'})[action];b.onclick=async()=>{if(!confirm('Подтвердить '+b.textContent+'?'))return;const {error}=await supabase.rpc('v10_decide',{req:w.id,action});if(error)return alert(error.message);loadUsers();};row.append(b);}el.append(row);}}
 loadUsers();
 </script>
 </body>
