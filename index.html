@@ -228,9 +228,10 @@ $('shop-list').innerHTML = [['Купить ID','Смена на 8-значный
 
 // Техобслуживание
 async function checkMaintenance() {
-  const { data } = await supabase.from('settings').select('value').eq('key','maintenance_mode').maybeSingle();
+  const { data, error } = await supabase.rpc('get_maintenance');
+  if (error) return console.error(error);
   const { data: { session } } = await supabase.auth.getSession();
-  const on = data?.value === 'true' && session?.user?.email !== ADMIN_EMAIL;
+  const on = data === true && session?.user?.email !== ADMIN_EMAIL;
   $('maintenance-screen').classList.toggle('hidden', !on);
 }
 checkMaintenance(); setInterval(checkMaintenance, 20000);
