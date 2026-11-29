@@ -51,6 +51,7 @@
     const ADMIN_ID = '0d25fb9d-8a83-4cdd-a447-23db1dcab40c';
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+    let adminNickname = "Admin";
 
     async function loadUsers() {
         const { data: { session } } = await supabase.auth.getSession();
@@ -59,6 +60,10 @@
             document.getElementById('users-list').innerHTML = '<p style="color: red;">Доступ запрещен.</p>';
             return;
         }
+
+        // Получаем ник админа для подписи бана
+        const { data: adminData } = await supabase.from('profiles').select('nickname').eq('id', ADMIN_ID).single();
+        if (adminData && adminData.nickname) adminNickname = adminData.nickname;
 
         const { data, error } = await supabase.from('profiles').select('*').order('display_id', { ascending: true });
 
@@ -80,7 +85,7 @@
                         <div class="user-nick">
                             ${user.nickname || 'Без ника'} 
                             ${user.is_verified ? '<span class="verified-badge">✔</span>' : ''}
-                            ${user.is_banned ? '<span style="color:#ff4444; font-size:0.8rem; margin-left:10px;">[ЗАБАНЕН]</span>' : ''}
+                            ${user.is_banned ? '<span style="color:#ff4444; font-size:0.8rem; margin-left:10px;">[ЗАБАНЕН: ' + (user.banned_by || 'Админ') + ']</span>' : ''}
                         </div>
                         <div class="user-email">${user.email}</div>
                         <div class="user-id">ID: ${user.display_id || 'Не присвоен'}</div>
@@ -89,6 +94,11 @@
                 </div>
                 
                 <div class="controls">
+                    <!-- Сменить Ник -->
+                    <div style="display:flex; gap:5px;">
+                        <input type="text" id="nick-input-${user.id}" placeholder="Новый ник" value="${user.nickname || ''}">
+                        <button onclick="changeNick('${user.id}')">Ник</button>
+                    </div>
                     <!-- Выдать голду -->
                     <div style="display:flex; gap:5px;">
                         <input type="number" id="gold-input-${user.id}" placeholder="Голда" min="1">
@@ -116,7 +126,7 @@
                     <div>
                         <select id="ban-reason-${user.id}">
                             <option value="4001">Бан 4001: Нарушение безопасности</option>
-                            <option value="1001">Бан 1001: Злостное злоупотребление (взлом/читы)</option>
+                            <option value="1001">Бан 1001: Злостное злоупотребление</option>
                         </select>
                     </div>
                     <div>
@@ -134,6 +144,16 @@
         `).join('');
     }
 
+    window.changeNick = async (userId) => {
+        const input = document.getElementById(`nick-input-${userId}`);
+        const newNick = input.value.trim();
+        if (!newNick) return alert('Введите ник');
+
+        const { error } = await supabase.from('profiles').update({ nickname: newNick }).eq('id', userId);
+        if (error) alert('Ошибка: ' + error.message);
+        else { alert('Ник изменен!'); loadUsers(); }
+    };
+
     window.giveGold = async (userId) => {
         const input = document.getElementById(`gold-input-${userId}`);
         const amount = parseInt(input.value);
@@ -149,7 +169,7 @@
     window.changeId = async (userId) => {
         const input = document.getElementById(`id-input-${userId}`);
         const newId = parseInt(input.value);
-        if (!newId || newId < 10000000 || newId > 99999999) return alert('ID должен быть 8-значным числом (от 10000000 до 99999999)');
+        if (!newId || newId < 10000000 || newId > 99999999) return alert('ID должен быть 8-значным числом');
 
         const { error } = await supabase.from('profiles').update({ display_id: newId }).eq('id', userId);
         if (error) alert('Ошибка: ' + error.message);
@@ -166,7 +186,7 @@
         const text = input.value.trim();
         if (!text) return alert('Введите текст');
 
-        await supabase.from('messages').insert([{ user_id: userId, text: text, sender_name: 'Администрация' }]);
+        await supabase.from('messages').insert([{ user_id: userId, text: text, sender_name: adminNickname }]);
         alert('Сообщение отправлено!');
         input.value = '';
     };
@@ -177,7 +197,7 @@
         
         let banUntil = new Date();
         if (days === 9999) {
-            banUntil = new Date('2099-12-31'); // Практически навсегда
+            banUntil = new Date('2099-12-31');
         } else {
             banUntil.setDate(banUntil.getDate() + days);
         }
@@ -185,7 +205,8 @@
         await supabase.from('profiles').update({ 
             is_banned: true, 
             ban_reason: reason,
-            ban_until: banUntil.toISOString()
+            ban_until: banUntil.toISOString(),
+            banned_by: adminNickname // Записываем, кто забанил
         }).eq('id', userId);
         
         alert('Пользователь забанен!');
@@ -193,7 +214,7 @@
     };
 
     window.unbanUser = async (userId) => {
-        await supabase.from('profiles').update({ is_banned: false, ban_reason: null, ban_until: null }).eq('id', userId);
+        await supabase.from('profiles').update({ is_banned: false, ban_reason: null, ban_until: null, banned_by: null }).eq('id', userId);
         alert('Пользователь разбанен!');
         loadUsers();
     };
