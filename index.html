@@ -10,7 +10,6 @@
         :root { 
             --bg: #050505; 
             --surface: #111111; 
-            --surface-light: #1a1a1a;
             --accent: #ff6a00; 
             --text: #ffffff; 
             --text-muted: #666;
@@ -23,13 +22,10 @@
             color: var(--text); 
             min-height: 100vh; 
             overflow-x: hidden;
-            /* Убираем белый фон, делаем глубокий черный с легким градиентом */
             background-image: radial-gradient(circle at 50% 0%, #1a1a1a 0%, #050505 60%);
         }
 
-        /* Скрываем скроллбар для чистоты */
         ::-webkit-scrollbar { width: 0px; background: transparent; }
-
         .hidden { display: none !important; }
 
         /* --- ЭКРАН АВТОРИЗАЦИИ --- */
@@ -46,25 +42,28 @@
             position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
         }
         
-        /* Анимированный логотип */
-        .logo-anim {
+        /* Контейнер для анимации градиента (без transform) */
+        .logo-container {
+            display: inline-block;
             font-size: 2.5rem; font-weight: 900; letter-spacing: 6px;
-            background: linear-gradient(90deg, #444, #fff, #444);
+            background: linear-gradient(90deg, #333, #fff, #333);
             background-size: 200% auto;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             animation: shine 3s linear infinite;
             cursor: pointer;
             user-select: none;
-            display: inline-block;
             margin-bottom: 5px;
         }
-        @keyframes shine { to { background-position: 200% center; } }
+        
+        /* Сами буквы (только для transform) */
+        .logo-container span { 
+            display: inline-block; 
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55); 
+            -webkit-text-fill-color: transparent; /* Чтобы буквы наследовали градиент */
+        }
 
-        /* Анимация разбегания букв */
-        .scatter span { display: inline-block; transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55); }
-        .scatter:hover span:nth-child(odd) { transform: translateY(-15px) rotate(10deg); }
-        .scatter:hover span:nth-child(even) { transform: translateY(15px) rotate(-10deg); }
+        @keyframes shine { to { background-position: 200% center; } }
 
         p.subtitle { color: var(--text-muted); margin-bottom: 2.5rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 4px; font-weight: 600; }
         input { width: 100%; padding: 15px; margin: 10px 0; background: #000; border: 1px solid #333; color: white; border-radius: 12px; transition: 0.3s; font-size: 1rem; }
@@ -79,16 +78,12 @@
         .app-layout { display: none; min-height: 100vh; flex-direction: column; }
         .app-layout.active { display: flex; }
 
-        /* Верхняя панель */
-        .topbar { 
-            display: flex; justify-content: space-between; align-items: center; 
-            padding: 20px; z-index: 100; position: relative;
-        }
+        .topbar { display: flex; justify-content: space-between; align-items: center; padding: 20px; z-index: 100; position: relative; }
         .burger { cursor: pointer; display: flex; flex-direction: column; gap: 6px; z-index: 101; padding: 5px; }
         .burger span { display: block; width: 30px; height: 2px; background: #fff; border-radius: 2px; transition: 0.3s; }
         .topbar-right { display: flex; align-items: center; gap: 15px; font-weight: 800; font-size: 1.1rem; }
 
-        /* Боковое меню (Плитки) */
+        /* Меню */
         .sidebar-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 200; opacity: 0; pointer-events: none; transition: 0.4s; backdrop-filter: blur(5px); }
         .sidebar-overlay.active { opacity: 1; pointer-events: all; }
         
@@ -99,16 +94,38 @@
             display: flex; flex-direction: column; padding: 20px;
         }
         .sidebar.open { transform: translateX(320px); }
+        
         .sidebar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
         .close-btn { color: #666; font-size: 1.5rem; cursor: pointer; transition: 0.3s; }
         .close-btn:hover { color: #fff; }
         
         .nav-links { display: flex; flex-direction: column; gap: 10px; }
+        
+        /* Анимация появления плиток */
         .nav-item { 
             padding: 18px 20px; background: #111; color: #888; text-decoration: none; font-weight: 600; 
             border-radius: 12px; transition: 0.3s; cursor: pointer; border: 1px solid #1a1a1a;
             display: flex; align-items: center; justify-content: space-between;
+            opacity: 0;
+            transform: translateX(-20px);
         }
+        
+        /* Класс, который запускает анимацию плиток */
+        .sidebar.open .nav-item {
+            animation: slideInTile 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+        }
+
+        /* Задержки для каждой плитки (по очереди) */
+        .sidebar.open .nav-item:nth-child(1) { animation-delay: 0.1s; }
+        .sidebar.open .nav-item:nth-child(2) { animation-delay: 0.15s; }
+        .sidebar.open .nav-item:nth-child(3) { animation-delay: 0.2s; }
+        .sidebar.open .nav-item:nth-child(4) { animation-delay: 0.25s; }
+        .sidebar.open .nav-item:nth-child(5) { animation-delay: 0.3s; }
+
+        @keyframes slideInTile {
+            to { opacity: 1; transform: translateX(0); }
+        }
+
         .nav-item:hover, .nav-item.active { background: #1a1a1a; color: #fff; border-color: #333; }
         .nav-item::after { content: '→'; opacity: 0; transition: 0.3s; transform: translateX(-10px); }
         .nav-item:hover::after { opacity: 1; transform: translateX(0); }
@@ -116,16 +133,15 @@
         .sidebar-footer { margin-top: auto; padding-top: 20px; border-top: 1px solid #1a1a1a; }
         .logout-btn { color: #ff4444; font-weight: 600; cursor: pointer; text-align: center; width: 100%; background: none; border: none; font-size: 1rem; padding: 15px; }
 
-        /* Основной контент */
+        /* Контент */
         .main-content { flex: 1; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 10px; }
-        
         .page-section { display: none; width: 100%; max-width: 600px; animation: slideUp 0.4s ease; }
         .page-section.active { display: flex; flex-direction: column; }
 
-        /* Центральный логотип на главной */
+        /* Главный логотип на весь экран */
         .main-logo-container {
             display: flex; justify-content: center; align-items: center;
-            height: 50vh; width: 100%;
+            height: 60vh; width: 100%;
         }
         .main-logo {
             font-size: 4rem; font-weight: 900; letter-spacing: 10px;
@@ -134,13 +150,19 @@
             -webkit-text-fill-color: transparent;
             cursor: pointer;
         }
+        
+        /* Буквы главного лого (для разбегания) */
+        .main-logo span {
+            display: inline-block;
+            transition: transform 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            -webkit-text-fill-color: transparent;
+        }
 
         /* Карточки */
         .card { background: #111; border: 1px solid #1a1a1a; border-radius: 16px; padding: 25px; margin-bottom: 15px; width: 100%; }
         .card h2 { font-size: 1.2rem; margin-bottom: 10px; color: #fff; }
         .card p { color: #888; font-size: 0.9rem; margin-bottom: 20px; line-height: 1.5; }
         
-        /* Профиль */
         .profile-card { display: flex; align-items: center; gap: 20px; background: #111; padding: 20px; border-radius: 16px; border: 1px solid #1a1a1a; margin-bottom: 20px; width: 100%; }
         .avatar-large { width: 70px; height: 70px; background: #222; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; font-size: 1.8rem; border: 2px solid #333; }
         .profile-info h2 { margin-bottom: 5px; font-size: 1.3rem; }
@@ -172,7 +194,7 @@
 
 <!-- ЭКРАН АВТОРИЗАЦИИ -->
 <div class="auth-container" id="auth-screen">
-    <div class="logo-anim scatter" onclick="scatterText(this)">
+    <div class="logo-container scatter-trigger" onclick="scatterText(this)">
         <span>S</span><span>K</span><span>Y</span><span>L</span><span>O</span><span>N</span>
     </div>
     <p class="subtitle">Lumoplatform</p>
@@ -187,7 +209,6 @@
 <!-- ПРИЛОЖЕНИЕ -->
 <div class="app-layout" id="app-screen">
     
-    <!-- Верхняя панель -->
     <div class="topbar">
         <div class="burger" onclick="toggleSidebar()">
             <span></span><span></span><span></span>
@@ -197,7 +218,6 @@
         </div>
     </div>
 
-    <!-- Меню -->
     <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
     <div class="sidebar" id="sidebar">
         <div class="sidebar-header">
@@ -216,19 +236,16 @@
         </div>
     </div>
 
-    <!-- Контент -->
     <div class="main-content">
         
-        <!-- Главный экран (ТОЛЬКО ЛОГОТИП) -->
         <div id="page-home" class="page-section active">
             <div class="main-logo-container">
-                <div class="main-logo scatter" onclick="scatterText(this)" id="home-logo">
+                <div class="main-logo scatter-trigger" onclick="scatterText(this)">
                     <span>S</span><span>K</span><span>Y</span><span>L</span><span>O</span><span>N</span>
                 </div>
             </div>
         </div>
 
-        <!-- Личный кабинет -->
         <div id="page-profile" class="page-section">
             <div class="profile-card">
                 <div class="avatar-large" id="big-avatar">S</div>
@@ -246,7 +263,6 @@
             </div>
         </div>
 
-        <!-- Заработать -->
         <div id="page-earn" class="page-section">
             <div class="card">
                 <h2>Задание: Подписка на бота</h2>
@@ -256,12 +272,10 @@
             </div>
         </div>
 
-        <!-- Колесо -->
         <div id="page-wheel" class="page-section">
             <div class="card">
                 <h2>Колесо фортуны</h2>
                 <p>Один спин — 50G. Главный приз — Karambit Gold (0.0002%).</p>
-                
                 <div class="wheel-container">
                     <div class="wheel-pointer"></div>
                     <div class="wheel-img" id="wheel"> </div>
@@ -271,7 +285,6 @@
             </div>
         </div>
 
-        <!-- Сотрудничество -->
         <div id="page-coop" class="page-section">
             <div class="card">
                 <h2>Сотрудничество</h2>
@@ -280,7 +293,6 @@
             </div>
         </div>
 
-        <!-- Поддержка -->
         <div id="page-support" class="page-section">
             <div class="card">
                 <h2>Связь с администрацией</h2>
@@ -304,23 +316,27 @@
     let isLogin = true;
     let isSpinning = false;
 
-    // Анимация разбегания букв
+    // МАКСИМАЛЬНО РАЗБЕГАЮЩИЕСЯ БУКВЫ
     window.scatterText = (el) => {
         const spans = el.querySelectorAll('span');
         spans.forEach(span => {
-            // Сбрасываем анимацию
-            span.style.transform = 'none';
-            // Принудительный рефлоу
-            void span.offsetWidth; 
-            // Задаем случайное смещение
-            const x = (Math.random() - 0.5) * 100;
-            const y = (Math.random() - 0.5) * 100;
-            const r = (Math.random() - 0.5) * 90;
-            span.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg)`;
+            // Рандомное смещение по всему экрану
+            const x = (Math.random() - 0.5) * 300; // разлет до 150px в стороны
+            const y = (Math.random() - 0.5) * 300; // разлет до 150px вверх/вниз
+            const r = (Math.random() - 0.5) * 360; // рандомный поворот
+            
+            // Плавно двигаем
+            span.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg) scale(0.8)`;
+            // Делаем их прозрачными при разлете
+            span.style.opacity = '0'; 
         });
-        // Возвращаем обратно
+        
+        // Возвращаем обратно через 0.4 сек
         setTimeout(() => {
-            spans.forEach(span => span.style.transform = 'none');
+            spans.forEach(span => {
+                span.style.transform = 'none';
+                span.style.opacity = '1';
+            });
         }, 400);
     };
 
@@ -391,7 +407,6 @@
             updateGoldUI(0);
         }
         
-        // Возвращаемся на главный экран
         switchPage('home', null);
     }
 
