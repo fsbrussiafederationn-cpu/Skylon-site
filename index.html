@@ -10,7 +10,6 @@
         :root { 
             --bg: #050505; 
             --surface: #111111; 
-            --accent: #ff6a00; 
             --text: #ffffff; 
             --text-muted: #666;
         }
@@ -43,7 +42,6 @@
             z-index: 10;
         }
         
-        /* Контейнер для анимации градиента (без transform) */
         .logo-container {
             display: inline-block;
             font-size: 3rem; font-weight: 900; letter-spacing: 8px;
@@ -55,9 +53,9 @@
             cursor: pointer;
             user-select: none;
             margin-bottom: 5px;
+            position: relative;
         }
         
-        /* Сами буквы (для разлета) */
         .logo-container span { 
             display: inline-block; 
             transition: transform 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.3s; 
@@ -133,11 +131,10 @@
         /* Главный экран */
         .main-logo-container {
             display: flex; flex-direction: column; justify-content: center; align-items: center;
-            height: 70vh; width: 100%;
-            gap: 40px;
+            min-height: 60vh; width: 100%;
+            gap: 20px;
         }
         
-        /* Контейнер для логотипа на главной */
         .main-logo {
             font-size: 4.5rem; font-weight: 900; letter-spacing: 15px;
             background: linear-gradient(135deg, #111 0%, #fff 50%, #111 100%);
@@ -146,58 +143,76 @@
             -webkit-text-fill-color: transparent;
             cursor: pointer;
             animation: shine 4s linear infinite;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
         
         .main-logo span {
             display: inline-block;
             transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 0.4s;
             -webkit-text-fill-color: transparent;
+            position: relative;
         }
 
-        /* МИНИ-ПЛЕЕР */
-        .player-container {
-            background: rgba(20, 20, 20, 0.6);
-            backdrop-filter: blur(10px);
-            border: 1px solid #222;
-            padding: 15px 25px;
-            border-radius: 20px;
-            display: flex;
-            align-items: center;
-            gap: 20px;
+        /* Глаза в букве O */
+        .eye-container {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex; gap: 10px;
+            z-index: 10;
+            pointer-events: none;
+        }
+        .eye {
+            width: 12px; height: 12px;
+            background: #fff;
+            border-radius: 50%;
+            position: relative;
+            box-shadow: 0 0 5px rgba(255,255,255,0.5);
+            transition: height 0.1s;
+        }
+        .pupil {
+            width: 6px; height: 6px;
+            background: #000;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s ease-out;
+        }
+        /* Зрачки следят за курсором/пальцем */
+        .eye-container.blink .eye { height: 2px; }
+
+        /* Плеер Яндекс */
+        .yandex-player-wrapper {
+            width: 100%; max-width: 450px; 
+            border-radius: 20px; overflow: hidden; 
             box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            transition: 0.3s;
+            border: 1px solid #222;
+            margin-top: 10px;
         }
-        .player-container:hover { border-color: #444; }
+
+        /* Кнопки на главном экране */
+        .action-buttons { display: flex; flex-direction: column; gap: 15px; width: 100%; max-width: 450px; margin-top: 30px; }
         
-        .play-btn {
-            width: 45px; height: 45px;
-            background: #fff; border-radius: 50%;
-            display: flex; justify-content: center; align-items: center;
-            cursor: pointer; border: none; transition: 0.2s;
-            flex-shrink: 0;
+        .action-btn {
+            display: flex; flex-direction: column; align-items: flex-start;
+            padding: 20px; border-radius: 16px; text-decoration: none; color: #fff;
+            transition: 0.3s; border: 1px solid transparent;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
         }
-        .play-btn:hover { transform: scale(1.1); background: #ddd; }
-        .play-btn svg { width: 20px; height: 20px; fill: #000; margin-left: 2px;}
-        .play-btn.playing svg { margin-left: 0; }
-
-        .track-info { display: flex; flex-direction: column; gap: 5px; min-width: 150px; }
-        .track-title { font-size: 0.9rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px; }
-        .track-artist { font-size: 0.75rem; color: #888; }
-
-        /* Бас-бары */
-        .visualizer { display: flex; align-items: flex-end; gap: 3px; height: 25px; margin-left: auto; }
-        .bar { width: 4px; background: #fff; border-radius: 2px; height: 20%; transition: height 0.1s; }
         
-        .playing .bar { animation: bounce 0.8s ease-in-out infinite alternate; }
-        .playing .bar:nth-child(1) { animation-delay: 0.1s; }
-        .playing .bar:nth-child(2) { animation-delay: 0.3s; }
-        .playing .bar:nth-child(3) { animation-delay: 0.2s; }
-        .playing .bar:nth-child(4) { animation-delay: 0.4s; }
-        .playing .bar:nth-child(5) { animation-delay: 0.15s; }
+        .btn-revial { background: linear-gradient(135deg, #2b1055 0%, #7597de 100%); }
+        .btn-angelina { background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%); }
 
-        @keyframes bounce { from { height: 20%; } to { height: 100%; } }
+        .action-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        
+        .action-btn .btn-title { font-size: 1.2rem; font-weight: 800; margin-bottom: 5px; letter-spacing: 1px; }
+        .action-btn .btn-desc { font-size: 0.8rem; color: rgba(255, 255, 255, 0.7); line-height: 1.4; }
 
-        /* Карточки */
+        /* Карточки профиля и др. */
         .card { background: #111; border: 1px solid #1a1a1a; border-radius: 16px; padding: 25px; margin-bottom: 15px; width: 100%; }
         .card h2 { font-size: 1.2rem; margin-bottom: 10px; color: #fff; }
         .card p { color: #888; font-size: 0.9rem; margin-bottom: 20px; line-height: 1.5; }
@@ -211,7 +226,7 @@
         .balance-box span { color: #666; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; }
         .balance-val { font-size: 2rem; font-weight: 900; color: #fff; }
 
-        /* Кнопки */
+        /* Кнопки действий */
         .btn { display: flex; justify-content: center; align-items: center; padding: 15px; border-radius: 12px; font-weight: 700; text-decoration: none; cursor: pointer; transition: 0.3s; border: none; font-size: 0.95rem; width: 100%; }
         .btn-white { background: #fff; color: #000; }
         .btn-white:hover { background: #ccc; }
@@ -227,12 +242,9 @@
 
         @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* Адаптив для плеера */
         @media (max-width: 500px) {
             .main-logo { font-size: 3.5rem; letter-spacing: 8px; }
-            .player-container { flex-direction: column; padding: 15px; width: 100%; max-width: 300px; text-align: center; }
-            .visualizer { margin: 10px auto 0; justify-content: center; }
-            .track-title { max-width: 100%; white-space: normal; }
+            .action-btn { padding: 15px; }
         }
     </style>
 </head>
@@ -287,28 +299,36 @@
         <!-- ГЛАВНЫЙ ЭКРАН -->
         <div id="page-home" class="page-section active">
             <div class="main-logo-container">
+                
+                <!-- Логотип с глазами -->
                 <div class="main-logo" id="main-logo-text" onclick="scatterText(this, event)">
-                    <span>S</span><span>K</span><span>Y</span><span>L</span><span>O</span><span>N</span>
+                    <span>S</span><span>K</span><span>Y</span><span>L</span>
+                    <span style="position:relative;">O
+                        <div class="eye-container" id="eye-container">
+                            <div class="eye"><div class="pupil"></div></div>
+                            <div class="eye"><div class="pupil"></div></div>
+                        </div>
+                    </span>
+                    <span>N</span>
                 </div>
                 
-                <!-- МИНИ ПЛЕЕР -->
-                <div class="player-container" id="player-container">
-                    <button class="play-btn" id="play-btn" onclick="togglePlay()">
-                        <svg viewBox="0 0 24 24" id="play-icon"><path d="M8 5v14l11-7z"/></svg>
-                    </button>
-                    <div class="track-info">
-                        <div class="track-title" id="track-title">Над рекой</div>
-                        <div class="track-artist" id="track-artist">Tony-Gun</div>
-                    </div>
-                    <div class="visualizer" id="visualizer">
-                        <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
-                    </div>
-                    <button class="play-btn" onclick="nextTrack()" style="width:35px; height:35px; background: transparent; border: 1px solid #444; margin-left: 10px;">
-                        <svg viewBox="0 0 24 24" style="fill: #fff; width: 16px; height: 16px;"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
-                    </button>
+                <!-- Плеер -->
+                <div class="yandex-player-wrapper">
+                    <iframe frameborder="0" style="border:none;width:100%;height:180px;" width="100%" height="180" src="https://music.yandex.ru/iframe/track/136144548/35411305"></iframe>
                 </div>
-                <!-- Аудио тег (скрыт) -->
-                <audio id="audio-player"></audio>
+
+                <!-- Кнопки -->
+                <div class="action-buttons">
+                    <a href="https://t.me/rggstandoff" target="_blank" class="action-btn btn-revial">
+                        <div class="btn-title">RevialGG</div>
+                        <div class="btn-desc">Наша киберспортивная команда RevialGG. Здесь ты можешь отслеживать наши успехи.</div>
+                    </a>
+                    <a href="https://t.me/Angel_zaykaa" target="_blank" class="action-btn btn-angelina">
+                        <div class="btn-title">Angelina</div>
+                        <div class="btn-desc">Телеграм канал модератора "Angelina".</div>
+                    </a>
+                </div>
+
             </div>
         </div>
 
@@ -382,82 +402,69 @@
     let isLogin = true;
     let isSpinning = false;
 
-    // МУЗЫКА
-    const tracks = [
-        { title: 'Над рекой', artist: 'Tony-Gun', src: 'https://cdnsongs.com/music/audio/2021/08/над%20рекой.mp3' },
-        { title: 'WANNASLEEP', artist: 'shadex, войдхилл', src: 'https://cdnsongs.com/music/audio/2022/05/wannasleep.mp3' },
-        { title: 'Your Next Opponent Is You', artist: 'уголки сознания', src: 'https://cdnsongs.com/music/audio/2023/02/your-next-opponent-is-you.mp3' },
-        { title: 'ПУСТОЙ ВОКЗАЛ', artist: 'MORGENSHTERN', src: 'https://cdnsongs.com/music/audio/2020/10/пустой-вокзал.mp3' }
-    ];
-    let currentTrackIndex = 0;
-    let isPlaying = false;
-    const audio = document.getElementById('audio-player');
+    // --- ГЛАЗА В БУКВЕ O ---
+    const eyeContainer = document.getElementById('eye-container');
+    const pupils = document.querySelectorAll('.pupil');
     
-    // НАСТРОЙКА ГРОМКОСТИ ПО УМОЛЧАНИЮ (чтобы не орало)
-    audio.volume = 0.4;
+    // Зрачки следят за курсором/пальцем
+    document.addEventListener('mousemove', (e) => {
+        if(!eyeContainer || !document.getElementById('page-home').classList.contains('active')) return;
+        
+        const rect = eyeContainer.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        
+        const angle = Math.atan2(e.clientY - centerY, e.clientX - centerX);
+        const distance = Math.min(4, Math.hypot(e.clientX - centerX, e.clientY - centerY) / 20);
+        
+        const x = Math.cos(angle) * distance;
+        const y = Math.sin(angle) * distance;
+        
+        pupils.forEach(pupil => {
+            pupil.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+        });
+    });
 
-    window.togglePlay = () => {
-        if (isPlaying) {
-            audio.pause();
-        } else {
-            if (!audio.src) loadTrack(currentTrackIndex);
-            audio.play().catch(e => alert("Ошибка воспроизведения. Возможно, трек недоступен."));
+    // Моргание
+    setInterval(() => {
+        if(eyeContainer) {
+            eyeContainer.classList.add('blink');
+            setTimeout(() => eyeContainer.classList.remove('blink'), 200);
         }
-    };
+    }, 3000);
 
-    audio.onplay = () => {
-        isPlaying = true;
-        document.getElementById('player-container').classList.add('playing');
-        document.getElementById('play-icon').innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
-    };
-
-    audio.onpause = () => {
-        isPlaying = false;
-        document.getElementById('player-container').classList.remove('playing');
-        document.getElementById('play-icon').innerHTML = '<path d="M8 5v14l11-7z"/>';
-    };
-
-    audio.onended = () => {
-        nextTrack();
-    };
-
-    window.nextTrack = () => {
-        currentTrackIndex = (currentTrackIndex + 1) % tracks.length;
-        loadTrack(currentTrackIndex);
-        if (isPlaying) audio.play();
-    };
-
-    function loadTrack(index) {
-        const track = tracks[index];
-        audio.src = track.src;
-        document.getElementById('track-title').innerText = track.title;
-        document.getElementById('track-artist').innerText = track.artist;
-    }
-
-
-    // РАЗЛЕТ БУКВ (Исправленный)
+    // --- РАЗЛЕТ БУКВ ---
     window.scatterText = (el, event) => {
-        if(event) event.stopPropagation(); // Чтобы не срабатывало на клик по плееру
+        if(event) event.stopPropagation();
         
         const spans = el.querySelectorAll('span');
+        
+        // Сначала делаем их видимыми (если они были скрыты) и начинаем разлет
         spans.forEach(span => {
-            // Очень большой разлет
-            const x = (Math.random() - 0.5) * 500; 
-            const y = (Math.random() - 0.5) * 500; 
-            const r = (Math.random() - 0.5) * 720; 
+            if(span.innerText === 'O') return; // Не двигаем букву с глазами
             
-            span.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg) scale(0)`;
-            span.style.opacity = '0'; 
+            span.style.transition = 'transform 0.5s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 0.5s';
+            
+            const x = (Math.random() - 0.5) * 400; 
+            const y = (Math.random() - 0.5) * 400; 
+            const r = (Math.random() - 0.5) * 360; 
+            
+            span.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg) scale(0.5)`;
+            span.style.opacity = '0.5'; 
         });
         
+        // Возвращаем обратно через 0.6 сек
         setTimeout(() => {
             spans.forEach(span => {
+                if(span.innerText === 'O') return;
+                span.style.transition = 'transform 0.8s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 0.8s';
                 span.style.transform = 'none';
                 span.style.opacity = '1';
             });
-        }, 500); // Через полсекунды возвращаем
+        }, 600);
     };
 
+    // --- АВТОРИЗАЦИЯ ---
     supabase.auth.getSession().then(({ data: { session } }) => {
         if (session) initApp(session.user);
     });
@@ -498,7 +505,6 @@
         document.getElementById('email').value = '';
         document.getElementById('password').value = '';
         toggleSidebar();
-        if(isPlaying) audio.pause();
     };
 
     async function initApp(user) {
