@@ -31,7 +31,6 @@
         .verified-badge { color: #1DA1F2; font-size: 1.1rem; }
         .premium-badge { color: #ffcc00; font-size: 1.1rem; }
 
-        /* Модальное окно для логов */
         .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; justify-content: center; align-items: center; }
         .modal-content { background: #111; padding: 20px; border-radius: 12px; width: 90%; max-width: 600px; max-height: 80vh; overflow-y: auto; border: 1px solid #333; }
         .modal-header { display: flex; justify-content: space-between; margin-bottom: 15px; }
@@ -51,7 +50,6 @@
     <div id="users-list">Загрузка...</div>
 </div>
 
-<!-- Модалка логов -->
 <div id="log-modal" class="modal">
     <div class="modal-content">
         <div class="modal-header">
@@ -67,17 +65,23 @@
 
     const SUPABASE_URL = 'https://tecqxmhcahupuwxqphqg.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_6I_vruE3TLMGPddEdCs1Ww_hjsGfrcS';
-    const ADMIN_ID = '0d25fb9d-8a83-4cdd-a447-23db1dcab40c';
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
     let adminNickname = "Admin";
 
     async function loadUsers() {
         const { data: { session } } = await supabase.auth.getSession();
-        if (!session || session.user.id !== ADMIN_ID) return;
+        if (!session) return;
 
-        const { data: adminData } = await supabase.from('profiles').select('nickname').eq('id', ADMIN_ID).single();
-        if (adminData && adminData.nickname) adminNickname = adminData.nickname;
+        // ПРОВЕРКА ПРАВ: Ищем текущего юзера в базе и смотрим, есть ли у него флаг is_admin = true
+        const { data: currentProfile, error: profileError } = await supabase.from('profiles').select('is_admin, nickname').eq('id', session.user.id).single();
+        
+        if (profileError || !currentProfile || !currentProfile.is_admin) {
+            document.getElementById('users-list').innerHTML = '<p style="color: red;">Доступ запрещен. Вы не администратор.</p>';
+            return;
+        }
+
+        adminNickname = currentProfile.nickname || "Admin";
 
         const { data, error } = await supabase.from('profiles').select('*').order('display_id', { ascending: true });
 
@@ -102,7 +106,6 @@
                 </div>
                 
                 <div class="controls">
-                    <!-- Ник и Цвет -->
                     <div style="display:flex; gap:5px;">
                         <input type="text" id="nick-input-${user.id}" placeholder="Ник" value="${user.nickname || ''}">
                         <button onclick="changeNick('${user.id}')">Ник</button>
@@ -111,7 +114,6 @@
                         <input type="color" id="color-input-${user.id}" value="${user.name_color || '#ffffff'}" style="padding:0; height:40px; cursor:pointer;">
                         <button onclick="changeColor('${user.id}')">Цвет</button>
                     </div>
-                    <!-- ID и Голда -->
                     <div style="display:flex; gap:5px;">
                         <input type="number" id="id-input-${user.id}" placeholder="ID" value="${user.display_id || ''}">
                         <button onclick="changeId('${user.id}')">ID</button>
@@ -120,26 +122,22 @@
                         <input type="number" id="gold-input-${user.id}" placeholder="Голда" min="1">
                         <button onclick="giveGold('${user.id}')">Голда</button>
                     </div>
-                    <!-- Статусы -->
                     <button onclick="toggleVerify('${user.id}', ${user.is_verified})" style="background: ${user.is_verified ? '#444' : '#1DA1F2'};">
                         ${user.is_verified ? 'Снять верификацию' : 'Верифицировать'}
                     </button>
                     <button onclick="togglePremium('${user.id}', ${user.is_premium})" style="background: ${user.is_premium ? '#444' : '#ffcc00'}; color: ${user.is_premium ? '#fff' : '#000'};">
                         ${user.is_premium ? 'Снять Премиум' : 'Выдать Премиум'}
                     </button>
-                    <!-- Баннер -->
                     <div style="display:flex; gap:5px;">
                         <input type="text" id="banner-input-${user.id}" placeholder="URL баннера" value="${user.banner_url || ''}">
                         <button onclick="setBanner('${user.id}')">Баннер</button>
                     </div>
-                    <!-- Сообщение -->
                     <div style="display:flex; gap:5px;">
                         <input type="text" id="msg-input-${user.id}" placeholder="Сообщение...">
                         <button class="btn-msg" onclick="sendMessage('${user.id}')">Отправить</button>
                     </div>
                 </div>
                 
-                <!-- Бан -->
                 <div class="controls" style="border-color: #ff4444;">
                     <select id="ban-reason-${user.id}">
                         <option value="4001">4001: Нарушение безопасности</option>
@@ -162,75 +160,40 @@
     window.showBans = async () => {
         const { data } = await supabase.from('profiles').select('*').eq('is_banned', true);
         const list = document.getElementById('log-list');
-        if(!data || data.length === 0) {
-            list.innerHTML = '<p style="color:#888;">Нет активных банов.</p>';
-        } else {
-            list.innerHTML = data.map(u => `
-                <div style="background:#0a0a0a; padding:10px; border-radius:8px; margin-bottom:10px; border-left:3px solid #ff4444;">
-                    <b>${u.nickname || u.email}</b> (ID: ${u.display_id})<br>
-                    <span style="color:#888; font-size:0.85rem;">Причина: ${u.ban_reason} | Забанил: ${u.banned_by} | До: ${new Date(u.ban_until).toLocaleString()}</span>
-                </div>
-            `).join('');
-        }
+        if(!data || data.length === 0) list.innerHTML = '<p style="color:#888;">Нет активных банов.</p>';
+        else list.innerHTML = data.map(u => `<div style="background:#0a0a0a; padding:10px; border-radius:8px; margin-bottom:10px; border-left:3px solid #ff4444;"><b>${u.nickname || u.email}</b> (ID: ${u.display_id})<br><span style="color:#888; font-size:0.85rem;">Причина: ${u.ban_reason} | Забанил: ${u.banned_by} | До: ${new Date(u.ban_until).toLocaleString()}</span></div>`).join('');
         document.getElementById('log-modal').style.display = 'flex';
     };
 
-    // ФУНКЦИИ
-    window.setBanner = async (userId) => {
-        const url = document.getElementById(`banner-input-${userId}`).value.trim();
-        await supabase.from('profiles').update({ banner_url: url }).eq('id', userId);
-        alert('Баннер обновлен!'); loadUsers();
-    };
-    window.changeNick = async (userId) => {
-        const nick = document.getElementById(`nick-input-${userId}`).value.trim();
-        await supabase.from('profiles').update({ nickname: nick }).eq('id', userId);
-        loadUsers();
-    };
-    window.changeColor = async (userId) => {
-        const color = document.getElementById(`color-input-${userId}`).value;
-        await supabase.from('profiles').update({ name_color: color }).eq('id', userId);
-        loadUsers();
-    };
-    window.togglePremium = async (userId, isPremium) => {
-        await supabase.from('profiles').update({ is_premium: !isPremium }).eq('id', userId);
-        loadUsers();
-    };
-    window.giveGold = async (userId) => {
+    window.setBanner = async (userId) => { await supabase.from('profiles').update({ banner_url: document.getElementById(`banner-input-${userId}`).value.trim() }).eq('id', userId); loadUsers(); };
+    window.changeNick = async (userId) => { await supabase.from('profiles').update({ nickname: document.getElementById(`nick-input-${userId}`).value.trim() }).eq('id', userId); loadUsers(); };
+    window.changeColor = async (userId) => { await supabase.from('profiles').update({ name_color: document.getElementById(`color-input-${userId}`).value }).eq('id', userId); loadUsers(); };
+    window.togglePremium = async (userId, isPremium) => { await supabase.from('profiles').update({ is_premium: !isPremium }).eq('id', userId); loadUsers(); };
+    window.giveGold = async (userId) => { 
         const amount = parseInt(document.getElementById(`gold-input-${userId}`).value);
         if (!amount) return;
         const { data } = await supabase.from('profiles').select('gold').eq('id', userId).single();
-        await supabase.from('profiles').update({ gold: (data?.gold || 0) + amount }).eq('id', userId);
-        alert('Голда выдана!'); loadUsers();
+        await supabase.from('profiles').update({ gold: (data?.gold || 0) + amount }).eq('id', userId); loadUsers();
     };
-    window.changeId = async (userId) => {
+    window.changeId = async (userId) => { 
         const id = parseInt(document.getElementById(`id-input-${userId}`).value);
-        if (id < 10000000 || id > 99999999) return alert('ID должен быть 8-значным');
-        await supabase.from('profiles').update({ display_id: id }).eq('id', userId);
-        loadUsers();
+        if (id < 10000000 || id > 99999999) return alert('ID 8 знаков');
+        await supabase.from('profiles').update({ display_id: id }).eq('id', userId); loadUsers();
     };
-    window.toggleVerify = async (userId, isVerified) => {
-        await supabase.from('profiles').update({ is_verified: !isVerified }).eq('id', userId);
-        loadUsers();
-    };
-    window.sendMessage = async (userId) => {
+    window.toggleVerify = async (userId, isVerified) => { await supabase.from('profiles').update({ is_verified: !isVerified }).eq('id', userId); loadUsers(); };
+    window.sendMessage = async (userId) => { 
         const text = document.getElementById(`msg-input-${userId}`).value.trim();
         if (!text) return;
-        await supabase.from('messages').insert([{ user_id: userId, text: text, sender_name: adminNickname }]);
-        alert('Отправлено!');
-        document.getElementById(`msg-input-${userId}`).value = '';
+        await supabase.from('messages').insert([{ user_id: userId, text, sender_name: adminNickname }]); alert('Отправлено'); loadUsers();
     };
-    window.banUser = async (userId) => {
+    window.banUser = async (userId) => { 
         const reason = document.getElementById(`ban-reason-${userId}`).value;
         const days = parseInt(document.getElementById(`ban-time-${userId}`).value);
         let banUntil = new Date();
         if (days === 9999) banUntil = new Date('2099-12-31'); else banUntil.setDate(banUntil.getDate() + days);
-        await supabase.from('profiles').update({ is_banned: true, ban_reason: reason, ban_until: banUntil.toISOString(), banned_by: adminNickname }).eq('id', userId);
-        loadUsers();
+        await supabase.from('profiles').update({ is_banned: true, ban_reason: reason, ban_until: banUntil.toISOString(), banned_by: adminNickname }).eq('id', userId); loadUsers();
     };
-    window.unbanUser = async (userId) => {
-        await supabase.from('profiles').update({ is_banned: false, ban_reason: null, ban_until: null, banned_by: null }).eq('id', userId);
-        loadUsers();
-    };
+    window.unbanUser = async (userId) => { await supabase.from('profiles').update({ is_banned: false, ban_reason: null, ban_until: null, banned_by: null }).eq('id', userId); loadUsers(); };
 
     loadUsers();
 </script>
