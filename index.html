@@ -8,131 +8,53 @@
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800;900&display=swap');
         
         :root { 
-            --bg: #050505; 
-            --surface: #111111; 
-            --text: #ffffff; 
-            --text-muted: #666;
-            --accent: #ff6a00;
+            --bg: #050505; --surface: #111111; --text: #ffffff; --text-muted: #666; --accent: #ff6a00;
         }
         
         * { box-sizing: border-box; font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
-        
-        body { 
-            background-color: var(--bg); 
-            color: var(--text); 
-            min-height: 100vh; 
-            overflow-x: hidden;
-        }
-
+        body { background-color: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
         ::-webkit-scrollbar { width: 0px; background: transparent; }
         .hidden { display: none !important; }
 
-        /* --- ЭКРАН БЛОКИРОВКИ --- */
-        .ban-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: #000; z-index: 9999;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            text-align: center; padding: 20px;
-        }
+        /* --- БАН --- */
+        .ban-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; }
         .ban-overlay h1 { color: #ff4444; font-size: 3rem; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 5px; }
-        .ban-overlay p { color: #fff; font-size: 1.2rem; margin-bottom: 10px; }
         .ban-overlay .reason { color: #ff4444; font-weight: bold; font-size: 1.5rem; margin: 20px 0; padding: 15px; border: 1px solid #ff4444; border-radius: 10px; }
-        .ban-overlay .time { color: #888; font-size: 1rem; }
-        .ban-overlay .banned-by { color: #aaa; font-size: 0.9rem; margin-top: 10px; font-style: italic; }
+        .ban-overlay .time, .ban-overlay .banned-by { color: #888; font-size: 1rem; margin-top: 5px; }
 
-        /* --- ЭКРАН АВТОРИЗАЦИИ --- */
-        .auth-container { 
-            background: rgba(17, 17, 17, 0.85); 
-            backdrop-filter: blur(20px);
-            padding: 3rem 2rem; 
-            border-radius: 24px; 
-            width: 90%; 
-            max-width: 400px; 
-            text-align: center; 
-            border: 1px solid #222; 
-            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
-            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            z-index: 10;
-        }
-        
-        .logo-container {
-            display: inline-block;
-            font-size: 3rem; font-weight: 900; letter-spacing: 8px;
-            background: linear-gradient(90deg, #333, #fff, #333);
-            background-size: 200% auto;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: shine 3s linear infinite;
-            cursor: pointer;
-            user-select: none;
-            margin-bottom: 5px;
-            position: relative;
-        }
-        
-        .logo-container span { 
-            display: inline-block; 
-            transition: transform 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.3s; 
-            -webkit-text-fill-color: transparent; 
-        }
-
+        /* --- АВТОРИЗАЦИЯ --- */
+        .auth-container { background: rgba(17, 17, 17, 0.85); backdrop-filter: blur(20px); padding: 3rem 2rem; border-radius: 24px; width: 90%; max-width: 400px; text-align: center; border: 1px solid #222; box-shadow: 0 20px 50px rgba(0,0,0,0.8); position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 10; }
+        .logo-container { display: inline-block; font-size: 3rem; font-weight: 900; letter-spacing: 8px; background: linear-gradient(90deg, #333, #fff, #333); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: shine 3s linear infinite; cursor: pointer; user-select: none; margin-bottom: 5px; }
+        .logo-container span { display: inline-block; transition: transform 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.3s; -webkit-text-fill-color: transparent; }
         @keyframes shine { to { background-position: 200% center; } }
-
         p.subtitle { color: var(--text-muted); margin-bottom: 2.5rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 4px; font-weight: 600; }
         input { width: 100%; padding: 15px; margin: 10px 0; background: #000; border: 1px solid #333; color: white; border-radius: 12px; transition: 0.3s; font-size: 1rem; text-align: center; }
         input:focus { outline: none; border-color: #555; }
-        input[type="text"] { text-align: center; font-weight: bold; letter-spacing: 2px; }
         button.main-btn { width: 100%; padding: 15px; background: #fff; color: #000; border: none; border-radius: 12px; font-weight: 800; cursor: pointer; margin-top: 15px; transition: 0.3s; font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; }
-        button.main-btn:hover { background: #ccc; }
-        .toggle { margin-top: 25px; color: var(--text-muted); font-size: 0.9rem; cursor: pointer; transition: 0.3s; }
-        .toggle:hover { color: #fff; }
+        .toggle { margin-top: 25px; color: var(--text-muted); font-size: 0.9rem; cursor: pointer; }
         .msg { font-size: 0.85rem; margin-top: 15px; min-height: 20px; color: #ff4444; }
 
-        /* --- ПРИЛОЖЕНИЕ --- */
+        /* --- APP --- */
         .app-layout { display: none; min-height: 100vh; flex-direction: column; position: relative; }
         .app-layout.active { display: flex; }
-
-        .bg-video-container {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            z-index: 0; pointer-events: none; overflow: hidden;
-            opacity: 0; transition: opacity 0.8s ease;
-        }
+        .bg-video-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity 0.8s ease; }
         .bg-video-container.active { opacity: 1; }
-        .bg-video-container video {
-            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            min-width: 100%; min-height: 100%; width: auto; height: auto;
-            object-fit: cover; filter: brightness(0.3);
-        }
+        .bg-video-container video { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); min-width: 100%; min-height: 100%; width: auto; height: auto; object-fit: cover; filter: brightness(0.3); }
 
         .topbar { display: flex; justify-content: space-between; align-items: center; padding: 20px; z-index: 100; position: relative; }
         .burger { cursor: pointer; display: flex; flex-direction: column; gap: 6px; z-index: 101; padding: 5px; }
-        .burger span { display: block; width: 30px; height: 2px; background: #fff; border-radius: 2px; transition: 0.3s; }
+        .burger span { display: block; width: 30px; height: 2px; background: #fff; border-radius: 2px; }
         .topbar-right { display: flex; align-items: center; gap: 15px; font-weight: 800; font-size: 1.1rem; }
 
         .sidebar-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 200; opacity: 0; pointer-events: none; transition: 0.4s; backdrop-filter: blur(5px); }
         .sidebar-overlay.active { opacity: 1; pointer-events: all; }
-        
-        .sidebar { 
-            position: fixed; top: 0; left: -320px; width: 300px; height: 100%; 
-            background: #080808; border-right: 1px solid #1a1a1a; z-index: 201;
-            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            display: flex; flex-direction: column; padding: 20px;
-        }
+        .sidebar { position: fixed; top: 0; left: -320px; width: 300px; height: 100%; background: #080808; border-right: 1px solid #1a1a1a; z-index: 201; transition: transform 0.4s; display: flex; flex-direction: column; padding: 20px; }
         .sidebar.open { transform: translateX(320px); }
-        
         .sidebar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
-        .close-btn { color: #666; font-size: 1.5rem; cursor: pointer; transition: 0.3s; }
-        .close-btn:hover { color: #fff; }
-        
+        .close-btn { color: #666; font-size: 1.5rem; cursor: pointer; }
         .nav-links { display: flex; flex-direction: column; gap: 10px; }
-        
-        .nav-item { 
-            padding: 18px 20px; background: #111; color: #888; text-decoration: none; font-weight: 600; 
-            border-radius: 12px; transition: 0.3s; cursor: pointer; border: 1px solid #1a1a1a;
-            display: flex; align-items: center; justify-content: space-between;
-            opacity: 0; transform: translateX(-20px);
-        }
-        
-        .sidebar.open .nav-item { animation: slideInTile 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) forwards; }
+        .nav-item { padding: 18px 20px; background: #111; color: #888; text-decoration: none; font-weight: 600; border-radius: 12px; transition: 0.3s; cursor: pointer; border: 1px solid #1a1a1a; display: flex; align-items: center; justify-content: space-between; opacity: 0; transform: translateX(-20px); }
+        .sidebar.open .nav-item { animation: slideInTile 0.4s forwards; }
         .sidebar.open .nav-item:nth-child(1) { animation-delay: 0.05s; }
         .sidebar.open .nav-item:nth-child(2) { animation-delay: 0.1s; }
         .sidebar.open .nav-item:nth-child(3) { animation-delay: 0.15s; }
@@ -140,14 +62,8 @@
         .sidebar.open .nav-item:nth-child(5) { animation-delay: 0.25s; }
         .sidebar.open .nav-item:nth-child(6) { animation-delay: 0.3s; }
         .sidebar.open .nav-item:nth-child(7) { animation-delay: 0.35s; }
-        .sidebar.open .nav-item:nth-child(8) { animation-delay: 0.4s; }
-
         @keyframes slideInTile { to { opacity: 1; transform: translateX(0); } }
-
         .nav-item:hover, .nav-item.active { background: #1a1a1a; color: #fff; border-color: #333; }
-        .nav-item::after { content: '→'; opacity: 0; transition: 0.3s; transform: translateX(-10px); }
-        .nav-item:hover::after { opacity: 1; transform: translateX(0); }
-
         .sidebar-footer { margin-top: auto; padding-top: 20px; border-top: 1px solid #1a1a1a; }
         .logout-btn { color: #ff4444; font-weight: 600; cursor: pointer; text-align: center; width: 100%; background: none; border: none; font-size: 1rem; padding: 15px; }
 
@@ -155,165 +71,61 @@
         .page-section { display: none; width: 100%; max-width: 600px; animation: slideUp 0.4s ease; }
         .page-section.active { display: flex; flex-direction: column; }
 
-        .main-logo-container {
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            min-height: 60vh; width: 100%;
-            gap: 20px;
-        }
-        
-        .main-logo {
-            font-size: 4.5rem; font-weight: 900; letter-spacing: 15px;
-            background: linear-gradient(135deg, #111 0%, #fff 50%, #111 100%);
-            background-size: 200% auto;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            cursor: pointer;
-            animation: shine 4s linear infinite;
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-shadow: 0 0 30px rgba(0,0,0,0.8);
-        }
-        
-        .main-logo span {
-            display: inline-block;
-            transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 0.4s;
-            -webkit-text-fill-color: transparent;
-            position: relative;
-        }
-
-        .eye-container {
-            position: absolute;
-            top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            display: flex; gap: 10px;
-            z-index: 10;
-            pointer-events: none;
-        }
-        .eye {
-            width: 12px; height: 12px;
-            background: #fff;
-            border-radius: 50%;
-            position: relative;
-            box-shadow: 0 0 5px rgba(255,255,255,0.5);
-            transition: height 0.1s;
-        }
-        .pupil {
-            width: 6px; height: 6px;
-            background: #000;
-            border-radius: 50%;
-            position: absolute;
-            top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            transition: transform 0.1s ease-out;
-        }
+        /* LOGO */
+        .main-logo-container { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 60vh; width: 100%; gap: 20px; }
+        .main-logo { font-size: 4.5rem; font-weight: 900; letter-spacing: 15px; background: linear-gradient(135deg, #111 0%, #fff 50%, #111 100%); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; cursor: pointer; animation: shine 4s linear infinite; position: relative; display: flex; align-items: center; }
+        .main-logo span { display: inline-block; transition: transform 0.8s, opacity 0.4s; -webkit-text-fill-color: transparent; position: relative; }
+        .eye-container { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: flex; gap: 10px; z-index: 10; pointer-events: none; }
+        .eye { width: 12px; height: 12px; background: #fff; border-radius: 50%; position: relative; box-shadow: 0 0 5px rgba(255,255,255,0.5); transition: height 0.1s; }
+        .pupil { width: 6px; height: 6px; background: #000; border-radius: 50%; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); transition: transform 0.1s; }
         .eye-container.blink .eye { height: 2px; }
 
-        .yandex-player-wrapper {
-            width: 100%; max-width: 450px; 
-            border-radius: 20px; overflow: hidden; 
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            border: 1px solid #222;
-            margin-top: 10px;
-            background: #111;
-        }
-
-        .action-buttons-row {
-            display: flex;
-            gap: 15px;
-            width: 100%;
-            max-width: 450px;
-            margin-top: 20px;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-        
-        .action-btn {
-            flex: 1;
-            min-width: 140px;
-            display: flex; flex-direction: column; align-items: flex-start;
-            padding: 15px; border-radius: 16px; text-decoration: none; color: #fff;
-            transition: 0.3s; border: 1px solid rgba(255,255,255,0.1);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-            backdrop-filter: blur(10px);
-        }
-        
+        .yandex-player-wrapper { width: 100%; max-width: 450px; border-radius: 20px; overflow: hidden; border: 1px solid #222; margin-top: 10px; background: #111; }
+        .action-buttons-row { display: flex; gap: 15px; width: 100%; max-width: 450px; margin-top: 20px; flex-wrap: wrap; justify-content: center; }
+        .action-btn { flex: 1; min-width: 140px; display: flex; flex-direction: column; align-items: flex-start; padding: 15px; border-radius: 16px; text-decoration: none; color: #fff; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px); }
         .btn-revial { background: linear-gradient(135deg, rgba(43, 16, 85, 0.9) 0%, rgba(117, 151, 222, 0.9) 100%); }
         .btn-angelina { background: linear-gradient(135deg, rgba(255, 65, 108, 0.9) 0%, rgba(255, 75, 43, 0.9) 100%); }
+        .action-btn .btn-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 5px; }
+        .action-btn .btn-desc { font-size: 0.75rem; color: rgba(255, 255, 255, 0.8); }
 
-        .action-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0,0,0,0.6); border-color: rgba(255,255,255,0.3); }
-        
-        .action-btn .btn-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 5px; letter-spacing: 1px; }
-        .action-btn .btn-desc { font-size: 0.75rem; color: rgba(255, 255, 255, 0.8); line-height: 1.3; }
-
-        .home-btn {
-            display: none;
-            align-items: center; gap: 8px;
-            padding: 10px 15px;
-            background: rgba(255,255,255,0.1);
-            border: 1px solid rgba(255,255,255,0.2);
-            color: #fff; text-decoration: none;
-            border-radius: 10px; font-weight: 600; font-size: 0.9rem;
-            margin-bottom: 15px; cursor: pointer;
-            transition: 0.3s; width: fit-content;
-        }
-        .home-btn:hover { background: rgba(255,255,255,0.2); }
+        .home-btn { display: none; align-items: center; gap: 8px; padding: 10px 15px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; border-radius: 10px; font-weight: 600; font-size: 0.9rem; margin-bottom: 15px; cursor: pointer; }
         .home-btn.show { display: flex; }
 
         .card { background: rgba(17, 17, 17, 0.9); border: 1px solid #1a1a1a; border-radius: 16px; padding: 25px; margin-bottom: 15px; width: 100%; backdrop-filter: blur(10px); }
         .card h2 { font-size: 1.2rem; margin-bottom: 10px; color: #fff; }
         .card p { color: #888; font-size: 0.9rem; margin-bottom: 20px; line-height: 1.5; }
-        
-        .profile-card { display: flex; align-items: center; gap: 20px; background: rgba(17, 17, 17, 0.9); padding: 20px; border-radius: 16px; border: 1px solid #1a1a1a; margin-bottom: 20px; width: 100%; backdrop-filter: blur(10px); position: relative; overflow: hidden; }
-        
-        /* ПРЕМИУМ СТИЛЬ ПРОФИЛЯ */
-        .profile-card.premium { 
-            background: linear-gradient(135deg, #1a1500 0%, #050505 100%); 
-            border-color: #ffcc00; 
-            box-shadow: 0 0 20px rgba(255, 204, 0, 0.15); 
-        }
-        .profile-card.premium::before {
-            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
-            background: radial-gradient(circle, rgba(255,204,0,0.1) 0%, transparent 60%);
-            animation: rotate 10s linear infinite;
-        }
-        @keyframes rotate { 100% { transform: rotate(360deg); } }
 
-        .avatar-large { width: 70px; height: 70px; background: #222; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; font-size: 1.8rem; border: 2px solid #333; z-index: 1; overflow: hidden; }
+        /* PROFILE */
+        .profile-card { display: flex; flex-direction: column; background: rgba(17, 17, 17, 0.9); border-radius: 16px; border: 1px solid #1a1a1a; margin-bottom: 20px; width: 100%; position: relative; overflow: hidden; }
+        .profile-card.premium { background: linear-gradient(135deg, #1a1500 0%, #050505 100%); border-color: #ffcc00; box-shadow: 0 0 20px rgba(255, 204, 0, 0.15); }
+        .profile-banner { width: 100%; height: 120px; background-size: cover; background-position: center; background-color: #222; position: relative; }
+        .profile-banner::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 50%; background: linear-gradient(to top, var(--surface), transparent); }
+        .profile-header-data { display: flex; align-items: flex-end; gap: 20px; padding: 0 20px 20px 20px; margin-top: -40px; position: relative; z-index: 2; }
+        .avatar-large { width: 80px; height: 80px; background: #222; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; font-size: 2rem; border: 3px solid #333; overflow: hidden; flex-shrink: 0; }
+        .profile-info h2 { margin-bottom: 5px; font-size: 1.3rem; display: flex; align-items: center; gap: 5px; color: #fff; }
+        .profile-info p { margin: 0; color: #888; font-size: 0.85rem; }
+        .verified-icon { width: 18px; height: 18px; display: inline-block; }
+        .crown-icon { font-size: 1.2rem; filter: drop-shadow(0 0 5px #ffcc00); }
         
-        /* КАСТОМНАЯ ГАЛОЧКА */
-        .verified-icon { width: 18px; height: 18px; vertical-align: middle; display: inline-block; }
-        /* КОРОНА */
-        .crown-icon { font-size: 1.2rem; margin-left: 5px; filter: drop-shadow(0 0 5px #ffcc00); }
-
         .balance-box { display: flex; flex-direction: column; gap: 5px; }
-        .balance-box span { color: #666; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; }
         .balance-val { font-size: 2rem; font-weight: 900; color: #fff; }
 
-        .btn { display: flex; justify-content: center; align-items: center; padding: 15px; border-radius: 12px; font-weight: 700; text-decoration: none; cursor: pointer; transition: 0.3s; border: none; font-size: 0.95rem; width: 100%; }
+        .btn { display: flex; justify-content: center; align-items: center; padding: 15px; border-radius: 12px; font-weight: 700; cursor: pointer; border: none; font-size: 0.95rem; width: 100%; }
         .btn-white { background: #fff; color: #000; }
-        .btn-white:hover { background: #ccc; }
         .btn-outline { background: transparent; color: #fff; border: 1px solid #333; }
-        .btn-outline:hover { background: #1a1a1a; }
 
+        /* КОЛЕСО */
         .wheel-container { display: flex; flex-direction: column; align-items: center; padding: 20px 0; }
-        .wheel-result { font-size: 1.5rem; font-weight: 800; color: #fff; min-height: 40px; margin-top: 20px; text-align: center; }
         .wheel-img { width: 220px; height: 220px; margin: 20px auto; border-radius: 50%; background: conic-gradient(from 0deg, #333 0deg 20deg, #111 20deg 60deg, #333 60deg 120deg, #111 120deg 200deg, #333 200deg 260deg, #111 260deg 320deg, #333 320deg 360deg); position: relative; border: 4px solid #222; display: flex; align-items: center; justify-content: center; transition: transform 3s cubic-bezier(0.2, 0.8, 0.3, 1); }
         .wheel-img::after { content: 'S'; color: #fff; font-weight: 900; font-size: 2rem; background: #000; width: 70px; height: 70px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #333; }
         .wheel-pointer { width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-top: 25px solid #fff; margin-bottom: -10px; z-index: 10; }
+        .wheel-result { font-size: 1.5rem; font-weight: 800; min-height: 40px; margin-top: 20px; text-align: center; }
 
-        .notif-item { background: #0a0a0a; padding: 15px; border-radius: 10px; margin-bottom: 10px; border-left: 3px solid #333; }
-        .notif-item.unread { border-left-color: var(--accent); }
-        .notif-item .sender { color: var(--accent); font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; display: block; }
-        .notif-item p { margin: 0 0 5px 0; color: #fff; font-size: 0.95rem; }
-        .notif-item small { color: #666; font-size: 0.75rem; }
-
+        /* МАГАЗИН */
         .shop-item { display: flex; justify-content: space-between; align-items: center; background: #0a0a0a; padding: 15px; border-radius: 10px; margin-bottom: 10px; border: 1px solid #222; }
-        .shop-item-info h3 { margin: 0 0 5px 0; font-size: 1rem; color: #fff; }
-        .shop-item-info p { margin: 0; color: #666; font-size: 0.8rem; }
-        .shop-btn { background: var(--accent); color: #000; padding: 8px 15px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 0.9rem; white-space: nowrap; }
+        .shop-btn { background: var(--accent); color: #000; padding: 8px 15px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 0.9rem; }
 
+        /* ЧАТ и ЛС */
         .chat-container { display: flex; flex-direction: column; height: 60vh; background: #0a0a0a; border-radius: 16px; border: 1px solid #222; overflow: hidden; }
         .chat-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
         .chat-msg { background: #111; padding: 10px; border-radius: 10px; max-width: 80%; align-self: flex-start; }
@@ -324,17 +136,19 @@
         .chat-input-area input { margin: 0; flex: 1; padding: 10px; background: #000; border: 1px solid #333; border-radius: 8px; color: #fff; }
         .chat-input-area button { padding: 0 15px; background: var(--accent); color: #000; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
 
-        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        /* ТОП */
+        .top-item { display: flex; justify-content: space-between; padding: 15px; background: #0a0a0a; border-radius: 10px; margin-bottom: 10px; border: 1px solid #222; align-items: center; }
+        .top-num { font-size: 1.5rem; font-weight: 900; color: #444; width: 40px; }
+        .top-item:nth-child(1) .top-num { color: #ffcc00; }
+        .top-item:nth-child(2) .top-num { color: #ccc; }
+        .top-item:nth-child(3) .top-num { color: #cd7f32; }
 
-        @media (max-width: 500px) {
-            .main-logo { font-size: 3.5rem; letter-spacing: 8px; }
-            .action-buttons-row { flex-direction: column; }
-        }
+        @media (max-width: 500px) { .main-logo { font-size: 3.5rem; } .action-buttons-row { flex-direction: column; } }
     </style>
 </head>
 <body>
 
-<!-- ЭКРАН БЛОКИРОВКИ -->
+<!-- БАН -->
 <div id="ban-screen" class="ban-overlay hidden">
     <h1>Аккаунт заблокирован</h1>
     <p>Ваш доступ к платформе ограничен.</p>
@@ -344,34 +158,30 @@
     <button class="main-btn" onclick="logout()" style="max-width: 200px; margin-top: 40px;">Выйти</button>
 </div>
 
-<!-- ЭКРАН АВТОРИЗАЦИИ -->
+<!-- АВТОРИЗАЦИЯ -->
 <div class="auth-container" id="auth-screen">
     <div class="logo-container" onclick="scatterText(this, event)">
         <span>S</span><span>K</span><span>Y</span><span>L</span><span>O</span><span>N</span>
     </div>
     <p class="subtitle">Lumoplatform</p>
-
     <div id="auth-step-email">
         <h3 style="margin-bottom: 15px; font-weight: 500;">Вход по коду</h3>
         <input type="email" id="email" placeholder="Введите Email">
         <input type="text" id="nickname" placeholder="Придумайте Никнейм" class="hidden">
         <button class="main-btn" onclick="sendCode()" id="auth-btn">Получить код</button>
     </div>
-
     <div id="auth-step-code" class="hidden">
         <h3 style="margin-bottom: 15px; font-weight: 500;">Введите код</h3>
-        <p style="color:#888; font-size: 0.85rem; margin-bottom: 15px;">Мы отправили 6-значный код на <br><b id="sent-email" style="color:#fff;"></b></p>
-        <input type="text" id="otp-code" placeholder="000000" maxlength="6" inputmode="numeric" pattern="\d*">
+        <p style="color:#888; font-size: 0.85rem; margin-bottom: 15px;">Мы отправили код на <br><b id="sent-email" style="color:#fff;"></b></p>
+        <input type="text" id="otp-code" placeholder="000000" maxlength="6" inputmode="numeric">
         <button class="main-btn" onclick="verifyCode()" id="verify-btn">Войти</button>
         <div class="toggle" onclick="resetAuth()">← Назад</div>
     </div>
-
     <div id="message" class="msg"></div>
 </div>
 
-<!-- ПРИЛОЖЕНИЕ -->
+<!-- APP -->
 <div class="app-layout" id="app-screen">
-    
     <div class="bg-video-container" id="bg-video">
         <video autoplay loop muted playsinline poster="https://images.unsplash.com/photo-1555215695-3004980ad54e?q=80&w=1920&auto=format&fit=crop">
             <source src="https://cdn.coverr.co/videos/coverr-a-black-bmw-driving-on-a-road-1573/1080p.mp4" type="video/mp4">
@@ -379,71 +189,45 @@
     </div>
 
     <div class="topbar">
-        <div class="burger" onclick="toggleSidebar()">
-            <span></span><span></span><span></span>
-        </div>
-        <div class="topbar-right">
-            <div id="gold-display">0 G</div>
-        </div>
+        <div class="burger" onclick="toggleSidebar()"><span></span><span></span><span></span></div>
+        <div class="topbar-right"><div id="gold-display">0 G</div></div>
     </div>
 
     <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
     <div class="sidebar" id="sidebar">
-        <div class="sidebar-header">
-            <h2 style="color:#fff; font-weight:900; letter-spacing:2px;">МЕНЮ</h2>
-            <div class="close-btn" onclick="toggleSidebar()">×</div>
-        </div>
+        <div class="sidebar-header"><h2 style="color:#fff; font-weight:900;">МЕНЮ</h2><div class="close-btn" onclick="toggleSidebar()">×</div></div>
         <div class="nav-links">
             <a class="nav-item active" onclick="switchPage('home', this)">Главная</a>
             <a class="nav-item" onclick="switchPage('shop', this)">Магазин</a>
             <a class="nav-item" onclick="switchPage('chat', this)">Глобальный чат</a>
-            <a class="nav-item" onclick="switchPage('notifications', this)" id="nav-notifications">
-                Уведомления <span id="notif-dot" style="display:none; width:8px; height:8px; background:#ff4444; border-radius:50%;"></span>
-            </a>
+            <a class="nav-item" onclick="switchPage('dm', this)" id="nav-dm">Личные сообщения <span id="dm-dot" class="hidden" style="width:8px;height:8px;background:#ff4444;border-radius:50%;"></span></a>
+            <a class="nav-item" onclick="switchPage('top', this)">Топ игроков</a>
+            <a class="nav-item" onclick="switchPage('notifications', this)" id="nav-notifications">Уведомления <span id="notif-dot" class="hidden" style="width:8px;height:8px;background:#ff4444;border-radius:50%;"></span></a>
             <a class="nav-item" onclick="switchPage('profile', this)">Личный кабинет</a>
             <a class="nav-item" onclick="switchPage('earn', this)">Заработать голду</a>
             <a class="nav-item" onclick="switchPage('wheel', this)">Крутить колесо</a>
             <a class="nav-item" onclick="switchPage('coop', this)">Сотрудничество</a>
             <a class="nav-item" onclick="switchPage('support', this)">Связь с админом</a>
         </div>
-        <div class="sidebar-footer">
-            <button class="logout-btn" onclick="logout()">Выйти</button>
-        </div>
+        <div class="sidebar-footer"><button class="logout-btn" onclick="logout()">Выйти</button></div>
     </div>
 
     <div class="main-content">
-        
-        <button class="home-btn" id="home-btn" onclick="switchPage('home', null)">
-            ← На главную
-        </button>
+        <button class="home-btn" id="home-btn" onclick="switchPage('home', null)">← На главную</button>
 
-        <!-- ГЛАВНЫЙ ЭКРАН -->
+        <!-- ГЛАВНАЯ -->
         <div id="page-home" class="page-section active">
             <div class="main-logo-container">
                 <div class="main-logo" id="main-logo-text" onclick="scatterText(this, event)">
                     <span>S</span><span>K</span><span>Y</span><span>L</span>
                     <span style="position:relative;">O
-                        <div class="eye-container" id="eye-container">
-                            <div class="eye"><div class="pupil"></div></div>
-                            <div class="eye"><div class="pupil"></div></div>
-                        </div>
-                    </span>
-                    <span>N</span>
+                        <div class="eye-container" id="eye-container"><div class="eye"><div class="pupil"></div></div><div class="eye"><div class="pupil"></div></div></div>
+                    </span><span>N</span>
                 </div>
-                
-                <div class="yandex-player-wrapper">
-                    <iframe frameborder="0" style="border:none;width:100%;height:180px;" width="100%" height="180" src="https://music.yandex.ru/iframe/track/136144548/35411305"></iframe>
-                </div>
-
+                <div class="yandex-player-wrapper"><iframe frameborder="0" style="border:none;width:100%;height:180px;" src="https://music.yandex.ru/iframe/track/136144548/35411305"></iframe></div>
                 <div class="action-buttons-row">
-                    <a href="https://t.me/rggstandoff" target="_blank" class="action-btn btn-revial">
-                        <div class="btn-title">RevialGG</div>
-                        <div class="btn-desc">Наша киберспортивная команда. Следи за успехами.</div>
-                    </a>
-                    <a href="https://t.me/Angel_zaykaa" target="_blank" class="action-btn btn-angelina">
-                        <div class="btn-title">Angelina</div>
-                        <div class="btn-desc">Телеграм канал модератора.</div>
-                    </a>
+                    <a href="https://t.me/rggstandoff" target="_blank" class="action-btn btn-revial"><div class="btn-title">RevialGG</div><div class="btn-desc">Наша киберспортивная команда.</div></a>
+                    <a href="https://t.me/Angel_zaykaa" target="_blank" class="action-btn btn-angelina"><div class="btn-title">Angelina</div><div class="btn-desc">Телеграм канал модератора.</div></a>
                 </div>
             </div>
         </div>
@@ -452,92 +236,64 @@
         <div id="page-shop" class="page-section">
             <div class="card">
                 <h2>Магазин SKYLON</h2>
-                <p>Улучшайте свой профиль и получайте привилегии.</p>
-                
-                <div class="shop-item">
-                    <div class="shop-item-info">
-                        <h3>Купить ID</h3>
-                        <p>Смена ID на уникальный 8-значный</p>
-                    </div>
-                    <a href="https://t.me/KRONGq" target="_blank" class="shop-btn">500₽</a>
-                </div>
-
-                <div class="shop-item">
-                    <div class="shop-item-info">
-                        <h3>Верифицировать аккаунт</h3>
-                        <p>Кастомная галочка рядом с ником</p>
-                    </div>
-                    <a href="https://t.me/KRONGq" target="_blank" class="shop-btn">5000₽</a>
-                </div>
-
-                <div class="shop-item">
-                    <div class="shop-item-info">
-                        <h3>Сменить имя</h3>
-                        <p>Изменение никнейма</p>
-                    </div>
-                    <a href="https://t.me/KRONGq" target="_blank" class="shop-btn">100₽</a>
-                </div>
-
-                <!-- НОВЫЕ ТОВАРЫ -->
-                <div class="shop-item">
-                    <div class="shop-item-info">
-                        <h3>Разноцветный Ник</h3>
-                        <p>Выделяйся в чате и профиле</p>
-                    </div>
-                    <a href="https://t.me/KRONGq" target="_blank" class="shop-btn">300₽</a>
-                </div>
-
-                <div class="shop-item">
-                    <div class="shop-item-info">
-                        <h3>Premium Статус</h3>
-                        <p>Корона, золотая рамка и эксклюзивный шрифт</p>
-                    </div>
-                    <a href="https://t.me/KRONGq" target="_blank" class="shop-btn">1500₽</a>
-                </div>
+                <div class="shop-item"><div class="shop-item-info"><h3>Купить ID</h3><p>Смена на 8-значный</p></div><a href="https://t.me/KRONGq" target="_blank" class="shop-btn">500₽</a></div>
+                <div class="shop-item"><div class="shop-item-info"><h3>Верификация</h3><p>Галочка</p></div><a href="https://t.me/KRONGq" target="_blank" class="shop-btn">5000₽</a></div>
+                <div class="shop-item"><div class="shop-item-info"><h3>Сменить имя</h3><p>Новый ник</p></div><a href="https://t.me/KRONGq" target="_blank" class="shop-btn">100₽</a></div>
+                <div class="shop-item"><div class="shop-item-info"><h3>Разноцветный Ник</h3><p>Цветной ник</p></div><a href="https://t.me/KRONGq" target="_blank" class="shop-btn">300₽</a></div>
+                <div class="shop-item"><div class="shop-item-info"><h3>Premium Статус</h3><p>Корона и золотой профиль</p></div><a href="https://t.me/KRONGq" target="_blank" class="shop-btn">1500₽</a></div>
             </div>
         </div>
 
         <!-- ЧАТ -->
         <div id="page-chat" class="page-section">
             <div class="chat-container">
-                <div class="chat-messages" id="chat-messages">
-                    <p style="color:#666; text-align:center;">Загрузка чата...</p>
-                </div>
-                <div class="chat-input-area">
-                    <input type="text" id="chat-input" placeholder="Написать сообщение..." onkeypress="if(event.key === 'Enter') sendChatMessage()">
-                    <button onclick="sendChatMessage()">➤</button>
-                </div>
+                <div class="chat-messages" id="chat-messages"><p style="color:#666; text-align:center;">Загрузка...</p></div>
+                <div class="chat-input-area"><input type="text" id="chat-input" placeholder="Сообщение..." onkeypress="if(event.key === 'Enter') sendChatMessage()"><button onclick="sendChatMessage()">➤</button></div>
+            </div>
+        </div>
+
+        <!-- ЛС -->
+        <div id="page-dm" class="page-section">
+            <div class="card">
+                <h2>Мои диалоги</h2>
+                <div id="dm-list" style="color:#888;">Загрузка...</div>
+            </div>
+        </div>
+
+        <!-- ТОП -->
+        <div id="page-top" class="page-section">
+            <div class="card">
+                <h2>Топ-10 по Голде</h2>
+                <div id="top-list">Загрузка...</div>
             </div>
         </div>
 
         <!-- УВЕДОМЛЕНИЯ -->
         <div id="page-notifications" class="page-section">
-            <div class="card">
-                <h2>Системные сообщения</h2>
-                <div id="messages-list">
-                    <p style="color:#666;">Загрузка...</p>
-                </div>
-            </div>
+            <div class="card"><h2>Системные сообщения</h2><div id="messages-list">Загрузка...</div></div>
         </div>
 
         <!-- ПРОФИЛЬ -->
         <div id="page-profile" class="page-section">
             <div class="profile-card" id="profile-card-main">
-                <div class="avatar-large" id="big-avatar">
-                    <span id="avatar-letter">S</span>
-                </div>
-                <div class="profile-info">
-                    <h2 id="profile-nickname">Nickname</h2>
-                    <p id="profile-id" style="color: var(--accent); font-weight: 800; font-size: 1rem; margin-bottom: 5px;">ID: 00000000</p>
-                    <p id="profile-platform">Платформа: ---</p>
+                <div class="profile-banner" id="profile-banner" style="background-image: url('');"></div>
+                <div class="profile-header-data">
+                    <div class="avatar-large" id="big-avatar"><span id="avatar-letter">S</span></div>
+                    <div class="profile-info">
+                        <h2 id="profile-nickname">Nickname</h2>
+                        <p id="profile-id" style="color: var(--accent); font-weight: 800; font-size: 1rem; margin-bottom: 5px; cursor:pointer;" onclick="copyId()">ID: 00000000 📋</p>
+                        <p id="profile-platform">Платформа: ---</p>
+                    </div>
                 </div>
             </div>
             <div class="card">
+                <h2>Ежедневный бонус</h2>
+                <p>Заходи каждый день и забирай 15G!</p>
+                <button class="btn btn-white" id="daily-btn" onclick="claimDaily()">Забрать бонус</button>
+            </div>
+            <div class="card">
                 <h2>Ваш баланс</h2>
-                <div class="balance-box">
-                    <span>Голда</span>
-                    <div class="balance-val" id="gold-display-large">0 G</div>
-                </div>
+                <div class="balance-box"><span>Голда</span><div class="balance-val" id="gold-display-large">0 G</div></div>
             </div>
         </div>
 
@@ -545,9 +301,18 @@
         <div id="page-earn" class="page-section">
             <div class="card">
                 <h2>Задание: Подписка на бота</h2>
-                <p>Нажмите кнопку /start в нашем Telegram боте, чтобы получить 10 голды.</p>
+                <p>Нажмите /start в боте, чтобы получить 10G.</p>
                 <a href="https://t.me/SkylonVerifiedBot?start=site" target="_blank" class="btn btn-outline" style="margin-bottom: 10px;">Перейти в бота</a>
                 <button class="btn btn-white" id="claim-btn" onclick="claimReward()">Проверить и получить 10G</button>
+            </div>
+            <div class="card">
+                <h2>Орлянка (Мини-игра)</h2>
+                <p>Поставь 50G и угадай сторону монеты. Выигрыш — 100G.</p>
+                <div style="display:flex; gap:10px;">
+                    <button class="btn btn-white" onclick="playCoin('heads')" style="flex:1;">Орел</button>
+                    <button class="btn btn-outline" onclick="playCoin('tails')" style="flex:1;">Решка</button>
+                </div>
+                <div id="coin-result" style="text-align:center; margin-top:15px; font-weight:bold; color:var(--accent);"></div>
             </div>
         </div>
 
@@ -555,269 +320,162 @@
         <div id="page-wheel" class="page-section">
             <div class="card">
                 <h2>Колесо фортуны</h2>
-                <p>Один спин — 50G. Главный приз — Karambit Gold (0.0002%).</p>
+                <p>Один спин — 50G.</p>
                 <div class="wheel-container">
                     <div class="wheel-pointer"></div>
-                    <div class="wheel-img" id="wheel"> </div>
+                    <div class="wheel-img" id="wheel"></div>
                     <div class="wheel-result" id="wheel-result"></div>
                     <button class="btn btn-white" onclick="spinWheel()" id="spin-btn" style="margin-top: 20px;">Крутить за 50G</button>
                 </div>
             </div>
         </div>
 
-        <!-- СОТРУДНИЧЕСТВО -->
+        <!-- СОТРУДНИЧЕСТВО и ПОДДЕРЖКА -->
         <div id="page-coop" class="page-section">
-            <div class="card">
-                <h2>Сотрудничество</h2>
-                <p>Хотите стать партнером SKYLON? Напишите нашему менеджеру.</p>
-                <a href="https://t.me/KRONGq" target="_blank" class="btn btn-white">Написать в Telegram</a>
-            </div>
+            <div class="card"><h2>Сотрудничество</h2><a href="https://t.me/KRONGq" target="_blank" class="btn btn-white">Написать в Telegram</a></div>
         </div>
-
-        <!-- ПОДДЕРЖКА -->
         <div id="page-support" class="page-section">
-            <div class="card">
-                <h2>Связь с администрацией</h2>
-                <p>Возникли вопросы? Мы всегда на связи.</p>
+            <div class="card"><h2>Связь с админом</h2>
                 <a href="https://t.me/Angelinaskylona" target="_blank" class="btn btn-outline" style="margin-bottom: 10px;">Telegram: @Angelinaskylona</a>
                 <a href="mailto:skylon.verified@gmail.com" class="btn btn-outline">Почта: skylon.verified@gmail.com</a>
             </div>
         </div>
-
     </div>
 </div>
 
 <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-
     const SUPABASE_URL = 'https://tecqxmhcahupuwxqphqg.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_6I_vruE3TLMGPddEdCs1Ww_hjsGfrcS';
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    let currentUser = null;
-    let userProfile = null;
-    let isSpinning = false;
-    let chatInterval = null;
-
-    const CUSTOM_CHECK_SVG = `<svg class="verified-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L15 5H19V9L22 12L19 15V19H15L12 22L9 19H5V15L2 12L5 9V5H9L12 2Z" fill="#0088cc"/><path d="M8 12L11 15L16 9" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    let currentUser = null, userProfile = null, isSpinning = false, chatInterval = null, dmInterval = null;
+    const CUSTOM_CHECK_SVG = `<svg class="verified-icon" viewBox="0 0 24 24"><path d="M12 2L15 5H19V9L22 12L19 15V19H15L12 22L9 19H5V15L2 12L5 9V5H9L12 2Z" fill="#0088cc"/><path d="M8 12L11 15L16 9" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     const DEV_AVATAR_URL = 'https://i.postimg.cc/mcLKPxQs/9463c396450159c96a61c614f00eb9f4.jpg';
 
     // --- ГЛАЗА ---
     const eyeContainer = document.getElementById('eye-container');
     const pupils = document.querySelectorAll('.pupil');
-    
     document.addEventListener('mousemove', (e) => {
         if(!eyeContainer || !document.getElementById('page-home').classList.contains('active')) return;
         const rect = eyeContainer.getBoundingClientRect();
-        const centerX = rect.left + rect.width / 2;
-        const centerY = rect.top + rect.height / 2;
+        const centerX = rect.left + rect.width / 2, centerY = rect.top + rect.height / 2;
         const angle = Math.atan2(e.clientY - centerY, e.clientX - centerX);
-        const distance = Math.min(4, Math.hypot(e.clientX - centerX, e.clientY - centerY) / 20);
-        const x = Math.cos(angle) * distance;
-        const y = Math.sin(angle) * distance;
-        pupils.forEach(pupil => {
-            pupil.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
-        });
+        const dist = Math.min(4, Math.hypot(e.clientX - centerX, e.clientY - centerY) / 20);
+        const x = Math.cos(angle) * dist, y = Math.sin(angle) * dist;
+        pupils.forEach(p => p.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`);
     });
+    setInterval(() => { if(eyeContainer) { eyeContainer.classList.add('blink'); setTimeout(() => eyeContainer.classList.remove('blink'), 200); } }, 3000);
 
-    setInterval(() => {
-        if(eyeContainer) {
-            eyeContainer.classList.add('blink');
-            setTimeout(() => eyeContainer.classList.remove('blink'), 200);
-        }
-    }, 3000);
-
-    // --- РАЗЛЕТ БУКВ ---
+    // --- РАЗЛЕТ ---
     window.scatterText = (el, event) => {
         if(event) event.stopPropagation();
         const spans = el.querySelectorAll('span');
         spans.forEach(span => {
             if(span.innerText === 'O') return;
-            span.style.transition = 'transform 0.5s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 0.5s';
-            const x = (Math.random() - 0.5) * 400; 
-            const y = (Math.random() - 0.5) * 400; 
-            const r = (Math.random() - 0.5) * 360; 
-            span.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg) scale(0.5)`;
-            span.style.opacity = '0.5'; 
+            span.style.transition = 'transform 0.5s, opacity 0.5s';
+            span.style.transform = `translate(${(Math.random() - 0.5) * 400}px, ${(Math.random() - 0.5) * 400}px) rotate(${(Math.random() - 0.5) * 360}deg) scale(0.5)`;
+            span.style.opacity = '0.5';
         });
-        setTimeout(() => {
-            spans.forEach(span => {
-                if(span.innerText === 'O') return;
-                span.style.transition = 'transform 0.8s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 0.8s';
-                span.style.transform = 'none';
-                span.style.opacity = '1';
-            });
-        }, 600);
+        setTimeout(() => spans.forEach(span => { if(span.innerText !== 'O') { span.style.transform = 'none'; span.style.opacity = '1'; } }), 600);
     };
 
     // --- АВТОРИЗАЦИЯ ---
-    supabase.auth.getSession().then(({ data: { session } }) => {
-        if (session) initApp(session.user);
-    });
-
+    supabase.auth.getSession().then(({ data: { session } }) => { if (session) initApp(session.user); });
     window.sendCode = async () => {
         const email = document.getElementById('email').value;
         const nickname = document.getElementById('nickname').value.trim();
-        const msgEl = document.getElementById('message');
-        msgEl.innerText = '';
-
-        if (!email) return msgEl.innerText = 'Введите Email';
-        const options = nickname ? { data: { nickname: nickname } } : {};
-        const btn = document.getElementById('auth-btn');
-        btn.innerText = 'Отправка...';
-
-        const { error } = await supabase.auth.signInWithOtp({ email: email, options: options });
-
-        if (error) {
-            msgEl.innerText = error.message;
-            btn.innerText = 'Получить код';
-        } else {
-            document.getElementById('auth-step-email').classList.add('hidden');
-            document.getElementById('auth-step-code').classList.remove('hidden');
-            document.getElementById('sent-email').innerText = email;
-        }
+        if (!email) return document.getElementById('message').innerText = 'Введите Email';
+        const btn = document.getElementById('auth-btn'); btn.innerText = '...';
+        const { error } = await supabase.auth.signInWithOtp({ email: email, options: nickname ? { data: { nickname } } : {} });
+        if (error) { document.getElementById('message').innerText = error.message; btn.innerText = 'Получить код'; }
+        else { document.getElementById('auth-step-email').classList.add('hidden'); document.getElementById('auth-step-code').classList.remove('hidden'); document.getElementById('sent-email').innerText = email; }
     };
-
     window.verifyCode = async () => {
-        const email = document.getElementById('email').value;
-        const token = document.getElementById('otp-code').value.trim();
-        const msgEl = document.getElementById('message');
-        msgEl.innerText = '';
-
-        if (!token) return msgEl.innerText = 'Введите код';
-        const verifyBtn = document.getElementById('verify-btn');
-        verifyBtn.innerText = 'Проверка...';
-
-        const { data, error } = await supabase.auth.verifyOtp({ email: email, token: token, type: 'email' });
-
-        if (error) {
-            msgEl.innerText = error.message;
-            verifyBtn.innerText = 'Войти';
-        } else {
-            initApp(data.user);
-        }
+        const email = document.getElementById('email').value, token = document.getElementById('otp-code').value.trim();
+        if (!token) return;
+        const btn = document.getElementById('verify-btn'); btn.innerText = 'Проверка...';
+        const { data, error } = await supabase.auth.verifyOtp({ email, token, type: 'email' });
+        if (error) { document.getElementById('message').innerText = error.message; btn.innerText = 'Войти'; }
+        else initApp(data.user);
     };
-
-    window.resetAuth = () => {
-        document.getElementById('auth-step-code').classList.add('hidden');
-        document.getElementById('auth-step-email').classList.remove('hidden');
-        document.getElementById('message').innerText = '';
-        document.getElementById('otp-code').value = '';
-        document.getElementById('auth-btn').innerText = 'Получить код';
-    };
-
+    window.resetAuth = () => { document.getElementById('auth-step-code').classList.add('hidden'); document.getElementById('auth-step-email').classList.remove('hidden'); document.getElementById('message').innerText = ''; document.getElementById('auth-btn').innerText = 'Получить код'; };
     window.logout = async () => {
         await supabase.auth.signOut();
         document.getElementById('app-screen').classList.remove('active');
         document.getElementById('auth-screen').classList.remove('hidden');
-        document.getElementById('email').value = '';
-        document.getElementById('nickname').value = '';
-        document.getElementById('otp-code').value = '';
-        resetAuth();
-        document.getElementById('ban-screen').classList.add('hidden');
-        if(chatInterval) clearInterval(chatInterval);
+        resetAuth(); document.getElementById('ban-screen').classList.add('hidden');
+        if(chatInterval) clearInterval(chatInterval); if(dmInterval) clearInterval(dmInterval);
         toggleSidebar();
     };
 
     async function initApp(user) {
         currentUser = user;
-        await new Promise(r => setTimeout(r, 800)); 
-        
+        await new Promise(r => setTimeout(r, 800));
         const { data } = await supabase.from('profiles').select('*').eq('id', user.id).single();
         userProfile = data;
 
         if (data && data.is_banned) {
-            const banUntil = new Date(data.ban_until);
-            if (banUntil > new Date()) {
+            if (new Date(data.ban_until) > new Date()) {
                 document.getElementById('auth-screen').classList.add('hidden');
                 document.getElementById('app-screen').classList.remove('active');
                 document.getElementById('ban-screen').classList.remove('hidden');
-                
-                let reasonText = data.ban_reason === '4001' ? '4001 - Нарушение правил безопасности сайта' : '1001 - Злостное злоупотребление (взлом/читы)';
-                document.getElementById('ban-reason-text').innerHTML = `Причина: ${reasonText}`;
-                
-                let timeText = data.ban_until ? `Заблокирован до: ${new Date(data.ban_until).toLocaleString()}` : 'Навсегда';
-                document.getElementById('ban-time-text').innerText = timeText;
-                
-                document.getElementById('ban-admin-name').innerText = `Заблокировал: ${data.banned_by || 'Администрация'}`;
+                document.getElementById('ban-reason-text').innerHTML = `Причина: ${data.ban_reason === '4001' ? '4001 - Нарушение безопасности' : '1001 - Злоупотребление'}`;
+                document.getElementById('ban-time-text').innerText = data.ban_until ? `Заблокирован до: ${new Date(data.ban_until).toLocaleString()}` : 'Навсегда';
+                document.getElementById('ban-admin-name').innerText = `Заблокировал: ${data.banned_by || 'Админ'}`;
                 return;
             }
         }
 
         document.getElementById('auth-screen').classList.add('hidden');
         document.getElementById('app-screen').classList.add('active');
-        
-        let platform = user.app_metadata.provider === 'email' ? 'Сайт' : user.app_metadata.provider;
-        
-        // АВАТАРКА: Если это твой ID (10000000), ставим картинку, иначе букву
+
         const avatarEl = document.getElementById('big-avatar');
-        if (data?.display_id === 10000000) {
-            avatarEl.innerHTML = `<img src="${DEV_AVATAR_URL}" style="width: 100%; height: 100%; object-fit: cover;" alt="Avatar">`;
-        } else {
-            avatarEl.innerText = (data?.nickname || user.email).charAt(0).toUpperCase();
-        }
-        
-        const profileCard = document.getElementById('profile-card-main');
-        if (data?.is_premium) profileCard.classList.add('premium');
+        if (data?.display_id === 10000000) avatarEl.innerHTML = `<img src="${DEV_AVATAR_URL}" style="width: 100%; height: 100%; object-fit: cover;">`;
+        else avatarEl.innerText = (data?.nickname || user.email).charAt(0).toUpperCase();
+
+        if (data?.banner_url) document.getElementById('profile-banner').style.backgroundImage = `url('${data.banner_url}')`;
+        if (data?.is_premium) document.getElementById('profile-card-main').classList.add('premium');
         
         const nicknameColor = data?.name_color || '#ffffff';
-        const verifiedHtml = data?.is_verified ? CUSTOM_CHECK_SVG : '';
-        const crownHtml = data?.is_premium ? '<span class="crown-icon">👑</span>' : '';
+        document.getElementById('profile-nickname').innerHTML = `<span style="color: ${nicknameColor}">${data?.nickname || 'Юзер'}</span> ${data?.is_verified ? CUSTOM_CHECK_SVG : ''} ${data?.is_premium ? '<span class="crown-icon">👑</span>' : ''}`;
+        document.getElementById('profile-id').innerText = 'ID: ' + (data?.display_id || '---') + ' 📋';
+        document.getElementById('profile-platform').innerText = "Платформа: " + (user.app_metadata.provider === 'email' ? 'Сайт' : user.app_metadata.provider);
+        
+        updateGoldUI(data?.gold || 0);
+        if (data?.task_done) { document.getElementById('claim-btn').innerText = 'Задание выполнено'; document.getElementById('claim-btn').disabled = true; document.getElementById('claim-btn').style.background = '#333'; }
+        
+        // Проверка ежедневного бонуса
+        checkDaily();
 
-        document.getElementById('profile-nickname').innerHTML = `<span style="color: ${nicknameColor}">${data?.nickname || 'Пользователь'}</span> ${verifiedHtml} ${crownHtml}`;
-        document.getElementById('profile-id').innerText = 'ID: ' + (data?.display_id || '---');
-        document.getElementById('profile-platform').innerText = "Платформа: " + platform;
-        
-        if (data) {
-            updateGoldUI(data.gold || 0);
-            if (data.task_done) {
-                document.getElementById('claim-btn').innerText = 'Задание выполнено';
-                document.getElementById('claim-btn').disabled = true;
-                document.getElementById('claim-btn').style.background = '#333';
-            }
-        }
-        
         switchPage('home', document.querySelector('.nav-item'));
         checkUnreadNotifications();
     }
 
-    function updateGoldUI(gold) {
-        document.getElementById('gold-display').innerText = gold + ' G';
-        document.getElementById('gold-display-large').innerText = gold + ' G';
-    }
+    function updateGoldUI(gold) { document.getElementById('gold-display').innerText = gold + ' G'; document.getElementById('gold-display-large').innerText = gold + ' G'; }
 
-    window.toggleSidebar = () => {
-        document.getElementById('sidebar').classList.toggle('open');
-        document.getElementById('sidebar-overlay').classList.toggle('active');
+    window.copyId = () => {
+        if(!userProfile?.display_id) return;
+        navigator.clipboard.writeText(userProfile.display_id);
+        alert('ID скопирован!');
     };
+
+    window.toggleSidebar = () => { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sidebar-overlay').classList.toggle('active'); };
 
     window.switchPage = (pageId, el) => {
         document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
         document.getElementById('page-' + pageId).classList.add('active');
         
         if(pageId === 'notifications') loadNotifications();
-        if(pageId === 'chat') { loadChat(); chatInterval = setInterval(loadChat, 3000); }
-        else { if(chatInterval) clearInterval(chatInterval); }
+        if(pageId === 'chat') { loadChat(); chatInterval = setInterval(loadChat, 3000); } else { if(chatInterval) clearInterval(chatInterval); }
+        if(pageId === 'dm') { loadDMs(); dmInterval = setInterval(loadDMs, 3000); } else { if(dmInterval) clearInterval(dmInterval); }
+        if(pageId === 'top') loadTop();
         
-        const homeBtn = document.getElementById('home-btn');
-        const bgVideo = document.getElementById('bg-video');
-        
-        if(pageId === 'home') {
-            homeBtn.classList.remove('show');
-            bgVideo.classList.add('active');
-        } else {
-            homeBtn.classList.add('show');
-            bgVideo.classList.remove('active');
-        }
+        const homeBtn = document.getElementById('home-btn'), bgVideo = document.getElementById('bg-video');
+        if(pageId === 'home') { homeBtn.classList.remove('show'); bgVideo.classList.add('active'); } else { homeBtn.classList.add('show'); bgVideo.classList.remove('active'); }
         
         document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-        if (el) el.classList.add('active');
-        else {
-            document.querySelectorAll('.nav-item').forEach(n => {
-                if(n.innerText.includes('Главная')) n.classList.add('active');
-            });
-        }
-        
+        if (el) el.classList.add('active'); else document.querySelectorAll('.nav-item').forEach(n => { if(n.innerText.includes('Главная')) n.classList.add('active'); });
         if(window.innerWidth < 768 && el) toggleSidebar();
     };
 
@@ -825,137 +483,95 @@
     async function checkUnreadNotifications() {
         if(!currentUser) return;
         const { data } = await supabase.from('messages').select('id').eq('user_id', currentUser.id).eq('is_read', false);
-        const dot = document.getElementById('notif-dot');
-        if (data && data.length > 0) dot.style.display = 'block';
-        else dot.style.display = 'none';
+        document.getElementById('notif-dot').className = data?.length > 0 ? '' : 'hidden';
     }
-
     async function loadNotifications() {
         if (!currentUser) return;
+        const { data } = await supabase.from('messages').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
         const listEl = document.getElementById('messages-list');
-        const { data, error } = await supabase.from('messages')
-            .select('*')
-            .eq('user_id', currentUser.id)
-            .order('created_at', { ascending: false });
-
-        if (error) {
-            listEl.innerHTML = `<p style="color:red">Ошибка: ${error.message}</p>`;
-            return;
-        }
-        if (!data || data.length === 0) {
-            listEl.innerHTML = '<p style="color:#666; text-align:center;">У вас нет сообщений.</p>';
-            return;
-        }
-
+        if (!data || data.length === 0) return listEl.innerHTML = '<p style="color:#666; text-align:center;">Нет сообщений.</p>';
         await supabase.from('messages').update({ is_read: true }).eq('user_id', currentUser.id).eq('is_read', false);
-        document.getElementById('notif-dot').style.display = 'none';
+        document.getElementById('notif-dot').className = 'hidden';
+        listEl.innerHTML = data.map(m => `<div style="background:#0a0a0a; padding:15px; border-radius:10px; margin-bottom:10px; border-left:3px solid var(--accent);"><span style="color:var(--accent); font-size:0.75rem; font-weight:bold;">От: ${m.sender_name}</span><p style="margin:5px 0 0 0;">${m.text}</p><small style="color:#666;">${new Date(m.created_at).toLocaleString()}</small></div>`).join('');
+    }
+    setInterval(checkUnreadNotifications, 30000);
 
-        listEl.innerHTML = data.map(msg => `
-            <div class="notif-item ${msg.is_read ? '' : 'unread'}">
-                <span class="sender">От: ${msg.sender_name}</span>
-                <p>${msg.text}</p>
-                <small>${new Date(msg.created_at).toLocaleString()}</small>
+    // --- ТОП ---
+    async function loadTop() {
+        const { data } = await supabase.rpc('get_top_gold');
+        const listEl = document.getElementById('top-list');
+        if(!data) return;
+        listEl.innerHTML = data.map((u, i) => `
+            <div class="top-item">
+                <div style="display:flex; align-items:center;">
+                    <div class="top-num">${i+1}</div>
+                    <div>
+                        <div style="color:${u.name_color || '#fff'}; font-weight:bold; display:flex; align-items:center; gap:5px;">
+                            ${u.nickname} ${u.is_verified ? CUSTOM_CHECK_SVG : ''} ${u.is_premium ? '<span style="color:#ffcc00">👑</span>' : ''}
+                        </div>
+                        <div style="font-size:0.75rem; color:#666;">ID: ${u.display_id}</div>
+                    </div>
+                </div>
+                <div style="font-weight:900; color:#ffcc00;">${u.gold} G</div>
             </div>
         `).join('');
     }
 
-    setInterval(checkUnreadNotifications, 30000);
+    // --- БОНУС ---
+    async function checkDaily() {
+        if (!userProfile) return;
+        const btn = document.getElementById('daily-btn');
+        if (userProfile.last_bonus) {
+            const last = new Date(userProfile.last_bonus);
+            const now = new Date();
+            const diff = (now - last) / (1000 * 60 * 60); // часы
+            if (diff < 24) {
+                btn.disabled = true; btn.style.background = '#333';
+                btn.innerText = `Следующий через ${Math.ceil(24 - diff)} ч.`;
+            } else {
+                btn.disabled = false; btn.style.background = '#fff'; btn.innerText = 'Забрать бонус';
+            }
+        }
+    }
+    window.claimDaily = async () => {
+        if (!currentUser || !userProfile) return;
+        const btn = document.getElementById('daily-btn');
+        btn.innerText = 'Получение...';
+        const newGold = (userProfile.gold || 0) + 15;
+        const now = new Date().toISOString();
+        await supabase.from('profiles').update({ gold: newGold, last_bonus: now }).eq('id', currentUser.id);
+        userProfile.gold = newGold; userProfile.last_bonus = now;
+        updateGoldUI(newGold); checkDaily();
+        alert('Вы получили 15G!');
+    };
+
+    // --- ОРЛЯНКА ---
+    window.playCoin = async (choice) => {
+        if (!currentUser || !userProfile) return;
+        if (userProfile.gold < 50) return alert('Нужно 50G!');
+        const resEl = document.getElementById('coin-result');
+        resEl.innerText = 'Монета крутится...';
+        const newGold = userProfile.gold - 50;
+        userProfile.gold = newGold; updateGoldUI(newGold);
+        await supabase.from('profiles').update({ gold: newGold }).eq('id', currentUser.id);
+        
+        setTimeout(async () => {
+            const result = Math.random() > 0.5 ? 'heads' : 'tails';
+            if (result === choice) {
+                const winGold = newGold + 100;
+                userProfile.gold = winGold; updateGoldUI(winGold);
+                await supabase.from('profiles').update({ gold: winGold }).eq('id', currentUser.id);
+                resEl.innerText = `Выпало: ${result === 'heads' ? 'Орел' : 'Решка'}. Вы выиграли 100G!`;
+                resEl.style.color = '#00ffcc';
+            } else {
+                resEl.innerText = `Выпало: ${result === 'heads' ? 'Орел' : 'Решка'}. Вы проиграли.`;
+                resEl.style.color = '#ff4444';
+            }
+        }, 1500);
+    };
 
     // --- ЧАТ ---
     async function loadChat() {
         if (!currentUser) return;
-        const chatContainer = document.getElementById('chat-messages');
         const { data } = await supabase.from('global_chat').select('*').order('created_at', { ascending: true }).limit(50);
-
-        if (!data) return;
-        
-        chatContainer.innerHTML = data.map(msg => {
-            const verifiedHtml = msg.is_verified ? CUSTOM_CHECK_SVG : '';
-            const nicknameColor = msg.name_color || '#ffffff';
-            return `
-            <div class="chat-msg ${msg.user_id === currentUser.id ? 'my-msg' : ''}">
-                <div class="author" style="color: ${nicknameColor};">${msg.nickname} ${verifiedHtml} <span style="color:#555; font-weight:normal; margin-left:5px;">#${msg.display_id}</span></div>
-                <div class="text">${msg.text}</div>
-            </div>
-            `;
-        }).join('');
-        
-        chatContainer.scrollTop = chatContainer.scrollHeight;
-    }
-
-    window.sendChatMessage = async () => {
-        if (!currentUser || !userProfile) return;
-        const input = document.getElementById('chat-input');
-        const text = input.value.trim();
-        if (!text) return;
-
-        input.value = '';
-        await supabase.from('global_chat').insert([{
-            user_id: currentUser.id,
-            nickname: userProfile.nickname,
-            display_id: userProfile.display_id,
-            is_verified: userProfile.is_verified,
-            text: text
-        }]);
-        loadChat();
-    };
-
-    // --- ИГРОВАЯ ЛОГИКА ---
-    window.claimReward = async () => {
-        if (!currentUser) return;
-        const btn = document.getElementById('claim-btn');
-        btn.innerText = 'Проверка...';
-        setTimeout(async () => {
-            const { data } = await supabase.from('profiles').select('gold').eq('id', currentUser.id).single();
-            const newGold = (data?.gold || 0) + 10;
-            await supabase.from('profiles').update({ gold: newGold, task_done: true }).eq('id', currentUser.id);
-            updateGoldUI(newGold);
-            btn.innerText = 'Задание выполнено';
-            btn.disabled = true;
-            btn.style.background = '#333';
-        }, 1000);
-    };
-
-    window.spinWheel = async () => {
-        if (!currentUser || isSpinning) return;
-        const { data } = await supabase.from('profiles').select('gold').eq('id', currentUser.id).single();
-        let currentGold = data?.gold || 0;
-        if (currentGold < 50) { alert('Недостаточно голды! Нужно 50G.'); return; }
-
-        isSpinning = true;
-        const btn = document.getElementById('spin-btn');
-        btn.innerText = 'Крутится...';
-        btn.disabled = true;
-        currentGold -= 50;
-        updateGoldUI(currentGold);
-        await supabase.from('profiles').update({ gold: currentGold }).eq('id', currentUser.id);
-
-        const rand = Math.random() * 100;
-        let resultText = '❌';
-        let winGold = 0;
-        if (rand < 0.0002) { resultText = 'Karambit Gold'; } 
-        else if (rand < 2.0002) { resultText = '1000 G'; winGold = 1000; } 
-        else if (rand < 5) { resultText = 'Промокод'; }
-
-        const wheel = document.getElementById('wheel');
-        const spinDegrees = 360 * 5 + Math.floor(Math.random() * 360);
-        wheel.style.transform = `rotate(${spinDegrees}deg)`;
-
-        setTimeout(async () => {
-            document.getElementById('wheel-result').innerText = resultText;
-            if (winGold > 0) {
-                currentGold += winGold;
-                updateGoldUI(currentGold);
-                await supabase.from('profiles').update({ gold: currentGold }).eq('id', currentUser.id);
-            }
-            isSpinning = false;
-            btn.innerText = 'Крутить за 50G';
-            btn.disabled = false;
-            wheel.style.transition = 'none';
-            wheel.style.transform = `rotate(0deg)`;
-            setTimeout(() => wheel.style.transition = 'transform 3s cubic-bezier(0.2, 0.8, 0.3, 1)', 50);
-        }, 3000);
-    };
-</script>
-</body>
-</html>
+        const el = document
