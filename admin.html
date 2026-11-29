@@ -37,7 +37,7 @@ button{padding:10px 15px;background:var(--accent);color:#000;border:none;border-
 </head>
 <body>
 <div class="container">
-  <div class="header">
+  <div class="header" style="display:none">
     <h1>Админ-панель</h1>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn-maint off" id="maint-btn" onclick="toggleMaintenance()">Тех.Обслуживание</button>
@@ -84,17 +84,18 @@ window.addEventListener('unhandledrejection', e => showErr('users-list', e.reaso
 
 async function loadUsers() {
   try {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session || session.user.email !== ADMIN_EMAIL) {
-      $('users-list').innerHTML = '<div class="err">Доступ запрещен. Сначала войди на главной странице под skylon.verified@gmail.com, потом открой админку в этом же браузере.</div>';
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    if (authError || !user || user.email !== ADMIN_EMAIL) {
+      showAdminLogin();
       return;
     }
 
+    document.querySelector('.header').style.display = '';
     const { data: m, error: me } = await supabase.rpc('get_maintenance');
     if (me) { $('users-list').innerHTML = '<div class="err">Нет функции get_maintenance. Запусти SQL для техобслуживания: ' + esc(me.message) + '</div>'; }
     isMaintMode = m === true; updateMaintBtn();
 
-    const { data: meP } = await supabase.from('profiles').select('nickname').eq('id', session.user.id).maybeSingle();
+    const { data: meP } = await supabase.from('profiles').select('nickname').eq('id', user.id).maybeSingle();
     if (meP?.nickname) adminNickname = meP.nickname;
 
     const { data, error } = await supabase.from('profiles').select('*').order('display_id', { ascending: true });
@@ -188,6 +189,35 @@ window.banUser = id => {
   update(id, { is_banned: true, ban_reason: $('reason-' + id).value, ban_until: until.toISOString(), banned_by: adminNickname }, 'ban', `Код ${$('reason-' + id).value}, ${days === 9999 ? 'навсегда' : days + ' дн.'}`);
 };
 window.unbanUser = id => update(id, { is_banned: false, ban_reason: null, ban_until: null, banned_by: null }, 'unban', 'Разбанен');
+
+function showAdminLogin() {
+  document.querySelector('.header').style.display = 'none';
+  $('users-list').innerHTML = `
+    <form id="admin-login" class="user-card" style="max-width:400px;margin:60px auto">
+      <h1 style="text-align:center">SKYLON</h1>
+      <p style="text-align:center;color:#888">ADMIN ACCESS</p>
+      <input id="admin-email" type="email" autocomplete="username" placeholder="Email администратора" required>
+      <input id="admin-password" type="password" autocomplete="current-password" placeholder="Пароль" required>
+      <button id="admin-login-btn" type="submit">Войти</button>
+      <div id="login-error" role="alert" style="color:#f44"></div>
+      <a href="index.html" class="btn-back" style="text-align:center">← На главную</a>
+    </form>`;
+  $('admin-login').addEventListener('submit', async event => {
+    event.preventDefault();
+    const email = $('admin-email').value.trim().toLowerCase();
+    const password = $('admin-password').value;
+    const btn = $('admin-login-btn');
+    const msg = $('login-error');
+    if (email !== ADMIN_EMAIL) { msg.textContent = 'Доступ запрещён'; return; }
+    btn.disabled = true; msg.textContent = ''; btn.textContent = 'Вход...';
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) { msg.textContent = 'Не удалось войти. Проверь почту и пароль.'; return; }
+      location.reload();
+    } catch (e) { msg.textContent = 'Ошибка соединения. Попробуй снова.'; }
+    finally { btn.disabled = false; btn.textContent = 'Войти'; }
+  });
+}
 
 loadUsers();
 </script>
