@@ -38,6 +38,7 @@
         .ban-overlay p { color: #fff; font-size: 1.2rem; margin-bottom: 10px; }
         .ban-overlay .reason { color: #ff4444; font-weight: bold; font-size: 1.5rem; margin: 20px 0; padding: 15px; border: 1px solid #ff4444; border-radius: 10px; }
         .ban-overlay .time { color: #888; font-size: 1rem; }
+        .ban-overlay .banned-by { color: #aaa; font-size: 0.9rem; margin-top: 10px; font-style: italic; }
 
         /* --- ЭКРАН АВТОРИЗАЦИИ --- */
         .auth-container { 
@@ -327,6 +328,7 @@
     <p>Ваш доступ к платформе ограничен.</p>
     <div class="reason" id="ban-reason-text">Код: 4001</div>
     <p class="time" id="ban-time-text">Срок: Навсегда</p>
+    <p class="banned-by" id="ban-admin-name"></p>
     <button class="main-btn" onclick="logout()" style="max-width: 200px; margin-top: 40px;">Выйти</button>
 </div>
 
@@ -679,10 +681,13 @@
                 document.getElementById('ban-screen').classList.remove('hidden');
                 
                 let reasonText = data.ban_reason === '4001' ? '4001 - Нарушение правил безопасности сайта' : '1001 - Злостное злоупотребление (взлом/читы)';
-                document.getElementById('ban-reason-text').innerText = 'Причина: ' + reasonText;
+                document.getElementById('ban-reason-text').innerHTML = `Причина: ${reasonText}`;
                 
                 let timeText = data.ban_until ? `Заблокирован до: ${new Date(data.ban_until).toLocaleString()}` : 'Навсегда';
                 document.getElementById('ban-time-text').innerText = timeText;
+                
+                // Выводим, кто забанил
+                document.getElementById('ban-admin-name').innerText = `Заблокировал: ${data.banned_by || 'Администрация'}`;
                 return;
             }
         }
