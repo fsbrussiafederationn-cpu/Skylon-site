@@ -22,7 +22,7 @@
             color: var(--text); 
             min-height: 100vh; 
             overflow-x: hidden;
-            background-image: radial-gradient(circle at 50% 0%, #1a1a1a 0%, #050505 60%);
+            background-image: radial-gradient(circle at 50% 0%, #2a2a2a 0%, #050505 70%);
         }
 
         ::-webkit-scrollbar { width: 0px; background: transparent; }
@@ -40,12 +40,13 @@
             border: 1px solid #222; 
             box-shadow: 0 20px 50px rgba(0,0,0,0.8);
             position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            z-index: 10;
         }
         
         /* Контейнер для анимации градиента (без transform) */
         .logo-container {
             display: inline-block;
-            font-size: 2.5rem; font-weight: 900; letter-spacing: 6px;
+            font-size: 3rem; font-weight: 900; letter-spacing: 8px;
             background: linear-gradient(90deg, #333, #fff, #333);
             background-size: 200% auto;
             -webkit-background-clip: text;
@@ -56,11 +57,11 @@
             margin-bottom: 5px;
         }
         
-        /* Сами буквы (только для transform) */
+        /* Сами буквы (для разлета) */
         .logo-container span { 
             display: inline-block; 
-            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55); 
-            -webkit-text-fill-color: transparent; /* Чтобы буквы наследовали градиент */
+            transition: transform 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.3s; 
+            -webkit-text-fill-color: transparent; 
         }
 
         @keyframes shine { to { background-position: 200% center; } }
@@ -101,30 +102,21 @@
         
         .nav-links { display: flex; flex-direction: column; gap: 10px; }
         
-        /* Анимация появления плиток */
         .nav-item { 
             padding: 18px 20px; background: #111; color: #888; text-decoration: none; font-weight: 600; 
             border-radius: 12px; transition: 0.3s; cursor: pointer; border: 1px solid #1a1a1a;
             display: flex; align-items: center; justify-content: space-between;
-            opacity: 0;
-            transform: translateX(-20px);
+            opacity: 0; transform: translateX(-20px);
         }
         
-        /* Класс, который запускает анимацию плиток */
-        .sidebar.open .nav-item {
-            animation: slideInTile 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
-        }
-
-        /* Задержки для каждой плитки (по очереди) */
+        .sidebar.open .nav-item { animation: slideInTile 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) forwards; }
         .sidebar.open .nav-item:nth-child(1) { animation-delay: 0.1s; }
         .sidebar.open .nav-item:nth-child(2) { animation-delay: 0.15s; }
         .sidebar.open .nav-item:nth-child(3) { animation-delay: 0.2s; }
         .sidebar.open .nav-item:nth-child(4) { animation-delay: 0.25s; }
         .sidebar.open .nav-item:nth-child(5) { animation-delay: 0.3s; }
 
-        @keyframes slideInTile {
-            to { opacity: 1; transform: translateX(0); }
-        }
+        @keyframes slideInTile { to { opacity: 1; transform: translateX(0); } }
 
         .nav-item:hover, .nav-item.active { background: #1a1a1a; color: #fff; border-color: #333; }
         .nav-item::after { content: '→'; opacity: 0; transition: 0.3s; transform: translateX(-10px); }
@@ -138,25 +130,72 @@
         .page-section { display: none; width: 100%; max-width: 600px; animation: slideUp 0.4s ease; }
         .page-section.active { display: flex; flex-direction: column; }
 
-        /* Главный логотип на весь экран */
+        /* Главный экран */
         .main-logo-container {
-            display: flex; justify-content: center; align-items: center;
-            height: 60vh; width: 100%;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            height: 70vh; width: 100%;
+            gap: 40px;
         }
+        
+        /* Контейнер для логотипа на главной */
         .main-logo {
-            font-size: 4rem; font-weight: 900; letter-spacing: 10px;
-            background: linear-gradient(135deg, #222 0%, #888 50%, #222 100%);
+            font-size: 4.5rem; font-weight: 900; letter-spacing: 15px;
+            background: linear-gradient(135deg, #111 0%, #fff 50%, #111 100%);
+            background-size: 200% auto;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             cursor: pointer;
+            animation: shine 4s linear infinite;
         }
         
-        /* Буквы главного лого (для разбегания) */
         .main-logo span {
             display: inline-block;
-            transition: transform 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 0.4s;
             -webkit-text-fill-color: transparent;
         }
+
+        /* МИНИ-ПЛЕЕР */
+        .player-container {
+            background: rgba(20, 20, 20, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid #222;
+            padding: 15px 25px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transition: 0.3s;
+        }
+        .player-container:hover { border-color: #444; }
+        
+        .play-btn {
+            width: 45px; height: 45px;
+            background: #fff; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            cursor: pointer; border: none; transition: 0.2s;
+            flex-shrink: 0;
+        }
+        .play-btn:hover { transform: scale(1.1); background: #ddd; }
+        .play-btn svg { width: 20px; height: 20px; fill: #000; margin-left: 2px;}
+        .play-btn.playing svg { margin-left: 0; }
+
+        .track-info { display: flex; flex-direction: column; gap: 5px; min-width: 150px; }
+        .track-title { font-size: 0.9rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px; }
+        .track-artist { font-size: 0.75rem; color: #888; }
+
+        /* Бас-бары */
+        .visualizer { display: flex; align-items: flex-end; gap: 3px; height: 25px; margin-left: auto; }
+        .bar { width: 4px; background: #fff; border-radius: 2px; height: 20%; transition: height 0.1s; }
+        
+        .playing .bar { animation: bounce 0.8s ease-in-out infinite alternate; }
+        .playing .bar:nth-child(1) { animation-delay: 0.1s; }
+        .playing .bar:nth-child(2) { animation-delay: 0.3s; }
+        .playing .bar:nth-child(3) { animation-delay: 0.2s; }
+        .playing .bar:nth-child(4) { animation-delay: 0.4s; }
+        .playing .bar:nth-child(5) { animation-delay: 0.15s; }
+
+        @keyframes bounce { from { height: 20%; } to { height: 100%; } }
 
         /* Карточки */
         .card { background: #111; border: 1px solid #1a1a1a; border-radius: 16px; padding: 25px; margin-bottom: 15px; width: 100%; }
@@ -188,13 +227,20 @@
 
         @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
+        /* Адаптив для плеера */
+        @media (max-width: 500px) {
+            .main-logo { font-size: 3.5rem; letter-spacing: 8px; }
+            .player-container { flex-direction: column; padding: 15px; width: 100%; max-width: 300px; text-align: center; }
+            .visualizer { margin: 10px auto 0; justify-content: center; }
+            .track-title { max-width: 100%; white-space: normal; }
+        }
     </style>
 </head>
 <body>
 
 <!-- ЭКРАН АВТОРИЗАЦИИ -->
 <div class="auth-container" id="auth-screen">
-    <div class="logo-container scatter-trigger" onclick="scatterText(this)">
+    <div class="logo-container" onclick="scatterText(this, event)">
         <span>S</span><span>K</span><span>Y</span><span>L</span><span>O</span><span>N</span>
     </div>
     <p class="subtitle">Lumoplatform</p>
@@ -238,11 +284,31 @@
 
     <div class="main-content">
         
+        <!-- ГЛАВНЫЙ ЭКРАН -->
         <div id="page-home" class="page-section active">
             <div class="main-logo-container">
-                <div class="main-logo scatter-trigger" onclick="scatterText(this)">
+                <div class="main-logo" id="main-logo-text" onclick="scatterText(this, event)">
                     <span>S</span><span>K</span><span>Y</span><span>L</span><span>O</span><span>N</span>
                 </div>
+                
+                <!-- МИНИ ПЛЕЕР -->
+                <div class="player-container" id="player-container">
+                    <button class="play-btn" id="play-btn" onclick="togglePlay()">
+                        <svg viewBox="0 0 24 24" id="play-icon"><path d="M8 5v14l11-7z"/></svg>
+                    </button>
+                    <div class="track-info">
+                        <div class="track-title" id="track-title">Над рекой</div>
+                        <div class="track-artist" id="track-artist">Tony-Gun</div>
+                    </div>
+                    <div class="visualizer" id="visualizer">
+                        <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                    </div>
+                    <button class="play-btn" onclick="nextTrack()" style="width:35px; height:35px; background: transparent; border: 1px solid #444; margin-left: 10px;">
+                        <svg viewBox="0 0 24 24" style="fill: #fff; width: 16px; height: 16px;"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                    </button>
+                </div>
+                <!-- Аудио тег (скрыт) -->
+                <audio id="audio-player"></audio>
             </div>
         </div>
 
@@ -316,28 +382,80 @@
     let isLogin = true;
     let isSpinning = false;
 
-    // МАКСИМАЛЬНО РАЗБЕГАЮЩИЕСЯ БУКВЫ
-    window.scatterText = (el) => {
+    // МУЗЫКА
+    const tracks = [
+        { title: 'Над рекой', artist: 'Tony-Gun', src: 'https://cdnsongs.com/music/audio/2021/08/над%20рекой.mp3' },
+        { title: 'WANNASLEEP', artist: 'shadex, войдхилл', src: 'https://cdnsongs.com/music/audio/2022/05/wannasleep.mp3' },
+        { title: 'Your Next Opponent Is You', artist: 'уголки сознания', src: 'https://cdnsongs.com/music/audio/2023/02/your-next-opponent-is-you.mp3' },
+        { title: 'ПУСТОЙ ВОКЗАЛ', artist: 'MORGENSHTERN', src: 'https://cdnsongs.com/music/audio/2020/10/пустой-вокзал.mp3' }
+    ];
+    let currentTrackIndex = 0;
+    let isPlaying = false;
+    const audio = document.getElementById('audio-player');
+    
+    // НАСТРОЙКА ГРОМКОСТИ ПО УМОЛЧАНИЮ (чтобы не орало)
+    audio.volume = 0.4;
+
+    window.togglePlay = () => {
+        if (isPlaying) {
+            audio.pause();
+        } else {
+            if (!audio.src) loadTrack(currentTrackIndex);
+            audio.play().catch(e => alert("Ошибка воспроизведения. Возможно, трек недоступен."));
+        }
+    };
+
+    audio.onplay = () => {
+        isPlaying = true;
+        document.getElementById('player-container').classList.add('playing');
+        document.getElementById('play-icon').innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+    };
+
+    audio.onpause = () => {
+        isPlaying = false;
+        document.getElementById('player-container').classList.remove('playing');
+        document.getElementById('play-icon').innerHTML = '<path d="M8 5v14l11-7z"/>';
+    };
+
+    audio.onended = () => {
+        nextTrack();
+    };
+
+    window.nextTrack = () => {
+        currentTrackIndex = (currentTrackIndex + 1) % tracks.length;
+        loadTrack(currentTrackIndex);
+        if (isPlaying) audio.play();
+    };
+
+    function loadTrack(index) {
+        const track = tracks[index];
+        audio.src = track.src;
+        document.getElementById('track-title').innerText = track.title;
+        document.getElementById('track-artist').innerText = track.artist;
+    }
+
+
+    // РАЗЛЕТ БУКВ (Исправленный)
+    window.scatterText = (el, event) => {
+        if(event) event.stopPropagation(); // Чтобы не срабатывало на клик по плееру
+        
         const spans = el.querySelectorAll('span');
         spans.forEach(span => {
-            // Рандомное смещение по всему экрану
-            const x = (Math.random() - 0.5) * 300; // разлет до 150px в стороны
-            const y = (Math.random() - 0.5) * 300; // разлет до 150px вверх/вниз
-            const r = (Math.random() - 0.5) * 360; // рандомный поворот
+            // Очень большой разлет
+            const x = (Math.random() - 0.5) * 500; 
+            const y = (Math.random() - 0.5) * 500; 
+            const r = (Math.random() - 0.5) * 720; 
             
-            // Плавно двигаем
-            span.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg) scale(0.8)`;
-            // Делаем их прозрачными при разлете
+            span.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg) scale(0)`;
             span.style.opacity = '0'; 
         });
         
-        // Возвращаем обратно через 0.4 сек
         setTimeout(() => {
             spans.forEach(span => {
                 span.style.transform = 'none';
                 span.style.opacity = '1';
             });
-        }, 400);
+        }, 500); // Через полсекунды возвращаем
     };
 
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -380,6 +498,7 @@
         document.getElementById('email').value = '';
         document.getElementById('password').value = '';
         toggleSidebar();
+        if(isPlaying) audio.pause();
     };
 
     async function initApp(user) {
