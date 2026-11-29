@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SKYLON Admin</title>
+    <style>
+        :root { --bg: #0a0a0a; --surface: #1a1a1a; --accent: #00ffcc; --text: #ffffff; --danger: #ff4444; }
+        body { margin: 0; font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; background: var(--surface); padding: 20px; border-radius: 15px; border: 1px solid #333; }
+        h1 { color: var(--accent); text-align: center; }
+        .user-card { background: #000; padding: 15px; border-radius: 10px; margin-bottom: 10px; border-left: 4px solid var(--accent); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .user-info { font-size: 0.9rem; }
+        .user-info span { color: #888; display: block; font-size: 0.8rem; }
+        .btn { padding: 8px 15px; background: var(--danger); color: white; border: none; border-radius: 5px; cursor: pointer; text-decoration: none; font-size: 0.9rem;}
+        .btn:hover { background: #cc0000; }
+        .btn-back { background: #333; margin-bottom: 20px; display: inline-block; }
+        .btn-back:hover { background: #555; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <a href="index.html" class="btn btn-back">← На главную</a>
+    <h1>Админ-панель</h1>
+    <p style="text-align: center; color: #888;">Список зарегистрированных пользователей</p>
+    
+    <div id="users-list">Загрузка...</div>
+</div>
+
+<script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    const SUPABASE_URL = 'https://tecqxmhcahupuwxqphqg.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_6I_vruE3TLMGPddEdCs1Ww_hjsGfrcS';
+    const ADMIN_ID = '0d25fb9d-8a83-4cdd-a447-23db1dcab40c'; // Твой ID
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    async function loadUsers() {
+        const { data: { session } } = await supabase.auth.getSession();
+        
+        if (!session || session.user.id !== ADMIN_ID) {
+            document.getElementById('users-list').innerHTML = '<p style="color: red;">Доступ запрещен. Вы не администратор.</p>';
+            return;
+        }
+
+        const { data, error } = await supabase.from('profiles').select('*').order('created_at', { ascending: false });
+
+        if (error) {
+            document.getElementById('users-list').innerText = 'Ошибка загрузки: ' + error.message;
+            return;
+        }
+
+        const listEl = document.getElementById('users-list');
+        if (data.length === 0) {
+            listEl.innerText = 'Пользователей пока нет.';
+            return;
+        }
+
+        listEl.innerHTML = data.map(user => `
+            <div class="user-card">
+                <div class="user-info">
+                    <b>${user.email}</b>
+                    <span>ID: ${user.id}</span>
+                    <span>Дата: ${new Date(user.created_at).toLocaleString()}</span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    loadUsers();
+</script>
+
+</body>
+</html>
