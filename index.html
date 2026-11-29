@@ -1,637 +1,424 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SKYLON</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800;900&display=swap');
-        
-        :root { 
-            --bg: #050505; --surface: #111111; --text: #ffffff; --text-muted: #666; --accent: #ff6a00;
-        }
-        
-        * { box-sizing: border-box; font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
-        body { background-color: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
-        ::-webkit-scrollbar { width: 0px; background: transparent; }
-        .hidden { display: none !important; }
-
-        /* --- БАН --- */
-        .ban-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; }
-        .ban-overlay h1 { color: #ff4444; font-size: 3rem; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 5px; }
-        .ban-overlay .reason { color: #ff4444; font-weight: bold; font-size: 1.5rem; margin: 20px 0; padding: 15px; border: 1px solid #ff4444; border-radius: 10px; }
-        .ban-overlay .time, .ban-overlay .banned-by { color: #888; font-size: 1rem; margin-top: 5px; }
-
-        /* --- АВТОРИЗАЦИЯ --- */
-        .auth-container { background: rgba(17, 17, 17, 0.85); backdrop-filter: blur(20px); padding: 3rem 2rem; border-radius: 24px; width: 90%; max-width: 400px; text-align: center; border: 1px solid #222; box-shadow: 0 20px 50px rgba(0,0,0,0.8); position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 10; }
-        .logo-container { display: inline-block; font-size: 3rem; font-weight: 900; letter-spacing: 8px; background: linear-gradient(90deg, #333, #fff, #333); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: shine 3s linear infinite; cursor: pointer; user-select: none; margin-bottom: 5px; }
-        .logo-container span { display: inline-block; transition: transform 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.3s; -webkit-text-fill-color: transparent; }
-        @keyframes shine { to { background-position: 200% center; } }
-        p.subtitle { color: var(--text-muted); margin-bottom: 2.5rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 4px; font-weight: 600; }
-        input { width: 100%; padding: 15px; margin: 10px 0; background: #000; border: 1px solid #333; color: white; border-radius: 12px; transition: 0.3s; font-size: 1rem; text-align: center; }
-        input:focus { outline: none; border-color: #555; }
-        button.main-btn { width: 100%; padding: 15px; background: #fff; color: #000; border: none; border-radius: 12px; font-weight: 800; cursor: pointer; margin-top: 15px; transition: 0.3s; font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; }
-        .msg { font-size: 0.85rem; margin-top: 15px; min-height: 20px; color: #ff4444; }
-
-        /* --- APP (ОСТАЛЬНОЙ КОД БЕЗ ИЗМЕНЕНИЙ) --- */
-        .app-layout { display: none; min-height: 100vh; flex-direction: column; position: relative; }
-        .app-layout.active { display: flex; }
-        .bg-video-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity 0.8s ease; }
-        .bg-video-container.active { opacity: 1; }
-        .bg-video-container video { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); min-width: 100%; min-height: 100%; width: auto; height: auto; object-fit: cover; filter: brightness(0.3); }
-
-        .topbar { display: flex; justify-content: space-between; align-items: center; padding: 20px; z-index: 100; position: relative; }
-        .burger { cursor: pointer; display: flex; flex-direction: column; gap: 6px; z-index: 101; padding: 5px; }
-        .burger span { display: block; width: 30px; height: 2px; background: #fff; border-radius: 2px; }
-        .topbar-right { display: flex; align-items: center; gap: 15px; font-weight: 800; font-size: 1.1rem; }
-
-        .sidebar-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 200; opacity: 0; pointer-events: none; transition: 0.4s; backdrop-filter: blur(5px); }
-        .sidebar-overlay.active { opacity: 1; pointer-events: all; }
-        .sidebar { position: fixed; top: 0; left: -320px; width: 300px; height: 100%; background: #080808; border-right: 1px solid #1a1a1a; z-index: 201; transition: transform 0.4s; display: flex; flex-direction: column; padding: 20px; }
-        .sidebar.open { transform: translateX(320px); }
-        .sidebar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
-        .close-btn { color: #666; font-size: 1.5rem; cursor: pointer; }
-        .nav-links { display: flex; flex-direction: column; gap: 10px; }
-        .nav-item { padding: 18px 20px; background: #111; color: #888; text-decoration: none; font-weight: 600; border-radius: 12px; transition: 0.3s; cursor: pointer; border: 1px solid #1a1a1a; display: flex; align-items: center; justify-content: space-between; opacity: 0; transform: translateX(-20px); }
-        .sidebar.open .nav-item { animation: slideInTile 0.4s forwards; }
-        .sidebar.open .nav-item:nth-child(1) { animation-delay: 0.05s; }
-        .sidebar.open .nav-item:nth-child(2) { animation-delay: 0.1s; }
-        .sidebar.open .nav-item:nth-child(3) { animation-delay: 0.15s; }
-        .sidebar.open .nav-item:nth-child(4) { animation-delay: 0.2s; }
-        .sidebar.open .nav-item:nth-child(5) { animation-delay: 0.25s; }
-        .sidebar.open .nav-item:nth-child(6) { animation-delay: 0.3s; }
-        .sidebar.open .nav-item:nth-child(7) { animation-delay: 0.35s; }
-        @keyframes slideInTile { to { opacity: 1; transform: translateX(0); } }
-        .nav-item:hover, .nav-item.active { background: #1a1a1a; color: #fff; border-color: #333; }
-        .sidebar-footer { margin-top: auto; padding-top: 20px; border-top: 1px solid #1a1a1a; }
-        .logout-btn { color: #ff4444; font-weight: 600; cursor: pointer; text-align: center; width: 100%; background: none; border: none; font-size: 1rem; padding: 15px; }
-
-        .main-content { flex: 1; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 10px; position: relative; z-index: 10; }
-        .page-section { display: none; width: 100%; max-width: 600px; animation: slideUp 0.4s ease; }
-        .page-section.active { display: flex; flex-direction: column; }
-
-        .main-logo-container { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 60vh; width: 100%; gap: 20px; }
-        .main-logo { font-size: 4.5rem; font-weight: 900; letter-spacing: 15px; background: linear-gradient(135deg, #111 0%, #fff 50%, #111 100%); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; cursor: pointer; animation: shine 4s linear infinite; position: relative; display: flex; align-items: center; }
-        .main-logo span { display: inline-block; transition: transform 0.8s, opacity 0.4s; -webkit-text-fill-color: transparent; position: relative; }
-        .eye-container { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: flex; gap: 10px; z-index: 10; pointer-events: none; }
-        .eye { width: 12px; height: 12px; background: #fff; border-radius: 50%; position: relative; box-shadow: 0 0 5px rgba(255,255,255,0.5); transition: height 0.1s; }
-        .pupil { width: 6px; height: 6px; background: #000; border-radius: 50%; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); transition: transform 0.1s; }
-        .eye-container.blink .eye { height: 2px; }
-
-        .yandex-player-wrapper { width: 100%; max-width: 450px; border-radius: 20px; overflow: hidden; border: 1px solid #222; margin-top: 10px; background: #111; }
-        .action-buttons-row { display: flex; gap: 15px; width: 100%; max-width: 450px; margin-top: 20px; flex-wrap: wrap; justify-content: center; }
-        .action-btn { flex: 1; min-width: 140px; display: flex; flex-direction: column; align-items: flex-start; padding: 15px; border-radius: 16px; text-decoration: none; color: #fff; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px); }
-        .btn-revial { background: linear-gradient(135deg, rgba(43, 16, 85, 0.9) 0%, rgba(117, 151, 222, 0.9) 100%); }
-        .btn-angelina { background: linear-gradient(135deg, rgba(255, 65, 108, 0.9) 0%, rgba(255, 75, 43, 0.9) 100%); }
-        .action-btn .btn-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 5px; }
-        .action-btn .btn-desc { font-size: 0.75rem; color: rgba(255, 255, 255, 0.8); }
-
-        .home-btn { display: none; align-items: center; gap: 8px; padding: 10px 15px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; border-radius: 10px; font-weight: 600; font-size: 0.9rem; margin-bottom: 15px; cursor: pointer; }
-        .home-btn.show { display: flex; }
-
-        .card { background: rgba(17, 17, 17, 0.9); border: 1px solid #1a1a1a; border-radius: 16px; padding: 25px; margin-bottom: 15px; width: 100%; backdrop-filter: blur(10px); }
-        .card h2 { font-size: 1.2rem; margin-bottom: 10px; color: #fff; }
-        .card p { color: #888; font-size: 0.9rem; margin-bottom: 20px; line-height: 1.5; }
-
-        .profile-card { display: flex; flex-direction: column; background: rgba(17, 17, 17, 0.9); border-radius: 16px; border: 1px solid #1a1a1a; margin-bottom: 20px; width: 100%; position: relative; overflow: hidden; }
-        .profile-card.premium { background: linear-gradient(135deg, #1a1500 0%, #050505 100%); border-color: #ffcc00; box-shadow: 0 0 20px rgba(255, 204, 0, 0.15); }
-        .profile-banner { width: 100%; height: 120px; background-size: cover; background-position: center; background-color: #222; position: relative; }
-        .profile-banner::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 50%; background: linear-gradient(to top, var(--surface), transparent); }
-        .profile-header-data { display: flex; align-items: flex-end; gap: 20px; padding: 0 20px 20px 20px; margin-top: -40px; position: relative; z-index: 2; }
-        .avatar-large { width: 80px; height: 80px; background: #222; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; font-size: 2rem; border: 3px solid #333; overflow: hidden; flex-shrink: 0; }
-        .profile-info h2 { margin-bottom: 5px; font-size: 1.3rem; display: flex; align-items: center; gap: 5px; color: #fff; }
-        .profile-info p { margin: 0; color: #888; font-size: 0.85rem; }
-        .verified-icon { width: 18px; height: 18px; display: inline-block; }
-        .crown-icon { font-size: 1.2rem; filter: drop-shadow(0 0 5px #ffcc00); }
-        
-        .balance-box { display: flex; flex-direction: column; gap: 5px; }
-        .balance-val { font-size: 2rem; font-weight: 900; color: #fff; }
-
-        .btn { display: flex; justify-content: center; align-items: center; padding: 15px; border-radius: 12px; font-weight: 700; cursor: pointer; border: none; font-size: 0.95rem; width: 100%; }
-        .btn-white { background: #fff; color: #000; }
-        .btn-outline { background: transparent; color: #fff; border: 1px solid #333; }
-
-        .wheel-container { display: flex; flex-direction: column; align-items: center; padding: 20px 0; }
-        .wheel-img { width: 220px; height: 220px; margin: 20px auto; border-radius: 50%; background: conic-gradient(from 0deg, #333 0deg 20deg, #111 20deg 60deg, #333 60deg 120deg, #111 120deg 200deg, #333 200deg 260deg, #111 260deg 320deg, #333 320deg 360deg); position: relative; border: 4px solid #222; display: flex; align-items: center; justify-content: center; transition: transform 3s cubic-bezier(0.2, 0.8, 0.3, 1); }
-        .wheel-img::after { content: 'S'; color: #fff; font-weight: 900; font-size: 2rem; background: #000; width: 70px; height: 70px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #333; }
-        .wheel-pointer { width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-top: 25px solid #fff; margin-bottom: -10px; z-index: 10; }
-        .wheel-result { font-size: 1.5rem; font-weight: 800; min-height: 40px; margin-top: 20px; text-align: center; }
-
-        .shop-item { display: flex; justify-content: space-between; align-items: center; background: #0a0a0a; padding: 15px; border-radius: 10px; margin-bottom: 10px; border: 1px solid #222; }
-        .shop-btn { background: var(--accent); color: #000; padding: 8px 15px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 0.9rem; }
-
-        .chat-container { display: flex; flex-direction: column; height: 60vh; background: #0a0a0a; border-radius: 16px; border: 1px solid #222; overflow: hidden; }
-        .chat-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-        .chat-msg { background: #111; padding: 10px; border-radius: 10px; max-width: 80%; align-self: flex-start; }
-        .chat-msg.my-msg { background: rgba(255,106,0,0.2); align-self: flex-end; border: 1px solid rgba(255,106,0,0.5); }
-        .chat-msg .author { font-size: 0.75rem; font-weight: bold; margin-bottom: 3px; display: flex; align-items: center; gap: 3px;}
-        .chat-msg .text { font-size: 0.9rem; color: #fff; }
-        .chat-input-area { display: flex; padding: 10px; background: #111; border-top: 1px solid #222; gap: 10px; }
-        .chat-input-area input { margin: 0; flex: 1; padding: 10px; background: #000; border: 1px solid #333; border-radius: 8px; color: #fff; }
-        .chat-input-area button { padding: 0 15px; background: var(--accent); color: #000; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
-
-        .top-item { display: flex; justify-content: space-between; padding: 15px; background: #0a0a0a; border-radius: 10px; margin-bottom: 10px; border: 1px solid #222; align-items: center; }
-        .top-num { font-size: 1.5rem; font-weight: 900; color: #444; width: 40px; }
-        .top-item:nth-child(1) .top-num { color: #ffcc00; }
-        .top-item:nth-child(2) .top-num { color: #ccc; }
-        .top-item:nth-child(3) .top-num { color: #cd7f32; }
-
-        @media (max-width: 500px) { .main-logo { font-size: 3.5rem; } .action-buttons-row { flex-direction: column; } }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SKYLON</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800;900&display=swap');
+:root{--accent:#ff6a00}
+*{box-sizing:border-box;font-family:'Inter',sans-serif;margin:0;padding:0}
+body{background:#050505;color:#fff;min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:0}
+.hidden{display:none!important}
+@keyframes shine{to{background-position:200% center}}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+@keyframes rot{to{transform:rotate(360deg)}}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+#maintenance-screen{z-index:99999;background:radial-gradient(circle,rgba(255,106,0,.1),transparent 70%),#050505}
+#ban-screen{z-index:9999;background:#000}
+.ov h1{color:var(--accent);font-size:2.2rem;margin-bottom:15px;text-transform:uppercase;letter-spacing:3px}
+#ban-screen h1{color:#f44}
+.ov p{color:#888;max-width:400px;line-height:1.6;margin-bottom:10px}
+.mi{font-size:5rem;margin-bottom:20px;animation:rot 4s linear infinite}
+.reason{color:#f44;font-weight:700;font-size:1.3rem;margin:15px 0;padding:15px;border:1px solid #f44;border-radius:10px}
+.auth{background:rgba(17,17,17,.85);backdrop-filter:blur(20px);padding:3rem 2rem;border-radius:24px;width:90%;max-width:400px;text-align:center;border:1px solid #222;box-shadow:0 20px 50px #000c;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:10}
+.logo{display:inline-block;font-size:3rem;font-weight:900;letter-spacing:8px;background:linear-gradient(90deg,#333,#fff,#333);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 3s linear infinite;cursor:pointer;user-select:none}
+.logo span,.mlogo span{display:inline-block;-webkit-text-fill-color:transparent}
+.sub{color:#666;margin:5px 0 2rem;font-size:.8rem;text-transform:uppercase;letter-spacing:4px;font-weight:600}
+input{width:100%;padding:15px;margin:10px 0;background:#000;border:1px solid #333;color:#fff;border-radius:12px;font-size:1rem;text-align:center}
+input:focus{outline:none;border-color:#555}
+.main-btn{width:100%;padding:15px;background:#fff;color:#000;border:none;border-radius:12px;font-weight:800;cursor:pointer;margin-top:15px;font-size:1rem;text-transform:uppercase}
+.msg{font-size:.85rem;margin-top:15px;min-height:20px;color:#f44}
+.app{display:none;min-height:100vh;flex-direction:column;position:relative}
+.app.active{display:flex}
+.bgv{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .8s}
+.bgv.active{opacity:1}
+.bgv video{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);min-width:100%;min-height:100%;object-fit:cover;filter:brightness(.3)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:20px;z-index:100;position:relative;font-weight:800;font-size:1.1rem}
+.burger{cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:5px}
+.burger span{display:block;width:30px;height:2px;background:#fff;border-radius:2px}
+.sbo{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:200;opacity:0;pointer-events:none;transition:.4s;backdrop-filter:blur(5px)}
+.sbo.active{opacity:1;pointer-events:all}
+.sb{position:fixed;top:0;left:-320px;width:300px;height:100%;background:#080808;border-right:1px solid #1a1a1a;z-index:201;transition:transform .4s;display:flex;flex-direction:column;padding:20px;overflow-y:auto}
+.sb.open{transform:translateX(320px)}
+.sbh{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.nav{display:flex;flex-direction:column;gap:8px}
+.ni{padding:16px 20px;background:#111;color:#888;font-weight:600;border-radius:12px;cursor:pointer;border:1px solid #1a1a1a;display:flex;align-items:center;justify-content:space-between}
+.ni:hover,.ni.active{background:#1a1a1a;color:#fff;border-color:#333}
+.logout{color:#f44;font-weight:600;cursor:pointer;width:100%;background:none;border:none;font-size:1rem;padding:15px;margin-top:10px}
+.mc{flex:1;padding:20px;padding-top:10px;display:flex;flex-direction:column;align-items:center;position:relative;z-index:10}
+.pg{display:none;width:100%;max-width:600px;animation:up .4s}
+.pg.active{display:flex;flex-direction:column}
+.hl{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:60vh;width:100%;gap:20px}
+.mlogo{font-size:4.5rem;font-weight:900;letter-spacing:15px;background:linear-gradient(135deg,#111,#fff 50%,#111);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;cursor:pointer;animation:shine 4s linear infinite;display:flex;align-items:center}
+.eyes{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;gap:10px;pointer-events:none}
+.eye{width:12px;height:12px;background:#fff;border-radius:50%;position:relative;transition:height .1s}
+.pupil{width:6px;height:6px;background:#000;border-radius:50%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+.eyes.blink .eye{height:2px}
+.yp{width:100%;max-width:450px;border-radius:20px;overflow:hidden;border:1px solid #222;background:#111}
+.abr{display:flex;gap:15px;width:100%;max-width:450px;flex-wrap:wrap}
+.ab{flex:1;min-width:140px;padding:15px;border-radius:16px;text-decoration:none;color:#fff;border:1px solid #fff1}
+.b1{background:linear-gradient(135deg,rgba(43,16,85,.9),rgba(117,151,222,.9))}
+.b2{background:linear-gradient(135deg,rgba(255,65,108,.9),rgba(255,75,43,.9))}
+.ab b{display:block;font-size:1.1rem;margin-bottom:5px}.ab small{color:#fffc}
+.hb{display:none;padding:10px 15px;background:#fff1;border:1px solid #fff3;color:#fff;border-radius:10px;font-weight:600;margin-bottom:15px;cursor:pointer;align-self:flex-start}
+.hb.show{display:block}
+.card{background:rgba(17,17,17,.9);border:1px solid #1a1a1a;border-radius:16px;padding:25px;margin-bottom:15px;width:100%}
+.card h2{font-size:1.2rem;margin-bottom:10px}
+.card p{color:#888;font-size:.9rem;margin-bottom:20px;line-height:1.5}
+.pc{background:rgba(17,17,17,.9);border-radius:16px;border:1px solid #1a1a1a;margin-bottom:20px;width:100%;overflow:hidden}
+.pc.premium{background:linear-gradient(135deg,#1a1500,#050505);border-color:#fc0;box-shadow:0 0 20px rgba(255,204,0,.15)}
+.ban{height:120px;background:#222 center/cover}
+.ph{display:flex;align-items:flex-end;gap:20px;padding:0 20px 20px;margin-top:-40px;position:relative}
+.av{width:80px;height:80px;background:#222;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:2rem;border:3px solid #333;overflow:hidden;flex-shrink:0}
+.pi h2{font-size:1.3rem;display:flex;align-items:center;gap:5px;margin-bottom:5px}
+.pi p{color:#888;font-size:.85rem}
+.vi{width:18px;height:18px}
+.bal{font-size:2rem;font-weight:900}
+.btn{display:flex;justify-content:center;align-items:center;padding:15px;border-radius:12px;font-weight:700;cursor:pointer;border:none;font-size:.95rem;width:100%;text-decoration:none}
+.bw{background:#fff;color:#000}.bo{background:0;color:#fff;border:1px solid #333}
+.btn:disabled{background:#333;color:#888}
+.wc{display:flex;flex-direction:column;align-items:center}
+.wheel{width:220px;height:220px;margin:20px auto;border-radius:50%;background:conic-gradient(#333 0 20deg,#111 20deg 60deg,#333 60deg 120deg,#111 120deg 200deg,#333 200deg 260deg,#111 260deg 320deg,#333 320deg);border:4px solid #222;display:flex;align-items:center;justify-content:center;transition:transform 3s cubic-bezier(.2,.8,.3,1)}
+.wheel:after{content:'S';font-weight:900;font-size:2rem;background:#000;width:70px;height:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #333}
+.wp{border-left:15px solid transparent;border-right:15px solid transparent;border-top:25px solid #fff;margin-bottom:-10px;z-index:10}
+.wr{font-size:1.5rem;font-weight:800;min-height:40px;margin-top:20px;text-align:center}
+.si{display:flex;justify-content:space-between;align-items:center;background:#0a0a0a;padding:15px;border-radius:10px;margin-bottom:10px;border:1px solid #222}
+.si p{margin:0}
+.sbtn{background:var(--accent);color:#000;padding:8px 15px;border-radius:8px;text-decoration:none;font-weight:700}
+.chat{display:flex;flex-direction:column;height:60vh;background:#0a0a0a;border-radius:16px;border:1px solid #222;overflow:hidden}
+.cm{flex:1;padding:15px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.msgc{background:#111;padding:10px;border-radius:10px;max-width:80%;align-self:flex-start}
+.msgc.my{background:rgba(255,106,0,.2);align-self:flex-end;border:1px solid rgba(255,106,0,.5)}
+.msgc .au{font-size:.75rem;font-weight:700;margin-bottom:3px;display:flex;align-items:center;gap:3px}
+.msgc .tx{font-size:.9rem;word-break:break-word}
+.ci{display:flex;padding:10px;background:#111;border-top:1px solid #222;gap:10px}
+.ci input{margin:0;flex:1;padding:10px;border-radius:8px;text-align:left}
+.ci button{padding:0 15px;background:var(--accent);border:none;border-radius:8px;font-weight:700;cursor:pointer}
+.ti{display:flex;justify-content:space-between;padding:15px;background:#0a0a0a;border-radius:10px;margin-bottom:10px;border:1px solid #222;align-items:center}
+.tn{font-size:1.5rem;font-weight:900;color:#444;width:40px}
+.ti:nth-child(1) .tn{color:#fc0}.ti:nth-child(2) .tn{color:#ccc}.ti:nth-child(3) .tn{color:#cd7f32}
+.slots{display:flex;justify-content:center;gap:10px;margin:20px 0}
+.slot{width:70px;height:90px;background:#000;border:2px solid #333;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:2.5rem}
+.sr{text-align:center;font-weight:700;font-size:1.2rem;min-height:30px;color:var(--accent)}
+@media(max-width:500px){.mlogo{font-size:3.5rem;letter-spacing:8px}.abr{flex-direction:column}}
+</style>
 </head>
 <body>
 
-<!-- БАН -->
-<div id="ban-screen" class="ban-overlay hidden">
-    <h1>Аккаунт заблокирован</h1>
-    <p>Ваш доступ к платформе ограничен.</p>
-    <div class="reason" id="ban-reason-text">Код: 4001</div>
-    <p class="time" id="ban-time-text">Срок: Навсегда</p>
-    <p class="banned-by" id="ban-admin-name"></p>
-    <button class="main-btn" onclick="logout()" style="max-width: 200px; margin-top: 40px;">Выйти</button>
+<div id="maintenance-screen" class="ov hidden">
+  <div class="mi">⚙️</div><h1>Технические работы</h1>
+  <p>Приносим свои извинения. Наш сайт находится на плановом обновлении. Мы скоро вернемся и станем еще лучше!</p>
 </div>
 
-<!-- АВТОРИЗАЦИЯ -->
-<div class="auth-container" id="auth-screen">
-    <div class="logo-container" onclick="scatterText(this, event)">
-        <span>S</span><span>K</span><span>Y</span><span>L</span><span>O</span><span>N</span>
-    </div>
-    <p class="subtitle">Lumoplatform</p>
-    
-    <div style="margin-top: 20px;">
-        <h3 style="margin-bottom: 15px; font-weight: 500;">Вход на сайт</h3>
-        <input type="email" id="email" placeholder="Введите ваш Email">
-        <input type="password" id="password" placeholder="Введите пароль">
-        <button class="main-btn" onclick="authUser()" id="auth-btn">Войти / Регистрация</button>
-        <div id="message" class="msg"></div>
-    </div>
+<div id="ban-screen" class="ov hidden">
+  <h1>Аккаунт заблокирован</h1><p>Ваш доступ к платформе ограничен.</p>
+  <div class="reason" id="ban-reason-text"></div>
+  <p id="ban-time-text"></p><p id="ban-admin-name"></p>
+  <button class="main-btn" onclick="logout()" style="max-width:200px;margin-top:30px">Выйти</button>
 </div>
 
-<!-- APP -->
-<div class="app-layout" id="app-screen">
-    <div class="bg-video-container" id="bg-video">
-        <video autoplay loop muted playsinline poster="https://images.unsplash.com/photo-1555215695-3004980ad54e?q=80&w=1920&auto=format&fit=crop">
-            <source src="https://cdn.coverr.co/videos/coverr-a-black-bmw-driving-on-a-road-1573/1080p.mp4" type="video/mp4">
-        </video>
+<div class="auth" id="auth-screen">
+  <div class="logo" onclick="scatterText(this,event)"><span>S</span><span>K</span><span>Y</span><span>L</span><span>O</span><span>N</span></div>
+  <p class="sub">Lumoplatform</p>
+  <h3 style="margin-bottom:15px;font-weight:500">Вход на сайт</h3>
+  <input type="email" id="email" placeholder="Введите ваш Email">
+  <input type="password" id="password" placeholder="Введите пароль">
+  <button class="main-btn" onclick="authUser()" id="auth-btn">Войти / Регистрация</button>
+  <div id="message" class="msg"></div>
+</div>
+
+<div class="app" id="app-screen">
+  <div class="bgv" id="bg-video"><video autoplay loop muted playsinline><source src="https://cdn.coverr.co/videos/coverr-a-black-bmw-driving-on-a-road-1573/1080p.mp4" type="video/mp4"></video></div>
+  <div class="top"><div class="burger" onclick="toggleSidebar()"><span></span><span></span><span></span></div><div id="gold-display">0 G</div></div>
+  <div class="sbo" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+  <div class="sb" id="sidebar">
+    <div class="sbh"><h2 style="font-weight:900">МЕНЮ</h2><div style="color:#666;font-size:1.5rem;cursor:pointer" onclick="toggleSidebar()">×</div></div>
+    <div class="nav">
+      <a class="ni active" onclick="switchPage('home',this)">Главная</a>
+      <a class="ni" onclick="switchPage('shop',this)">Магазин</a>
+      <a class="ni" onclick="switchPage('chat',this)">Глобальный чат</a>
+      <a class="ni" onclick="switchPage('top',this)">Топ игроков</a>
+      <a class="ni" onclick="switchPage('notifications',this)">Уведомления <span id="notif-dot" class="hidden" style="width:8px;height:8px;background:#f44;border-radius:50%"></span></a>
+      <a class="ni" onclick="switchPage('profile',this)">Личный кабинет</a>
+      <a class="ni" onclick="switchPage('earn',this)">Заработать голду</a>
+      <a class="ni" onclick="switchPage('wheel',this)">Крутить колесо</a>
+      <a class="ni" onclick="switchPage('coop',this)">Сотрудничество</a>
+      <a class="ni" onclick="switchPage('support',this)">Связь с админом</a>
+    </div>
+    <button class="logout" onclick="logout()">Выйти</button>
+  </div>
+
+  <div class="mc">
+    <button class="hb" id="home-btn" onclick="switchPage('home',null)">← На главную</button>
+
+    <div id="page-home" class="pg active"><div class="hl">
+      <div class="mlogo" onclick="scatterText(this,event)"><span>S</span><span>K</span><span>Y</span><span>L</span><span style="position:relative">O<div class="eyes" id="eye-container"><div class="eye"><div class="pupil"></div></div><div class="eye"><div class="pupil"></div></div></div></span><span>N</span></div>
+      <div class="yp"><iframe style="border:none;width:100%;height:180px" src="https://music.yandex.ru/iframe/track/136144548/35411305"></iframe></div>
+      <div class="abr">
+        <a href="https://t.me/rggstandoff" target="_blank" class="ab b1"><b>RevialGG</b><small>Наша киберспортивная команда.</small></a>
+        <a href="https://t.me/Angel_zaykaa" target="_blank" class="ab b2"><b>Angelina</b><small>Телеграм канал модератора.</small></a>
+      </div>
+    </div></div>
+
+    <div id="page-shop" class="pg"><div class="card"><h2>Магазин SKYLON</h2><div id="shop-list"></div></div></div>
+
+    <div id="page-chat" class="pg"><div class="chat">
+      <div class="cm" id="chat-messages"></div>
+      <div class="ci"><input id="chat-input" maxlength="300" placeholder="Сообщение..." onkeypress="if(event.key==='Enter')sendChatMessage()"><button onclick="sendChatMessage()">➤</button></div>
+    </div></div>
+
+    <div id="page-top" class="pg"><div class="card"><h2>Топ-10 по Голде</h2><div id="top-list">Загрузка...</div></div></div>
+    <div id="page-notifications" class="pg"><div class="card"><h2>Системные сообщения</h2><div id="messages-list">Загрузка...</div></div></div>
+
+    <div id="page-profile" class="pg">
+      <div class="pc" id="profile-card-main">
+        <div class="ban" id="profile-banner"></div>
+        <div class="ph"><div class="av" id="big-avatar">S</div>
+          <div class="pi"><h2 id="profile-nickname">Nickname</h2>
+            <p id="profile-id" style="color:var(--accent);font-weight:800;font-size:1rem;cursor:pointer" onclick="copyId()">ID: 00000000 📋</p>
+            <p>Платформа: Сайт</p></div></div>
+      </div>
+      <div class="card"><h2>Ежедневный бонус</h2><p>Заходи каждый день и забирай 15G!</p><button class="btn bw" id="daily-btn" onclick="claimDaily()">Забрать бонус</button></div>
+      <div class="card"><h2>Ваш баланс</h2><span style="color:#888">Голда</span><div class="bal" id="gold-display-large">0 G</div></div>
     </div>
 
-    <div class="topbar">
-        <div class="burger" onclick="toggleSidebar()"><span></span><span></span><span></span></div>
-        <div class="topbar-right"><div id="gold-display">0 G</div></div>
+    <div id="page-earn" class="pg">
+      <div class="card"><h2>Задание: Подписка на бота</h2><p>Нажмите /start в боте, чтобы получить 10G.</p>
+        <a href="https://t.me/SkylonVerifiedBot?start=site" target="_blank" class="btn bo" style="margin-bottom:10px">Перейти в бота</a>
+        <button class="btn bw" id="claim-btn" onclick="claimReward()">Проверить и получить 10G</button></div>
+      <div class="card"><h2>Орлянка (Мини-игра)</h2><p>Поставь 50G и угадай сторону монеты. Выигрыш — 100G.</p>
+        <div style="display:flex;gap:10px"><button class="btn bw" onclick="playCoin('heads')">Орел</button><button class="btn bo" onclick="playCoin('tails')">Решка</button></div>
+        <div id="coin-result" style="text-align:center;margin-top:15px;font-weight:700"></div></div>
+      <div class="card"><h2>Слот-машина</h2><p>Ставка 50G. Три одинаковых — 300G, два одинаковых — возврат ставки.</p>
+        <div class="slots"><div class="slot" id="slot1">🍒</div><div class="slot" id="slot2">🍋</div><div class="slot" id="slot3">🍇</div></div>
+        <div class="sr" id="slots-result"></div>
+        <button class="btn bw" id="slots-btn" onclick="playSlots()" style="margin-top:15px">Крутить за 50G</button></div>
     </div>
 
-    <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
-    <div class="sidebar" id="sidebar">
-        <div class="sidebar-header"><h2 style="color:#fff; font-weight:900;">МЕНЮ</h2><div class="close-btn" onclick="toggleSidebar()">×</div></div>
-        <div class="nav-links">
-            <a class="nav-item active" onclick="switchPage('home', this)">Главная</a>
-            <a class="nav-item" onclick="switchPage('shop', this)">Магазин</a>
-            <a class="nav-item" onclick="switchPage('chat', this)">Глобальный чат</a>
-            <a class="nav-item" onclick="switchPage('top', this)">Топ игроков</a>
-            <a class="nav-item" onclick="switchPage('notifications', this)" id="nav-notifications">Уведомления <span id="notif-dot" class="hidden" style="width:8px;height:8px;background:#ff4444;border-radius:50%;"></span></a>
-            <a class="nav-item" onclick="switchPage('profile', this)">Личный кабинет</a>
-            <a class="nav-item" onclick="switchPage('earn', this)">Заработать голду</a>
-            <a class="nav-item" onclick="switchPage('wheel', this)">Крутить колесо</a>
-            <a class="nav-item" onclick="switchPage('coop', this)">Сотрудничество</a>
-            <a class="nav-item" onclick="switchPage('support', this)">Связь с админом</a>
-        </div>
-        <div class="sidebar-footer"><button class="logout-btn" onclick="logout()">Выйти</button></div>
-    </div>
+    <div id="page-wheel" class="pg"><div class="card"><h2>Колесо фортуны</h2><p>Один спин — 50G.</p>
+      <div class="wc"><div class="wp"></div><div class="wheel" id="wheel"></div><div class="wr" id="wheel-result"></div>
+        <button class="btn bw" onclick="spinWheel()" id="spin-btn" style="margin-top:20px">Крутить за 50G</button></div></div></div>
 
-    <div class="main-content">
-        <button class="home-btn" id="home-btn" onclick="switchPage('home', null)">← На главную</button>
-
-        <!-- ГЛАВНАЯ -->
-        <div id="page-home" class="page-section active">
-            <div class="main-logo-container">
-                <div class="main-logo" id="main-logo-text" onclick="scatterText(this, event)">
-                    <span>S</span><span>K</span><span>Y</span><span>L</span>
-                    <span style="position:relative;">O
-                        <div class="eye-container" id="eye-container"><div class="eye"><div class="pupil"></div></div><div class="eye"><div class="pupil"></div></div></div>
-                    </span><span>N</span>
-                </div>
-                <div class="yandex-player-wrapper"><iframe frameborder="0" style="border:none;width:100%;height:180px;" src="https://music.yandex.ru/iframe/track/136144548/35411305"></iframe></div>
-                <div class="action-buttons-row">
-                    <a href="https://t.me/rggstandoff" target="_blank" class="action-btn btn-revial"><div class="btn-title">RevialGG</div><div class="btn-desc">Наша киберспортивная команда.</div></a>
-                    <a href="https://t.me/Angel_zaykaa" target="_blank" class="action-btn btn-angelina"><div class="btn-title">Angelina</div><div class="btn-desc">Телеграм канал модератора.</div></a>
-                </div>
-            </div>
-        </div>
-
-        <!-- МАГАЗИН -->
-        <div id="page-shop" class="page-section">
-            <div class="card">
-                <h2>Магазин SKYLON</h2>
-                <div class="shop-item"><div class="shop-item-info"><h3>Купить ID</h3><p>Смена на 8-значный</p></div><a href="https://t.me/KRONGq" target="_blank" class="shop-btn">500₽</a></div>
-                <div class="shop-item"><div class="shop-item-info"><h3>Верификация</h3><p>Галочка</p></div><a href="https://t.me/KRONGq" target="_blank" class="shop-btn">5000₽</a></div>
-                <div class="shop-item"><div class="shop-item-info"><h3>Сменить имя</h3><p>Новый ник</p></div><a href="https://t.me/KRONGq" target="_blank" class="shop-btn">100₽</a></div>
-                <div class="shop-item"><div class="shop-item-info"><h3>Разноцветный Ник</h3><p>Цветной ник</p></div><a href="https://t.me/KRONGq" target="_blank" class="shop-btn">300₽</a></div>
-                <div class="shop-item"><div class="shop-item-info"><h3>Premium Статус</h3><p>Корона и золотой профиль</p></div><a href="https://t.me/KRONGq" target="_blank" class="shop-btn">1500₽</a></div>
-            </div>
-        </div>
-
-        <!-- ЧАТ -->
-        <div id="page-chat" class="page-section">
-            <div class="chat-container">
-                <div class="chat-messages" id="chat-messages"><p style="color:#666; text-align:center;">Загрузка...</p></div>
-                <div class="chat-input-area"><input type="text" id="chat-input" placeholder="Сообщение..." onkeypress="if(event.key === 'Enter') sendChatMessage()"><button onclick="sendChatMessage()">➤</button></div>
-            </div>
-        </div>
-
-        <!-- ТОП -->
-        <div id="page-top" class="page-section">
-            <div class="card">
-                <h2>Топ-10 по Голде</h2>
-                <div id="top-list">Загрузка...</div>
-            </div>
-        </div>
-
-        <!-- УВЕДОМЛЕНИЯ -->
-        <div id="page-notifications" class="page-section">
-            <div class="card"><h2>Системные сообщения</h2><div id="messages-list">Загрузка...</div></div>
-        </div>
-
-        <!-- ПРОФИЛЬ -->
-        <div id="page-profile" class="page-section">
-            <div class="profile-card" id="profile-card-main">
-                <div class="profile-banner" id="profile-banner" style="background-image: url('');"></div>
-                <div class="profile-header-data">
-                    <div class="avatar-large" id="big-avatar"><span id="avatar-letter">S</span></div>
-                    <div class="profile-info">
-                        <h2 id="profile-nickname">Nickname</h2>
-                        <p id="profile-id" style="color: var(--accent); font-weight: 800; font-size: 1rem; margin-bottom: 5px; cursor:pointer;" onclick="copyId()">ID: 00000000 📋</p>
-                        <p id="profile-platform">Платформа: ---</p>
-                    </div>
-                </div>
-            </div>
-            <div class="card">
-                <h2>Ежедневный бонус</h2>
-                <p>Заходи каждый день и забирай 15G!</p>
-                <button class="btn btn-white" id="daily-btn" onclick="claimDaily()">Забрать бонус</button>
-            </div>
-            <div class="card">
-                <h2>Ваш баланс</h2>
-                <div class="balance-box"><span>Голда</span><div class="balance-val" id="gold-display-large">0 G</div></div>
-            </div>
-        </div>
-
-        <!-- ЗАРАБОТАТЬ -->
-        <div id="page-earn" class="page-section">
-            <div class="card">
-                <h2>Задание: Подписка на бота</h2>
-                <p>Нажмите /start в боте, чтобы получить 10G.</p>
-                <a href="https://t.me/SkylonVerifiedBot?start=site" target="_blank" class="btn btn-outline" style="margin-bottom: 10px;">Перейти в бота</a>
-                <button class="btn btn-white" id="claim-btn" onclick="claimReward()">Проверить и получить 10G</button>
-            </div>
-            <div class="card">
-                <h2>Орлянка (Мини-игра)</h2>
-                <p>Поставь 50G и угадай сторону монеты. Выигрыш — 100G.</p>
-                <div style="display:flex; gap:10px;">
-                    <button class="btn btn-white" onclick="playCoin('heads')" style="flex:1;">Орел</button>
-                    <button class="btn btn-outline" onclick="playCoin('tails')" style="flex:1;">Решка</button>
-                </div>
-                <div id="coin-result" style="text-align:center; margin-top:15px; font-weight:bold; color:var(--accent);"></div>
-            </div>
-        </div>
-
-        <!-- КОЛЕСО -->
-        <div id="page-wheel" class="page-section">
-            <div class="card">
-                <h2>Колесо фортуны</h2>
-                <p>Один спин — 50G.</p>
-                <div class="wheel-container">
-                    <div class="wheel-pointer"></div>
-                    <div class="wheel-img" id="wheel"></div>
-                    <div class="wheel-result" id="wheel-result"></div>
-                    <button class="btn btn-white" onclick="spinWheel()" id="spin-btn" style="margin-top: 20px;">Крутить за 50G</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- СОТРУДНИЧЕСТВО и ПОДДЕРЖКА -->
-        <div id="page-coop" class="page-section">
-            <div class="card"><h2>Сотрудничество</h2><a href="https://t.me/KRONGq" target="_blank" class="btn btn-white">Написать в Telegram</a></div>
-        </div>
-        <div id="page-support" class="page-section">
-            <div class="card"><h2>Связь с админом</h2>
-                <a href="https://t.me/Angelinaskylona" target="_blank" class="btn btn-outline" style="margin-bottom: 10px;">Telegram: @Angelinaskylona</a>
-                <a href="mailto:skylon.verified@gmail.com" class="btn btn-outline">Почта: skylon.verified@gmail.com</a>
-            </div>
-        </div>
-    </div>
+    <div id="page-coop" class="pg"><div class="card"><h2>Сотрудничество</h2><a href="https://t.me/KRONGq" target="_blank" class="btn bw">Написать в Telegram</a></div></div>
+    <div id="page-support" class="pg"><div class="card"><h2>Связь с админом</h2>
+      <a href="https://t.me/Angelinaskylona" target="_blank" class="btn bo" style="margin-bottom:10px">Telegram: @Angelinaskylona</a>
+      <a href="mailto:skylon.verified@gmail.com" class="btn bo">Почта: skylon.verified@gmail.com</a></div></div>
+  </div>
 </div>
 
 <script type="module">
-    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-    const SUPABASE_URL = 'https://tecqxmhcahupuwxqphqg.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_6I_vruE3TLMGPddEdCs1Ww_hjsGfrcS';
-    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const supabase = createClient('https://tecqxmhcahupuwxqphqg.supabase.co', 'sb_publishable_6I_vruE3TLMGPddEdCs1Ww_hjsGfrcS');
+const ADMIN_EMAIL = 'skylon.verified@gmail.com';
+const $ = id => document.getElementById(id);
+let me = null, prof = null, spinning = false, slotsBusy = false, coinBusy = false, chatTimer = null;
+const CHECK = `<svg class="vi" viewBox="0 0 24 24"><path d="M12 2L15 5H19V9L22 12L19 15V19H15L12 22L9 19H5V15L2 12L5 9V5H9L12 2Z" fill="#0088cc"/><path d="M8 12L11 15L16 9" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
+const DEV_AVATAR = 'https://i.postimg.cc/mcLKPxQs/9463c396450159c96a61c614f00eb9f4.jpg';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const color = c => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : '#ffffff';
+const ERR = {too_early:'Бонус ещё недоступен', no_gold:'Нужно 50G!', banned:'Аккаунт заблокирован', task_not_ready:'Сначала нажми /start в боте', task_done:'Уже получено'};
+const errText = e => { const m = e?.message || ''; for (const k in ERR) if (m.includes(k)) return ERR[k]; return 'Ошибка, попробуй позже'; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-    let currentUser = null, userProfile = null, isSpinning = false, chatInterval = null;
-    const CUSTOM_CHECK_SVG = `<svg class="verified-icon" viewBox="0 0 24 24"><path d="M12 2L15 5H19V9L22 12L19 15V19H15L12 22L9 19H5V15L2 12L5 9V5H9L12 2Z" fill="#0088cc"/><path d="M8 12L11 15L16 9" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-    const DEV_AVATAR_URL = 'https://i.postimg.cc/mcLKPxQs/9463c396450159c96a61c614f00eb9f4.jpg';
+// Магазин
+$('shop-list').innerHTML = [['Купить ID','Смена на 8-значный',500],['Верификация','Галочка',5000],['Сменить имя','Новый ник',100],['Разноцветный Ник','Цветной ник',300],['Premium Статус','Корона и золотой профиль',1500]]
+  .map(([t,d,p]) => `<div class="si"><div><h3>${t}</h3><p>${d}</p></div><a href="https://t.me/KRONGq" target="_blank" class="sbtn">${p}₽</a></div>`).join('');
 
-    // --- ГЛАЗА ---
-    const eyeContainer = document.getElementById('eye-container');
-    const pupils = document.querySelectorAll('.pupil');
-    document.addEventListener('mousemove', (e) => {
-        if(!eyeContainer || !document.getElementById('page-home').classList.contains('active')) return;
-        const rect = eyeContainer.getBoundingClientRect();
-        const centerX = rect.left + rect.width / 2, centerY = rect.top + rect.height / 2;
-        const angle = Math.atan2(e.clientY - centerY, e.clientX - centerX);
-        const dist = Math.min(4, Math.hypot(e.clientX - centerX, e.clientY - centerY) / 20);
-        const x = Math.cos(angle) * dist, y = Math.sin(angle) * dist;
-        pupils.forEach(p => p.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`);
-    });
-    setInterval(() => { if(eyeContainer) { eyeContainer.classList.add('blink'); setTimeout(() => eyeContainer.classList.remove('blink'), 200); } }, 3000);
+// Техобслуживание
+async function checkMaintenance() {
+  const { data } = await supabase.from('settings').select('value').eq('key','maintenance_mode').maybeSingle();
+  const { data: { session } } = await supabase.auth.getSession();
+  const on = data?.value === 'true' && session?.user?.email !== ADMIN_EMAIL;
+  $('maintenance-screen').classList.toggle('hidden', !on);
+}
+checkMaintenance(); setInterval(checkMaintenance, 20000);
 
-    // --- РАЗЛЕТ ---
-    window.scatterText = (el, event) => {
-        if(event) event.stopPropagation();
-        const spans = el.querySelectorAll('span');
-        spans.forEach(span => {
-            if(span.innerText === 'O') return;
-            span.style.transition = 'transform 0.5s, opacity 0.5s';
-            span.style.transform = `translate(${(Math.random() - 0.5) * 400}px, ${(Math.random() - 0.5) * 400}px) rotate(${(Math.random() - 0.5) * 360}deg) scale(0.5)`;
-            span.style.opacity = '0.5';
-        });
-        setTimeout(() => spans.forEach(span => { if(span.innerText !== 'O') { span.style.transform = 'none'; span.style.opacity = '1'; } }), 600);
-    };
+// Глаза и разлёт
+const eyes = $('eye-container'), pupils = document.querySelectorAll('.pupil');
+document.addEventListener('mousemove', e => {
+  if (!$('page-home').classList.contains('active')) return;
+  const r = eyes.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
+  const a = Math.atan2(e.clientY - cy, e.clientX - cx), d = Math.min(4, Math.hypot(e.clientX - cx, e.clientY - cy)/20);
+  pupils.forEach(p => p.style.transform = `translate(calc(-50% + ${Math.cos(a)*d}px), calc(-50% + ${Math.sin(a)*d}px))`);
+});
+setInterval(() => { eyes.classList.add('blink'); setTimeout(() => eyes.classList.remove('blink'), 200); }, 3000);
+window.scatterText = (el, ev) => {
+  if (ev) ev.stopPropagation();
+  const sp = [...el.children].filter(s => s.tagName === 'SPAN' && !s.querySelector('.eyes') && s.innerText !== 'O');
+  sp.forEach(s => { s.style.transition = 'transform .5s,opacity .5s'; s.style.transform = `translate(${(Math.random()-.5)*400}px,${(Math.random()-.5)*400}px) rotate(${(Math.random()-.5)*360}deg) scale(.5)`; s.style.opacity = '.5'; });
+  setTimeout(() => sp.forEach(s => { s.style.transform = 'none'; s.style.opacity = '1'; }), 600);
+};
 
-    // --- НОРМАЛЬНЫЙ ВХОД ---
-    supabase.auth.getSession().then(({ data: { session } }) => { if (session) initApp(session.user); });
+// Вход
+supabase.auth.getSession().then(({ data: { session } }) => { if (session) initApp(session.user); });
+window.authUser = async () => {
+  const email = $('email').value.trim(), password = $('password').value, btn = $('auth-btn'), msg = $('message');
+  if (!email || !password) return msg.innerText = 'Введите Email и Пароль';
+  if (password.length < 6) return msg.innerText = 'Пароль должен быть минимум 6 символов';
+  btn.innerText = 'Загрузка...'; msg.innerText = '';
+  let { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) {
+    const { error: se } = await supabase.auth.signUp({ email, password, options: { data: { nickname: email.split('@')[0] } } });
+    if (se) { msg.innerText = 'Неверный пароль или такой аккаунт уже существует.'; btn.innerText = 'Войти / Регистрация'; return; }
+    const r = await supabase.auth.signInWithPassword({ email, password });
+    if (r.error) { msg.innerText = r.error.message; btn.innerText = 'Войти / Регистрация'; return; }
+    data = r.data;
+  }
+  if (data?.user) initApp(data.user); else { msg.innerText = 'Неизвестная ошибка.'; btn.innerText = 'Войти / Регистрация'; }
+};
+window.logout = async () => {
+  await supabase.auth.signOut();
+  $('app-screen').classList.remove('active'); $('auth-screen').classList.remove('hidden'); $('ban-screen').classList.add('hidden');
+  $('email').value = ''; $('password').value = ''; $('auth-btn').innerText = 'Войти / Регистрация';
+  if (chatTimer) clearInterval(chatTimer);
+  if ($('sidebar').classList.contains('open')) toggleSidebar();
+};
 
-    window.authUser = async () => {
-        const email = document.getElementById('email').value.trim();
-        const password = document.getElementById('password').value;
-        const btn = document.getElementById('auth-btn');
-        const msg = document.getElementById('message');
-        
-        if (!email || !password) return msg.innerText = 'Введите Email и Пароль';
-        if (password.length < 6) return msg.innerText = 'Пароль должен быть минимум 6 символов';
+async function initApp(user) {
+  me = user; await sleep(800);
+  const { data } = await supabase.from('profiles').select('*').eq('id', user.id).single();
+  prof = data;
+  if (data?.is_banned && (!data.ban_until || new Date(data.ban_until) > new Date())) {
+    $('auth-screen').classList.add('hidden'); $('app-screen').classList.remove('active'); $('ban-screen').classList.remove('hidden');
+    $('ban-reason-text').innerText = 'Причина: ' + (data.ban_reason === '4001' ? '4001 - Нарушение безопасности' : '1001 - Злоупотребление');
+    const forever = !data.ban_until || new Date(data.ban_until).getFullYear() >= 2099;
+    $('ban-time-text').innerText = forever ? 'Срок: Навсегда' : 'Заблокирован до: ' + new Date(data.ban_until).toLocaleString();
+    $('ban-admin-name').innerText = 'Заблокировал: ' + (data.banned_by || 'Админ');
+    return;
+  }
+  $('auth-screen').classList.add('hidden'); $('app-screen').classList.add('active');
+  const av = $('big-avatar');
+  if (data?.display_id === 10000000) av.innerHTML = `<img src="${DEV_AVATAR}" style="width:100%;height:100%;object-fit:cover">`;
+  else av.innerText = (data?.nickname || user.email).charAt(0).toUpperCase();
+  if (/^https?:\/\//.test(data?.banner_url || '')) $('profile-banner').style.backgroundImage = `url("${encodeURI(data.banner_url)}")`;
+  if (data?.is_premium) $('profile-card-main').classList.add('premium');
+  $('profile-nickname').innerHTML = `<span style="color:${color(data?.name_color)}">${esc(data?.nickname || 'Юзер')}</span> ${data?.is_verified ? CHECK : ''} ${data?.is_premium ? '👑' : ''}`;
+  $('profile-id').innerText = 'ID: ' + (data?.display_id || '---') + ' 📋';
+  setGold(data?.gold || 0);
+  if (data?.task_done) { const b = $('claim-btn'); b.innerText = 'Задание выполнено'; b.disabled = true; }
+  checkDaily(); switchPage('home', document.querySelector('.ni')); checkUnread();
+}
+function setGold(g) { if (prof) prof.gold = g; $('gold-display').innerText = g + ' G'; $('gold-display-large').innerText = g + ' G'; }
+window.copyId = () => { if (prof?.display_id) { navigator.clipboard.writeText(String(prof.display_id)); alert('ID скопирован!'); } };
+window.toggleSidebar = () => { $('sidebar').classList.toggle('open'); $('sidebar-overlay').classList.toggle('active'); };
+window.switchPage = (id, el) => {
+  document.querySelectorAll('.pg').forEach(p => p.classList.remove('active'));
+  $('page-' + id).classList.add('active');
+  if (chatTimer) { clearInterval(chatTimer); chatTimer = null; }
+  if (id === 'notifications') loadNotifications();
+  if (id === 'chat') { loadChat(); chatTimer = setInterval(loadChat, 3000); }
+  if (id === 'top') loadTop();
+  $('home-btn').classList.toggle('show', id !== 'home');
+  $('bg-video').classList.toggle('active', id === 'home');
+  document.querySelectorAll('.ni').forEach(n => n.classList.remove('active'));
+  (el || document.querySelector('.ni')).classList.add('active');
+  if (el && $('sidebar').classList.contains('open')) toggleSidebar();
+};
 
-        btn.innerText = 'Загрузка...';
-        msg.innerText = '';
+// Уведомления
+async function checkUnread() {
+  if (!me) return;
+  const { data } = await supabase.from('messages').select('id').eq('user_id', me.id).eq('is_read', false);
+  $('notif-dot').classList.toggle('hidden', !(data?.length > 0));
+}
+setInterval(checkUnread, 30000);
+async function loadNotifications() {
+  const { data } = await supabase.from('messages').select('*').eq('user_id', me.id).order('created_at', { ascending: false });
+  const el = $('messages-list');
+  if (!data?.length) return el.innerHTML = '<p style="color:#666;text-align:center">Нет сообщений.</p>';
+  await supabase.from('messages').update({ is_read: true }).eq('user_id', me.id).eq('is_read', false);
+  $('notif-dot').classList.add('hidden');
+  el.innerHTML = data.map(m => `<div style="background:#0a0a0a;padding:15px;border-radius:10px;margin-bottom:10px;border-left:3px solid var(--accent)"><span style="color:var(--accent);font-size:.75rem;font-weight:700">От: ${esc(m.sender_name)}</span><p style="margin:5px 0 0">${esc(m.text)}</p><small style="color:#666">${new Date(m.created_at).toLocaleString()}</small></div>`).join('');
+}
 
-        // Пытаемся войти
-        let { data, error } = await supabase.auth.signInWithPassword({ email, password });
+// Топ
+async function loadTop() {
+  const { data } = await supabase.rpc('get_top_gold');
+  if (!data) return;
+  $('top-list').innerHTML = data.map((u, i) => `<div class="ti"><div style="display:flex;align-items:center"><div class="tn">${i+1}</div><div><div style="color:${color(u.name_color)};font-weight:700;display:flex;align-items:center;gap:5px">${esc(u.nickname)} ${u.is_verified ? CHECK : ''} ${u.is_premium ? '👑' : ''}</div><div style="font-size:.75rem;color:#666">ID: ${esc(u.display_id)}</div></div></div><div style="font-weight:900;color:#fc0">${esc(u.gold)} G</div></div>`).join('');
+}
 
-        // Если ошибка — значит, аккаунта нет или пароль неверный
-        if (error) {
-            // Пытаемся зарегистрировать
-            const { data: signUpData, error: signUpError } = await supabase.auth.signUp({ 
-                email, 
-                password,
-                options: { data: { nickname: email.split('@')[0] } }
-            });
+// Бонус и задание
+function checkDaily() {
+  const b = $('daily-btn');
+  if (prof?.last_bonus) {
+    const h = (new Date() - new Date(prof.last_bonus)) / 36e5;
+    if (h < 24) { b.disabled = true; b.innerText = `Следующий через ${Math.ceil(24 - h)} ч.`; return; }
+  }
+  b.disabled = false; b.innerText = 'Забрать бонус';
+}
+window.claimDaily = async () => {
+  const b = $('daily-btn'); b.disabled = true; b.innerText = 'Получение...';
+  const { data, error } = await supabase.rpc('claim_daily');
+  if (error) { alert(errText(error)); return checkDaily(); }
+  prof.last_bonus = data.last_bonus; setGold(data.gold); checkDaily(); alert('Вы получили 15G!');
+};
+window.claimReward = async () => {
+  const b = $('claim-btn'); b.innerText = '...';
+  const { data, error } = await supabase.rpc('claim_task');
+  if (error) { alert(errText(error)); b.innerText = 'Проверить и получить 10G'; return; }
+  setGold(data.gold); b.innerText = 'Готово'; b.disabled = true;
+};
 
-            // Если при регистрации пишет, что юзер существует — значит пароль был неверный
-            if (signUpError) { 
-                msg.innerText = 'Неверный пароль или такой аккаунт уже существует.'; 
-                btn.innerText = 'Войти / Регистрация'; 
-                return; 
-            }
-            
-            // Если регистрация прошла, сразу входим
-            const { data: loginData, error: loginError } = await supabase.auth.signInWithPassword({ email, password });
-            if (loginError) { 
-                msg.innerText = loginError.message; 
-                btn.innerText = 'Войти / Регистрация'; 
-                return; 
-            }
-            data = loginData;
-        }
+// Орлянка
+window.playCoin = async choice => {
+  if (coinBusy) return; coinBusy = true;
+  const el = $('coin-result'); el.innerText = 'Монета крутится...'; el.style.color = 'var(--accent)';
+  const { data, error } = await supabase.rpc('play_coin', { choice });
+  if (error) { el.innerText = errText(error); coinBusy = false; return; }
+  await sleep(1500);
+  setGold(data.gold);
+  const side = data.result === 'heads' ? 'Орел' : 'Решка';
+  el.innerText = data.win ? `Выпало: ${side}. Вы выиграли 100G!` : `Выпало: ${side}. Вы проиграли.`;
+  el.style.color = data.win ? '#0fc' : '#f44'; coinBusy = false;
+};
 
-        if (data && data.user) {
-            initApp(data.user);
-        } else {
-            msg.innerText = 'Неизвестная ошибка.';
-            btn.innerText = 'Войти / Регистрация';
-        }
-    };
+// Слоты
+window.playSlots = async () => {
+  if (slotsBusy) return; slotsBusy = true;
+  const b = $('slots-btn'), r = $('slots-result'), s = [1,2,3].map(i => $('slot' + i)), sym = ['🍒','🍋','🍇','💎','7️⃣'];
+  b.disabled = true; b.innerText = 'Крутится...'; r.innerText = '';
+  const { data, error } = await supabase.rpc('play_slots');
+  if (error) { r.innerText = errText(error); b.disabled = false; b.innerText = 'Крутить за 50G'; slotsBusy = false; return; }
+  const t = setInterval(() => s.forEach(x => x.innerText = sym[Math.floor(Math.random() * 5)]), 80);
+  await sleep(1200); clearInterval(t);
+  data.reels.forEach((v, i) => s[i].innerText = v);
+  setGold(data.gold);
+  r.innerText = data.win >= 300 ? 'ДЖЕКПОТ! +300G' : data.win > 0 ? 'Ставка возвращена' : 'Не повезло';
+  b.disabled = false; b.innerText = 'Крутить за 50G'; slotsBusy = false;
+};
 
-    window.logout = async () => {
-        await supabase.auth.signOut();
-        document.getElementById('app-screen').classList.remove('active');
-        document.getElementById('auth-screen').classList.remove('hidden');
-        document.getElementById('email').value = '';
-        document.getElementById('password').value = '';
-        document.getElementById('ban-screen').classList.add('hidden');
-        if(chatInterval) clearInterval(chatInterval);
-        toggleSidebar();
-    };
+// Колесо
+window.spinWheel = async () => {
+  if (spinning) return; spinning = true;
+  const b = $('spin-btn'), w = $('wheel'); b.innerText = 'Крутится...'; b.disabled = true;
+  const { data, error } = await supabase.rpc('spin_wheel');
+  if (error) { alert(errText(error)); b.innerText = 'Крутить за 50G'; b.disabled = false; spinning = false; return; }
+  w.style.transform = `rotate(${360 * 5 + Math.floor(Math.random() * 360)}deg)`;
+  await sleep(3000);
+  setGold(data.gold); $('wheel-result').innerText = data.prize;
+  spinning = false; b.innerText = 'Крутить за 50G'; b.disabled = false;
+  w.style.transition = 'none'; w.style.transform = 'rotate(0deg)';
+  setTimeout(() => w.style.transition = 'transform 3s cubic-bezier(.2,.8,.3,1)', 50);
+};
 
-    async function initApp(user) {
-        currentUser = user;
-        await new Promise(r => setTimeout(r, 800));
-        const { data } = await supabase.from('profiles').select('*').eq('id', user.id).single();
-        userProfile = data;
-
-        if (data && data.is_banned) {
-            if (new Date(data.ban_until) > new Date()) {
-                document.getElementById('auth-screen').classList.add('hidden');
-                document.getElementById('app-screen').classList.remove('active');
-                document.getElementById('ban-screen').classList.remove('hidden');
-                document.getElementById('ban-reason-text').innerHTML = `Причина: ${data.ban_reason === '4001' ? '4001 - Нарушение безопасности' : '1001 - Злоупотребление'}`;
-                document.getElementById('ban-time-text').innerText = data.ban_until ? `Заблокирован до: ${new Date(data.ban_until).toLocaleString()}` : 'Навсегда';
-                document.getElementById('ban-admin-name').innerText = `Заблокировал: ${data.banned_by || 'Админ'}`;
-                return;
-            }
-        }
-
-        document.getElementById('auth-screen').classList.add('hidden');
-        document.getElementById('app-screen').classList.add('active');
-
-        const avatarEl = document.getElementById('big-avatar');
-        if (data?.display_id === 10000000) avatarEl.innerHTML = `<img src="${DEV_AVATAR_URL}" style="width: 100%; height: 100%; object-fit: cover;">`;
-        else avatarEl.innerText = (data?.nickname || user.email).charAt(0).toUpperCase();
-
-        if (data?.banner_url) document.getElementById('profile-banner').style.backgroundImage = `url('${data.banner_url}')`;
-        if (data?.is_premium) document.getElementById('profile-card-main').classList.add('premium');
-        
-        const nicknameColor = data?.name_color || '#ffffff';
-        document.getElementById('profile-nickname').innerHTML = `<span style="color: ${nicknameColor}">${data?.nickname || 'Юзер'}</span> ${data?.is_verified ? CUSTOM_CHECK_SVG : ''} ${data?.is_premium ? '<span class="crown-icon">👑</span>' : ''}`;
-        document.getElementById('profile-id').innerText = 'ID: ' + (data?.display_id || '---') + ' 📋';
-        document.getElementById('profile-platform').innerText = "Платформа: Сайт";
-        
-        updateGoldUI(data?.gold || 0);
-        if (data?.task_done) { document.getElementById('claim-btn').innerText = 'Задание выполнено'; document.getElementById('claim-btn').disabled = true; document.getElementById('claim-btn').style.background = '#333'; }
-        
-        checkDaily();
-        switchPage('home', document.querySelector('.nav-item'));
-        checkUnreadNotifications();
-    }
-
-    function updateGoldUI(gold) { document.getElementById('gold-display').innerText = gold + ' G'; document.getElementById('gold-display-large').innerText = gold + ' G'; }
-
-    window.copyId = () => {
-        if(!userProfile?.display_id) return;
-        navigator.clipboard.writeText(userProfile.display_id);
-        alert('ID скопирован!');
-    };
-
-    window.toggleSidebar = () => { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sidebar-overlay').classList.toggle('active'); };
-
-    window.switchPage = (pageId, el) => {
-        document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
-        document.getElementById('page-' + pageId).classList.add('active');
-        
-        if(pageId === 'notifications') loadNotifications();
-        if(pageId === 'chat') { loadChat(); chatInterval = setInterval(loadChat, 3000); } else { if(chatInterval) clearInterval(chatInterval); }
-        if(pageId === 'top') loadTop();
-        
-        const homeBtn = document.getElementById('home-btn'), bgVideo = document.getElementById('bg-video');
-        if(pageId === 'home') { homeBtn.classList.remove('show'); bgVideo.classList.add('active'); } else { homeBtn.classList.add('show'); bgVideo.classList.remove('active'); }
-        
-        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-        if (el) el.classList.add('active'); else document.querySelectorAll('.nav-item').forEach(n => { if(n.innerText.includes('Главная')) n.classList.add('active'); });
-        if(window.innerWidth < 768 && el) toggleSidebar();
-    };
-
-    // --- УВЕДОМЛЕНИЯ ---
-    async function checkUnreadNotifications() {
-        if(!currentUser) return;
-        const { data } = await supabase.from('messages').select('id').eq('user_id', currentUser.id).eq('is_read', false);
-        document.getElementById('notif-dot').className = data?.length > 0 ? '' : 'hidden';
-    }
-    async function loadNotifications() {
-        if (!currentUser) return;
-        const { data } = await supabase.from('messages').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
-        const listEl = document.getElementById('messages-list');
-        if (!data || data.length === 0) return listEl.innerHTML = '<p style="color:#666; text-align:center;">Нет сообщений.</p>';
-        await supabase.from('messages').update({ is_read: true }).eq('user_id', currentUser.id).eq('is_read', false);
-        document.getElementById('notif-dot').className = 'hidden';
-        listEl.innerHTML = data.map(m => `<div style="background:#0a0a0a; padding:15px; border-radius:10px; margin-bottom:10px; border-left:3px solid var(--accent);"><span style="color:var(--accent); font-size:0.75rem; font-weight:bold;">От: ${m.sender_name}</span><p style="margin:5px 0 0 0;">${m.text}</p><small style="color:#666;">${new Date(m.created_at).toLocaleString()}</small></div>`).join('');
-    }
-    setInterval(checkUnreadNotifications, 30000);
-
-    // --- ТОП ---
-    async function loadTop() {
-        const { data } = await supabase.rpc('get_top_gold');
-        const listEl = document.getElementById('top-list');
-        if(!data) return;
-        listEl.innerHTML = data.map((u, i) => `
-            <div class="top-item">
-                <div style="display:flex; align-items:center;">
-                    <div class="top-num">${i+1}</div>
-                    <div>
-                        <div style="color:${u.name_color || '#fff'}; font-weight:bold; display:flex; align-items:center; gap:5px;">
-                            ${u.nickname} ${u.is_verified ? CUSTOM_CHECK_SVG : ''} ${u.is_premium ? '<span style="color:#ffcc00">👑</span>' : ''}
-                        </div>
-                        <div style="font-size:0.75rem; color:#666;">ID: ${u.display_id}</div>
-                    </div>
-                </div>
-                <div style="font-weight:900; color:#ffcc00;">${u.gold} G</div>
-            </div>
-        `).join('');
-    }
-
-    // --- БОНУС ---
-    async function checkDaily() {
-        if (!userProfile) return;
-        const btn = document.getElementById('daily-btn');
-        if (userProfile.last_bonus) {
-            const last = new Date(userProfile.last_bonus);
-            const now = new Date();
-            const diff = (now - last) / (1000 * 60 * 60);
-            if (diff < 24) {
-                btn.disabled = true; btn.style.background = '#333';
-                btn.innerText = `Следующий через ${Math.ceil(24 - diff)} ч.`;
-            } else {
-                btn.disabled = false; btn.style.background = '#fff'; btn.innerText = 'Забрать бонус';
-            }
-        }
-    }
-    window.claimDaily = async () => {
-        if (!currentUser || !userProfile) return;
-        const btn = document.getElementById('daily-btn');
-        btn.innerText = 'Получение...';
-        const newGold = (userProfile.gold || 0) + 15;
-        const now = new Date().toISOString();
-        await supabase.from('profiles').update({ gold: newGold, last_bonus: now }).eq('id', currentUser.id);
-        userProfile.gold = newGold; userProfile.last_bonus = now;
-        updateGoldUI(newGold); checkDaily();
-        alert('Вы получили 15G!');
-    };
-
-    // --- ОРЛЯНКА ---
-    window.playCoin = async (choice) => {
-        if (!currentUser || !userProfile) return;
-        if (userProfile.gold < 50) return alert('Нужно 50G!');
-        const resEl = document.getElementById('coin-result');
-        resEl.innerText = 'Монета крутится...';
-        const newGold = userProfile.gold - 50;
-        userProfile.gold = newGold; updateGoldUI(newGold);
-        await supabase.from('profiles').update({ gold: newGold }).eq('id', currentUser.id);
-        
-        setTimeout(async () => {
-            const result = Math.random() > 0.5 ? 'heads' : 'tails';
-            if (result === choice) {
-                const winGold = newGold + 100;
-                userProfile.gold = winGold; updateGoldUI(winGold);
-                await supabase.from('profiles').update({ gold: winGold }).eq('id', currentUser.id);
-                resEl.innerText = `Выпало: ${result === 'heads' ? 'Орел' : 'Решка'}. Вы выиграли 100G!`;
-                resEl.style.color = '#00ffcc';
-            } else {
-                resEl.innerText = `Выпало: ${result === 'heads' ? 'Орел' : 'Решка'}. Вы проиграли.`;
-                resEl.style.color = '#ff4444';
-            }
-        }, 1500);
-    };
-
-    // --- ЧАТ ---
-    async function loadChat() {
-        if (!currentUser) return;
-        const { data } = await supabase.from('global_chat').select('*').order('created_at', { ascending: true }).limit(50);
-        const el = document.getElementById('chat-messages');
-        if (!data) return;
-        el.innerHTML = data.map(m => `<div class="chat-msg ${m.user_id === currentUser.id ? 'my-msg' : ''}"><div class="author" style="color:${m.name_color || '#fff'}">${m.nickname} ${m.is_verified ? CUSTOM_CHECK_SVG : ''} <span style="color:#555; font-size:0.7rem;">#${m.display_id}</span></div><div class="text">${m.text}</div></div>`).join('');
-        el.scrollTop = el.scrollHeight;
-    }
-    window.sendChatMessage = async () => {
-        if (!currentUser || !userProfile) return;
-        const input = document.getElementById('chat-input'), text = input.value.trim();
-        if (!text) return; input.value = '';
-        await supabase.from('global_chat').insert([{ user_id: currentUser.id, nickname: userProfile.nickname, display_id: userProfile.display_id, is_verified: userProfile.is_verified, text: text }]);
-        loadChat();
-    };
-
-    // --- ИГРОВАЯ ЛОГИКА ---
-    window.claimReward = async () => {
-        if (!currentUser) return;
-        const btn = document.getElementById('claim-btn'); btn.innerText = '...';
-        setTimeout(async () => {
-            const { data } = await supabase.from('profiles').select('gold').eq('id', currentUser.id).single();
-            const newGold = (data?.gold || 0) + 10;
-            await supabase.from('profiles').update({ gold: newGold, task_done: true }).eq('id', currentUser.id);
-            updateGoldUI(newGold); btn.innerText = 'Готово'; btn.disabled = true; btn.style.background = '#333';
-        }, 1000);
-    };
-
-    window.spinWheel = async () => {
-        if (!currentUser || isSpinning) return;
-        const { data } = await supabase.from('profiles').select('gold').eq('id', currentUser.id).single();
-        if (data?.gold < 50) return alert('Нужно 50G!');
-        isSpinning = true;
-        const btn = document.getElementById('spin-btn'); btn.innerText = 'Крутится...'; btn.disabled = true;
-        let newGold = data.gold - 50; updateGoldUI(newGold);
-        await supabase.from('profiles').update({ gold: newGold }).eq('id', currentUser.id);
-        
-        const rand = Math.random() * 100;
-        let res = '❌', win = 0;
-        if (rand < 0.0002) res = 'Karambit Gold';
-        else if (rand < 2.0002) { res = '1000 G'; win = 1000; }
-        else if (rand < 5) res = 'Промокод';
-
-        document.getElementById('wheel').style.transform = `rotate(${360 * 5 + Math.floor(Math.random() * 360)}deg)`;
-        setTimeout(async () => {
-            document.getElementById('wheel-result').innerText = res;
-            if (win > 0) { newGold += win; updateGoldUI(newGold); await supabase.from('profiles').update({ gold: newGold }).eq('id', currentUser.id); }
-            isSpinning = false; btn.innerText = 'Крутить за 50G'; btn.disabled = false;
-            document.getElementById('wheel').style.transition = 'none'; document.getElementById('wheel').style.transform = `rotate(0deg)`;
-            setTimeout(() => document.getElementById('wheel').style.transition = 'transform 3s', 50);
-        }, 3000);
-    };
+// Чат
+async function loadChat() {
+  if (!me) return;
+  const { data } = await supabase.from('global_chat').select('*').order('created_at', { ascending: false }).limit(50);
+  if (!data) return;
+  const el = $('chat-messages');
+  el.innerHTML = data.reverse().map(m => `<div class="msgc ${m.user_id === me.id ? 'my' : ''}"><div class="au" style="color:${color(m.name_color)}">${esc(m.nickname)} ${m.is_verified ? CHECK : ''} <span style="color:#555;font-size:.7rem">#${esc(m.display_id)}</span></div><div class="tx">${esc(m.text)}</div></div>`).join('');
+  el.scrollTop = el.scrollHeight;
+}
+window.sendChatMessage = async () => {
+  const i = $('chat-input'), t = i.value.trim(); if (!t) return; i.value = '';
+  const { error } = await supabase.rpc('send_chat', { txt: t });
+  if (error) alert(errText(error));
+  loadChat();
+};
 </script>
 </body>
 </html>
