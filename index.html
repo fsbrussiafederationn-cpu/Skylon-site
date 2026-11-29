@@ -31,7 +31,6 @@
         input { width: 100%; padding: 15px; margin: 10px 0; background: #000; border: 1px solid #333; color: white; border-radius: 12px; transition: 0.3s; font-size: 1rem; text-align: center; }
         input:focus { outline: none; border-color: #555; }
         button.main-btn { width: 100%; padding: 15px; background: #fff; color: #000; border: none; border-radius: 12px; font-weight: 800; cursor: pointer; margin-top: 15px; transition: 0.3s; font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; }
-        .toggle { margin-top: 25px; color: var(--text-muted); font-size: 0.9rem; cursor: pointer; }
         .msg { font-size: 0.85rem; margin-top: 15px; min-height: 20px; color: #ff4444; }
 
         /* --- APP --- */
@@ -125,7 +124,7 @@
         .shop-item { display: flex; justify-content: space-between; align-items: center; background: #0a0a0a; padding: 15px; border-radius: 10px; margin-bottom: 10px; border: 1px solid #222; }
         .shop-btn { background: var(--accent); color: #000; padding: 8px 15px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 0.9rem; }
 
-        /* ЧАТ и ЛС */
+        /* ЧАТ */
         .chat-container { display: flex; flex-direction: column; height: 60vh; background: #0a0a0a; border-radius: 16px; border: 1px solid #222; overflow: hidden; }
         .chat-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
         .chat-msg { background: #111; padding: 10px; border-radius: 10px; max-width: 80%; align-self: flex-start; }
@@ -164,20 +163,13 @@
         <span>S</span><span>K</span><span>Y</span><span>L</span><span>O</span><span>N</span>
     </div>
     <p class="subtitle">Lumoplatform</p>
-    <div id="auth-step-email">
-        <h3 style="margin-bottom: 15px; font-weight: 500;">Вход по коду</h3>
-        <input type="email" id="email" placeholder="Введите Email">
-        <input type="text" id="nickname" placeholder="Придумайте Никнейм" class="hidden">
-        <button class="main-btn" onclick="sendCode()" id="auth-btn">Получить код</button>
+    
+    <div style="margin-top: 20px;">
+        <h3 style="margin-bottom: 15px; font-weight: 500;">Вход на сайт</h3>
+        <input type="email" id="email" placeholder="Введите ваш Email">
+        <button class="main-btn" onclick="quickLogin()" id="auth-btn">Войти</button>
+        <div id="message" class="msg"></div>
     </div>
-    <div id="auth-step-code" class="hidden">
-        <h3 style="margin-bottom: 15px; font-weight: 500;">Введите код</h3>
-        <p style="color:#888; font-size: 0.85rem; margin-bottom: 15px;">Мы отправили код на <br><b id="sent-email" style="color:#fff;"></b></p>
-        <input type="text" id="otp-code" placeholder="000000" maxlength="6" inputmode="numeric">
-        <button class="main-btn" onclick="verifyCode()" id="verify-btn">Войти</button>
-        <div class="toggle" onclick="resetAuth()">← Назад</div>
-    </div>
-    <div id="message" class="msg"></div>
 </div>
 
 <!-- APP -->
@@ -200,7 +192,6 @@
             <a class="nav-item active" onclick="switchPage('home', this)">Главная</a>
             <a class="nav-item" onclick="switchPage('shop', this)">Магазин</a>
             <a class="nav-item" onclick="switchPage('chat', this)">Глобальный чат</a>
-            <a class="nav-item" onclick="switchPage('dm', this)" id="nav-dm">Личные сообщения <span id="dm-dot" class="hidden" style="width:8px;height:8px;background:#ff4444;border-radius:50%;"></span></a>
             <a class="nav-item" onclick="switchPage('top', this)">Топ игроков</a>
             <a class="nav-item" onclick="switchPage('notifications', this)" id="nav-notifications">Уведомления <span id="notif-dot" class="hidden" style="width:8px;height:8px;background:#ff4444;border-radius:50%;"></span></a>
             <a class="nav-item" onclick="switchPage('profile', this)">Личный кабинет</a>
@@ -249,14 +240,6 @@
             <div class="chat-container">
                 <div class="chat-messages" id="chat-messages"><p style="color:#666; text-align:center;">Загрузка...</p></div>
                 <div class="chat-input-area"><input type="text" id="chat-input" placeholder="Сообщение..." onkeypress="if(event.key === 'Enter') sendChatMessage()"><button onclick="sendChatMessage()">➤</button></div>
-            </div>
-        </div>
-
-        <!-- ЛС -->
-        <div id="page-dm" class="page-section">
-            <div class="card">
-                <h2>Мои диалоги</h2>
-                <div id="dm-list" style="color:#888;">Загрузка...</div>
             </div>
         </div>
 
@@ -349,7 +332,7 @@
     const SUPABASE_KEY = 'sb_publishable_6I_vruE3TLMGPddEdCs1Ww_hjsGfrcS';
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    let currentUser = null, userProfile = null, isSpinning = false, chatInterval = null, dmInterval = null;
+    let currentUser = null, userProfile = null, isSpinning = false, chatInterval = null;
     const CUSTOM_CHECK_SVG = `<svg class="verified-icon" viewBox="0 0 24 24"><path d="M12 2L15 5H19V9L22 12L19 15V19H15L12 22L9 19H5V15L2 12L5 9V5H9L12 2Z" fill="#0088cc"/><path d="M8 12L11 15L16 9" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     const DEV_AVATAR_URL = 'https://i.postimg.cc/mcLKPxQs/9463c396450159c96a61c614f00eb9f4.jpg';
 
@@ -380,32 +363,50 @@
         setTimeout(() => spans.forEach(span => { if(span.innerText !== 'O') { span.style.transform = 'none'; span.style.opacity = '1'; } }), 600);
     };
 
-    // --- АВТОРИЗАЦИЯ ---
+    // --- УПРОЩЕННЫЙ ВХОД ---
     supabase.auth.getSession().then(({ data: { session } }) => { if (session) initApp(session.user); });
-    window.sendCode = async () => {
-        const email = document.getElementById('email').value;
-        const nickname = document.getElementById('nickname').value.trim();
-        if (!email) return document.getElementById('message').innerText = 'Введите Email';
-        const btn = document.getElementById('auth-btn'); btn.innerText = '...';
-        const { error } = await supabase.auth.signInWithOtp({ email: email, options: nickname ? { data: { nickname } } : {} });
-        if (error) { document.getElementById('message').innerText = error.message; btn.innerText = 'Получить код'; }
-        else { document.getElementById('auth-step-email').classList.add('hidden'); document.getElementById('auth-step-code').classList.remove('hidden'); document.getElementById('sent-email').innerText = email; }
+
+    window.quickLogin = async () => {
+        const email = document.getElementById('email').value.trim();
+        const btn = document.getElementById('auth-btn');
+        const msg = document.getElementById('message');
+        
+        if (!email || !email.includes('@')) return msg.innerText = 'Введите корректный Email';
+
+        btn.innerText = 'Вход...';
+        msg.innerText = '';
+
+        // Пытаемся войти
+        let { data, error } = await supabase.auth.signInWithPassword({ email, password: 'password123' });
+
+        // Если не вышло — регистрируем и сразу входим
+        if (error && (error.message.includes('Invalid login') || error.message.includes('User not found'))) {
+            const { error: signUpError } = await supabase.auth.signUp({ 
+                email, 
+                password: 'password123',
+                options: { data: { nickname: email.split('@')[0] } }
+            });
+
+            if (signUpError) { msg.innerText = signUpError.message; btn.innerText = 'Войти'; return; }
+            
+            // Пробуем войти после регистрации
+            const { data: loginData, error: loginError } = await supabase.auth.signInWithPassword({ email, password: 'password123' });
+            if (loginError) { msg.innerText = loginError.message; btn.innerText = 'Войти'; return; }
+            data = loginData;
+        } else if (error) {
+            msg.innerText = error.message; btn.innerText = 'Войти'; return;
+        }
+
+        initApp(data.user);
     };
-    window.verifyCode = async () => {
-        const email = document.getElementById('email').value, token = document.getElementById('otp-code').value.trim();
-        if (!token) return;
-        const btn = document.getElementById('verify-btn'); btn.innerText = 'Проверка...';
-        const { data, error } = await supabase.auth.verifyOtp({ email, token, type: 'email' });
-        if (error) { document.getElementById('message').innerText = error.message; btn.innerText = 'Войти'; }
-        else initApp(data.user);
-    };
-    window.resetAuth = () => { document.getElementById('auth-step-code').classList.add('hidden'); document.getElementById('auth-step-email').classList.remove('hidden'); document.getElementById('message').innerText = ''; document.getElementById('auth-btn').innerText = 'Получить код'; };
+
     window.logout = async () => {
         await supabase.auth.signOut();
         document.getElementById('app-screen').classList.remove('active');
         document.getElementById('auth-screen').classList.remove('hidden');
-        resetAuth(); document.getElementById('ban-screen').classList.add('hidden');
-        if(chatInterval) clearInterval(chatInterval); if(dmInterval) clearInterval(dmInterval);
+        document.getElementById('email').value = '';
+        document.getElementById('ban-screen').classList.add('hidden');
+        if(chatInterval) clearInterval(chatInterval);
         toggleSidebar();
     };
 
@@ -440,14 +441,12 @@
         const nicknameColor = data?.name_color || '#ffffff';
         document.getElementById('profile-nickname').innerHTML = `<span style="color: ${nicknameColor}">${data?.nickname || 'Юзер'}</span> ${data?.is_verified ? CUSTOM_CHECK_SVG : ''} ${data?.is_premium ? '<span class="crown-icon">👑</span>' : ''}`;
         document.getElementById('profile-id').innerText = 'ID: ' + (data?.display_id || '---') + ' 📋';
-        document.getElementById('profile-platform').innerText = "Платформа: " + (user.app_metadata.provider === 'email' ? 'Сайт' : user.app_metadata.provider);
+        document.getElementById('profile-platform').innerText = "Платформа: Сайт";
         
         updateGoldUI(data?.gold || 0);
         if (data?.task_done) { document.getElementById('claim-btn').innerText = 'Задание выполнено'; document.getElementById('claim-btn').disabled = true; document.getElementById('claim-btn').style.background = '#333'; }
         
-        // Проверка ежедневного бонуса
         checkDaily();
-
         switchPage('home', document.querySelector('.nav-item'));
         checkUnreadNotifications();
     }
@@ -468,7 +467,6 @@
         
         if(pageId === 'notifications') loadNotifications();
         if(pageId === 'chat') { loadChat(); chatInterval = setInterval(loadChat, 3000); } else { if(chatInterval) clearInterval(chatInterval); }
-        if(pageId === 'dm') { loadDMs(); dmInterval = setInterval(loadDMs, 3000); } else { if(dmInterval) clearInterval(dmInterval); }
         if(pageId === 'top') loadTop();
         
         const homeBtn = document.getElementById('home-btn'), bgVideo = document.getElementById('bg-video');
@@ -524,7 +522,7 @@
         if (userProfile.last_bonus) {
             const last = new Date(userProfile.last_bonus);
             const now = new Date();
-            const diff = (now - last) / (1000 * 60 * 60); // часы
+            const diff = (now - last) / (1000 * 60 * 60);
             if (diff < 24) {
                 btn.disabled = true; btn.style.background = '#333';
                 btn.innerText = `Следующий через ${Math.ceil(24 - diff)} ч.`;
@@ -586,20 +584,6 @@
         await supabase.from('global_chat').insert([{ user_id: currentUser.id, nickname: userProfile.nickname, display_id: userProfile.display_id, is_verified: userProfile.is_verified, text: text }]);
         loadChat();
     };
-
-    // --- ЛС ---
-    async function loadDMs() {
-        if (!currentUser) return;
-        const { data } = await supabase.from('direct_messages').select('*').or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`).order('created_at', { ascending: false });
-        const el = document.getElementById('dm-list');
-        if (!data || data.length === 0) return el.innerHTML = '<p style="color:#666;">У вас нет сообщений.</p>';
-        el.innerHTML = data.map(m => `
-            <div style="background:#0a0a0a; padding:15px; border-radius:10px; margin-bottom:10px; border-left:3px solid ${m.sender_id === currentUser.id ? '#666' : 'var(--accent)'};">
-                <p style="color:#888; font-size:0.8rem; margin-bottom:5px;">${m.sender_id === currentUser.id ? 'Вы:' : 'Вам:'}</p>
-                <p>${m.text}</p>
-            </div>
-        `).join('');
-    }
 
     // --- ИГРОВАЯ ЛОГИКА ---
     window.claimReward = async () => {
