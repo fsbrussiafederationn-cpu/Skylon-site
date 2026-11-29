@@ -11,9 +11,12 @@
 body{background:#050505;color:#fff;min-height:100vh;overflow-x:hidden}
 ::-webkit-scrollbar{width:0}
 .hidden{display:none!important}
+.gradbg{position:fixed;inset:0;z-index:-1;background:linear-gradient(135deg,#050505,#2a0f00,#12002b,#001a2b,#050505);background-size:400% 400%;animation:gmove 18s ease infinite}
+@keyframes gmove{0%{background-position:0 50%}50%{background-position:100% 50%}100%{background-position:0 50%}}
 @keyframes shine{to{background-position:200% center}}
 @keyframes up{from{opacity:0;transform:translateY(10px)}}
 @keyframes rot{to{transform:rotate(360deg)}}
+@keyframes slideIn{to{opacity:1;transform:none}}
 .ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
 #maintenance-screen{z-index:99999;background:radial-gradient(circle,rgba(255,106,0,.1),transparent 70%),#050505}
 #ban-screen{z-index:9999;background:#000}
@@ -26,8 +29,8 @@ body{background:#050505;color:#fff;min-height:100vh;overflow-x:hidden}
 .logo{display:inline-block;font-size:3rem;font-weight:900;letter-spacing:8px;background:linear-gradient(90deg,#333,#fff,#333);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 3s linear infinite;cursor:pointer;user-select:none}
 .logo span,.mlogo span{display:inline-block;-webkit-text-fill-color:transparent}
 .sub{color:#666;margin:5px 0 2rem;font-size:.8rem;text-transform:uppercase;letter-spacing:4px;font-weight:600}
-input{width:100%;padding:15px;margin:10px 0;background:#000;border:1px solid #333;color:#fff;border-radius:12px;font-size:1rem;text-align:center}
-input:focus{outline:none;border-color:#555}
+input,textarea{width:100%;padding:15px;margin:10px 0;background:#000;border:1px solid #333;color:#fff;border-radius:12px;font-size:1rem;text-align:center}
+input:focus,textarea:focus{outline:none;border-color:#555}
 .main-btn{width:100%;padding:15px;background:#fff;color:#000;border:none;border-radius:12px;font-weight:800;cursor:pointer;margin-top:15px;font-size:1rem;text-transform:uppercase}
 .msg{font-size:.85rem;margin-top:15px;min-height:20px;color:#f44}
 .app{display:none;min-height:100vh;flex-direction:column;position:relative}
@@ -44,7 +47,8 @@ input:focus{outline:none;border-color:#555}
 .sb.open{transform:translateX(320px)}
 .sbh{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
 .nav{display:flex;flex-direction:column;gap:8px}
-.ni{padding:16px 20px;background:#111;color:#888;font-weight:600;border-radius:12px;cursor:pointer;border:1px solid #1a1a1a;display:flex;align-items:center;justify-content:space-between}
+.ni{padding:16px 20px;background:#111;color:#888;font-weight:600;border-radius:12px;cursor:pointer;border:1px solid #1a1a1a;display:flex;align-items:center;justify-content:space-between;opacity:0;transform:translateX(-20px)}
+.sb.open .ni{animation:slideIn .4s forwards}
 .ni:hover,.ni.active{background:#1a1a1a;color:#fff;border-color:#333}
 .logout{color:#f44;font-weight:600;cursor:pointer;width:100%;background:none;border:none;font-size:1rem;padding:15px;margin-top:10px}
 .mc{flex:1;padding:20px;padding-top:10px;display:flex;flex-direction:column;align-items:center;position:relative;z-index:10}
@@ -67,18 +71,42 @@ input:focus{outline:none;border-color:#555}
 .card{background:rgba(17,17,17,.9);border:1px solid #1a1a1a;border-radius:16px;padding:25px;margin-bottom:15px;width:100%}
 .card h2{font-size:1.2rem;margin-bottom:10px}
 .card p{color:#888;font-size:.9rem;margin-bottom:20px;line-height:1.5}
-.pc{background:rgba(17,17,17,.9);border-radius:16px;border:1px solid #1a1a1a;margin-bottom:20px;width:100%;overflow:hidden}
-.pc.premium{background:linear-gradient(135deg,#1a1500,#050505);border-color:#fc0;box-shadow:0 0 20px rgba(255,204,0,.15)}
-.ban{height:120px;background:#222 center/cover}
-.ph{display:flex;align-items:flex-end;gap:20px;padding:0 20px 20px;margin-top:-40px;position:relative}
-.av{width:80px;height:80px;background:#222;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:2rem;border:3px solid #333;overflow:hidden;flex-shrink:0}
-.pi h2{font-size:1.3rem;display:flex;align-items:center;gap:5px;margin-bottom:5px}
-.pi p{color:#888;font-size:.85rem}
-.vi{width:18px;height:18px}
-.bal{font-size:2rem;font-weight:900}
 .btn{display:flex;justify-content:center;align-items:center;padding:15px;border-radius:12px;font-weight:700;cursor:pointer;border:none;font-size:.95rem;width:100%;text-decoration:none}
 .bw{background:#fff;color:#000}.bo{background:0;color:#fff;border:1px solid #333}
 .btn:disabled{background:#333;color:#888}
+
+/* ПРОФИЛЬ */
+.pc{background:rgba(17,17,17,.92);border-radius:16px;border:1px solid #1a1a1a;margin-bottom:12px;width:100%;overflow:hidden}
+.pc.premium{background:linear-gradient(135deg,#1a1500,#050505);border-color:#fc0;box-shadow:0 0 20px rgba(255,204,0,.15)}
+.ban{height:110px;background-color:#222;background-image:linear-gradient(120deg,#ff6a00,#c2185b 45%,#4a148c);background-size:cover;background-position:center}
+.ph{display:flex;align-items:flex-end;gap:15px;padding:0 18px 12px;margin-top:-38px;position:relative}
+.av{width:76px;height:76px;background:#222;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:2rem;border:3px solid #333;overflow:hidden;flex-shrink:0}
+.pi h2{font-size:1.25rem;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.pi p{margin:2px 0 0;font-size:.9rem}
+.vi{width:18px;height:18px}
+.lv{padding:0 18px 12px}
+.lvt{display:flex;justify-content:space-between;font-size:.8rem;color:#aaa;margin-bottom:6px;font-weight:600}
+.bar{height:10px;background:#222;border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff6a00,#ffcc00);border-radius:6px}
+.bio{padding:0 18px 14px;color:#bbb;font-size:.9rem;line-height:1.5;word-break:break-word;white-space:pre-wrap}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 18px 18px}
+.st{background:#0a0a0a;border:1px solid #222;border-radius:12px;padding:12px}
+.st small{display:block;color:#777;font-size:.68rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.st b{font-size:1.05rem}
+.medal{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:800;color:#fff;margin-top:5px}
+.m1{background:linear-gradient(135deg,#1e5eff,#5aa0ff)}
+.m2{background:linear-gradient(135deg,#3ec6ff,#b5f0ff);color:#00222e}
+.m3{background:linear-gradient(135deg,#7b2ff7,#c26bff)}
+.m4{background:linear-gradient(135deg,#ff3d9a,#ffa0d2)}
+.m5{background:linear-gradient(135deg,#ff1a1a,#7a0000);box-shadow:0 0 12px rgba(255,0,0,.5)}
+.ed input,.ed textarea{text-align:left;margin:6px 0}
+.ed textarea{resize:none;height:80px;font-family:inherit}
+.ed .row{display:flex;gap:8px}.ed .row input{margin:0;flex:1}.ed .row .btn{width:auto;padding:0 18px}
+.pm{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:500;display:none;align-items:center;justify-content:center;padding:15px}
+.pm.show{display:flex}
+.pmb{width:100%;max-width:480px;max-height:90vh;overflow-y:auto;position:relative}
+.pmx{position:absolute;top:8px;right:10px;z-index:5;width:34px;height:34px;border-radius:50%;background:#000a;color:#fff;border:none;font-size:1.3rem;cursor:pointer}
+
 .wc{display:flex;flex-direction:column;align-items:center}
 .wheel{width:220px;height:220px;margin:20px auto;border-radius:50%;background:conic-gradient(#333 0 20deg,#111 20deg 60deg,#333 60deg 120deg,#111 120deg 200deg,#333 200deg 260deg,#111 260deg 320deg,#333 320deg);border:4px solid #222;display:flex;align-items:center;justify-content:center;transition:transform 3s cubic-bezier(.2,.8,.3,1)}
 .wheel:after{content:'S';font-weight:900;font-size:2rem;background:#000;width:70px;height:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #333}
@@ -96,7 +124,8 @@ input:focus{outline:none;border-color:#555}
 .ci{display:flex;padding:10px;background:#111;border-top:1px solid #222;gap:10px}
 .ci input{margin:0;flex:1;padding:10px;border-radius:8px;text-align:left}
 .ci button{padding:0 15px;background:var(--accent);border:none;border-radius:8px;font-weight:700;cursor:pointer}
-.ti{display:flex;justify-content:space-between;padding:15px;background:#0a0a0a;border-radius:10px;margin-bottom:10px;border:1px solid #222;align-items:center}
+.ti{display:flex;justify-content:space-between;padding:15px;background:#0a0a0a;border-radius:10px;margin-bottom:10px;border:1px solid #222;align-items:center;cursor:pointer}
+.ti:active{background:#151515}
 .tn{font-size:1.5rem;font-weight:900;color:#444;width:40px}
 .ti:nth-child(1) .tn{color:#fc0}.ti:nth-child(2) .tn{color:#ccc}.ti:nth-child(3) .tn{color:#cd7f32}
 .slots{display:flex;justify-content:center;gap:10px;margin:20px 0}
@@ -106,6 +135,7 @@ input:focus{outline:none;border-color:#555}
 </style>
 </head>
 <body>
+<div class="gradbg"></div>
 
 <div id="maintenance-screen" class="ov hidden">
   <div class="mi">⚙️</div><h1>Технические работы</h1>
@@ -117,6 +147,10 @@ input:focus{outline:none;border-color:#555}
   <div class="reason" id="ban-reason-text"></div>
   <p id="ban-time-text"></p><p id="ban-admin-name"></p>
   <button class="main-btn" onclick="logout()" style="max-width:200px;margin-top:30px">Выйти</button>
+</div>
+
+<div class="pm" id="pm" onclick="if(event.target===this)closeProfile()">
+  <div class="pmb"><button class="pmx" onclick="closeProfile()">×</button><div id="pm-body"></div></div>
 </div>
 
 <div class="auth" id="auth-screen">
@@ -169,19 +203,19 @@ input:focus{outline:none;border-color:#555}
       <div class="ci"><input id="chat-input" maxlength="300" placeholder="Сообщение..." onkeypress="if(event.key==='Enter')sendChatMessage()"><button onclick="sendChatMessage()">➤</button></div>
     </div></div>
 
-    <div id="page-top" class="pg"><div class="card"><h2>Топ-10 по Голде</h2><div id="top-list">Загрузка...</div></div></div>
+    <div id="page-top" class="pg"><div class="card"><h2>Топ-10 по Голде</h2><p style="margin-bottom:12px">Нажми на игрока, чтобы открыть его профиль.</p><div id="top-list">Загрузка...</div></div></div>
     <div id="page-notifications" class="pg"><div class="card"><h2>Системные сообщения</h2><div id="messages-list">Загрузка...</div></div></div>
 
     <div id="page-profile" class="pg">
-      <div class="pc" id="profile-card-main">
-        <div class="ban" id="profile-banner"></div>
-        <div class="ph"><div class="av" id="big-avatar">S</div>
-          <div class="pi"><h2 id="profile-nickname">Nickname</h2>
-            <p id="profile-id" style="color:var(--accent);font-weight:800;font-size:1rem;cursor:pointer" onclick="copyId()">ID: 00000000 📋</p>
-            <p>Платформа: Сайт</p></div></div>
+      <div id="profile-view"></div>
+      <div class="card ed">
+        <h2>Редактировать профиль</h2>
+        <div class="row"><input id="nick-input" maxlength="20" placeholder="Новый ник (2–20 символов)"><button class="btn bw" onclick="saveNick()">Сменить</button></div>
+        <p style="margin:4px 0 12px;font-size:.75rem">Ник можно менять раз в сутки.</p>
+        <textarea id="bio-input" maxlength="200" placeholder="Описание профиля (до 200 символов)"></textarea>
+        <button class="btn bw" onclick="saveBio()" style="margin-top:8px">Сохранить описание</button>
       </div>
       <div class="card"><h2>Ежедневный бонус</h2><p>Заходи каждый день и забирай 15G!</p><button class="btn bw" id="daily-btn" onclick="claimDaily()">Забрать бонус</button></div>
-      <div class="card"><h2>Ваш баланс</h2><span style="color:#888">Голда</span><div class="bal" id="gold-display-large">0 G</div></div>
     </div>
 
     <div id="page-earn" class="pg">
@@ -218,25 +252,85 @@ const CHECK = `<svg class="vi" viewBox="0 0 24 24"><path d="M12 2L15 5H19V9L22 1
 const DEV_AVATAR = 'https://i.postimg.cc/mcLKPxQs/9463c396450159c96a61c614f00eb9f4.jpg';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const color = c => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : '#ffffff';
-const ERR = {too_early:'Бонус ещё недоступен', no_gold:'Нужно 50G!', banned:'Аккаунт заблокирован', task_not_ready:'Сначала нажми /start в боте', task_done:'Уже получено'};
-const errText = e => { const m = e?.message || ''; for (const k in ERR) if (m.includes(k)) return ERR[k]; return 'Ошибка, попробуй позже'; };
+const ERR = {too_early:'Бонус ещё недоступен', no_gold:'Нужно 50G!', banned:'Аккаунт заблокирован', task_not_ready:'Сначала нажми /start в боте', task_done:'Уже получено',
+  bad_nick:'Ник: от 2 до 20 символов', nick_cooldown:'Ник можно менять раз в сутки', nick_taken:'Этот ник уже занят'};
+const errText = e => { const m = e?.message || ''; for (const k in ERR) if (m.includes(k)) return ERR[k]; return 'Ошибка: ' + m; };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-// Магазин
+// ---- Уровни и медали ----
+const xpNeed = l => 50 + 10 * (l - 1);
+const MEDALS = [['Бронза','Common'],['Серебро','Uncommon'],['Золото','Epic'],['Элит Голд','Legendary'],['Diamond','Arcane']];
+const medalHTML = pr => { if (!pr) return ''; const i = Math.min(pr, 5); return `<span class="medal m${i}">🏅 ${MEDALS[i-1][0]} · ${MEDALS[i-1][1]}</span>`; };
+const fmtDays = j => { if (!j) return '—'; const d = Math.floor((Date.now() - new Date(j)) / 864e5); return d < 1 ? 'Сегодня' : d + ' дн.'; };
+
+function profileHTML(p, own) {
+  const lvl = p.level || 1, pr = p.prestige || 0, xp = p.xp || 0, need = xpNeed(lvl), max = pr >= 5;
+  const pct = max ? 100 : Math.min(100, Math.floor(xp / need * 100));
+  const bn = /^https?:\/\//.test(p.banner_url || '') ? ` style="background-image:url('${encodeURI(p.banner_url).replace(/'/g, '%27')}')"` : '';
+  const av = p.display_id === 10000000 ? `<img src="${DEV_AVATAR}" style="width:100%;height:100%;object-fit:cover">` : esc((p.nickname || 'S').charAt(0).toUpperCase());
+  const idAttr = own ? 'onclick="copyId()" style="color:var(--accent);font-weight:800;cursor:pointer"' : 'style="color:var(--accent);font-weight:800"';
+  const bio = p.bio ? `<div class="bio">${esc(p.bio)}</div>` : (own ? '<div class="bio" style="color:#555">Добавь описание профиля ниже ↓</div>' : '');
+  return `<div class="pc ${p.is_premium ? 'premium' : ''}">
+    <div class="ban"${bn}></div>
+    <div class="ph"><div class="av">${av}</div><div class="pi">
+      <h2><span style="color:${color(p.name_color)}">${esc(p.nickname || 'Юзер')}</span> ${p.is_verified ? CHECK : ''} ${p.is_premium ? '👑' : ''}</h2>
+      <p ${idAttr}>ID: ${esc(p.display_id || '---')}${own ? ' 📋' : ''}</p>${medalHTML(pr)}</div></div>
+    <div class="lv"><div class="lvt"><span>Уровень ${lvl} / 50</span><span>${max ? 'МАКС' : xp + ' / ' + need + ' XP'}</span></div><div class="bar"><i style="width:${pct}%"></i></div></div>
+    ${bio}
+    <div class="stats">
+      <div class="st"><small>Баланс</small><b>${esc(p.gold || 0)} G</b></div>
+      <div class="st"><small>Лучший выигрыш</small><b>${esc(p.biggest_win || 0)} G</b></div>
+      <div class="st"><small>На сайте</small><b>${fmtDays(p.joined_at)}</b></div>
+      <div class="st"><small>Медали</small><b>${pr} / 5</b></div>
+    </div></div>`;
+}
+function renderOwn() {
+  if (!prof) return;
+  $('profile-view').innerHTML = profileHTML(prof, true);
+  if (document.activeElement !== $('nick-input')) $('nick-input').value = prof.nickname || '';
+  if (document.activeElement !== $('bio-input')) $('bio-input').value = prof.bio || '';
+  setGold(prof.gold || 0);
+}
+async function refreshProfile() {
+  if (!me) return;
+  const { data } = await supabase.from('profiles').select('*').eq('id', me.id).single();
+  if (data) { prof = data; renderOwn(); }
+}
+window.openProfile = async id => {
+  const { data, error } = await supabase.rpc('get_public_profile', { uid: id });
+  if (error || !data) return alert('Профиль не найден');
+  $('pm-body').innerHTML = profileHTML(data, false);
+  $('pm').classList.add('show');
+};
+window.closeProfile = () => $('pm').classList.remove('show');
+window.saveNick = async () => {
+  const { error } = await supabase.rpc('change_nickname', { new_nick: $('nick-input').value });
+  if (error) return alert(errText(error));
+  await refreshProfile(); alert('Ник изменён');
+};
+window.saveBio = async () => {
+  const { error } = await supabase.rpc('set_bio', { txt: $('bio-input').value });
+  if (error) return alert(errText(error));
+  await refreshProfile(); alert('Описание сохранено');
+};
+
+// ---- Магазин ----
 $('shop-list').innerHTML = [['Купить ID','Смена на 8-значный',500],['Верификация','Галочка',5000],['Сменить имя','Новый ник',100],['Разноцветный Ник','Цветной ник',300],['Premium Статус','Корона и золотой профиль',1500]]
   .map(([t,d,p]) => `<div class="si"><div><h3>${t}</h3><p>${d}</p></div><a href="https://t.me/KRONGq" target="_blank" class="sbtn">${p}₽</a></div>`).join('');
 
-// Техобслуживание
+// ---- Анимация меню (по очереди) ----
+document.querySelectorAll('.ni').forEach((n, i) => n.style.animationDelay = (0.05 * (i + 1)) + 's');
+
+// ---- Техобслуживание ----
 async function checkMaintenance() {
   const { data, error } = await supabase.rpc('get_maintenance');
   if (error) return console.error(error);
   const { data: { session } } = await supabase.auth.getSession();
-  const on = data === true && session?.user?.email !== ADMIN_EMAIL;
-  $('maintenance-screen').classList.toggle('hidden', !on);
+  $('maintenance-screen').classList.toggle('hidden', !(data === true && session?.user?.email !== ADMIN_EMAIL));
 }
 checkMaintenance(); setInterval(checkMaintenance, 20000);
 
-// Глаза и разлёт
+// ---- Глаза и разлёт ----
 const eyes = $('eye-container'), pupils = document.querySelectorAll('.pupil');
 document.addEventListener('mousemove', e => {
   if (!$('page-home').classList.contains('active')) return;
@@ -252,7 +346,7 @@ window.scatterText = (el, ev) => {
   setTimeout(() => sp.forEach(s => { s.style.transform = 'none'; s.style.opacity = '1'; }), 600);
 };
 
-// Вход
+// ---- Вход ----
 supabase.auth.getSession().then(({ data: { session } }) => { if (session) initApp(session.user); });
 window.authUser = async () => {
   const email = $('email').value.trim(), password = $('password').value, btn = $('auth-btn'), msg = $('message');
@@ -290,18 +384,11 @@ async function initApp(user) {
     return;
   }
   $('auth-screen').classList.add('hidden'); $('app-screen').classList.add('active');
-  const av = $('big-avatar');
-  if (data?.display_id === 10000000) av.innerHTML = `<img src="${DEV_AVATAR}" style="width:100%;height:100%;object-fit:cover">`;
-  else av.innerText = (data?.nickname || user.email).charAt(0).toUpperCase();
-  if (/^https?:\/\//.test(data?.banner_url || '')) $('profile-banner').style.backgroundImage = `url("${encodeURI(data.banner_url)}")`;
-  if (data?.is_premium) $('profile-card-main').classList.add('premium');
-  $('profile-nickname').innerHTML = `<span style="color:${color(data?.name_color)}">${esc(data?.nickname || 'Юзер')}</span> ${data?.is_verified ? CHECK : ''} ${data?.is_premium ? '👑' : ''}`;
-  $('profile-id').innerText = 'ID: ' + (data?.display_id || '---') + ' 📋';
-  setGold(data?.gold || 0);
+  renderOwn();
   if (data?.task_done) { const b = $('claim-btn'); b.innerText = 'Задание выполнено'; b.disabled = true; }
   checkDaily(); switchPage('home', document.querySelector('.ni')); checkUnread();
 }
-function setGold(g) { if (prof) prof.gold = g; $('gold-display').innerText = g + ' G'; $('gold-display-large').innerText = g + ' G'; }
+function setGold(g) { if (prof) prof.gold = g; $('gold-display').innerText = g + ' G'; }
 window.copyId = () => { if (prof?.display_id) { navigator.clipboard.writeText(String(prof.display_id)); alert('ID скопирован!'); } };
 window.toggleSidebar = () => { $('sidebar').classList.toggle('open'); $('sidebar-overlay').classList.toggle('active'); };
 window.switchPage = (id, el) => {
@@ -311,6 +398,7 @@ window.switchPage = (id, el) => {
   if (id === 'notifications') loadNotifications();
   if (id === 'chat') { loadChat(); chatTimer = setInterval(loadChat, 3000); }
   if (id === 'top') loadTop();
+  if (id === 'profile') refreshProfile();
   $('home-btn').classList.toggle('show', id !== 'home');
   $('bg-video').classList.toggle('active', id === 'home');
   document.querySelectorAll('.ni').forEach(n => n.classList.remove('active'));
@@ -318,7 +406,7 @@ window.switchPage = (id, el) => {
   if (el && $('sidebar').classList.contains('open')) toggleSidebar();
 };
 
-// Уведомления
+// ---- Уведомления ----
 async function checkUnread() {
   if (!me) return;
   const { data } = await supabase.from('messages').select('id').eq('user_id', me.id).eq('is_read', false);
@@ -334,14 +422,14 @@ async function loadNotifications() {
   el.innerHTML = data.map(m => `<div style="background:#0a0a0a;padding:15px;border-radius:10px;margin-bottom:10px;border-left:3px solid var(--accent)"><span style="color:var(--accent);font-size:.75rem;font-weight:700">От: ${esc(m.sender_name)}</span><p style="margin:5px 0 0">${esc(m.text)}</p><small style="color:#666">${new Date(m.created_at).toLocaleString()}</small></div>`).join('');
 }
 
-// Топ
+// ---- Топ ----
 async function loadTop() {
-  const { data } = await supabase.rpc('get_top_gold');
-  if (!data) return;
-  $('top-list').innerHTML = data.map((u, i) => `<div class="ti"><div style="display:flex;align-items:center"><div class="tn">${i+1}</div><div><div style="color:${color(u.name_color)};font-weight:700;display:flex;align-items:center;gap:5px">${esc(u.nickname)} ${u.is_verified ? CHECK : ''} ${u.is_premium ? '👑' : ''}</div><div style="font-size:.75rem;color:#666">ID: ${esc(u.display_id)}</div></div></div><div style="font-weight:900;color:#fc0">${esc(u.gold)} G</div></div>`).join('');
+  const { data, error } = await supabase.rpc('get_top_gold');
+  if (error) return $('top-list').innerHTML = '<p style="color:#f66">Ошибка: ' + esc(error.message) + '</p>';
+  $('top-list').innerHTML = (data || []).map((u, i) => `<div class="ti" onclick="openProfile('${esc(u.id)}')"><div style="display:flex;align-items:center"><div class="tn">${i+1}</div><div><div style="color:${color(u.name_color)};font-weight:700;display:flex;align-items:center;gap:5px">${esc(u.nickname)} ${u.is_verified ? CHECK : ''} ${u.is_premium ? '👑' : ''} ${u.prestige ? '🏅' : ''}</div><div style="font-size:.75rem;color:#666">ID: ${esc(u.display_id)} · Ур. ${esc(u.level)}</div></div></div><div style="font-weight:900;color:#fc0">${esc(u.gold)} G</div></div>`).join('');
 }
 
-// Бонус и задание
+// ---- Бонус и задание ----
 function checkDaily() {
   const b = $('daily-btn');
   if (prof?.last_bonus) {
@@ -354,29 +442,29 @@ window.claimDaily = async () => {
   const b = $('daily-btn'); b.disabled = true; b.innerText = 'Получение...';
   const { data, error } = await supabase.rpc('claim_daily');
   if (error) { alert(errText(error)); return checkDaily(); }
-  prof.last_bonus = data.last_bonus; setGold(data.gold); checkDaily(); alert('Вы получили 15G!');
+  await refreshProfile(); checkDaily(); alert('Вы получили 15G и 50 XP!');
 };
 window.claimReward = async () => {
   const b = $('claim-btn'); b.innerText = '...';
-  const { data, error } = await supabase.rpc('claim_task');
+  const { error } = await supabase.rpc('claim_task');
   if (error) { alert(errText(error)); b.innerText = 'Проверить и получить 10G'; return; }
-  setGold(data.gold); b.innerText = 'Готово'; b.disabled = true;
+  await refreshProfile(); b.innerText = 'Готово'; b.disabled = true;
 };
 
-// Орлянка
+// ---- Орлянка ----
 window.playCoin = async choice => {
   if (coinBusy) return; coinBusy = true;
   const el = $('coin-result'); el.innerText = 'Монета крутится...'; el.style.color = 'var(--accent)';
   const { data, error } = await supabase.rpc('play_coin', { choice });
   if (error) { el.innerText = errText(error); coinBusy = false; return; }
   await sleep(1500);
-  setGold(data.gold);
   const side = data.result === 'heads' ? 'Орел' : 'Решка';
   el.innerText = data.win ? `Выпало: ${side}. Вы выиграли 100G!` : `Выпало: ${side}. Вы проиграли.`;
-  el.style.color = data.win ? '#0fc' : '#f44'; coinBusy = false;
+  el.style.color = data.win ? '#0fc' : '#f44';
+  await refreshProfile(); coinBusy = false;
 };
 
-// Слоты
+// ---- Слоты ----
 window.playSlots = async () => {
   if (slotsBusy) return; slotsBusy = true;
   const b = $('slots-btn'), r = $('slots-result'), s = [1,2,3].map(i => $('slot' + i)), sym = ['🍒','🍋','🍇','💎','7️⃣'];
@@ -386,12 +474,12 @@ window.playSlots = async () => {
   const t = setInterval(() => s.forEach(x => x.innerText = sym[Math.floor(Math.random() * 5)]), 80);
   await sleep(1200); clearInterval(t);
   data.reels.forEach((v, i) => s[i].innerText = v);
-  setGold(data.gold);
   r.innerText = data.win >= 300 ? 'ДЖЕКПОТ! +300G' : data.win > 0 ? 'Ставка возвращена' : 'Не повезло';
+  await refreshProfile();
   b.disabled = false; b.innerText = 'Крутить за 50G'; slotsBusy = false;
 };
 
-// Колесо
+// ---- Колесо ----
 window.spinWheel = async () => {
   if (spinning) return; spinning = true;
   const b = $('spin-btn'), w = $('wheel'); b.innerText = 'Крутится...'; b.disabled = true;
@@ -399,26 +487,28 @@ window.spinWheel = async () => {
   if (error) { alert(errText(error)); b.innerText = 'Крутить за 50G'; b.disabled = false; spinning = false; return; }
   w.style.transform = `rotate(${360 * 5 + Math.floor(Math.random() * 360)}deg)`;
   await sleep(3000);
-  setGold(data.gold); $('wheel-result').innerText = data.prize;
+  $('wheel-result').innerText = data.prize;
+  await refreshProfile();
   spinning = false; b.innerText = 'Крутить за 50G'; b.disabled = false;
   w.style.transition = 'none'; w.style.transform = 'rotate(0deg)';
   setTimeout(() => w.style.transition = 'transform 3s cubic-bezier(.2,.8,.3,1)', 50);
 };
 
-// Чат
+// ---- Чат ----
 async function loadChat() {
   if (!me) return;
-  const { data } = await supabase.from('global_chat').select('*').order('created_at', { ascending: false }).limit(50);
-  if (!data) return;
   const el = $('chat-messages');
-  el.innerHTML = data.reverse().map(m => `<div class="msgc ${m.user_id === me.id ? 'my' : ''}"><div class="au" style="color:${color(m.name_color)}">${esc(m.nickname)} ${m.is_verified ? CHECK : ''} <span style="color:#555;font-size:.7rem">#${esc(m.display_id)}</span></div><div class="tx">${esc(m.text)}</div></div>`).join('');
-  el.scrollTop = el.scrollHeight;
+  const { data, error } = await supabase.from('global_chat').select('*').order('created_at', { ascending: false }).limit(50);
+  if (error) return el.innerHTML = '<p style="color:#f66;text-align:center">Чат недоступен: ' + esc(error.message) + '</p>';
+  const stick = el.scrollTop + el.clientHeight >= el.scrollHeight - 40;
+  el.innerHTML = data.reverse().map(m => `<div class="msgc ${m.user_id === me.id ? 'my' : ''}"><div class="au" style="color:${color(m.name_color)}"><span style="cursor:pointer" onclick="openProfile('${esc(m.user_id)}')">${esc(m.nickname)}</span> ${m.is_verified ? CHECK : ''} <span style="color:#555;font-size:.7rem">#${esc(m.display_id)}</span></div><div class="tx">${esc(m.text)}</div></div>`).join('');
+  if (stick) el.scrollTop = el.scrollHeight;
 }
 window.sendChatMessage = async () => {
   const i = $('chat-input'), t = i.value.trim(); if (!t) return; i.value = '';
   const { error } = await supabase.rpc('send_chat', { txt: t });
   if (error) alert(errText(error));
-  loadChat();
+  await loadChat(); $('chat-messages').scrollTop = $('chat-messages').scrollHeight;
 };
 </script>
 </body>
