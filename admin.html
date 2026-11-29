@@ -5,25 +5,36 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SKYLON Admin</title>
     <style>
-        :root { --bg: #0a0a0a; --surface: #1a1a1a; --accent: #00ffcc; --text: #ffffff; --danger: #ff4444; }
-        body { margin: 0; font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); padding: 20px; }
-        .container { max-width: 800px; margin: 0 auto; background: var(--surface); padding: 20px; border-radius: 15px; border: 1px solid #333; }
-        h1 { color: var(--accent); text-align: center; }
-        .user-card { background: #000; padding: 15px; border-radius: 10px; margin-bottom: 10px; border-left: 4px solid var(--accent); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-        .user-info { font-size: 0.9rem; }
-        .user-info span { color: #888; display: block; font-size: 0.8rem; }
-        .btn { padding: 8px 15px; background: var(--danger); color: white; border: none; border-radius: 5px; cursor: pointer; text-decoration: none; font-size: 0.9rem;}
-        .btn:hover { background: #cc0000; }
-        .btn-back { background: #333; margin-bottom: 20px; display: inline-block; }
-        .btn-back:hover { background: #555; }
+        :root { --bg: #050505; --surface: #111; --accent: #ff6a00; --text: #fff; }
+        body { margin: 0; font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); padding: 20px; background-image: radial-gradient(circle at top right, rgba(255,106,0,0.1) 0%, transparent 50%); }
+        .container { max-width: 800px; margin: 0 auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        h1 { color: var(--accent); margin: 0; }
+        .btn-back { background: #222; color: #fff; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-size: 0.9rem; border: 1px solid #333; }
+        
+        .user-card { background: var(--surface); padding: 20px; border-radius: 12px; margin-bottom: 15px; border: 1px solid #222; display: flex; flex-direction: column; gap: 15px; }
+        .user-info { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; }
+        .user-email { font-weight: 800; font-size: 1.1rem; }
+        .user-id { color: #666; font-size: 0.75rem; margin-top: 5px; }
+        .gold-badge { background: #ffcc00; color: #000; padding: 5px 10px; border-radius: 20px; font-weight: 900; font-size: 0.9rem; }
+        
+        .controls { display: flex; gap: 10px; flex-wrap: wrap; background: #0a0a0a; padding: 15px; border-radius: 10px; border: 1px solid #222; }
+        .input-group { display: flex; gap: 5px; flex: 1; min-width: 200px; }
+        input { padding: 10px; background: #000; border: 1px solid #333; color: #fff; border-radius: 8px; width: 100%; font-family: inherit; }
+        input:focus { outline: none; border-color: var(--accent); }
+        button { padding: 10px 15px; background: var(--accent); color: #000; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        button:hover { background: #e65c00; }
+        .btn-msg { background: #fff; }
+        .btn-msg:hover { background: #ccc; }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <a href="index.html" class="btn btn-back">← На главную</a>
-    <h1>Админ-панель</h1>
-    <p style="text-align: center; color: #888;">Список зарегистрированных пользователей</p>
+    <div class="header">
+        <h1>Админ-панель</h1>
+        <a href="index.html" class="btn-back">← На главную</a>
+    </div>
     
     <div id="users-list">Загрузка...</div>
 </div>
@@ -33,7 +44,7 @@
 
     const SUPABASE_URL = 'https://tecqxmhcahupuwxqphqg.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_6I_vruE3TLMGPddEdCs1Ww_hjsGfrcS';
-    const ADMIN_ID = '0d25fb9d-8a83-4cdd-a447-23db1dcab40c'; // Твой ID
+    const ADMIN_ID = '0d25fb9d-8a83-4cdd-a447-23db1dcab40c';
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -41,7 +52,7 @@
         const { data: { session } } = await supabase.auth.getSession();
         
         if (!session || session.user.id !== ADMIN_ID) {
-            document.getElementById('users-list').innerHTML = '<p style="color: red;">Доступ запрещен. Вы не администратор.</p>';
+            document.getElementById('users-list').innerHTML = '<p style="color: red;">Доступ запрещен.</p>';
             return;
         }
 
@@ -61,13 +72,61 @@
         listEl.innerHTML = data.map(user => `
             <div class="user-card">
                 <div class="user-info">
-                    <b>${user.email}</b>
-                    <span>ID: ${user.id}</span>
-                    <span>Дата: ${new Date(user.created_at).toLocaleString()}</span>
+                    <div>
+                        <div class="user-email">${user.email}</div>
+                        <div class="user-id">ID: ${user.id}</div>
+                    </div>
+                    <div class="gold-badge">${user.gold || 0} G</div>
+                </div>
+                
+                <div class="controls">
+                    <!-- Выдать голду -->
+                    <div class="input-group">
+                        <input type="number" id="gold-input-${user.id}" placeholder="Сумма голды" min="1">
+                        <button onclick="giveGold('${user.id}')">Выдать</button>
+                    </div>
+                    <!-- Отправить сообщение -->
+                    <div class="input-group">
+                        <input type="text" id="msg-input-${user.id}" placeholder="Текст сообщения...">
+                        <button class="btn-msg" onclick="sendMessage('${user.id}')">Отправить</button>
+                    </div>
                 </div>
             </div>
         `).join('');
     }
+
+    window.giveGold = async (userId) => {
+        const input = document.getElementById(`gold-input-${userId}`);
+        const amount = parseInt(input.value);
+        if (!amount || amount <= 0) return alert('Введите корректную сумму');
+
+        // Получаем текущий баланс
+        const { data } = await supabase.from('profiles').select('gold').eq('id', userId).single();
+        const newGold = (data?.gold || 0) + amount;
+
+        const { error } = await supabase.from('profiles').update({ gold: newGold }).eq('id', userId);
+        
+        if (error) alert('Ошибка: ' + error.message);
+        else {
+            alert(`Успешно выдано ${amount} G`);
+            input.value = '';
+            loadUsers(); // Обновляем список
+        }
+    };
+
+    window.sendMessage = async (userId) => {
+        const input = document.getElementById(`msg-input-${userId}`);
+        const text = input.value.trim();
+        if (!text) return alert('Введите текст сообщения');
+
+        const { error } = await supabase.from('messages').insert([{ user_id: userId, text: text }]);
+        
+        if (error) alert('Ошибка: ' + error.message);
+        else {
+            alert('Сообщение отправлено!');
+            input.value = '';
+        }
+    };
 
     loadUsers();
 </script>
