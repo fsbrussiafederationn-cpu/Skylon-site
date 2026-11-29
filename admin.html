@@ -65,27 +65,27 @@
 
     const SUPABASE_URL = 'https://tecqxmhcahupuwxqphqg.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_6I_vruE3TLMGPddEdCs1Ww_hjsGfrcS';
+    const ADMIN_EMAIL = 'skylon.verified@gmail.com'; // Твоя почта
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
     let adminNickname = "Admin";
 
     async function loadUsers() {
         const { data: { session } } = await supabase.auth.getSession();
-        if (!session) return;
-
-        // ПРОВЕРКА ПРАВ: Ищем текущего юзера в базе и смотрим, есть ли у него флаг is_admin = true
-        const { data: currentProfile, error: profileError } = await supabase.from('profiles').select('is_admin, nickname').eq('id', session.user.id).single();
         
-        if (profileError || !currentProfile || !currentProfile.is_admin) {
-            document.getElementById('users-list').innerHTML = '<p style="color: red;">Доступ запрещен. Вы не администратор.</p>';
+        // ПРОВЕРКА ПО EMAIL. Если зашел не ты — показываем ошибку
+        if (!session || session.user.email !== ADMIN_EMAIL) {
+            document.getElementById('users-list').innerHTML = '<p style="color: red;">Доступ запрещен. Войдите под аккаунтом администратора.</p>';
             return;
         }
 
-        adminNickname = currentProfile.nickname || "Admin";
+        const { data: adminData } = await supabase.from('profiles').select('nickname').eq('id', session.user.id).single();
+        if (adminData && adminData.nickname) adminNickname = adminData.nickname;
 
+        // Загружаем ВСЕХ пользователей
         const { data, error } = await supabase.from('profiles').select('*').order('display_id', { ascending: true });
 
-        if (error) return document.getElementById('users-list').innerText = 'Ошибка: ' + error.message;
+        if (error) return document.getElementById('users-list').innerText = 'Ошибка загрузки: ' + error.message;
 
         document.getElementById('users-list').innerHTML = data.map(user => {
             const nickColor = user.name_color || '#ffffff';
