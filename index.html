@@ -21,7 +21,6 @@
             color: var(--text); 
             min-height: 100vh; 
             overflow-x: hidden;
-            background-image: radial-gradient(circle at 50% 0%, #2a2a2a 0%, #050505 70%);
         }
 
         ::-webkit-scrollbar { width: 0px; background: transparent; }
@@ -29,7 +28,7 @@
 
         /* --- ЭКРАН АВТОРИЗАЦИИ --- */
         .auth-container { 
-            background: rgba(17, 17, 17, 0.8); 
+            background: rgba(17, 17, 17, 0.85); 
             backdrop-filter: blur(20px);
             padding: 3rem 2rem; 
             border-radius: 24px; 
@@ -74,8 +73,21 @@
         .msg { font-size: 0.85rem; margin-top: 15px; min-height: 20px; color: #ff4444; }
 
         /* --- ПРИЛОЖЕНИЕ --- */
-        .app-layout { display: none; min-height: 100vh; flex-direction: column; }
+        .app-layout { display: none; min-height: 100vh; flex-direction: column; position: relative; }
         .app-layout.active { display: flex; }
+
+        /* ВИДЕО ФОН (ТОЛЬКО НА ГЛАВНОЙ) */
+        .bg-video-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0; pointer-events: none; overflow: hidden;
+            opacity: 0; transition: opacity 0.8s ease;
+        }
+        .bg-video-container.active { opacity: 1; }
+        .bg-video-container video {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            min-width: 100%; min-height: 100%; width: auto; height: auto;
+            object-fit: cover; filter: brightness(0.3);
+        }
 
         .topbar { display: flex; justify-content: space-between; align-items: center; padding: 20px; z-index: 100; position: relative; }
         .burger { cursor: pointer; display: flex; flex-direction: column; gap: 6px; z-index: 101; padding: 5px; }
@@ -113,6 +125,7 @@
         .sidebar.open .nav-item:nth-child(3) { animation-delay: 0.2s; }
         .sidebar.open .nav-item:nth-child(4) { animation-delay: 0.25s; }
         .sidebar.open .nav-item:nth-child(5) { animation-delay: 0.3s; }
+        .sidebar.open .nav-item:nth-child(6) { animation-delay: 0.35s; }
 
         @keyframes slideInTile { to { opacity: 1; transform: translateX(0); } }
 
@@ -124,7 +137,7 @@
         .logout-btn { color: #ff4444; font-weight: 600; cursor: pointer; text-align: center; width: 100%; background: none; border: none; font-size: 1rem; padding: 15px; }
 
         /* Контент */
-        .main-content { flex: 1; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 10px; }
+        .main-content { flex: 1; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 10px; position: relative; z-index: 10; }
         .page-section { display: none; width: 100%; max-width: 600px; animation: slideUp 0.4s ease; }
         .page-section.active { display: flex; flex-direction: column; }
 
@@ -147,6 +160,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            text-shadow: 0 0 30px rgba(0,0,0,0.8);
         }
         
         .main-logo span {
@@ -182,7 +196,6 @@
             transform: translate(-50%, -50%);
             transition: transform 0.1s ease-out;
         }
-        /* Зрачки следят за курсором/пальцем */
         .eye-container.blink .eye { height: 2px; }
 
         /* Плеер Яндекс */
@@ -192,32 +205,59 @@
             box-shadow: 0 10px 30px rgba(0,0,0,0.5);
             border: 1px solid #222;
             margin-top: 10px;
+            background: #111;
         }
 
-        /* Кнопки на главном экране */
-        .action-buttons { display: flex; flex-direction: column; gap: 15px; width: 100%; max-width: 450px; margin-top: 30px; }
+        /* Кнопки на главном экране (Стильный блок) */
+        .action-buttons-row {
+            display: flex;
+            gap: 15px;
+            width: 100%;
+            max-width: 450px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
         
         .action-btn {
+            flex: 1;
+            min-width: 140px;
             display: flex; flex-direction: column; align-items: flex-start;
-            padding: 20px; border-radius: 16px; text-decoration: none; color: #fff;
-            transition: 0.3s; border: 1px solid transparent;
+            padding: 15px; border-radius: 16px; text-decoration: none; color: #fff;
+            transition: 0.3s; border: 1px solid rgba(255,255,255,0.1);
             box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
         }
         
-        .btn-revial { background: linear-gradient(135deg, #2b1055 0%, #7597de 100%); }
-        .btn-angelina { background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%); }
+        .btn-revial { background: linear-gradient(135deg, rgba(43, 16, 85, 0.9) 0%, rgba(117, 151, 222, 0.9) 100%); }
+        .btn-angelina { background: linear-gradient(135deg, rgba(255, 65, 108, 0.9) 0%, rgba(255, 75, 43, 0.9) 100%); }
 
-        .action-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        .action-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0,0,0,0.6); border-color: rgba(255,255,255,0.3); }
         
-        .action-btn .btn-title { font-size: 1.2rem; font-weight: 800; margin-bottom: 5px; letter-spacing: 1px; }
-        .action-btn .btn-desc { font-size: 0.8rem; color: rgba(255, 255, 255, 0.7); line-height: 1.4; }
+        .action-btn .btn-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 5px; letter-spacing: 1px; }
+        .action-btn .btn-desc { font-size: 0.75rem; color: rgba(255, 255, 255, 0.8); line-height: 1.3; }
+
+        /* Кнопка На главную */
+        .home-btn {
+            display: none; /* Скрыта на главной */
+            align-items: center; gap: 8px;
+            padding: 10px 15px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #fff; text-decoration: none;
+            border-radius: 10px; font-weight: 600; font-size: 0.9rem;
+            margin-bottom: 15px; cursor: pointer;
+            transition: 0.3s; width: fit-content;
+        }
+        .home-btn:hover { background: rgba(255,255,255,0.2); }
+        .home-btn.show { display: flex; }
 
         /* Карточки профиля и др. */
-        .card { background: #111; border: 1px solid #1a1a1a; border-radius: 16px; padding: 25px; margin-bottom: 15px; width: 100%; }
+        .card { background: rgba(17, 17, 17, 0.9); border: 1px solid #1a1a1a; border-radius: 16px; padding: 25px; margin-bottom: 15px; width: 100%; backdrop-filter: blur(10px); }
         .card h2 { font-size: 1.2rem; margin-bottom: 10px; color: #fff; }
         .card p { color: #888; font-size: 0.9rem; margin-bottom: 20px; line-height: 1.5; }
         
-        .profile-card { display: flex; align-items: center; gap: 20px; background: #111; padding: 20px; border-radius: 16px; border: 1px solid #1a1a1a; margin-bottom: 20px; width: 100%; }
+        .profile-card { display: flex; align-items: center; gap: 20px; background: rgba(17, 17, 17, 0.9); padding: 20px; border-radius: 16px; border: 1px solid #1a1a1a; margin-bottom: 20px; width: 100%; backdrop-filter: blur(10px); }
         .avatar-large { width: 70px; height: 70px; background: #222; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; font-size: 1.8rem; border: 2px solid #333; }
         .profile-info h2 { margin-bottom: 5px; font-size: 1.3rem; }
         .profile-info p { margin: 0; color: #888; font-size: 0.85rem; }
@@ -244,7 +284,7 @@
 
         @media (max-width: 500px) {
             .main-logo { font-size: 3.5rem; letter-spacing: 8px; }
-            .action-btn { padding: 15px; }
+            .action-buttons-row { flex-direction: column; }
         }
     </style>
 </head>
@@ -267,6 +307,14 @@
 <!-- ПРИЛОЖЕНИЕ -->
 <div class="app-layout" id="app-screen">
     
+    <!-- Фоновое видео -->
+    <div class="bg-video-container" id="bg-video">
+        <video autoplay loop muted playsinline poster="https://images.unsplash.com/photo-1555215695-3004980ad54e?q=80&w=1920&auto=format&fit=crop">
+            <!-- Ссылка на видео с BMW M5 F90 (стоковое) -->
+            <source src="https://cdn.coverr.co/videos/coverr-a-black-bmw-driving-on-a-road-1573/1080p.mp4" type="video/mp4">
+        </video>
+    </div>
+
     <div class="topbar">
         <div class="burger" onclick="toggleSidebar()">
             <span></span><span></span><span></span>
@@ -283,6 +331,7 @@
             <div class="close-btn" onclick="toggleSidebar()">×</div>
         </div>
         <div class="nav-links">
+            <a class="nav-item active" onclick="switchPage('home', this)">Главная</a>
             <a class="nav-item" onclick="switchPage('profile', this)">Личный кабинет</a>
             <a class="nav-item" onclick="switchPage('earn', this)">Заработать голду</a>
             <a class="nav-item" onclick="switchPage('wheel', this)">Крутить колесо</a>
@@ -296,6 +345,11 @@
 
     <div class="main-content">
         
+        <!-- Кнопка На главную (появляется на других страницах) -->
+        <button class="home-btn" id="home-btn" onclick="switchPage('home', null)">
+            ← На главную
+        </button>
+
         <!-- ГЛАВНЫЙ ЭКРАН -->
         <div id="page-home" class="page-section active">
             <div class="main-logo-container">
@@ -312,20 +366,20 @@
                     <span>N</span>
                 </div>
                 
-                <!-- Плеер -->
+                <!-- Плеер (пока один трек, т.к. iframe не поддерживает плейлисты) -->
                 <div class="yandex-player-wrapper">
                     <iframe frameborder="0" style="border:none;width:100%;height:180px;" width="100%" height="180" src="https://music.yandex.ru/iframe/track/136144548/35411305"></iframe>
                 </div>
 
-                <!-- Кнопки -->
-                <div class="action-buttons">
+                <!-- Кнопки в ряд -->
+                <div class="action-buttons-row">
                     <a href="https://t.me/rggstandoff" target="_blank" class="action-btn btn-revial">
                         <div class="btn-title">RevialGG</div>
-                        <div class="btn-desc">Наша киберспортивная команда RevialGG. Здесь ты можешь отслеживать наши успехи.</div>
+                        <div class="btn-desc">Наша киберспортивная команда. Следи за успехами.</div>
                     </a>
                     <a href="https://t.me/Angel_zaykaa" target="_blank" class="action-btn btn-angelina">
                         <div class="btn-title">Angelina</div>
-                        <div class="btn-desc">Телеграм канал модератора "Angelina".</div>
+                        <div class="btn-desc">Телеграм канал модератора.</div>
                     </a>
                 </div>
 
@@ -406,7 +460,6 @@
     const eyeContainer = document.getElementById('eye-container');
     const pupils = document.querySelectorAll('.pupil');
     
-    // Зрачки следят за курсором/пальцем
     document.addEventListener('mousemove', (e) => {
         if(!eyeContainer || !document.getElementById('page-home').classList.contains('active')) return;
         
@@ -425,7 +478,6 @@
         });
     });
 
-    // Моргание
     setInterval(() => {
         if(eyeContainer) {
             eyeContainer.classList.add('blink');
@@ -439,9 +491,8 @@
         
         const spans = el.querySelectorAll('span');
         
-        // Сначала делаем их видимыми (если они были скрыты) и начинаем разлет
         spans.forEach(span => {
-            if(span.innerText === 'O') return; // Не двигаем букву с глазами
+            if(span.innerText === 'O') return;
             
             span.style.transition = 'transform 0.5s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 0.5s';
             
@@ -453,7 +504,6 @@
             span.style.opacity = '0.5'; 
         });
         
-        // Возвращаем обратно через 0.6 сек
         setTimeout(() => {
             spans.forEach(span => {
                 if(span.innerText === 'O') return;
@@ -532,7 +582,7 @@
             updateGoldUI(0);
         }
         
-        switchPage('home', null);
+        switchPage('home', document.querySelector('.nav-item'));
     }
 
     function updateGoldUI(gold) {
@@ -549,8 +599,26 @@
         document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
         document.getElementById('page-' + pageId).classList.add('active');
         
+        // Управление кнопкой "На главную" и фоном
+        const homeBtn = document.getElementById('home-btn');
+        const bgVideo = document.getElementById('bg-video');
+        
+        if(pageId === 'home') {
+            homeBtn.classList.remove('show');
+            bgVideo.classList.add('active');
+        } else {
+            homeBtn.classList.add('show');
+            bgVideo.classList.remove('active');
+        }
+        
         document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
         if (el) el.classList.add('active');
+        else {
+            // Если перешли по кнопке "На главную", подсвечиваем соответствующий пункт меню
+            document.querySelectorAll('.nav-item').forEach(n => {
+                if(n.innerText.includes('Главная')) n.classList.add('active');
+            });
+        }
         
         if(window.innerWidth < 768 && el) toggleSidebar();
     };
