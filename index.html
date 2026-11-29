@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SKYLON Lumoplatform</title>
+    <style>
+        :root { --bg: #0a0a0a; --surface: #1a1a1a; --accent: #00ffcc; --text: #ffffff; }
+        body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: var(--text); display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+        .container { background: var(--surface); padding: 2rem; border-radius: 15px; box-shadow: 0 0 20px rgba(0, 255, 204, 0.1); width: 100%; max-width: 400px; text-align: center; border: 1px solid #333; }
+        h1 { color: var(--accent); margin-bottom: 0.5rem; letter-spacing: 2px; }
+        p.subtitle { color: #888; margin-bottom: 2rem; font-size: 0.9rem; }
+        input { width: 100%; padding: 12px; margin: 10px 0; background: #000; border: 1px solid #333; color: white; border-radius: 8px; box-sizing: border-box; }
+        input:focus { outline: none; border-color: var(--accent); }
+        button { width: 100%; padding: 12px; background: var(--accent); color: #000; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 10px; transition: 0.3s; font-size: 1rem; }
+        button:hover { background: #00ccaa; }
+        .toggle { margin-top: 15px; color: #888; font-size: 0.9rem; cursor: pointer; }
+        .toggle:hover { color: var(--accent); }
+        .hidden { display: none; }
+        .error { color: #ff4444; font-size: 0.85rem; margin-top: 10px; }
+        .success { color: var(--accent); font-size: 0.85rem; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>SKYLON</h1>
+    <p class="subtitle">Lumoplatform</p>
+
+    <!-- Форма Входа/Регистрации -->
+    <div id="auth-section">
+        <h3 id="form-title">Вход</h3>
+        <input type="email" id="email" placeholder="Email">
+        <input type="password" id="password" placeholder="Пароль (мин. 6 символов)">
+        <button onclick="handleAuth()" id="auth-btn">Войти</button>
+        <div class="toggle" onclick="toggleMode()" id="toggle-text">Нет аккаунта? Зарегистрироваться</div>
+        <div id="message" class="error"></div>
+    </div>
+
+    <!-- Личный кабинет (скрыт по умолчанию) -->
+    <div id="dashboard-section" class="hidden">
+        <h3>Добро пожаловать!</h3>
+        <p style="color: #888; margin-bottom: 20px;">Ты успешно вошёл в систему.</p>
+        <a href="https://t.me/skylones" target="_blank" style="text-decoration: none;">
+            <button style="background: #0088cc; color: white;">Перейти в Telegram канал</button>
+        </a>
+        <div class="toggle" onclick="logout()" style="margin-top: 20px;">Выйти</div>
+    </div>
+</div>
+
+<script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    const SUPABASE_URL = 'https://tecqxmhcahupuwxqphqg.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_6I_vruE3TLMGPddEdCs1Ww_hjsGfrcS';
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let isLogin = true;
+    const msgEl = document.getElementById('message');
+
+    // Проверка сессии при загрузке
+    supabase.auth.getSession().then(({ data: { session } }) => {
+        if (session) showDashboard();
+    });
+
+    window.toggleMode = () => {
+        isLogin = !isLogin;
+        document.getElementById('form-title').innerText = isLogin ? 'Вход' : 'Регистрация';
+        document.getElementById('auth-btn').innerText = isLogin ? 'Войти' : 'Создать аккаунт';
+        document.getElementById('toggle-text').innerText = isLogin ? 'Нет аккаунта? Зарегистрироваться' : 'Уже есть аккаунт? Войти';
+        msgEl.innerText = '';
+    };
+
+    window.handleAuth = async () => {
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        msgEl.innerText = '';
+        msgEl.className = 'error';
+
+        if (!email || !password) return msgEl.innerText = 'Заполни все поля';
+
+        if (isLogin) {
+            const { error } = await supabase.auth.signInWithPassword({ email, password });
+            if (error) msgEl.innerText = error.message;
+            else showDashboard();
+        } else {
+            const { error } = await supabase.auth.signUp({ email, password });
+            if (error) msgEl.innerText = error.message;
+            else {
+                msgEl.className = 'success';
+                msgEl.innerText = 'Успешно! Проверь почту (или сразу войди, если подтверждение выключено).';
+            }
+        }
+    };
+
+    window.logout = async () => {
+        await supabase.auth.signOut();
+        document.getElementById('dashboard-section').classList.add('hidden');
+        document.getElementById('auth-section').classList.remove('hidden');
+        document.getElementById('email').value = '';
+        document.getElementById('password').value = '';
+    };
+
+    function showDashboard() {
+        document.getElementById('auth-section').classList.add('hidden');
+        document.getElementById('dashboard-section').classList.remove('hidden');
+    }
+</script>
+
+</body>
+</html>
