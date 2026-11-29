@@ -33,7 +33,7 @@
         button.main-btn { width: 100%; padding: 15px; background: #fff; color: #000; border: none; border-radius: 12px; font-weight: 800; cursor: pointer; margin-top: 15px; transition: 0.3s; font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; }
         .msg { font-size: 0.85rem; margin-top: 15px; min-height: 20px; color: #ff4444; }
 
-        /* --- APP --- */
+        /* --- APP (ОСТАЛЬНОЙ КОД БЕЗ ИЗМЕНЕНИЙ) --- */
         .app-layout { display: none; min-height: 100vh; flex-direction: column; position: relative; }
         .app-layout.active { display: flex; }
         .bg-video-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity 0.8s ease; }
@@ -70,7 +70,6 @@
         .page-section { display: none; width: 100%; max-width: 600px; animation: slideUp 0.4s ease; }
         .page-section.active { display: flex; flex-direction: column; }
 
-        /* LOGO */
         .main-logo-container { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 60vh; width: 100%; gap: 20px; }
         .main-logo { font-size: 4.5rem; font-weight: 900; letter-spacing: 15px; background: linear-gradient(135deg, #111 0%, #fff 50%, #111 100%); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; cursor: pointer; animation: shine 4s linear infinite; position: relative; display: flex; align-items: center; }
         .main-logo span { display: inline-block; transition: transform 0.8s, opacity 0.4s; -webkit-text-fill-color: transparent; position: relative; }
@@ -94,7 +93,6 @@
         .card h2 { font-size: 1.2rem; margin-bottom: 10px; color: #fff; }
         .card p { color: #888; font-size: 0.9rem; margin-bottom: 20px; line-height: 1.5; }
 
-        /* PROFILE */
         .profile-card { display: flex; flex-direction: column; background: rgba(17, 17, 17, 0.9); border-radius: 16px; border: 1px solid #1a1a1a; margin-bottom: 20px; width: 100%; position: relative; overflow: hidden; }
         .profile-card.premium { background: linear-gradient(135deg, #1a1500 0%, #050505 100%); border-color: #ffcc00; box-shadow: 0 0 20px rgba(255, 204, 0, 0.15); }
         .profile-banner { width: 100%; height: 120px; background-size: cover; background-position: center; background-color: #222; position: relative; }
@@ -113,18 +111,15 @@
         .btn-white { background: #fff; color: #000; }
         .btn-outline { background: transparent; color: #fff; border: 1px solid #333; }
 
-        /* КОЛЕСО */
         .wheel-container { display: flex; flex-direction: column; align-items: center; padding: 20px 0; }
         .wheel-img { width: 220px; height: 220px; margin: 20px auto; border-radius: 50%; background: conic-gradient(from 0deg, #333 0deg 20deg, #111 20deg 60deg, #333 60deg 120deg, #111 120deg 200deg, #333 200deg 260deg, #111 260deg 320deg, #333 320deg 360deg); position: relative; border: 4px solid #222; display: flex; align-items: center; justify-content: center; transition: transform 3s cubic-bezier(0.2, 0.8, 0.3, 1); }
         .wheel-img::after { content: 'S'; color: #fff; font-weight: 900; font-size: 2rem; background: #000; width: 70px; height: 70px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #333; }
         .wheel-pointer { width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-top: 25px solid #fff; margin-bottom: -10px; z-index: 10; }
         .wheel-result { font-size: 1.5rem; font-weight: 800; min-height: 40px; margin-top: 20px; text-align: center; }
 
-        /* МАГАЗИН */
         .shop-item { display: flex; justify-content: space-between; align-items: center; background: #0a0a0a; padding: 15px; border-radius: 10px; margin-bottom: 10px; border: 1px solid #222; }
         .shop-btn { background: var(--accent); color: #000; padding: 8px 15px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 0.9rem; }
 
-        /* ЧАТ */
         .chat-container { display: flex; flex-direction: column; height: 60vh; background: #0a0a0a; border-radius: 16px; border: 1px solid #222; overflow: hidden; }
         .chat-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
         .chat-msg { background: #111; padding: 10px; border-radius: 10px; max-width: 80%; align-self: flex-start; }
@@ -135,7 +130,6 @@
         .chat-input-area input { margin: 0; flex: 1; padding: 10px; background: #000; border: 1px solid #333; border-radius: 8px; color: #fff; }
         .chat-input-area button { padding: 0 15px; background: var(--accent); color: #000; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
 
-        /* ТОП */
         .top-item { display: flex; justify-content: space-between; padding: 15px; background: #0a0a0a; border-radius: 10px; margin-bottom: 10px; border: 1px solid #222; align-items: center; }
         .top-num { font-size: 1.5rem; font-weight: 900; color: #444; width: 40px; }
         .top-item:nth-child(1) .top-num { color: #ffcc00; }
@@ -167,7 +161,8 @@
     <div style="margin-top: 20px;">
         <h3 style="margin-bottom: 15px; font-weight: 500;">Вход на сайт</h3>
         <input type="email" id="email" placeholder="Введите ваш Email">
-        <button class="main-btn" onclick="quickLogin()" id="auth-btn">Войти</button>
+        <input type="password" id="password" placeholder="Введите пароль">
+        <button class="main-btn" onclick="authUser()" id="auth-btn">Войти / Регистрация</button>
         <div id="message" class="msg"></div>
     </div>
 </div>
@@ -363,52 +358,56 @@
         setTimeout(() => spans.forEach(span => { if(span.innerText !== 'O') { span.style.transform = 'none'; span.style.opacity = '1'; } }), 600);
     };
 
-    // --- УПРОЩЕННЫЙ ВХОД ---
+    // --- НОРМАЛЬНЫЙ ВХОД ---
     supabase.auth.getSession().then(({ data: { session } }) => { if (session) initApp(session.user); });
 
-    window.quickLogin = async () => {
+    window.authUser = async () => {
         const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
         const btn = document.getElementById('auth-btn');
         const msg = document.getElementById('message');
         
-        if (!email || !email.includes('@')) return msg.innerText = 'Введите корректный Email';
+        if (!email || !password) return msg.innerText = 'Введите Email и Пароль';
+        if (password.length < 6) return msg.innerText = 'Пароль должен быть минимум 6 символов';
 
-        btn.innerText = 'Вход...';
+        btn.innerText = 'Загрузка...';
         msg.innerText = '';
 
         // Пытаемся войти
-        let { data, error } = await supabase.auth.signInWithPassword({ email, password: 'password123' });
+        let { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
-        // Если пароль не подошел (старый аккаунт)
-        if (error && error.message.includes('Invalid login')) {
-            // Принудительно сбрасываем пароль через функцию восстановления
-            // В реальности это делается через email, но для простоты мы просто создадим новый аккаунт, если это старый
-            // Или используем восстановление. Но так как у нас нет доступа к почте, мы просто скажем пользователю.
-            
-            msg.innerText = 'Аккаунт существует, но пароль не подходит. Попробуйте другой Email или очистите старые данные.';
-            btn.innerText = 'Войти';
-            return;
-        }
-
-        // Если аккаунта нет — регистрируем
-        if (error && (error.message.includes('User not found') || error.message.includes('Invalid login credentials'))) {
-            const { error: signUpError } = await supabase.auth.signUp({ 
+        // Если ошибка — значит, аккаунта нет или пароль неверный
+        if (error) {
+            // Пытаемся зарегистрировать
+            const { data: signUpData, error: signUpError } = await supabase.auth.signUp({ 
                 email, 
-                password: 'password123',
+                password,
                 options: { data: { nickname: email.split('@')[0] } }
             });
 
-            if (signUpError) { msg.innerText = signUpError.message; btn.innerText = 'Войти'; return; }
+            // Если при регистрации пишет, что юзер существует — значит пароль был неверный
+            if (signUpError) { 
+                msg.innerText = 'Неверный пароль или такой аккаунт уже существует.'; 
+                btn.innerText = 'Войти / Регистрация'; 
+                return; 
+            }
             
-            // После регистрации сразу входим
-            const { data: loginData, error: loginError } = await supabase.auth.signInWithPassword({ email, password: 'password123' });
-            if (loginError) { msg.innerText = loginError.message; btn.innerText = 'Войти'; return; }
+            // Если регистрация прошла, сразу входим
+            const { data: loginData, error: loginError } = await supabase.auth.signInWithPassword({ email, password });
+            if (loginError) { 
+                msg.innerText = loginError.message; 
+                btn.innerText = 'Войти / Регистрация'; 
+                return; 
+            }
             data = loginData;
-        } else if (error) {
-            msg.innerText = error.message; btn.innerText = 'Войти'; return;
         }
 
-        initApp(data.user);
+        if (data && data.user) {
+            initApp(data.user);
+        } else {
+            msg.innerText = 'Неизвестная ошибка.';
+            btn.innerText = 'Войти / Регистрация';
+        }
     };
 
     window.logout = async () => {
@@ -416,6 +415,7 @@
         document.getElementById('app-screen').classList.remove('active');
         document.getElementById('auth-screen').classList.remove('hidden');
         document.getElementById('email').value = '';
+        document.getElementById('password').value = '';
         document.getElementById('ban-screen').classList.add('hidden');
         if(chatInterval) clearInterval(chatInterval);
         toggleSidebar();
