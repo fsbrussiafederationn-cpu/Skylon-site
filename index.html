@@ -12,6 +12,7 @@
             --surface: #111111; 
             --text: #ffffff; 
             --text-muted: #666;
+            --accent: #ff6a00;
         }
         
         * { box-sizing: border-box; font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
@@ -76,7 +77,7 @@
         .app-layout { display: none; min-height: 100vh; flex-direction: column; position: relative; }
         .app-layout.active { display: flex; }
 
-        /* ВИДЕО ФОН (ТОЛЬКО НА ГЛАВНОЙ) */
+        /* ВИДЕО ФОН */
         .bg-video-container {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             z-index: 0; pointer-events: none; overflow: hidden;
@@ -126,6 +127,7 @@
         .sidebar.open .nav-item:nth-child(4) { animation-delay: 0.25s; }
         .sidebar.open .nav-item:nth-child(5) { animation-delay: 0.3s; }
         .sidebar.open .nav-item:nth-child(6) { animation-delay: 0.35s; }
+        .sidebar.open .nav-item:nth-child(7) { animation-delay: 0.4s; }
 
         @keyframes slideInTile { to { opacity: 1; transform: translateX(0); } }
 
@@ -208,7 +210,7 @@
             background: #111;
         }
 
-        /* Кнопки на главном экране (Стильный блок) */
+        /* Кнопки на главном экране */
         .action-buttons-row {
             display: flex;
             gap: 15px;
@@ -239,7 +241,7 @@
 
         /* Кнопка На главную */
         .home-btn {
-            display: none; /* Скрыта на главной */
+            display: none;
             align-items: center; gap: 8px;
             padding: 10px 15px;
             background: rgba(255,255,255,0.1);
@@ -280,6 +282,12 @@
         .wheel-img::after { content: 'S'; color: #fff; font-weight: 900; font-size: 2rem; background: #000; width: 70px; height: 70px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #333; }
         .wheel-pointer { width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-top: 25px solid #fff; margin-bottom: -10px; z-index: 10; }
 
+        /* Уведомления */
+        .notif-item { background: #0a0a0a; padding: 15px; border-radius: 10px; margin-bottom: 10px; border-left: 3px solid #333; }
+        .notif-item.unread { border-left-color: var(--accent); }
+        .notif-item p { margin: 0 0 5px 0; color: #fff; font-size: 0.95rem; }
+        .notif-item small { color: #666; font-size: 0.75rem; }
+
         @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
         @media (max-width: 500px) {
@@ -310,7 +318,6 @@
     <!-- Фоновое видео -->
     <div class="bg-video-container" id="bg-video">
         <video autoplay loop muted playsinline poster="https://images.unsplash.com/photo-1555215695-3004980ad54e?q=80&w=1920&auto=format&fit=crop">
-            <!-- Ссылка на видео с BMW M5 F90 (стоковое) -->
             <source src="https://cdn.coverr.co/videos/coverr-a-black-bmw-driving-on-a-road-1573/1080p.mp4" type="video/mp4">
         </video>
     </div>
@@ -324,6 +331,7 @@
         </div>
     </div>
 
+    <!-- Боковое меню -->
     <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
     <div class="sidebar" id="sidebar">
         <div class="sidebar-header">
@@ -332,6 +340,9 @@
         </div>
         <div class="nav-links">
             <a class="nav-item active" onclick="switchPage('home', this)">Главная</a>
+            <a class="nav-item" onclick="switchPage('notifications', this)" id="nav-notifications">
+                Уведомления <span id="notif-dot" style="display:none; width:8px; height:8px; background:#ff4444; border-radius:50%;"></span>
+            </a>
             <a class="nav-item" onclick="switchPage('profile', this)">Личный кабинет</a>
             <a class="nav-item" onclick="switchPage('earn', this)">Заработать голду</a>
             <a class="nav-item" onclick="switchPage('wheel', this)">Крутить колесо</a>
@@ -345,7 +356,6 @@
 
     <div class="main-content">
         
-        <!-- Кнопка На главную (появляется на других страницах) -->
         <button class="home-btn" id="home-btn" onclick="switchPage('home', null)">
             ← На главную
         </button>
@@ -353,8 +363,6 @@
         <!-- ГЛАВНЫЙ ЭКРАН -->
         <div id="page-home" class="page-section active">
             <div class="main-logo-container">
-                
-                <!-- Логотип с глазами -->
                 <div class="main-logo" id="main-logo-text" onclick="scatterText(this, event)">
                     <span>S</span><span>K</span><span>Y</span><span>L</span>
                     <span style="position:relative;">O
@@ -366,12 +374,10 @@
                     <span>N</span>
                 </div>
                 
-                <!-- Плеер (пока один трек, т.к. iframe не поддерживает плейлисты) -->
                 <div class="yandex-player-wrapper">
                     <iframe frameborder="0" style="border:none;width:100%;height:180px;" width="100%" height="180" src="https://music.yandex.ru/iframe/track/136144548/35411305"></iframe>
                 </div>
 
-                <!-- Кнопки в ряд -->
                 <div class="action-buttons-row">
                     <a href="https://t.me/rggstandoff" target="_blank" class="action-btn btn-revial">
                         <div class="btn-title">RevialGG</div>
@@ -382,10 +388,20 @@
                         <div class="btn-desc">Телеграм канал модератора.</div>
                     </a>
                 </div>
-
             </div>
         </div>
 
+        <!-- УВЕДОМЛЕНИЯ -->
+        <div id="page-notifications" class="page-section">
+            <div class="card">
+                <h2>Системные сообщения</h2>
+                <div id="messages-list">
+                    <p style="color:#666;">Загрузка...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ПРОФИЛЬ -->
         <div id="page-profile" class="page-section">
             <div class="profile-card">
                 <div class="avatar-large" id="big-avatar">S</div>
@@ -403,6 +419,7 @@
             </div>
         </div>
 
+        <!-- ЗАРАБОТАТЬ -->
         <div id="page-earn" class="page-section">
             <div class="card">
                 <h2>Задание: Подписка на бота</h2>
@@ -412,6 +429,7 @@
             </div>
         </div>
 
+        <!-- КОЛЕСО -->
         <div id="page-wheel" class="page-section">
             <div class="card">
                 <h2>Колесо фортуны</h2>
@@ -425,6 +443,7 @@
             </div>
         </div>
 
+        <!-- СОТРУДНИЧЕСТВО -->
         <div id="page-coop" class="page-section">
             <div class="card">
                 <h2>Сотрудничество</h2>
@@ -433,6 +452,7 @@
             </div>
         </div>
 
+        <!-- ПОДДЕРЖКА -->
         <div id="page-support" class="page-section">
             <div class="card">
                 <h2>Связь с администрацией</h2>
@@ -456,23 +476,19 @@
     let isLogin = true;
     let isSpinning = false;
 
-    // --- ГЛАЗА В БУКВЕ O ---
+    // --- ГЛАЗА ---
     const eyeContainer = document.getElementById('eye-container');
     const pupils = document.querySelectorAll('.pupil');
     
     document.addEventListener('mousemove', (e) => {
         if(!eyeContainer || !document.getElementById('page-home').classList.contains('active')) return;
-        
         const rect = eyeContainer.getBoundingClientRect();
         const centerX = rect.left + rect.width / 2;
         const centerY = rect.top + rect.height / 2;
-        
         const angle = Math.atan2(e.clientY - centerY, e.clientX - centerX);
         const distance = Math.min(4, Math.hypot(e.clientX - centerX, e.clientY - centerY) / 20);
-        
         const x = Math.cos(angle) * distance;
         const y = Math.sin(angle) * distance;
-        
         pupils.forEach(pupil => {
             pupil.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
         });
@@ -488,22 +504,16 @@
     // --- РАЗЛЕТ БУКВ ---
     window.scatterText = (el, event) => {
         if(event) event.stopPropagation();
-        
         const spans = el.querySelectorAll('span');
-        
         spans.forEach(span => {
             if(span.innerText === 'O') return;
-            
             span.style.transition = 'transform 0.5s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 0.5s';
-            
             const x = (Math.random() - 0.5) * 400; 
             const y = (Math.random() - 0.5) * 400; 
             const r = (Math.random() - 0.5) * 360; 
-            
             span.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg) scale(0.5)`;
             span.style.opacity = '0.5'; 
         });
-        
         setTimeout(() => {
             spans.forEach(span => {
                 if(span.innerText === 'O') return;
@@ -531,12 +541,9 @@
         const password = document.getElementById('password').value;
         const msgEl = document.getElementById('message');
         msgEl.innerText = '';
-        
         if (!email || !password) return msgEl.innerText = 'Заполните поля';
-
         const btn = document.getElementById('auth-btn');
         btn.innerText = '...';
-
         if (isLogin) {
             const { data, error } = await supabase.auth.signInWithPassword({ email, password });
             if (error) { msgEl.innerText = error.message; btn.innerText = 'Войти'; } 
@@ -583,6 +590,7 @@
         }
         
         switchPage('home', document.querySelector('.nav-item'));
+        checkUnreadNotifications(); // Проверяем уведомления при входе
     }
 
     function updateGoldUI(gold) {
@@ -599,7 +607,8 @@
         document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
         document.getElementById('page-' + pageId).classList.add('active');
         
-        // Управление кнопкой "На главную" и фоном
+        if(pageId === 'notifications') loadNotifications();
+        
         const homeBtn = document.getElementById('home-btn');
         const bgVideo = document.getElementById('bg-video');
         
@@ -614,7 +623,6 @@
         document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
         if (el) el.classList.add('active');
         else {
-            // Если перешли по кнопке "На главную", подсвечиваем соответствующий пункт меню
             document.querySelectorAll('.nav-item').forEach(n => {
                 if(n.innerText.includes('Главная')) n.classList.add('active');
             });
@@ -623,6 +631,48 @@
         if(window.innerWidth < 768 && el) toggleSidebar();
     };
 
+    // --- УВЕДОМЛЕНИЯ ---
+    async function checkUnreadNotifications() {
+        if(!currentUser) return;
+        const { data } = await supabase.from('messages').select('id').eq('user_id', currentUser.id).eq('is_read', false);
+        const dot = document.getElementById('notif-dot');
+        if (data && data.length > 0) dot.style.display = 'block';
+        else dot.style.display = 'none';
+    }
+
+    async function loadNotifications() {
+        if (!currentUser) return;
+        const listEl = document.getElementById('messages-list');
+        const { data, error } = await supabase.from('messages')
+            .select('*')
+            .eq('user_id', currentUser.id)
+            .order('created_at', { ascending: false });
+
+        if (error) {
+            listEl.innerHTML = `<p style="color:red">Ошибка: ${error.message}</p>`;
+            return;
+        }
+        if (!data || data.length === 0) {
+            listEl.innerHTML = '<p style="color:#666; text-align:center;">У вас нет сообщений.</p>';
+            return;
+        }
+
+        // Отмечаем все как прочитанные
+        await supabase.from('messages').update({ is_read: true }).eq('user_id', currentUser.id).eq('is_read', false);
+        document.getElementById('notif-dot').style.display = 'none';
+
+        listEl.innerHTML = data.map(msg => `
+            <div class="notif-item ${msg.is_read ? '' : 'unread'}">
+                <p>${msg.text}</p>
+                <small>${new Date(msg.created_at).toLocaleString()}</small>
+            </div>
+        `).join('');
+    }
+
+    // Проверка уведомлений каждые 30 секунд
+    setInterval(checkUnreadNotifications, 30000);
+
+    // --- ИГРОВАЯ ЛОГИКА ---
     window.claimReward = async () => {
         if (!currentUser) return;
         const btn = document.getElementById('claim-btn');
@@ -640,17 +690,14 @@
 
     window.spinWheel = async () => {
         if (!currentUser || isSpinning) return;
-        
         const { data } = await supabase.from('profiles').select('gold').eq('id', currentUser.id).single();
         let currentGold = data?.gold || 0;
-        
         if (currentGold < 50) { alert('Недостаточно голды! Нужно 50G.'); return; }
 
         isSpinning = true;
         const btn = document.getElementById('spin-btn');
         btn.innerText = 'Крутится...';
         btn.disabled = true;
-        
         currentGold -= 50;
         updateGoldUI(currentGold);
         await supabase.from('profiles').update({ gold: currentGold }).eq('id', currentUser.id);
@@ -658,7 +705,6 @@
         const rand = Math.random() * 100;
         let resultText = '❌';
         let winGold = 0;
-
         if (rand < 0.0002) { resultText = 'Karambit Gold'; } 
         else if (rand < 2.0002) { resultText = '1000 G'; winGold = 1000; } 
         else if (rand < 5) { resultText = 'Промокод'; }
