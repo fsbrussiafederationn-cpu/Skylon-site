@@ -27,7 +27,7 @@
         ::-webkit-scrollbar { width: 0px; background: transparent; }
         .hidden { display: none !important; }
 
-        /* --- БЛОКИРОВКА --- */
+        /* --- ЭКРАН БЛОКИРОВКИ --- */
         .ban-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: #000; z-index: 9999;
@@ -78,8 +78,9 @@
         @keyframes shine { to { background-position: 200% center; } }
 
         p.subtitle { color: var(--text-muted); margin-bottom: 2.5rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 4px; font-weight: 600; }
-        input { width: 100%; padding: 15px; margin: 10px 0; background: #000; border: 1px solid #333; color: white; border-radius: 12px; transition: 0.3s; font-size: 1rem; }
+        input { width: 100%; padding: 15px; margin: 10px 0; background: #000; border: 1px solid #333; color: white; border-radius: 12px; transition: 0.3s; font-size: 1rem; text-align: center; }
         input:focus { outline: none; border-color: #555; }
+        input[type="text"] { text-align: center; font-weight: bold; letter-spacing: 2px; }
         button.main-btn { width: 100%; padding: 15px; background: #fff; color: #000; border: none; border-radius: 12px; font-weight: 800; cursor: pointer; margin-top: 15px; transition: 0.3s; font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; }
         button.main-btn:hover { background: #ccc; }
         .toggle { margin-top: 25px; color: var(--text-muted); font-size: 0.9rem; cursor: pointer; transition: 0.3s; }
@@ -264,12 +265,30 @@
         .card h2 { font-size: 1.2rem; margin-bottom: 10px; color: #fff; }
         .card p { color: #888; font-size: 0.9rem; margin-bottom: 20px; line-height: 1.5; }
         
-        .profile-card { display: flex; align-items: center; gap: 20px; background: rgba(17, 17, 17, 0.9); padding: 20px; border-radius: 16px; border: 1px solid #1a1a1a; margin-bottom: 20px; width: 100%; backdrop-filter: blur(10px); }
-        .avatar-large { width: 70px; height: 70px; background: #222; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; font-size: 1.8rem; border: 2px solid #333; }
-        .profile-info h2 { margin-bottom: 5px; font-size: 1.3rem; display: flex; align-items: center; gap: 5px; }
+        .profile-card { display: flex; align-items: center; gap: 20px; background: rgba(17, 17, 17, 0.9); padding: 20px; border-radius: 16px; border: 1px solid #1a1a1a; margin-bottom: 20px; width: 100%; backdrop-filter: blur(10px); position: relative; overflow: hidden; }
+        
+        /* ПРЕМИУМ СТИЛЬ ПРОФИЛЯ */
+        .profile-card.premium { 
+            background: linear-gradient(135deg, #1a1500 0%, #050505 100%); 
+            border-color: #ffcc00; 
+            box-shadow: 0 0 20px rgba(255, 204, 0, 0.15); 
+        }
+        .profile-card.premium::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255,204,0,0.1) 0%, transparent 60%);
+            animation: rotate 10s linear infinite;
+        }
+        @keyframes rotate { 100% { transform: rotate(360deg); } }
+
+        .avatar-large { width: 70px; height: 70px; background: #222; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; font-size: 1.8rem; border: 2px solid #333; z-index: 1; }
+        .profile-info { z-index: 1; }
+        .profile-info h2 { margin-bottom: 5px; font-size: 1.3rem; display: flex; align-items: center; gap: 5px; color: #fff; }
         .profile-info p { margin: 0; color: #888; font-size: 0.85rem; }
         
-        .verified-badge { color: #1DA1F2; font-size: 1.1rem; }
+        /* КАСТОМНАЯ ГАЛОЧКА */
+        .verified-icon { width: 18px; height: 18px; vertical-align: middle; display: inline-block; }
+        /* КОРОНА */
+        .crown-icon { font-size: 1.2rem; margin-left: 5px; filter: drop-shadow(0 0 5px #ffcc00); }
 
         .balance-box { display: flex; flex-direction: column; gap: 5px; }
         .balance-box span { color: #666; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; }
@@ -281,32 +300,28 @@
         .btn-outline { background: transparent; color: #fff; border: 1px solid #333; }
         .btn-outline:hover { background: #1a1a1a; }
 
-        /* Колесо */
         .wheel-container { display: flex; flex-direction: column; align-items: center; padding: 20px 0; }
         .wheel-result { font-size: 1.5rem; font-weight: 800; color: #fff; min-height: 40px; margin-top: 20px; text-align: center; }
         .wheel-img { width: 220px; height: 220px; margin: 20px auto; border-radius: 50%; background: conic-gradient(from 0deg, #333 0deg 20deg, #111 20deg 60deg, #333 60deg 120deg, #111 120deg 200deg, #333 200deg 260deg, #111 260deg 320deg, #333 320deg 360deg); position: relative; border: 4px solid #222; display: flex; align-items: center; justify-content: center; transition: transform 3s cubic-bezier(0.2, 0.8, 0.3, 1); }
         .wheel-img::after { content: 'S'; color: #fff; font-weight: 900; font-size: 2rem; background: #000; width: 70px; height: 70px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #333; }
         .wheel-pointer { width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-top: 25px solid #fff; margin-bottom: -10px; z-index: 10; }
 
-        /* Уведомления */
         .notif-item { background: #0a0a0a; padding: 15px; border-radius: 10px; margin-bottom: 10px; border-left: 3px solid #333; }
         .notif-item.unread { border-left-color: var(--accent); }
         .notif-item .sender { color: var(--accent); font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; display: block; }
         .notif-item p { margin: 0 0 5px 0; color: #fff; font-size: 0.95rem; }
         .notif-item small { color: #666; font-size: 0.75rem; }
 
-        /* Магазин */
         .shop-item { display: flex; justify-content: space-between; align-items: center; background: #0a0a0a; padding: 15px; border-radius: 10px; margin-bottom: 10px; border: 1px solid #222; }
         .shop-item-info h3 { margin: 0 0 5px 0; font-size: 1rem; color: #fff; }
         .shop-item-info p { margin: 0; color: #666; font-size: 0.8rem; }
         .shop-btn { background: var(--accent); color: #000; padding: 8px 15px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 0.9rem; white-space: nowrap; }
 
-        /* Чат */
         .chat-container { display: flex; flex-direction: column; height: 60vh; background: #0a0a0a; border-radius: 16px; border: 1px solid #222; overflow: hidden; }
         .chat-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
         .chat-msg { background: #111; padding: 10px; border-radius: 10px; max-width: 80%; align-self: flex-start; }
         .chat-msg.my-msg { background: rgba(255,106,0,0.2); align-self: flex-end; border: 1px solid rgba(255,106,0,0.5); }
-        .chat-msg .author { font-size: 0.75rem; color: var(--accent); font-weight: bold; margin-bottom: 3px; display: flex; align-items: center; gap: 3px;}
+        .chat-msg .author { font-size: 0.75rem; font-weight: bold; margin-bottom: 3px; display: flex; align-items: center; gap: 3px;}
         .chat-msg .text { font-size: 0.9rem; color: #fff; }
         .chat-input-area { display: flex; padding: 10px; background: #111; border-top: 1px solid #222; gap: 10px; }
         .chat-input-area input { margin: 0; flex: 1; padding: 10px; background: #000; border: 1px solid #333; border-radius: 8px; color: #fff; }
@@ -339,11 +354,21 @@
     </div>
     <p class="subtitle">Lumoplatform</p>
 
-    <input type="text" id="nickname" placeholder="Ваш Никнейм" class="hidden">
-    <input type="email" id="email" placeholder="Email">
-    <input type="password" id="password" placeholder="Пароль">
-    <button class="main-btn" onclick="handleAuth()" id="auth-btn">Войти</button>
-    <div class="toggle" onclick="toggleMode()" id="toggle-text">Нет аккаунта? Регистрация</div>
+    <div id="auth-step-email">
+        <h3 style="margin-bottom: 15px; font-weight: 500;">Вход по коду</h3>
+        <input type="email" id="email" placeholder="Введите Email">
+        <input type="text" id="nickname" placeholder="Придумайте Никнейм" class="hidden">
+        <button class="main-btn" onclick="sendCode()" id="auth-btn">Получить код</button>
+    </div>
+
+    <div id="auth-step-code" class="hidden">
+        <h3 style="margin-bottom: 15px; font-weight: 500;">Введите код</h3>
+        <p style="color:#888; font-size: 0.85rem; margin-bottom: 15px;">Мы отправили 6-значный код на <br><b id="sent-email" style="color:#fff;"></b></p>
+        <input type="text" id="otp-code" placeholder="000000" maxlength="6" inputmode="numeric" pattern="\d*">
+        <button class="main-btn" onclick="verifyCode()" id="verify-btn">Войти</button>
+        <div class="toggle" onclick="resetAuth()">← Назад</div>
+    </div>
+
     <div id="message" class="msg"></div>
 </div>
 
@@ -443,7 +468,7 @@
                 <div class="shop-item">
                     <div class="shop-item-info">
                         <h3>Верифицировать аккаунт</h3>
-                        <p>Синяя галочка рядом с ником</p>
+                        <p>Кастомная галочка рядом с ником</p>
                     </div>
                     <a href="https://t.me/KRONGq" target="_blank" class="shop-btn">5000₽</a>
                 </div>
@@ -454,6 +479,23 @@
                         <p>Изменение никнейма</p>
                     </div>
                     <a href="https://t.me/KRONGq" target="_blank" class="shop-btn">100₽</a>
+                </div>
+
+                <!-- НОВЫЕ ТОВАРЫ -->
+                <div class="shop-item">
+                    <div class="shop-item-info">
+                        <h3>Разноцветный Ник</h3>
+                        <p>Выделяйся в чате и профиле</p>
+                    </div>
+                    <a href="https://t.me/KRONGq" target="_blank" class="shop-btn">300₽</a>
+                </div>
+
+                <div class="shop-item">
+                    <div class="shop-item-info">
+                        <h3>Premium Статус</h3>
+                        <p>Корона, золотая рамка и эксклюзивный шрифт</p>
+                    </div>
+                    <a href="https://t.me/KRONGq" target="_blank" class="shop-btn">1500₽</a>
                 </div>
             </div>
         </div>
@@ -483,10 +525,10 @@
 
         <!-- ПРОФИЛЬ -->
         <div id="page-profile" class="page-section">
-            <div class="profile-card">
+            <div class="profile-card" id="profile-card-main">
                 <div class="avatar-large" id="big-avatar">S</div>
                 <div class="profile-info">
-                    <h2 id="profile-nickname">Nickname <span id="profile-verified" class="verified-badge hidden">✔</span></h2>
+                    <h2 id="profile-nickname">Nickname</h2>
                     <p id="profile-id" style="color: var(--accent); font-weight: 800; font-size: 1rem; margin-bottom: 5px;">ID: 00000000</p>
                     <p id="profile-platform">Платформа: ---</p>
                 </div>
@@ -555,9 +597,10 @@
 
     let currentUser = null;
     let userProfile = null;
-    let isLogin = true;
     let isSpinning = false;
     let chatInterval = null;
+
+    const CUSTOM_CHECK_SVG = `<svg class="verified-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L15 5H19V9L22 12L19 15V19H15L12 22L9 19H5V15L2 12L5 9V5H9L12 2Z" fill="#0088cc"/><path d="M8 12L11 15L16 9" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
     // --- ГЛАЗА ---
     const eyeContainer = document.getElementById('eye-container');
@@ -612,53 +655,77 @@
         if (session) initApp(session.user);
     });
 
-    window.toggleMode = () => {
-        isLogin = !isLogin;
-        const nickInput = document.getElementById('nickname');
-        if(isLogin) nickInput.classList.add('hidden');
-        else nickInput.classList.remove('hidden');
-        
-        document.getElementById('auth-btn').innerText = isLogin ? 'Войти' : 'Регистрация';
-        document.getElementById('toggle-text').innerText = isLogin ? 'Нет аккаунта? Регистрация' : 'Уже есть аккаунт? Войти';
-        document.getElementById('message').innerText = '';
-    };
-
-    window.handleAuth = async () => {
+    window.sendCode = async () => {
         const email = document.getElementById('email').value;
-        const password = document.getElementById('password').value;
         const nickname = document.getElementById('nickname').value.trim();
         const msgEl = document.getElementById('message');
         msgEl.innerText = '';
+
+        if (!email) return msgEl.innerText = 'Введите Email';
         
-        if (!email || !password) return msgEl.innerText = 'Заполните поля';
-        if (!isLogin && !nickname) return msgEl.innerText = 'Придумайте никнейм';
+        // Если пользователь новый (в поле ника есть текст), сохраняем его
+        const options = nickname ? { data: { nickname: nickname } } : {};
 
         const btn = document.getElementById('auth-btn');
-        btn.innerText = '...';
+        btn.innerText = 'Отправка...';
 
-        if (isLogin) {
-            const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-            if (error) { msgEl.innerText = error.message; btn.innerText = 'Войти'; } 
-            else { initApp(data.user); }
+        const { error } = await supabase.auth.signInWithOtp({
+            email: email,
+            options: options
+        });
+
+        if (error) {
+            msgEl.innerText = error.message;
+            btn.innerText = 'Получить код';
         } else {
-            const { data, error } = await supabase.auth.signUp({ 
-                email, 
-                password,
-                options: { data: { nickname: nickname } }
-            });
-            if (error) { msgEl.innerText = error.message; btn.innerText = 'Регистрация'; } 
-            else { msgEl.innerText = 'Успешно!'; setTimeout(() => initApp(data.user), 1000); }
+            document.getElementById('auth-step-email').classList.add('hidden');
+            document.getElementById('auth-step-code').classList.remove('hidden');
+            document.getElementById('sent-email').innerText = email;
         }
+    };
+
+    window.verifyCode = async () => {
+        const email = document.getElementById('email').value;
+        const token = document.getElementById('otp-code').value.trim();
+        const msgEl = document.getElementById('message');
+        msgEl.innerText = '';
+
+        if (!token) return msgEl.innerText = 'Введите код';
+
+        const verifyBtn = document.getElementById('verify-btn');
+        verifyBtn.innerText = 'Проверка...';
+
+        const { data, error } = await supabase.auth.verifyOtp({
+            email: email,
+            token: token,
+            type: 'email'
+        });
+
+        if (error) {
+            msgEl.innerText = error.message;
+            verifyBtn.innerText = 'Войти';
+        } else {
+            initApp(data.user);
+        }
+    };
+
+    window.resetAuth = () => {
+        document.getElementById('auth-step-code').classList.add('hidden');
+        document.getElementById('auth-step-email').classList.remove('hidden');
+        document.getElementById('message').innerText = '';
+        document.getElementById('otp-code').value = '';
+        document.getElementById('auth-btn').innerText = 'Получить код';
     };
 
     window.logout = async () => {
         await supabase.auth.signOut();
         document.getElementById('app-screen').classList.remove('active');
         document.getElementById('auth-screen').classList.remove('hidden');
-        document.getElementById('ban-screen').classList.add('hidden');
         document.getElementById('email').value = '';
-        document.getElementById('password').value = '';
         document.getElementById('nickname').value = '';
+        document.getElementById('otp-code').value = '';
+        resetAuth();
+        document.getElementById('ban-screen').classList.add('hidden');
         if(chatInterval) clearInterval(chatInterval);
         toggleSidebar();
     };
@@ -666,7 +733,6 @@
     async function initApp(user) {
         currentUser = user;
         
-        // Ждем немного, чтобы триггер БД успел создать профиль
         await new Promise(r => setTimeout(r, 800)); 
         
         const { data } = await supabase.from('profiles').select('*').eq('id', user.id).single();
@@ -686,7 +752,6 @@
                 let timeText = data.ban_until ? `Заблокирован до: ${new Date(data.ban_until).toLocaleString()}` : 'Навсегда';
                 document.getElementById('ban-time-text').innerText = timeText;
                 
-                // Выводим, кто забанил
                 document.getElementById('ban-admin-name').innerText = `Заблокировал: ${data.banned_by || 'Администрация'}`;
                 return;
             }
@@ -698,7 +763,16 @@
         let platform = user.app_metadata.provider === 'email' ? 'Сайт' : user.app_metadata.provider;
         
         document.getElementById('big-avatar').innerText = (data?.nickname || user.email).charAt(0).toUpperCase();
-        document.getElementById('profile-nickname').innerHTML = (data?.nickname || 'Пользователь') + (data?.is_verified ? ' <span class="verified-badge">✔</span>' : '');
+        
+        // Отрисовка профиля с учетом премиума и цвета
+        const profileCard = document.getElementById('profile-card-main');
+        if (data?.is_premium) profileCard.classList.add('premium');
+        
+        const nicknameColor = data?.name_color || '#ffffff';
+        const verifiedHtml = data?.is_verified ? CUSTOM_CHECK_SVG : '';
+        const crownHtml = data?.is_premium ? '<span class="crown-icon">👑</span>' : '';
+
+        document.getElementById('profile-nickname').innerHTML = `<span style="color: ${nicknameColor}">${data?.nickname || 'Пользователь'}</span> ${verifiedHtml} ${crownHtml}`;
         document.getElementById('profile-id').innerText = 'ID: ' + (data?.display_id || '---');
         document.getElementById('profile-platform').innerText = "Платформа: " + platform;
         
@@ -803,12 +877,16 @@
 
         if (!data) return;
         
-        chatContainer.innerHTML = data.map(msg => `
+        chatContainer.innerHTML = data.map(msg => {
+            const verifiedHtml = msg.is_verified ? CUSTOM_CHECK_SVG : '';
+            const nicknameColor = msg.name_color || '#ffffff'; // Если добавим цвет в чат
+            return `
             <div class="chat-msg ${msg.user_id === currentUser.id ? 'my-msg' : ''}">
-                <div class="author">${msg.nickname} ${msg.is_verified ? '<span style="color:#1DA1F2">✔</span>' : ''} <span style="color:#555; font-weight:normal; margin-left:5px;">#${msg.display_id}</span></div>
+                <div class="author" style="color: ${nicknameColor};">${msg.nickname} ${verifiedHtml} <span style="color:#555; font-weight:normal; margin-left:5px;">#${msg.display_id}</span></div>
                 <div class="text">${msg.text}</div>
             </div>
-        `).join('');
+            `;
+        }).join('');
         
         chatContainer.scrollTop = chatContainer.scrollHeight;
     }
