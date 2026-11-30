@@ -1,0 +1,78 @@
+name: Initialize Skylon Staging
+
+on:
+  push:
+    branches: [staging/competition-check]
+    paths:
+      - .github/workflows/skylon-staging-bootstrap.yml
+      - supabase/staging/base.sql
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skylon-staging-bootstrap
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply and verify staging schema
+        shell: bash
+        env:
+          PGHOST: aws-1-eu-west-1.pooler.supabase.com
+          PGPORT: '5432'
+          PGDATABASE: postgres
+          PGUSER: postgres.qaalegmkapomhvszgjde
+          PGPASSWORD: ${{ secrets.SKYLON_STAGING_DATABASE_PASSWORD }}
+          PGSSLMODE: require
+          PGCONNECT_TIMEOUT: '15'
+        run: |
+          set -euo pipefail
+          test -n "$PGPASSWORD"
+          sql=$(mktemp)
+          cat supabase/staging/base.sql > "$sql"
+          for migration in supabase/migrations/*.sql; do
+            printf '\n' >> "$sql"
+            sed '1{/^begin;$/d;}; ${/^commit;$/d;}' "$migration" >> "$sql"
+          done
+          cat >> "$sql" <<'SQL'
+
+          do $$
+          begin
+            if (select count(*) from pg_class where oid in (
+              'public.profiles'::regclass, 'public.skylon_payments'::regclass,
+              'public.v10_withdrawals'::regclass) and relrowsecurity) <> 3
+              or to_regprocedure('public.evolution_case_catalog()') is null
+              or to_regprocedure('public.competition_collection()') is null
+              or to_regprocedure('public.competition_open_case(text,uuid)') is null then
+              raise exception 'Missing staging RLS or RPC';
+            end if;
+          end;
+          $$;
+
+          savepoint registration_check;
+          do $$
+          declare
+            test_id uuid := gen_random_uuid();
+          begin
+            insert into auth.users (id, email, raw_user_meta_data)
+            values (test_id, 'schema-check@example.invalid', '{"nickname":"Schema check"}');
+            if not exists (
+              select 1 from public.profiles where id = test_id and gold = 0
+                and nickname = 'Schema check' and not is_admin
+            ) then
+              raise exception 'Staging profile registration trigger failed';
+            end if;
+          end;
+          $$;
+          rollback to savepoint registration_check;
+          SQL
+          psql -X -v ON_ERROR_STOP=1 --single-transaction --file "$sql"
+          psql -XAt -v ON_ERROR_STOP=1 -c "
+            select 'profiles=' || count(*) from public.profiles
+            union all select 'payments=' || count(*) from public.skylon_payments
+            union all select 'withdrawals=' || count(*) from public.v10_withdrawals;
+          "
