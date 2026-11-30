@@ -31,6 +31,7 @@ jobs:
           host = "aws-1-eu-west-1.pooler.supabase.com"
           username = "postgres.qaalegmkapomhvszgjde"
           direct_password = os.environ.get("STAGING_PASSWORD", "")
+          print("Using the separate staging password secret." if direct_password else "Using the older staging URI secret.", flush=True)
           if direct_password:
               passwords = [direct_password]
           else:
