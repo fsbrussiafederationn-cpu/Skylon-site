@@ -52,6 +52,35 @@ public class MusicEngineTest {
         }
     }
 
+    @Test public void decodesBundledOfflineCatalog() throws Exception {
+        var instrumentation = InstrumentationRegistry.getInstrumentation();
+        Context context = instrumentation.getTargetContext();
+        MusicEngine[] engine = new MusicEngine[1];
+        instrumentation.runOnMainSync(() -> engine[0] = new MusicEngine(context, () -> {}));
+        int tracks = 0;
+        try {
+            for (int index = 0; index < engine[0].trackCount(); index++) {
+                Uri uri = engine[0].source(index);
+                if (uri == null || !"skylon-asset".equals(uri.getScheme())) continue;
+                try (var asset = MusicEngine.openTrackAsset(context, uri)) {
+                    var reader = new android.media.MediaMetadataRetriever();
+                    try {
+                        reader.setDataSource(asset.getFileDescriptor(), asset.getStartOffset(), asset.getLength());
+                        String duration = reader.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION);
+                        assertTrue(duration != null && Long.parseLong(duration) > 0);
+                        assertTrue(!engine[0].title(index).isEmpty() && !engine[0].artist(index).isEmpty());
+                    } finally {
+                        reader.release();
+                    }
+                }
+                tracks++;
+            }
+            org.junit.Assert.assertEquals(13, tracks);
+        } finally {
+            instrumentation.runOnMainSync(() -> engine[0].close());
+        }
+    }
+
     private void writeTone(File audio) throws Exception {
         int sampleRate = 16000;
         int samples = sampleRate * 4;

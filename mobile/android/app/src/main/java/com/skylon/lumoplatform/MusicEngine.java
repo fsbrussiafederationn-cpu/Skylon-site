@@ -24,6 +24,9 @@ final class MusicEngine {
         {"xxxmanera", "Скажи мне кто ты"}
     };
     private static final int FADE_MS = 420;
+    private static final int LEGACY_TRACK_COUNT = TRACKS.length;
+    private final android.util.SparseArray<org.json.JSONObject> bundled = new android.util.SparseArray<>();
+    private int baseTrackCount = LEGACY_TRACK_COUNT;
     private final Context context;
     private final SharedPreferences preferences;
     private final AudioManager audio;
@@ -66,6 +69,22 @@ final class MusicEngine {
             .setAudioAttributes(attributes).setWillPauseWhenDucked(true)
             .setOnAudioFocusChangeListener(listener, handler).build() : null;
         volume = preferences.getFloat("volume", 0.65f);
+        try (java.io.InputStream input = context.getAssets().open("music/catalog.json");
+             java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream()) {
+            byte[] buffer = new byte[4096];
+            int count;
+            while ((count = input.read(buffer)) != -1) bytes.write(buffer, 0, count);
+            org.json.JSONArray catalog = new org.json.JSONArray(bytes.toString("UTF-8"));
+            for (int i = 0; i < catalog.length(); i++) {
+                org.json.JSONObject entry = catalog.getJSONObject(i);
+                int index = entry.getInt("index");
+                bundled.put(index, entry);
+                baseTrackCount = Math.max(baseTrackCount, index + 1);
+            }
+        } catch (IOException | org.json.JSONException error) {
+            android.util.Log.w("SKYLON", "Bundled catalog unavailable", error);
+        }
+        migrateImportedTrackSlots();
     }
 
     boolean enabled() { return preferences.getBoolean("enabled", true); }
@@ -80,12 +99,37 @@ final class MusicEngine {
     int track() { return track; }
     float volume() { return volume; }
     String status() { return status; }
-    int trackCount() { return TRACKS.length + preferences.getInt("libraryCount", 0); }
+    private void migrateImportedTrackSlots() {
+        int stored = preferences.getInt("baseTrackCount", LEGACY_TRACK_COUNT);
+        int count = preferences.getInt("libraryCount", 0);
+        if (stored == baseTrackCount) return;
+        SharedPreferences.Editor edit = preferences.edit();
+        String[] fields = {"source_", "title_", "artist_", "favorite_"};
+        for (int i = 0; i < count; i++) {
+            for (String field : fields) edit.remove(field + (stored + i));
+        }
+        for (int i = 0; i < count; i++) {
+            for (String field : fields) {
+                String old = field + (stored + i);
+                String updated = field + (baseTrackCount + i);
+                if (!preferences.contains(old)) continue;
+                if ("favorite_".equals(field)) edit.putBoolean(updated, preferences.getBoolean(old, false));
+                else edit.putString(updated, preferences.getString(old, null));
+            }
+        }
+        edit.putInt("baseTrackCount", baseTrackCount).apply();
+    }
+
+    int trackCount() { return baseTrackCount + preferences.getInt("libraryCount", 0); }
+    private String bundledTag(int index, String key, String fallback) {
+        org.json.JSONObject track = bundled.get(index);
+        return track == null ? fallback : track.optString(key, fallback);
+    }
     String title(int index) {
-        return preferences.getString("title_" + index, index < TRACKS.length ? TRACKS[index][1] : "Аудиофайл");
+        return preferences.getString("title_" + index, bundledTag(index, "title", index < TRACKS.length ? TRACKS[index][1] : "Аудиофайл"));
     }
     String artist(int index) {
-        return preferences.getString("artist_" + index, index < TRACKS.length ? TRACKS[index][0] : "Неизвестный исполнитель");
+        return preferences.getString("artist_" + index, bundledTag(index, "artist", index < TRACKS.length ? TRACKS[index][0] : "Неизвестный исполнитель"));
     }
     boolean favorite(int index) { return preferences.getBoolean("favorite_" + index, false); }
     void toggleFavorite(int index) {
@@ -96,13 +140,15 @@ final class MusicEngine {
         for (int index = 0; index < trackCount(); index++) if (uri.equals(source(index))) return;
         int index = trackCount();
         preferences.edit().putString("source_" + index, uri.toString()).putString("title_" + index, title)
-            .putString("artist_" + index, artist).putInt("libraryCount", index - TRACKS.length + 1).apply();
+            .putString("artist_" + index, artist).putInt("libraryCount", index - baseTrackCount + 1).apply();
         queue.clear();
     }
     void refreshLibrary() { refresh.run(); maybeAutoplay(); }
     Uri source(int index) {
         String value = preferences.getString("source_" + index, null);
-        return value == null ? null : Uri.parse(value);
+        if (value != null) return Uri.parse(value);
+        String asset = bundledTag(index, "asset", null);
+        return asset == null ? null : new Uri.Builder().scheme("skylon-asset").authority("local").path("/" + asset).build();
     }
 
     void setPreference(String key, boolean value) {
@@ -212,7 +258,12 @@ final class MusicEngine {
         player = candidate;
         try {
             candidate.setAudioAttributes(attributes);
-            candidate.setDataSource(context, source(index));
+            Uri source = source(index);
+            if ("skylon-asset".equals(source.getScheme())) {
+                try (android.content.res.AssetFileDescriptor asset = openTrackAsset(context, source)) {
+                    candidate.setDataSource(asset.getFileDescriptor(), asset.getStartOffset(), asset.getLength());
+                }
+            } else candidate.setDataSource(context, source);
             candidate.setOnPreparedListener(mp -> {
                 if (player != mp) return;
                 ready = true;
@@ -233,6 +284,12 @@ final class MusicEngine {
             failed();
         }
     }
+    static android.content.res.AssetFileDescriptor openTrackAsset(Context context, Uri uri) throws IOException {
+        String path = uri.getPath();
+        if (path == null || !path.matches("/music/[0-9]{2}\\.mp3")) throw new IOException("Unknown local track");
+        return context.getAssets().openFd(path.substring(1));
+    }
+
     private void failed() {
         releasePlayer();
         abandonFocus();

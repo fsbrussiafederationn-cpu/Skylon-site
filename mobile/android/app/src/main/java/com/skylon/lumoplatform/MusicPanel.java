@@ -244,6 +244,7 @@ final class MusicPanel {
             java.util.List<String> names = new java.util.ArrayList<>();
             String query = search.getText().toString().trim().toLowerCase(Locale.ROOT);
             for (int i = 0; i < engine.trackCount(); i++) {
+                if (engine.source(i) == null) continue;
                 String title = engine.title(i) + " · " + engine.artist(i);
                 if (favorites.isChecked() && !engine.favorite(i) || !title.toLowerCase(Locale.ROOT).contains(query)) continue;
                 matches.add(i);
@@ -320,7 +321,11 @@ final class MusicPanel {
             Bitmap bitmap = null;
             MediaMetadataRetriever reader = new MediaMetadataRetriever();
             try {
-                reader.setDataSource(activity, uri);
+                if ("skylon-asset".equals(uri.getScheme())) {
+                    try (android.content.res.AssetFileDescriptor asset = MusicEngine.openTrackAsset(activity, uri)) {
+                        reader.setDataSource(asset.getFileDescriptor(), asset.getStartOffset(), asset.getLength());
+                    }
+                } else reader.setDataSource(activity, uri);
                 byte[] bytes = reader.getEmbeddedPicture();
                 if (bytes != null && bytes.length <= 8_000_000) {
                     BitmapFactory.Options options = new BitmapFactory.Options();
@@ -330,7 +335,7 @@ final class MusicPanel {
                     options.inJustDecodeBounds = false;
                     bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length, options);
                 }
-            } catch (RuntimeException ignored) {
+            } catch (RuntimeException | java.io.IOException ignored) {
                 // Missing artwork does not prevent playback.
             } finally {
                 try { reader.release(); } catch (Exception ignored) {}
