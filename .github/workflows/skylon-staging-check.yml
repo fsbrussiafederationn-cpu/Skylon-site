@@ -27,28 +27,36 @@ jobs:
           import subprocess
           from urllib.parse import unquote, urlsplit
 
-          uri = os.environ.get("STAGING_URI", "")
+          uri = os.environ.get("STAGING_URI", "").strip()
+          if not uri:
+              raise SystemExit("Secret SKYLON_STAGING_DATABASE_URL is missing or empty for this workflow.")
+          if "[YOUR-PASSWORD]" in uri:
+              raise SystemExit("The URI still contains the password placeholder.")
           try:
               address = urlsplit(uri)
               username = unquote(address.username or "")
               host = address.hostname or ""
               password = unquote(address.password or "")
-              valid = (
-                  address.scheme in {"postgres", "postgresql"}
-                  and re.fullmatch(r"postgres\.[a-z0-9]{20}", username)
-                  and username != "postgres.tecqxmhcahupuwxqphqg"
-                  and host.endswith(".pooler.supabase.com")
-                  and address.port in {None, 5432}
-                  and address.path == "/postgres"
-                  and password and "[YOUR-PASSWORD]" not in password
-              )
+              port = address.port or 5432
           except ValueError:
-              valid = False
-          if not valid:
-              raise SystemExit("Expected a non-production Supabase Session pooler URI with a password.")
+              raise SystemExit("Malformed URI: check that special characters in the password are percent-encoded.") from None
+          if address.scheme not in {"postgres", "postgresql"}:
+              raise SystemExit("Expected the full PostgreSQL URI starting with postgresql://.")
+          if address.fragment or address.path != "/postgres":
+              raise SystemExit("Invalid URI database path: check for a truncated URI or unescaped password characters.")
+          if not host.endswith(".pooler.supabase.com"):
+              raise SystemExit("Host is not a Supabase pooler. Choose Session pooler rather than Direct connection.")
+          if port not in {5432, 6543}:
+              raise SystemExit("Expected Supabase pooler port 5432 or 6543.")
+          if not re.fullmatch(r"postgres\.[a-z0-9]{20}", username):
+              raise SystemExit("Pooler user is missing the Supabase project reference.")
+          if username == "postgres.tecqxmhcahupuwxqphqg":
+              raise SystemExit("Rejected the production project. Use the URI from Skylon Staging.")
+          if not password:
+              raise SystemExit("Password is missing from the URI.")
           settings = dict(os.environ)
           settings.pop("STAGING_URI", None)
-          settings.update(PGHOST=host, PGPORT="5432", PGDATABASE="postgres",
+          settings.update(PGHOST=host, PGPORT=str(port), PGDATABASE="postgres",
                           PGUSER=username, PGPASSWORD=password, PGSSLMODE="require", PGCONNECT_TIMEOUT="15")
           sql = """
           begin read only;
