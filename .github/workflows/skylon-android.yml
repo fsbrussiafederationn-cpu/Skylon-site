@@ -2,7 +2,10 @@ name: Build SKYLON Android
 
 on:
   push:
-    branches: [android-competition]
+    branches: [android-competition, staging/competition-check]
+    paths:
+      - mobile/**
+      - .github/workflows/skylon-android.yml
   workflow_dispatch:
     inputs:
       build:
@@ -24,7 +27,7 @@ permissions:
 
 jobs:
   apk:
-    if: github.ref == 'refs/heads/android-competition'
+    if: github.ref == 'refs/heads/android-competition' || github.ref == 'refs/heads/staging/competition-check'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     defaults:
