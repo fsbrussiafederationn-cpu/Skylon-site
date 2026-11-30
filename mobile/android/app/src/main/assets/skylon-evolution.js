@@ -198,6 +198,7 @@
     if (!response.ok) throw new Error(response.status === 403 ? 'Недостаточно прав' : 'Запрос не выполнен');
     return response.status === 204 ? null : response.json();
   }
+  window.skylonCompetitionRpc = rpc;
   const casesPanel = element('section', '', 'evo-admin');
   casesPanel.hidden = true;
   casesPanel.setAttribute('role','dialog');

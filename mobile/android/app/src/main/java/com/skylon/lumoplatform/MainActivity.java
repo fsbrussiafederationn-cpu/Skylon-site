@@ -443,7 +443,8 @@ public class MainActivity extends BridgeActivity {
     private void installAndroidWebExperience(WebView web) {
         String script;
         try {
-            script = readAssetScript("skylon-android.js") + "\n" + readAssetScript("skylon-evolution.js");
+            script = readAssetScript("skylon-android.js") + "\n" + readAssetScript("skylon-evolution.js")
+                + "\n" + readAssetScript("skylon-competition.js");
         } catch (IOException exception) {
             android.util.Log.e("Skylon", "Android web assets unavailable", exception);
             return;
