@@ -39,6 +39,15 @@ public class LockTest {
             onView(withHint(R.string.pin_confirm)).perform(replaceText("438291"), closeSoftKeyboard());
             onView(withText(R.string.pin_save)).perform(click());
             scenario.onActivity(activity -> assertTrue(activity.getBridge().getWebView().isShown()));
+            onView(withText("SKYLON  ·  Competition Pack")).perform(click());
+            onView(withText("Competition Collection")).check(matches(isDisplayed()));
+            scenario.onActivity(activity -> assertFalse(activity.getBridge().getWebView().isShown()));
+            onView(withText("Смотреть кейсы")).perform(click());
+            onView(withText("Кейсы Competition")).check(matches(isDisplayed()));
+            onView(withText("Uncommon · 82,118%")).perform(androidx.test.espresso.action.ViewActions.scrollTo())
+                .check(matches(isDisplayed()));
+            androidx.test.espresso.Espresso.pressBack();
+            scenario.onActivity(activity -> assertTrue(activity.getBridge().getWebView().isShown()));
 
             scenario.moveToState(Lifecycle.State.CREATED);
             scenario.moveToState(Lifecycle.State.RESUMED);

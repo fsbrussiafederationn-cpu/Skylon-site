@@ -55,6 +55,8 @@ public class MainActivity extends BridgeActivity {
     private boolean unlocked;
     private boolean foreground;
     private PlatformOfflineView offline;
+    private CompetitionGallery competitionGallery;
+    private Button competitionEntry;
     private TextView biometricStatus;
     private BiometricPrompt biometricPrompt;
     private boolean automaticBiometricPending;
@@ -112,6 +114,9 @@ public class MainActivity extends BridgeActivity {
                 });
         }
     };
+    private final OnBackPressedCallback competitionBack = new OnBackPressedCallback(false) {
+        @Override public void handleOnBackPressed() { closeCompetition(); }
+    };
     private final OnBackPressedCallback musicBack = new OnBackPressedCallback(false) {
         @Override public void handleOnBackPressed() { if (music != null) music.collapse(); }
     };
@@ -162,6 +167,17 @@ public class MainActivity extends BridgeActivity {
         getOnBackPressedDispatcher().addCallback(this, musicBack);
         installAndroidWebExperience(web);
         getOnBackPressedDispatcher().addCallback(this, evolutionBack);
+        competitionEntry = new Button(this);
+        competitionEntry.setText("SKYLON  ·  Competition Pack");
+        competitionEntry.setAllCaps(false);
+        competitionEntry.setTextColor(0xffffe8be);
+        competitionEntry.setBackgroundColor(0xff242032);
+        competitionEntry.setOnClickListener(view -> openCompetition());
+        competitionEntry.setVisibility(View.GONE);
+        ((FrameLayout) root).addView(competitionEntry, new FrameLayout.LayoutParams(-1, dp(48), Gravity.TOP));
+        competitionGallery = new CompetitionGallery(this, this::closeCompetition);
+        ((FrameLayout) root).addView(competitionGallery, new FrameLayout.LayoutParams(-1, -1));
+        getOnBackPressedDispatcher().addCallback(this, competitionBack);
         gate = new FrameLayout(this);
         gate.setBackgroundResource(R.drawable.skylon_secure_background);
         ((FrameLayout) root).addView(gate, new FrameLayout.LayoutParams(-1, -1));
@@ -195,6 +211,8 @@ public class MainActivity extends BridgeActivity {
 
     private void showLock() {
         unlocked = false;
+        closeCompetition();
+        if (competitionEntry != null) competitionEntry.setVisibility(View.GONE);
         if (offline != null) offline.setUnlocked(false);
         cancelBiometricPrompt();
         biometricStatus = null;
@@ -375,6 +393,8 @@ public class MainActivity extends BridgeActivity {
     private void unlock() {
         if (!foreground || unlocked) return;
         unlocked = true;
+        competitionEntry.setVisibility(View.VISIBLE);
+        updateWebMargins();
         if (offline != null) offline.setUnlocked(true);
         cancelBiometricPrompt();
         getSystemService(InputMethodManager.class).hideSoftInputFromWindow(gate.getWindowToken(), 0);
@@ -425,7 +445,31 @@ public class MainActivity extends BridgeActivity {
 
     void setMusicWebHidden(boolean hidden) {
         musicBack.setEnabled(hidden);
-        if (unlocked) getBridge().getWebView().setVisibility(hidden ? View.INVISIBLE : View.VISIBLE);
+        if (unlocked) {
+            getBridge().getWebView().setVisibility(hidden || competitionBack.isEnabled() ? View.INVISIBLE : View.VISIBLE);
+            competitionEntry.setVisibility(hidden || competitionBack.isEnabled() ? View.GONE : View.VISIBLE);
+            updateWebMargins();
+        }
+    }
+
+    private void openCompetition() {
+        if (!unlocked || competitionBack.isEnabled()) return;
+        competitionBack.setEnabled(true);
+        competitionEntry.setVisibility(View.GONE);
+        getBridge().getWebView().setVisibility(View.INVISIBLE);
+        evolutionForeground(false);
+        competitionGallery.open();
+    }
+
+    private void closeCompetition() {
+        if (competitionGallery == null || !competitionGallery.close()) return;
+        competitionBack.setEnabled(false);
+        if (!unlocked) return;
+        competitionEntry.setVisibility(View.VISIBLE);
+        getBridge().getWebView().setVisibility(View.VISIBLE);
+        updateWebMargins();
+        evolutionForeground(true);
+        competitionEntry.requestFocus();
     }
 
     @Override public void onSaveInstanceState(Bundle state) {
@@ -524,13 +568,19 @@ public class MainActivity extends BridgeActivity {
         if (webAuthenticated && !authenticated) music.resetSession();
         webAuthenticated = authenticated;
         music.setAvailable(authenticated);
+        updateWebMargins();
+    }
+
+    private void updateWebMargins() {
         View web = getBridge().getWebView();
         android.view.ViewGroup.LayoutParams params = web.getLayoutParams();
         if (params instanceof android.view.ViewGroup.MarginLayoutParams) {
             android.view.ViewGroup.MarginLayoutParams margins = (android.view.ViewGroup.MarginLayoutParams) params;
-            int bottom = authenticated ? dp(66) : 0;
-            if (margins.bottomMargin != bottom) {
+            int bottom = webAuthenticated ? dp(66) : 0;
+            int top = unlocked && !competitionBack.isEnabled() && !musicBack.isEnabled() ? dp(48) : 0;
+            if (margins.bottomMargin != bottom || margins.topMargin != top) {
                 margins.bottomMargin = bottom;
+                margins.topMargin = top;
                 web.setLayoutParams(margins);
             }
         }

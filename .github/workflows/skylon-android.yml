@@ -17,7 +17,7 @@ on:
       version_code:
         description: Increasing Android release versionCode
         type: string
-        default: '7'
+        default: '8'
 
 permissions:
   contents: read
@@ -81,7 +81,7 @@ jobs:
           done
           [[ "$VERSION_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           [[ "$VERSION_CODE" =~ ^[1-9][0-9]{0,9}$ ]]
-          (( VERSION_CODE >= 7 && VERSION_CODE <= 2100000000 ))
+          (( VERSION_CODE >= 8 && VERSION_CODE <= 2100000000 ))
           cd android
           umask 077
           SKYLON_SIGNING_STORE=$(mktemp "$RUNNER_TEMP/skylon-signing.XXXXXXXX")
