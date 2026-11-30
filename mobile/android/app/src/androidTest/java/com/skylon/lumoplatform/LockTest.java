@@ -43,12 +43,19 @@ public class LockTest {
             scenario.moveToState(Lifecycle.State.CREATED);
             scenario.moveToState(Lifecycle.State.RESUMED);
             scenario.onActivity(activity -> assertFalse(activity.getBridge().getWebView().isShown()));
-            onView(withHint(R.string.pin_hint)).perform(replaceText("000000"), closeSoftKeyboard());
-            onView(withText(R.string.pin_open)).perform(click());
+            enterKeypadPin("000000");
+            onView(withText(R.string.pin_open)).perform(androidx.test.espresso.action.ViewActions.scrollTo(), click());
             onView(withText(R.string.pin_invalid)).check(matches(isDisplayed()));
-            onView(withHint(R.string.pin_hint)).perform(replaceText("438291"), closeSoftKeyboard());
-            onView(withText(R.string.pin_open)).perform(click());
+            enterKeypadPin("438291");
+            onView(withText(R.string.pin_open)).perform(androidx.test.espresso.action.ViewActions.scrollTo(), click());
             scenario.onActivity(activity -> assertTrue(activity.getBridge().getWebView().isShown()));
+        }
+    }
+
+    private void enterKeypadPin(String pin) {
+        for (int index = 0; index < pin.length(); index++) {
+            onView(withText(String.valueOf(pin.charAt(index)))).perform(
+                androidx.test.espresso.action.ViewActions.scrollTo(), click());
         }
     }
 

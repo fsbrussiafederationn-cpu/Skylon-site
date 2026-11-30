@@ -1,6 +1,6 @@
 <resources>
     <string name="pin_setup">Защита SKYLON</string>
-    <string name="pin_unlock">Вход в SKYLON</string>
+    <string name="pin_unlock">SKYLON Secure</string>
     <string name="pin_hint">PIN-код</string>
     <string name="pin_confirm">Повторите PIN-код</string>
     <string name="pin_help">Введите от 6 до 12 цифр</string>
@@ -20,4 +20,10 @@
     <string name="push_opt_in">Получать общие уведомления SKYLON?</string>
     <string name="push_allow">Разрешить</string>
     <string name="push_decline">Пропустить</string>
+    <string name="pin_prompt">Введите код доступа</string>
+    <string name="pin_forgot">Забыли PIN-код?</string>
+    <string name="pin_recovery">Используйте биометрию, если она была настроена. Если доступ восстановить не удаётся, сброс PIN возможен через очистку данных приложения в настройках Android. При этом локальная сессия и настройки будут удалены.</string>
+    <string name="pin_delete">Удалить цифру</string>
+    <string name="pin_empty_dots">○ ○ ○ ○ ○ ○</string>
+    <string name="pin_count">Введено цифр: %1$d</string>
 </resources>

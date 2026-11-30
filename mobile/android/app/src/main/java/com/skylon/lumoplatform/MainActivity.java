@@ -5,6 +5,14 @@ import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.net.Uri;
+import android.content.Intent;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.text.InputFilter;
 import android.text.InputType;
 import android.view.Gravity;
@@ -32,6 +40,10 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.BridgeActivity;
 import java.io.IOException;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import com.getcapacitor.BridgeWebViewClient;
 import java.security.GeneralSecurityException;
 import java.util.Arrays;
 import javax.crypto.Cipher;
@@ -41,6 +53,33 @@ public class MainActivity extends BridgeActivity {
     private FrameLayout gate;
     private boolean unlocked;
     private boolean foreground;
+    private MusicPanel music;
+    private boolean webAuthenticated;
+    private int authEpoch;
+    private int importingTrack = -1;
+    private final Handler webObserver = new Handler(Looper.getMainLooper());
+    private final Runnable observeLogin = this::checkWebLogin;
+    private static final String ORIGIN = "https://skylon-orpin.vercel.app";
+    private final androidx.activity.result.ActivityResultLauncher<String[]> audioPicker =
+        registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
+            int track = importingTrack;
+            importingTrack = -1;
+            if (uri == null || track < 0 || music == null) return;
+            try {
+                getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                music.imported(track, uri);
+            } catch (SecurityException exception) {
+                android.widget.Toast.makeText(this, "Не удалось сохранить доступ к аудиофайлу",
+                    android.widget.Toast.LENGTH_LONG).show();
+            }
+        });
+    private final androidx.activity.result.ActivityResultLauncher<String> visualizerPermission =
+        registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+            if (music != null) music.setEffects(granted);
+        });
+    private final OnBackPressedCallback musicBack = new OnBackPressedCallback(false) {
+        @Override public void handleOnBackPressed() { if (music != null) music.collapse(); }
+    };
     private final OnBackPressedCallback lockedBack = new OnBackPressedCallback(true) {
         @Override public void handleOnBackPressed() { finish(); }
     };
@@ -71,8 +110,12 @@ public class MainActivity extends BridgeActivity {
         WebView web = getBridge().getWebView();
         web.setBackgroundColor(ContextCompat.getColor(this, R.color.skylon_background));
         web.getSettings().setAllowFileAccess(false);
+        if (savedInstanceState != null) importingTrack = savedInstanceState.getInt("importingTrack", -1);
+        music = new MusicPanel(this, (FrameLayout) root);
+        getOnBackPressedDispatcher().addCallback(this, musicBack);
+        installAndroidWebExperience(web);
         gate = new FrameLayout(this);
-        gate.setBackgroundColor(ContextCompat.getColor(this, R.color.skylon_background));
+        gate.setBackgroundResource(R.drawable.skylon_secure_background);
         ((FrameLayout) root).addView(gate, new FrameLayout.LayoutParams(-1, -1));
         getOnBackPressedDispatcher().addCallback(this, lockedBack);
         lock = new DeviceLock(this);
@@ -95,6 +138,9 @@ public class MainActivity extends BridgeActivity {
 
     private void showLock() {
         unlocked = false;
+        authEpoch++;
+        webObserver.removeCallbacks(observeLogin);
+        if (music != null) music.setAvailable(false);
         lockedBack.setEnabled(true);
         getBridge().getWebView().setVisibility(View.INVISIBLE);
         gate.setVisibility(View.VISIBLE);
@@ -113,13 +159,22 @@ public class MainActivity extends BridgeActivity {
         form.setFocusableInTouchMode(true);
         scroll.addView(form, new ScrollView.LayoutParams(-1, -1));
         ImageView icon = new ImageView(this);
-        icon.setImageResource(R.drawable.skylon_icon);
+        icon.setImageResource(R.drawable.skylon_shield);
         form.addView(icon, new LinearLayout.LayoutParams(dp(80), dp(80)));
         TextView title = label(setup ? R.string.pin_setup : R.string.pin_unlock);
-        title.setTextSize(24);
+        title.setTextSize(28);
+        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        title.setGravity(Gravity.CENTER);
         form.addView(title);
         EditText pin = pinInput(R.string.pin_hint);
-        form.addView(pin, fieldParams());
+        if (setup) form.addView(pin, fieldParams());
+        else {
+            TextView subtitle = label(R.string.pin_prompt);
+            subtitle.setGravity(Gravity.CENTER);
+            subtitle.setTextColor(0xffadb6cf);
+            form.addView(subtitle, fieldParams());
+            form.addView(pinPad(pin), fieldParams());
+        }
         EditText confirmation = pinInput(R.string.pin_confirm);
         CheckBox biometric = new CheckBox(this);
         biometric.setText(R.string.bio_enable);
@@ -130,10 +185,16 @@ public class MainActivity extends BridgeActivity {
         }
         TextView status = label(R.string.pin_help);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        status.setGravity(Gravity.CENTER);
+        status.setTextColor(0xffadb6cf);
+        if (!setup) status.setText("");
         form.addView(status, fieldParams());
 
         Button submit = new Button(this);
         submit.setText(setup ? R.string.pin_save : R.string.pin_open);
+        submit.setAllCaps(false);
+        submit.setTextColor(Color.WHITE);
+        submit.setBackground(keyBackground(0xff5653bc, 14));
         form.addView(submit, fieldParams());
         submit.setOnClickListener(view -> {
             if (lock.remainingMillis() > 0) {
@@ -170,6 +231,17 @@ public class MainActivity extends BridgeActivity {
             bio.setText(R.string.bio_unlock);
             form.addView(bio, fieldParams());
             bio.setOnClickListener(view -> authenticateBiometric(status));
+        }
+        if (!setup) {
+            Button forgot = new Button(this);
+            forgot.setText(R.string.pin_forgot);
+            forgot.setAllCaps(false);
+            forgot.setTextColor(0xffadb7ff);
+            forgot.setBackgroundColor(Color.TRANSPARENT);
+            forgot.setOnClickListener(view -> new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(R.string.pin_forgot).setMessage(R.string.pin_recovery)
+                .setPositiveButton(android.R.string.ok, null).show());
+            form.addView(forgot, fieldParams());
         }
         form.requestFocus();
     }
@@ -208,6 +280,7 @@ public class MainActivity extends BridgeActivity {
         gate.setVisibility(View.GONE);
         getBridge().getWebView().setVisibility(View.VISIBLE);
         lockedBack.setEnabled(false);
+        checkWebLogin();
         configureNotifications();
     }
 
@@ -236,6 +309,151 @@ public class MainActivity extends BridgeActivity {
         SkylonMessagingService.updateRegistration(this);
     }
 
+    void requestMusicEffects(boolean enabled) {
+        if (!enabled || ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+            == PackageManager.PERMISSION_GRANTED) music.setEffects(enabled);
+        else visualizerPermission.launch(Manifest.permission.RECORD_AUDIO);
+    }
+
+    void importMusic(int index) {
+        importingTrack = index;
+        audioPicker.launch(new String[]{"audio/*"});
+    }
+
+    void setMusicWebHidden(boolean hidden) {
+        musicBack.setEnabled(hidden);
+        if (unlocked) getBridge().getWebView().setVisibility(hidden ? View.INVISIBLE : View.VISIBLE);
+    }
+
+    @Override public void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putInt("importingTrack", importingTrack);
+    }
+
+    @Override public void onDestroy() {
+        webObserver.removeCallbacksAndMessages(null);
+        if (music != null) music.close();
+        super.onDestroy();
+    }
+
+    private void installAndroidWebExperience(WebView web) {
+        String script;
+        try (InputStream input = getAssets().open("skylon-android.js");
+             ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[4096];
+            int count;
+            while ((count = input.read(buffer)) != -1) bytes.write(buffer, 0, count);
+            script = new String(bytes.toByteArray(), StandardCharsets.UTF_8);
+        } catch (IOException exception) {
+            android.util.Log.e("Skylon", "Android web assets unavailable", exception);
+            return;
+        }
+        getBridge().setWebViewClient(new BridgeWebViewClient(getBridge()) {
+            @Override public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                if (isSkylonHome(url)) view.evaluateJavascript(script, ignored -> checkWebLogin());
+                else if (unlocked) checkWebLogin();
+            }
+        });
+    }
+
+    private boolean isSkylonHome(String address) {
+        if (address == null) return false;
+        Uri uri = Uri.parse(address);
+        return "https".equals(uri.getScheme()) && "skylon-orpin.vercel.app".equals(uri.getHost())
+            && (uri.getPort() == -1 || uri.getPort() == 443) && ("/".equals(uri.getPath()) || "".equals(uri.getPath()) || uri.getPath() == null);
+    }
+
+    private void checkWebLogin() {
+        webObserver.removeCallbacks(observeLogin);
+        if (!unlocked || !foreground || music == null) return;
+        WebView web = getBridge().getWebView();
+        if (!isSkylonHome(web.getUrl())) updateMusicAuth(false);
+        else {
+            int epoch = ++authEpoch;
+            web.evaluateJavascript("(function(){var a=document.getElementById('app-screen');"
+                + "return location.origin===" + org.json.JSONObject.quote(ORIGIN)
+                + "&&a!==null&&a.classList.contains('active')})()", result -> {
+                    if (unlocked && foreground && epoch == authEpoch) updateMusicAuth("true".equals(result));
+                });
+        }
+        webObserver.postDelayed(observeLogin, 1000);
+    }
+
+    private void updateMusicAuth(boolean authenticated) {
+        if (webAuthenticated && !authenticated) music.resetSession();
+        webAuthenticated = authenticated;
+        music.setAvailable(authenticated);
+        View web = getBridge().getWebView();
+        android.view.ViewGroup.LayoutParams params = web.getLayoutParams();
+        if (params instanceof android.view.ViewGroup.MarginLayoutParams) {
+            android.view.ViewGroup.MarginLayoutParams margins = (android.view.ViewGroup.MarginLayoutParams) params;
+            int bottom = authenticated ? dp(66) : 0;
+            if (margins.bottomMargin != bottom) {
+                margins.bottomMargin = bottom;
+                web.setLayoutParams(margins);
+            }
+        }
+    }
+
+    private LinearLayout pinPad(EditText field) {
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        TextView dots = label(R.string.pin_empty_dots);
+        dots.setTextSize(21);
+        dots.setTextColor(0xffadb7ff);
+        dots.setGravity(Gravity.CENTER);
+        dots.setContentDescription(getString(R.string.pin_count, 0));
+        panel.addView(dots, new LinearLayout.LayoutParams(-1, dp(42)));
+        field.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                StringBuilder mask = new StringBuilder();
+                for (int i = 0; i < Math.max(6, s.length()); i++) mask.append(i < s.length() ? "● " : "○ ");
+                dots.setText(mask.toString().trim());
+                dots.setContentDescription(getString(R.string.pin_count, s.length()));
+            }
+            @Override public void afterTextChanged(Editable text) {}
+        });
+        String[] keys = {"1","2","3","4","5","6","7","8","9","","0","⌫"};
+        for (int offset = 0; offset < keys.length; offset += 3) {
+            LinearLayout row = new LinearLayout(this);
+            row.setGravity(Gravity.CENTER);
+            for (int i = offset; i < offset + 3; i++) {
+                String key = keys[i];
+                Button button = new Button(this);
+                button.setText(key);
+                button.setTextSize(22);
+                button.setTextColor(Color.WHITE);
+                button.setPadding(0, 0, 0, 0);
+                button.setMinWidth(0);
+                button.setMinimumWidth(0);
+                button.setBackground(keyBackground(0xff161c2d, 40));
+                LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(dp(54), dp(54));
+                size.setMargins(dp(7), dp(4), dp(7), dp(4));
+                row.addView(button, size);
+                if (key.isEmpty()) button.setVisibility(View.INVISIBLE);
+                else if ("⌫".equals(key)) {
+                    button.setContentDescription(getString(R.string.pin_delete));
+                    button.setOnClickListener(view -> {
+                        Editable value = field.getText();
+                        if (value.length() > 0) value.delete(value.length() - 1, value.length());
+                    });
+                } else button.setOnClickListener(view -> field.append(key));
+            }
+            panel.addView(row);
+        }
+        return panel;
+    }
+
+    private GradientDrawable keyBackground(int color, int radius) {
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setColor(color);
+        drawable.setCornerRadius(dp(radius));
+        drawable.setStroke(dp(1), 0xff39415c);
+        return drawable;
+    }
+
     private EditText pinInput(int hint) {
         EditText field = new EditText(this);
         field.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
@@ -244,6 +462,9 @@ public class MainActivity extends BridgeActivity {
         field.setTextColor(Color.WHITE);
         field.setHintTextColor(0xffbec5d4);
         field.setSaveEnabled(false);
+        field.setMinHeight(dp(48));
+        field.setPadding(dp(14), dp(6), dp(14), dp(6));
+        field.setBackground(keyBackground(0xff161c2d, 14));
         if (Build.VERSION.SDK_INT >= 26) field.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
         return field;
     }
