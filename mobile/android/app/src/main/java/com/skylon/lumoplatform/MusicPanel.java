@@ -1,7 +1,6 @@
 package com.skylon.lumoplatform;
 
 import android.Manifest;
-import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -15,6 +14,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.FrameLayout;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -191,39 +191,99 @@ final class MusicPanel {
         choices.addView(box);
     }
 
-    private void playlist() {
-        String[] names = new String[MusicEngine.TRACKS.length];
-        for (int i = 0; i < names.length; i++) {
-            names[i] = MusicEngine.TRACKS[i][1] + " · " + MusicEngine.TRACKS[i][0]
-                + (engine.source(i) == null ? "" : " ✓");
-        }
-        new AlertDialog.Builder(activity).setTitle("Плейлист SKYLON")
-            .setItems(names, (dialog, index) -> trackOptions(index)).setNegativeButton("Закрыть", null).show();
+    void importLibrary(java.util.List<Uri> files) {
+        if (files.isEmpty()) return;
+        artworkExecutor.execute(() -> {
+            java.util.List<String[]> metadata = new java.util.ArrayList<>();
+            for (Uri uri : files) metadata.add(readTrackMetadata(uri));
+            activity.runOnUiThread(() -> {
+                if (activity.isFinishing() || activity.isDestroyed()) return;
+                for (int i = 0; i < files.size(); i++) engine.appendTrack(files.get(i), metadata.get(i)[0], metadata.get(i)[1]);
+                engine.refreshLibrary();
+            });
+        });
     }
-    private void trackOptions(int index) {
-        AlertDialog.Builder dialog = new AlertDialog.Builder(activity).setTitle(MusicEngine.TRACKS[index][1])
-            .setMessage(MusicEngine.TRACKS[index][0])
-            .setNegativeButton("Выбрать аудиофайл", (ignored, which) -> activity.importMusic(index))
-            .setNeutralButton("Найти в Apple Music", (ignored, which) -> openProvider(index));
-        if (engine.source(index) != null) dialog.setPositiveButton("Воспроизвести", (ignored, which) -> engine.choose(index));
+
+    private String[] readTrackMetadata(Uri uri) {
+        String name = "Аудиофайл";
+        try (android.database.Cursor cursor = activity.getContentResolver().query(uri,
+            new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst() && cursor.getString(0) != null) name = cursor.getString(0);
+        } catch (RuntimeException ignored) {}
+        String artist = "Неизвестный исполнитель";
+        MediaMetadataRetriever reader = new MediaMetadataRetriever();
+        try {
+            reader.setDataSource(activity, uri);
+            String taggedTitle = reader.extractMetadata(MediaMetadataRetriever.METADATA_KEY_TITLE);
+            String taggedArtist = reader.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ARTIST);
+            if (taggedTitle != null && !taggedTitle.trim().isEmpty()) name = taggedTitle;
+            if (taggedArtist != null && !taggedArtist.trim().isEmpty()) artist = taggedArtist;
+        } catch (RuntimeException ignored) {
+            // Some document providers omit metadata.
+        } finally {
+            try { reader.release(); } catch (Exception ignored) {}
+        }
+        return new String[]{name, artist};
+    }
+
+    private void playlist() {
+        LinearLayout layout = new LinearLayout(activity);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        EditText search = new EditText(activity);
+        search.setHint("Название или исполнитель");
+        search.setSingleLine(true);
+        layout.addView(search);
+        CheckBox favorites = new CheckBox(activity);
+        favorites.setText("Только избранное");
+        layout.addView(favorites);
+        android.widget.ListView list = new android.widget.ListView(activity);
+        layout.addView(list, new LinearLayout.LayoutParams(-1, dp(280)));
+        java.util.List<Integer> matches = new java.util.ArrayList<>();
+        Runnable filter = () -> {
+            matches.clear();
+            java.util.List<String> names = new java.util.ArrayList<>();
+            String query = search.getText().toString().trim().toLowerCase(Locale.ROOT);
+            for (int i = 0; i < engine.trackCount(); i++) {
+                String title = engine.title(i) + " · " + engine.artist(i);
+                if (favorites.isChecked() && !engine.favorite(i) || !title.toLowerCase(Locale.ROOT).contains(query)) continue;
+                matches.add(i);
+                names.add((engine.favorite(i) ? "★ " : "") + title + (engine.source(i) == null ? "" : " ✓"));
+            }
+            list.setAdapter(new android.widget.ArrayAdapter<>(activity, android.R.layout.simple_list_item_1, names));
+        };
+        search.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence text, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence text, int start, int before, int count) { filter.run(); }
+            @Override public void afterTextChanged(android.text.Editable text) {}
+        });
+        favorites.setOnCheckedChangeListener((ignored, checked) -> filter.run());
+        AlertDialog dialog = new AlertDialog.Builder(activity).setTitle("Локальная библиотека").setView(layout)
+            .setPositiveButton("Импорт файлов", (ignored, which) -> activity.importMusicLibrary())
+            .setNegativeButton("Закрыть", null).create();
+        list.setOnItemClickListener((parent, row, index, id) -> {
+            int track = matches.get(index);
+            dialog.dismiss();
+            trackOptions(track);
+        });
+        filter.run();
         dialog.show();
     }
-    private void openProvider(int index) {
-        String query = MusicEngine.TRACKS[index][0] + " " + MusicEngine.TRACKS[index][1];
-        Uri uri = Uri.parse("https://music.apple.com/us/search").buildUpon().appendQueryParameter("term", query).build();
-        try {
-            activity.startActivity(new Intent(Intent.ACTION_VIEW, uri));
-        } catch (android.content.ActivityNotFoundException exception) {
-            android.widget.Toast.makeText(activity, "Браузер недоступен", android.widget.Toast.LENGTH_SHORT).show();
-        }
+
+    private void trackOptions(int index) {
+        AlertDialog.Builder dialog = new AlertDialog.Builder(activity).setTitle(engine.title(index))
+            .setMessage(engine.artist(index))
+            .setNegativeButton("Выбрать аудиофайл", (ignored, which) -> activity.importMusic(index))
+            .setNeutralButton(engine.favorite(index) ? "Убрать ★" : "В избранное", (ignored, which) -> engine.toggleFavorite(index));
+        if (engine.source(index) != null) dialog.setPositiveButton("Воспроизвести", (ignored, which) -> engine.choose(index));
+        dialog.show();
     }
 
     private void render() {
         if (mini == null) return;
         mini.setVisibility(available && full == null ? View.VISIBLE : View.GONE);
         int index = engine.track();
-        String track = index < 0 ? "SKYLON Music" : MusicEngine.TRACKS[index][1];
-        String performer = index < 0 ? "Добавьте файлы в плейлист" : MusicEngine.TRACKS[index][0];
+        String track = index < 0 ? "SKYLON Music" : engine.title(index);
+        String performer = index < 0 ? "Добавьте файлы в плейлист" : engine.artist(index);
         open.setText("♫  " + track);
         toggle.setText(engine.playing() ? "Ⅱ" : "▶");
         toggle.setContentDescription(engine.playing() ? "Пауза" : "Воспроизвести");

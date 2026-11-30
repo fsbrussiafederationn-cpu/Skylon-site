@@ -2,7 +2,7 @@ name: Build SKYLON Android
 
 on:
   push:
-    branches: [android-v1.1]
+    branches: [android-v1.1-evolution]
   workflow_dispatch:
     inputs:
       build:
@@ -17,14 +17,14 @@ on:
       version_code:
         description: Increasing Android release versionCode
         type: string
-        default: '3'
+        default: '4'
 
 permissions:
   contents: read
 
 jobs:
   apk:
-    if: github.ref == 'refs/heads/android-v1.1'
+    if: github.ref == 'refs/heads/android-v1.1-evolution'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     defaults:
@@ -57,7 +57,7 @@ jobs:
           cd android
           ./gradlew :app:assembleDebug :app:lintDebug --no-daemon
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/SKYLON-Android-1.1.0-preview.apk
+          cp app/build/outputs/apk/debug/app-debug.apk dist/SKYLON-Android-1.1.0-Evolution-preview.apk
           cd dist
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs ./*.apk
           sha256sum ./*.apk > SHA256SUMS
@@ -81,7 +81,7 @@ jobs:
           done
           [[ "$VERSION_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           [[ "$VERSION_CODE" =~ ^[1-9][0-9]{0,9}$ ]]
-          (( VERSION_CODE >= 3 && VERSION_CODE <= 2100000000 ))
+          (( VERSION_CODE >= 4 && VERSION_CODE <= 2100000000 ))
           cd android
           umask 077
           SKYLON_SIGNING_STORE=$(mktemp "$RUNNER_TEMP/skylon-signing.XXXXXXXX")

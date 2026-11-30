@@ -80,6 +80,26 @@ final class MusicEngine {
     int track() { return track; }
     float volume() { return volume; }
     String status() { return status; }
+    int trackCount() { return TRACKS.length + preferences.getInt("libraryCount", 0); }
+    String title(int index) {
+        return preferences.getString("title_" + index, index < TRACKS.length ? TRACKS[index][1] : "Аудиофайл");
+    }
+    String artist(int index) {
+        return preferences.getString("artist_" + index, index < TRACKS.length ? TRACKS[index][0] : "Неизвестный исполнитель");
+    }
+    boolean favorite(int index) { return preferences.getBoolean("favorite_" + index, false); }
+    void toggleFavorite(int index) {
+        preferences.edit().putBoolean("favorite_" + index, !favorite(index)).apply();
+        refresh.run();
+    }
+    void appendTrack(Uri uri, String title, String artist) {
+        for (int index = 0; index < trackCount(); index++) if (uri.equals(source(index))) return;
+        int index = trackCount();
+        preferences.edit().putString("source_" + index, uri.toString()).putString("title_" + index, title)
+            .putString("artist_" + index, artist).putInt("libraryCount", index - TRACKS.length + 1).apply();
+        queue.clear();
+    }
+    void refreshLibrary() { refresh.run(); maybeAutoplay(); }
     Uri source(int index) {
         String value = preferences.getString("source_" + index, null);
         return value == null ? null : Uri.parse(value);
@@ -163,14 +183,15 @@ final class MusicEngine {
     private int nextTrack(int direction) {
         if (shuffle() && direction > 0) {
             if (queue.isEmpty()) {
-                for (int i = 0; i < TRACKS.length; i++) if (source(i) != null && i != track) queue.add(i);
+                for (int i = 0; i < trackCount(); i++) if (source(i) != null && i != track) queue.add(i);
                 Collections.shuffle(queue);
             }
             if (!queue.isEmpty()) return queue.remove(0);
         }
         int start = track < 0 && direction > 0 ? -1 : Math.max(track, 0);
-        for (int offset = 1; offset <= TRACKS.length; offset++) {
-            int index = (start + direction * offset + TRACKS.length) % TRACKS.length;
+        int count = trackCount();
+        for (int offset = 1; offset <= count; offset++) {
+            int index = (start + direction * offset + count) % count;
             if (source(index) != null) return index;
         }
         return -1;

@@ -54,6 +54,9 @@ public class MainActivity extends BridgeActivity {
     private FrameLayout gate;
     private boolean unlocked;
     private boolean foreground;
+    private TextView biometricStatus;
+    private BiometricPrompt biometricPrompt;
+    private boolean automaticBiometricPending;
     private MusicPanel music;
     private boolean webAuthenticated;
     private int authEpoch;
@@ -74,10 +77,40 @@ public class MainActivity extends BridgeActivity {
                     android.widget.Toast.LENGTH_LONG).show();
             }
         });
+    private final androidx.activity.result.ActivityResultLauncher<String[]> libraryPicker =
+        registerForActivityResult(new ActivityResultContracts.OpenMultipleDocuments(), files -> {
+            if (music == null || files.isEmpty()) return;
+            java.util.List<Uri> accepted = new java.util.ArrayList<>();
+            for (Uri uri : files) {
+                try {
+                    getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    accepted.add(uri);
+                } catch (SecurityException ignored) {
+                    // A provider may not offer persistent read access.
+                }
+            }
+            if (accepted.size() != files.size()) android.widget.Toast.makeText(this,
+                "Некоторые файлы недоступны для постоянного доступа", android.widget.Toast.LENGTH_LONG).show();
+            music.importLibrary(accepted);
+        });
+
+    void importMusicLibrary() { libraryPicker.launch(new String[]{"audio/*"}); }
+
     private final androidx.activity.result.ActivityResultLauncher<String> visualizerPermission =
         registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
             if (music != null) music.setEffects(granted);
         });
+    private final OnBackPressedCallback evolutionBack = new OnBackPressedCallback(true) {
+        @Override public void handleOnBackPressed() {
+            getBridge().getWebView().evaluateJavascript(
+                "!!(window.skylonEvolutionCloseAdmin && window.skylonEvolutionCloseAdmin())", result -> {
+                    if ("true".equals(result) || isFinishing()) return;
+                    setEnabled(false);
+                    try { getOnBackPressedDispatcher().onBackPressed(); }
+                    finally { setEnabled(true); }
+                });
+        }
+    };
     private final OnBackPressedCallback musicBack = new OnBackPressedCallback(false) {
         @Override public void handleOnBackPressed() { if (music != null) music.collapse(); }
     };
@@ -125,6 +158,7 @@ public class MainActivity extends BridgeActivity {
         music = new MusicPanel(this, (FrameLayout) root);
         getOnBackPressedDispatcher().addCallback(this, musicBack);
         installAndroidWebExperience(web);
+        getOnBackPressedDispatcher().addCallback(this, evolutionBack);
         gate = new FrameLayout(this);
         gate.setBackgroundResource(R.drawable.skylon_secure_background);
         ((FrameLayout) root).addView(gate, new FrameLayout.LayoutParams(-1, -1));
@@ -141,6 +175,15 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
+    protected void onPostResume() {
+        super.onPostResume();
+        if (automaticBiometricPending && foreground && !unlocked && biometricStatus != null) {
+            automaticBiometricPending = false;
+            authenticateBiometric(biometricStatus);
+        }
+    }
+
+    @Override
     public void onStop() {
         foreground = false;
         if (gate != null) showLock();
@@ -149,6 +192,10 @@ public class MainActivity extends BridgeActivity {
 
     private void showLock() {
         unlocked = false;
+        cancelBiometricPrompt();
+        biometricStatus = null;
+        automaticBiometricPending = false;
+        evolutionForeground(false);
         authEpoch++;
         webObserver.removeCallbacks(observeLogin);
         if (music != null) music.setAvailable(false);
@@ -192,8 +239,8 @@ public class MainActivity extends BridgeActivity {
         biometric.setTextColor(Color.WHITE);
         if (setup) {
             form.addView(confirmation, fieldParams());
-            if (biometricAvailable) form.addView(biometric, fieldParams());
         }
+        if (biometricAvailable && !lock.hasBiometric()) form.addView(biometric, fieldParams());
         TextView status = label(R.string.pin_help);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         status.setGravity(Gravity.CENTER);
@@ -223,6 +270,9 @@ public class MainActivity extends BridgeActivity {
                     lock.create(value, biometricAvailable && biometric.isChecked());
                     unlock();
                 } else if (lock.verify(value)) {
+                    if (biometricAvailable && biometric.isChecked() && !lock.hasBiometric()) {
+                        lock.enableBiometricAfterVerifiedPin();
+                    }
                     unlock();
                 } else if (lock.remainingMillis() > 0) {
                     status.setText(getString(R.string.pin_wait, (lock.remainingMillis() + 999) / 1000));
@@ -240,8 +290,22 @@ public class MainActivity extends BridgeActivity {
         if (!setup && lock.hasBiometric() && biometricAvailable) {
             Button bio = new Button(this);
             bio.setText(R.string.bio_unlock);
+            bio.setAllCaps(false);
+            bio.setTextColor(0xffdce4ff);
+            bio.setMinHeight(dp(52));
+            bio.setBackground(keyBackground(0xff24284d, 16));
+            android.graphics.drawable.Drawable mark = ContextCompat.getDrawable(this, R.drawable.skylon_fingerprint);
+            bio.setCompoundDrawablesRelativeWithIntrinsicBounds(mark, null, null, null);
+            bio.setPadding(dp(14), 0, dp(14), 0);
+            bio.setCompoundDrawablePadding(dp(8));
+            biometricStatus = status;
+            automaticBiometricPending = true;
             form.addView(bio, fieldParams());
-            bio.setOnClickListener(view -> authenticateBiometric(status));
+            bio.setOnClickListener(view -> {
+                view.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);
+                automaticBiometricPending = false;
+                authenticateBiometric(status);
+            });
         }
         if (!setup) {
             Button forgot = new Button(this);
@@ -257,13 +321,32 @@ public class MainActivity extends BridgeActivity {
         form.requestFocus();
     }
 
+    private void cancelBiometricPrompt() {
+        BiometricPrompt prompt = biometricPrompt;
+        biometricPrompt = null;
+        if (prompt != null) prompt.cancelAuthentication();
+    }
+
     private void authenticateBiometric(TextView status) {
+        if (biometricPrompt != null || unlocked || !foreground || !status.isAttachedToWindow()) return;
         try {
             Cipher cipher = lock.biometricCipher();
             BiometricPrompt prompt = new BiometricPrompt(this, ContextCompat.getMainExecutor(this),
                 new BiometricPrompt.AuthenticationCallback() {
+                    @Override public void onAuthenticationError(int code, CharSequence message) {
+                        if (status != biometricStatus || biometricPrompt == null) return;
+                        biometricPrompt = null;
+                        if (code != BiometricPrompt.ERROR_NEGATIVE_BUTTON && code != BiometricPrompt.ERROR_USER_CANCELED
+                            && code != BiometricPrompt.ERROR_CANCELED) status.setText(R.string.bio_error);
+                    }
+
                     @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
-                        if (!foreground || !status.isAttachedToWindow() || result.getCryptoObject() == null) return;
+                        if (!foreground || unlocked || status != biometricStatus || biometricPrompt == null) return;
+                        biometricPrompt = null;
+                        if (result.getCryptoObject() == null || result.getCryptoObject().getCipher() == null) {
+                            status.setText(R.string.bio_error);
+                            return;
+                        }
                         try {
                             result.getCryptoObject().getCipher().doFinal(new byte[1]);
                             lock.clearAttempts();
@@ -273,12 +356,14 @@ public class MainActivity extends BridgeActivity {
                         }
                     }
                 });
+            biometricPrompt = prompt;
             prompt.authenticate(new BiometricPrompt.PromptInfo.Builder()
                 .setTitle(getString(R.string.bio_unlock))
                 .setNegativeButtonText(getString(R.string.bio_cancel))
                 .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
                 .build(), new BiometricPrompt.CryptoObject(cipher));
-        } catch (GeneralSecurityException | IOException exception) {
+        } catch (GeneralSecurityException | IOException | RuntimeException exception) {
+            cancelBiometricPrompt();
             status.setText(R.string.bio_error);
         }
     }
@@ -286,11 +371,13 @@ public class MainActivity extends BridgeActivity {
     private void unlock() {
         if (!foreground || unlocked) return;
         unlocked = true;
+        cancelBiometricPrompt();
         getSystemService(InputMethodManager.class).hideSoftInputFromWindow(gate.getWindowToken(), 0);
         gate.removeAllViews();
         gate.setVisibility(View.GONE);
         getBridge().getWebView().setVisibility(View.VISIBLE);
         lockedBack.setEnabled(false);
+        evolutionForeground(true);
         checkWebLogin();
         configureNotifications();
     }
@@ -342,6 +429,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override public void onDestroy() {
+        cancelBiometricPrompt();
         webObserver.removeCallbacksAndMessages(null);
         if (music != null) music.close();
         super.onDestroy();
@@ -349,23 +437,43 @@ public class MainActivity extends BridgeActivity {
 
     private void installAndroidWebExperience(WebView web) {
         String script;
-        try (InputStream input = getAssets().open("skylon-android.js");
-             ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
-            byte[] buffer = new byte[4096];
-            int count;
-            while ((count = input.read(buffer)) != -1) bytes.write(buffer, 0, count);
-            script = new String(bytes.toByteArray(), StandardCharsets.UTF_8);
+        try {
+            script = readAssetScript("skylon-android.js") + "\n" + readAssetScript("skylon-evolution.js");
         } catch (IOException exception) {
             android.util.Log.e("Skylon", "Android web assets unavailable", exception);
             return;
         }
         getBridge().setWebViewClient(new BridgeWebViewClient(getBridge()) {
+            @Override public android.webkit.WebResourceResponse shouldInterceptRequest(
+                    WebView view, android.webkit.WebResourceRequest request) {
+                android.webkit.WebResourceResponse media = EvolutionMedia.load(getAssets(), request);
+                return media != null ? media : super.shouldInterceptRequest(view, request);
+            }
             @Override public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
-                if (isSkylonHome(url)) view.evaluateJavascript(script, ignored -> checkWebLogin());
+                if (isSkylonHome(url)) view.evaluateJavascript(script, ignored -> {
+                    evolutionForeground(unlocked && foreground);
+                    checkWebLogin();
+                });
                 else if (unlocked) checkWebLogin();
             }
         });
+    }
+
+    private String readAssetScript(String name) throws IOException {
+        try (InputStream input = getAssets().open(name);
+             ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[4096];
+            int count;
+            while ((count = input.read(buffer)) != -1) bytes.write(buffer, 0, count);
+            return new String(bytes.toByteArray(), StandardCharsets.UTF_8);
+        }
+    }
+
+    private void evolutionForeground(boolean active) {
+        getBridge().getWebView().evaluateJavascript(
+            "if(window.skylonEvolutionForeground)window.skylonEvolutionForeground(" + active + ");"
+            + (active ? "" : "if(window.skylonEvolutionCloseAdmin)window.skylonEvolutionCloseAdmin();"), null);
     }
 
     private boolean isSkylonHome(String address) {
@@ -450,7 +558,10 @@ public class MainActivity extends BridgeActivity {
                         Editable value = field.getText();
                         if (value.length() > 0) value.delete(value.length() - 1, value.length());
                     });
-                } else button.setOnClickListener(view -> field.append(key));
+                } else button.setOnClickListener(view -> {
+                    view.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP);
+                    field.append(key);
+                });
             }
             panel.addView(row);
         }

@@ -45,17 +45,25 @@ final class DeviceLock {
             generator.init(new KeyGenParameterSpec.Builder(PIN_KEY, KeyProperties.PURPOSE_SIGN).build());
             generator.generateKey();
         }
-        if (biometric) {
-            KeyGenerator generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
-            generator.init(new KeyGenParameterSpec.Builder(BIO_KEY, KeyProperties.PURPOSE_ENCRYPT)
-                .setBlockModes(KeyProperties.BLOCK_MODE_CBC)
-                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_PKCS7)
-                .setUserAuthenticationRequired(true)
-                .build());
-            generator.generateKey();
-        }
+        if (biometric) createBiometricKey();
         String verifier = Base64.encodeToString(verifier(keyStore, pin), Base64.NO_WRAP);
         save(state.edit().putString("verifier", verifier).putBoolean("biometric", biometric));
+    }
+
+    void enableBiometricAfterVerifiedPin() throws GeneralSecurityException, IOException {
+        if (!hasPin()) throw new GeneralSecurityException("PIN required");
+        createBiometricKey();
+        save(state.edit().putBoolean("biometric", true));
+    }
+
+    private void createBiometricKey() throws GeneralSecurityException {
+        KeyGenerator generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+        generator.init(new KeyGenParameterSpec.Builder(BIO_KEY, KeyProperties.PURPOSE_ENCRYPT)
+            .setBlockModes(KeyProperties.BLOCK_MODE_CBC)
+            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_PKCS7)
+            .setUserAuthenticationRequired(true)
+            .build());
+        generator.generateKey();
     }
 
     long remainingMillis() {

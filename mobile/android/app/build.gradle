@@ -6,11 +6,12 @@ def firebaseConfig = file('google-services.json')
 android {
     namespace "com.skylon.lumoplatform"
     compileSdk rootProject.ext.compileSdkVersion
+    androidResources { noCompress += ["mp4"] }
     defaultConfig {
         applicationId "com.skylon.lumoplatform"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode providers.gradleProperty("skylonVersionCode").getOrElse("3").toInteger()
+        versionCode providers.gradleProperty("skylonVersionCode").getOrElse("4").toInteger()
         versionName providers.gradleProperty("skylonVersionName").getOrElse("1.1.0")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
