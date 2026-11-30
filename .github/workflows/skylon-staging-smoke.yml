@@ -1,0 +1,31 @@
+name: Test Competition on Skylon Staging
+
+on:
+  push:
+    branches: [staging/competition-check]
+    paths:
+      - .github/workflows/skylon-staging-smoke.yml
+      - supabase/staging/competition-smoke.sql
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skylon-staging-smoke
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exercise installed Competition RPCs and roll back test data
+        env:
+          PGHOST: aws-1-eu-west-1.pooler.supabase.com
+          PGPORT: '5432'
+          PGDATABASE: postgres
+          PGUSER: postgres.qaalegmkapomhvszgjde
+          PGPASSWORD: ${{ secrets.SKYLON_STAGING_DATABASE_PASSWORD }}
+          PGSSLMODE: require
+          PGCONNECT_TIMEOUT: '15'
+        run: psql -X -v ON_ERROR_STOP=1 --file supabase/staging/competition-smoke.sql
