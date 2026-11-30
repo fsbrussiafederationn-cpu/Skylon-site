@@ -147,7 +147,9 @@
   function asset(url, description) {
     if (typeof url !== 'string' || (!url.startsWith('https://') && !/^\/__skylon_competition\/[a-z0-9-]+\.webp$/.test(url))) return null;
     const image = el('img');
-    image.src = url;
+    image.src = rpc.artBase && url.startsWith('/__skylon_competition/')
+      ? rpc.artBase + url.split('/').pop()
+      : url;
     image.alt = description;
     image.loading = 'lazy';
     image.decoding = 'async';
@@ -187,22 +189,29 @@
       status.setAttribute('aria-live','polite');
       if (!row.available) status.textContent = 'Открытие пока недоступно.';
       else {
-        const key = 'competition-pending-' + row.code;
         const start = button('Открыть за '+row.price_g+' G',async()=>{
-          if (start.disabled || !confirm('Открыть '+row.title+' за '+row.price_g+' G?')) return;
+          if (start.disabled) return;
           start.disabled = true;
-          let id = sessionStorage.getItem(key);
-          if (!id) {
-            const bytes = crypto.getRandomValues(new Uint8Array(16));
-            bytes[6]=(bytes[6]&15)|64; bytes[8]=(bytes[8]&63)|128;
-            const hex = Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
-            id = hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,'$1-$2-$3-$4-$5');
-            sessionStorage.setItem(key,id);
-          }
-          status.textContent = 'Ожидаем результат…';
           try {
+            const owner = await rpc.currentUser();
+            if (!owner || !body.isConnected || panel.hidden) throw new Error('Сессия завершена');
+            const key = 'competition-pending-' + owner + ':' + row.code;
+            let id = localStorage.getItem(key);
+            if (!id) {
+              if (!confirm('Открыть '+row.title+' за '+row.price_g+' G?')) {
+                start.disabled = false;
+                return;
+              }
+              const bytes = crypto.getRandomValues(new Uint8Array(16));
+              bytes[6] = (bytes[6] & 15) | 64;
+              bytes[8] = (bytes[8] & 63) | 128;
+              const hex = Array.from(bytes, byte => byte.toString(16).padStart(2,'0')).join('');
+              id = hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,'$1-$2-$3-$4-$5');
+              localStorage.setItem(key,id);
+            }
+            status.textContent = 'Ожидаем результат…';
             const result = await rpc('competition_open_case',{case_id:row.code,operation_id:id});
-            sessionStorage.removeItem(key);
+            localStorage.removeItem(key);
             if (!body.isConnected || panel.hidden) return;
             start.remove();
             const showPrize = () => {

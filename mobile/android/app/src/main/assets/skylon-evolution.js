@@ -184,10 +184,11 @@
 
   const project = 'https://tecqxmhcahupuwxqphqg.supabase.co';
   const key = 'sb_publishable_6I_vruE3TLMGPddEdCs1Ww_hjsGfrcS';
-  function token() {
-    try { return JSON.parse(localStorage.getItem('sb-tecqxmhcahupuwxqphqg-auth-token') || 'null')?.access_token || null; }
+  function storedSession() {
+    try { return JSON.parse(localStorage.getItem('sb-tecqxmhcahupuwxqphqg-auth-token') || 'null'); }
     catch (_) { return null; }
   }
+  function token() { return storedSession()?.access_token || null; }
   async function rpc(name, data, session = token()) {
     if (!session) throw new Error('Сессия завершена');
     const response = await fetch(project + '/rest/v1/rpc/' + name, {
@@ -198,6 +199,7 @@
     if (!response.ok) throw new Error(response.status === 403 ? 'Недостаточно прав' : 'Запрос не выполнен');
     return response.status === 204 ? null : response.json();
   }
+  rpc.currentUser = () => storedSession()?.user?.id;
   window.skylonCompetitionRpc = rpc;
   const casesPanel = element('section', '', 'evo-admin');
   casesPanel.hidden = true;

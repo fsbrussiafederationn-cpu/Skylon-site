@@ -707,6 +707,36 @@ profileHTML=(p,own)=>{let h=cardProfileOriginal(p,own);const k=p.profile_card;co
 const cardOwnRefresh=refreshProfile;
 refreshProfile=async()=>{await cardOwnRefresh();if(!me||!prof)return;const uid=me.id;const {data,error}=await supabase.rpc('skylon_profile_card',{p_user:uid});if(!error&&me?.id===uid&&prof?.id===uid){prof.profile_card=data;renderOwn()}};
 
+// Install Competition only when the signed-in project has its server API.
+let competitionStarting = false;
+async function startCompetition() {
+  if (competitionStarting || document.getElementById('competition-theme')) return;
+  competitionStarting = true;
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) return;
+    const rpc = async (name, args) => {
+      const { data, error } = await supabase.rpc(name, args);
+      if (error) throw new Error(error.message);
+      return data;
+    };
+    rpc.currentUser = async () => (await supabase.auth.getSession()).data.session?.user.id;
+    rpc.artBase = '/mobile/android/app/src/main/assets/competition-art/';
+    await rpc('competition_collection');
+    if (await rpc.currentUser() !== session.user.id || document.getElementById('competition-theme')) return;
+    window.skylonCompetitionRpc = rpc;
+    await import('/mobile/android/app/src/main/assets/skylon-competition.js');
+  } catch (error) {
+    console.warn('Competition unavailable', error.message);
+  } finally {
+    competitionStarting = false;
+  }
+}
+supabase.auth.onAuthStateChange((event, session) => {
+  if (session && (event === 'INITIAL_SESSION' || event === 'SIGNED_IN')) {
+    setTimeout(startCompetition, 0);
+  }
+});
 </script>
 <dialog class="v13legal" id="legal-dialog"><h2>Политика конфиденциальности</h2><p>Проект документа. Оператор: [указать юридическое имя, адрес и контакт]. SKYLON обрабатывает email, идентификатор аккаунта, профиль, сообщения, историю операций, технические данные и сведения безопасности для авторизации, предоставления функций, защиты от злоупотреблений и поддержки. Данные хранятся в Supabase; сайт размещён на Vercel. Внешний музыкальный плеер может передавать данные своему поставщику. Сроки хранения, правовые основания, получатели и международные передачи должны быть уточнены оператором до публикации. Пользователь может запросить доступ, исправление или удаление данных через поддержку, с учётом обязательного хранения. Пароли не должны передаваться администрации.</p><h2>Публичная оферта — проект</h2><p>SKYLON предоставляет доступ к цифровым функциям и коллекциям. G и SC — разные внутренние единицы. Предлагаемый курс SC: 100 SC за 500 ₽. SC не выводятся. Оплата через ЮMoney после проверки условий продажи. Условия вывода G определяются правилами кошелька. Запрещены боты, мошенничество и злоупотребление уязвимостями. При нарушениях доступ может быть ограничен. До начала продаж оператор обязан указать реквизиты продавца, порядок оплаты, исполнения, возврата, рассмотрения претензий, применимое право и обязательные права потребителей. Этот проект не является действующей офертой.</p><button class="btn" onclick="this.parentElement.close()">Закрыть</button></dialog><div hidden="" id="v13splash"><img alt="Lumo Season 2" src="season.jpg"/></div><img alt="" aria-hidden="true" id="v13mascot" src="mascot.png"/></body>
 </html>
