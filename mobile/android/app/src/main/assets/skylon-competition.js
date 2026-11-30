@@ -26,6 +26,11 @@
     .cmp-item p{margin:8px 0;color:#e3ddde}.cmp-form{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}
     .cmp-form>*{box-sizing:border-box;min-width:0;min-height:44px;border:1px solid #ffffff26;border-radius:10px;color:#fff;background:#222434;padding:8px;}
     .cmp-panel progress,.cmp-section progress{width:100%;height:7px;accent-color:#eaa560}
+    .cmp-reel{position:relative;overflow:hidden;border:1px solid #ffffff27;border-radius:16px;margin:12px 0}
+    .cmp-reel::after{content:'';position:absolute;inset:0 auto 0 50%;width:2px;background:#ffe0a2;pointer-events:none}
+    .cmp-track{display:flex;width:max-content}
+    .cmp-tile{box-sizing:border-box;flex:0 0 128px;padding:8px;display:grid;place-items:center;text-align:center;border:1px solid #ffffff19;border-bottom:3px solid var(--rarity,#94abde);background:#1b2134}
+    .cmp-tile img{width:100%;height:60px;object-fit:contain}
     .cmp-status{margin:16px 0;color:#d9ccbb}.cmp-old-hidden{display:none!important}
     .cmp-logo{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:9px;width:100%;margin:10px 0 0;padding:0;border:0;background:transparent;color:#d8c7a8;font-size:15px}
     .cmp-letters{display:inline-flex;font-size:clamp(35px,10vw,62px);font-weight:850;letter-spacing:.08em}
@@ -76,7 +81,7 @@
   if (oldCases) {
     for (const child of oldCases.children) child.classList.add('cmp-old-hidden');
     const card = el('div','','cmp-pack');
-    card.append(el('strong','Кейсы Competition'),el('span','Fragments и Gift Box ожидают утверждения конфигурации выпадения.'));
+    card.append(el('strong','Кейсы Competition'),button('Смотреть кейсы',showCases));
     oldCases.append(card);
     new MutationObserver(list => {
       for (const entry of list) for (const node of entry.addedNodes) {
@@ -138,14 +143,102 @@
   }
   const money = n => new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:0}).format(n/100);
   const tint = ['#7a492e','#657184','#856225','#72552a','#5b548d'];
+  const art = key => '/__skylon_competition/' + key + '.webp';
   function asset(url, description) {
-    if (typeof url !== 'string' || !url.startsWith('https://')) return null;
+    if (typeof url !== 'string' || (!url.startsWith('https://') && !/^\/__skylon_competition\/[a-z0-9-]+\.webp$/.test(url))) return null;
     const image = el('img');
     image.src = url;
     image.alt = description;
     image.loading = 'lazy';
     image.decoding = 'async';
     return image;
+  }
+  const tones = {Uncommon:'#78d5ed',Rare:'#619df5',Epic:'#aa81fc',Legendary:'#f58cda',Arcane:'#fa696e',Nameless:'#ffd780'};
+  function caseTile(item, className = 'cmp-tile') {
+    const card = el('article','',className);
+    if (tones[item.rarity]) card.style.setProperty('--rarity',tones[item.rarity]);
+    const image = asset(item.image_url,item.title);
+    if (image) card.append(image);
+    card.append(el('b',item.title));
+    return card;
+  }
+  function showCases(event) {
+    open('Кейсы Competition',event?.currentTarget,()=>section(async()=>{
+      const rows = await rpc('competition_cases');
+      const grid = el('div','','cmp-grid');
+      for (const row of rows) {
+        const card = caseTile(row,'cmp-item');
+        card.append(el('p',row.price_g == null ? 'Цена уточняется' : row.price_g+' G'),
+          button('Содержимое',()=>caseDetails(row)));
+        grid.append(card);
+      }
+      return grid;
+    }));
+  }
+  function caseDetails(row) {
+    open(row.title,null,()=>{
+      const body = el('div');
+      const reel = el('div','','cmp-reel');
+      const strip = el('div','','cmp-track');
+      reel.append(strip);
+      for (const item of row.items) strip.append(caseTile(item));
+      body.append(reel);
+      const status = el('p','','cmp-status');
+      status.setAttribute('aria-live','polite');
+      if (!row.available) status.textContent = 'Открытие пока недоступно.';
+      else {
+        const key = 'competition-pending-' + row.code;
+        const start = button('Открыть за '+row.price_g+' G',async()=>{
+          if (start.disabled || !confirm('Открыть '+row.title+' за '+row.price_g+' G?')) return;
+          start.disabled = true;
+          let id = sessionStorage.getItem(key);
+          if (!id) {
+            const bytes = crypto.getRandomValues(new Uint8Array(16));
+            bytes[6]=(bytes[6]&15)|64; bytes[8]=(bytes[8]&63)|128;
+            const hex = Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+            id = hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,'$1-$2-$3-$4-$5');
+            sessionStorage.setItem(key,id);
+          }
+          status.textContent = 'Ожидаем результат…';
+          try {
+            const result = await rpc('competition_open_case',{case_id:row.code,operation_id:id});
+            sessionStorage.removeItem(key);
+            if (!body.isConnected || panel.hidden) return;
+            start.remove();
+            const showPrize = () => {
+              if (!body.isConnected || panel.hidden) return;
+              status.replaceChildren(el('p','Получено · '+result.title),caseTile(result,'cmp-item'),button('В инвентарь',showInventory));
+            };
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches ||
+                document.documentElement.classList.contains('evo-reduced') || !strip.animate) { showPrize(); return; }
+            strip.replaceChildren();
+            const target = 22;
+            for (let i=0;i<28;i++) strip.append(caseTile(i===target?result:row.items[i%row.items.length]));
+            const width=strip.children[target].getBoundingClientRect().width;
+            const stop=reel.clientWidth/2-(target+.5)*width;
+            const animation=strip.animate([{transform:'translateX(0px)'},
+              {transform:'translateX('+stop*.05+'px)',offset:.15,easing:'cubic-bezier(.15,.55,.3,1)'},
+              {transform:'translateX('+stop+'px)'}],{duration:4200,fill:'forwards'});
+            const skip=button('Пропустить',()=>{ animation.finish(); });
+            status.replaceChildren(skip);
+            animation.onfinish=showPrize;
+          } catch (error) {
+            if (body.isConnected) { status.textContent=error.message; start.disabled=false; }
+          }
+        });
+        body.append(start);
+      }
+      body.append(status,el('h2','Возможные предметы'));
+      const grid = el('div','','cmp-grid');
+      for (const item of row.items) {
+        const card=caseTile(item,'cmp-item');
+        if (item.rarity) card.append(el('p',item.rarity));
+        if (item.milli_percent!=null) card.append(el('p',(item.milli_percent/1000).toLocaleString('ru-RU',{maximumFractionDigits:3})+'% за редкость'));
+        grid.append(card);
+      }
+      body.append(grid,button('К кейсам',showCases));
+      contents.replaceChildren(body);
+    });
   }
   function showCollection(event) {
     open('Competition Collection',event?.currentTarget,()=>section(async()=>{
@@ -163,11 +256,11 @@
         item.style.setProperty('--cmp-tint',tint[row.tier-1] || tint[0]);
         item.append(el('h2',row.medal),el('p',row.skin),el('p',money(row.amount_kopecks)),
           el('p',row.owned ? 'Приобретён' : row.unlocked ? 'Следующий набор' : 'Открывается после предыдущего'));
-        const visual = asset(row.medal_image,row.medal);
+        const visual = asset(row.medal_image || art('medal-'+row.tier),row.medal);
         if (visual) item.append(visual);
         item.append(button('Состав набора', () => open(row.medal,null,()=> {
           const details = el('article','','cmp-item');
-          for (const [label,url] of [[row.medal,row.medal_image],[row.skin,row.skin_image]]) {
+          for (const [label,url] of [[row.medal,row.medal_image || art('medal-'+row.tier)],[row.skin,row.skin_image || art('skin-'+row.tier)]]) {
             details.append(el('h2',label));
             const visual = asset(url,label);
             if (visual) details.append(visual);

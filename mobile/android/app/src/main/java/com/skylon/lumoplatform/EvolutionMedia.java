@@ -23,6 +23,13 @@ final class EvolutionMedia {
         if (!"https".equals(uri.getScheme()) || !"skylon-orpin.vercel.app".equals(uri.getHost())
             || uri.getPort() != -1 && uri.getPort() != 443 || !"GET".equals(request.getMethod())) return null;
         String path = uri.getPath();
+        if (path != null && path.matches("/__skylon_competition/[a-z0-9-]{1,48}\\.webp")) {
+            try {
+                String filename = path.substring(path.lastIndexOf('/') + 1);
+                return new WebResourceResponse("image/webp", null, assets.open("competition-art/" + filename));
+            } catch (IOException ignored) { return missing(); }
+        }
+
         if ("/__skylon_evolution/home.jpg".equals(path)) {
             try {
                 return new WebResourceResponse("image/jpeg", null, assets.open("evolution-home.jpg"));
