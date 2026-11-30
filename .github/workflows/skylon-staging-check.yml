@@ -17,6 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
+      STAGING_PASSWORD: ${{ secrets.SKYLON_STAGING_DATABASE_PASSWORD }}
       STAGING_URI: ${{ secrets.SKYLON_STAGING_DATABASE_URL }}
     steps:
       - name: Check staging connection without writing data
@@ -27,25 +28,28 @@ jobs:
           import subprocess
           from urllib.parse import unquote
 
-          uri = os.environ.get("STAGING_URI", "").strip()
-          if not uri:
-              raise SystemExit("Secret SKYLON_STAGING_DATABASE_URL is missing or empty for this workflow.")
-          if "[YOUR-PASSWORD]" in uri:
-              raise SystemExit("The URI still contains the password placeholder.")
           host = "aws-1-eu-west-1.pooler.supabase.com"
           username = "postgres.qaalegmkapomhvszgjde"
-          # The destination is fixed. Treat the password as an opaque field even if the URI was pasted unescaped.
-          pattern = (
-              r"postgres(?:ql)?://" + re.escape(username) + r":([^\r\n]+)@" +
-              re.escape(host) + r":5432/postgres(?:\?[^\r\n]*)?"
-          )
-          match = re.fullmatch(pattern, uri)
-          if not match:
-              raise SystemExit("Secret does not match the confirmed Skylon Staging Session pooler target.")
-          raw_password = match.group(1)
-          passwords = list(dict.fromkeys((unquote(raw_password), raw_password)))
+          direct_password = os.environ.get("STAGING_PASSWORD", "")
+          if direct_password:
+              passwords = [direct_password]
+          else:
+              uri = os.environ.get("STAGING_URI", "").strip()
+              if not uri or "[YOUR-PASSWORD]" in uri:
+                  raise SystemExit("Supply the database password in SKYLON_STAGING_DATABASE_PASSWORD.")
+              # The destination is fixed even for an older URI with an unescaped password.
+              pattern = (
+                  r"postgres(?:ql)?://" + re.escape(username) + r":([^\r\n]+)@" +
+                  re.escape(host) + r":5432/postgres(?:\?[^\r\n]*)?"
+              )
+              match = re.fullmatch(pattern, uri)
+              if not match:
+                  raise SystemExit("Secret does not match the confirmed Skylon Staging Session pooler target.")
+              raw_password = match.group(1)
+              passwords = list(dict.fromkeys((unquote(raw_password), raw_password)))
           settings = dict(os.environ)
           settings.pop("STAGING_URI", None)
+          settings.pop("STAGING_PASSWORD", None)
           settings.update(PGHOST=host, PGPORT="5432", PGDATABASE="postgres",
                           PGUSER=username, PGSSLMODE="require", PGCONNECT_TIMEOUT="15")
           sql = """
