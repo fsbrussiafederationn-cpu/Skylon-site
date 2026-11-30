@@ -5,6 +5,7 @@ import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
 import android.net.Uri;
+import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import java.io.File;
@@ -28,7 +29,7 @@ public class MusicEngineTest {
         writeTone(audio);
         MusicEngine[] engine = new MusicEngine[1];
         CountDownLatch started = new CountDownLatch(1);
-        try {
+        try (ActivityScenario<MainActivity> activity = ActivityScenario.launch(MainActivity.class)) {
             instrumentation.runOnMainSync(() -> {
                 engine[0] = new MusicEngine(context, () -> {
                     if (engine[0] != null && engine[0].playing()) started.countDown();
