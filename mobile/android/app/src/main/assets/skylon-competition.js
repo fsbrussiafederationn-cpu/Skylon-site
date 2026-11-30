@@ -34,6 +34,8 @@
     .cmp-letter::before{left:33%}.cmp-letter::after{left:50%}
     .cmp-arm{display:none;position:absolute;width:24px;height:7px;left:-18px;top:59%;background:#e8c890;border-radius:9px;transform-origin:right;transform:rotate(-25deg)}
     .cmp-arm.visible{display:block}
+    .cmp-letters.cmp-performing .cmp-letter::before,.cmp-letters.cmp-performing .cmp-letter::after{animation:cmp-blink 1.2s ease-in-out infinite}
+    @keyframes cmp-blink{0%,43%,57%,100%{transform:scaleY(1)}50%{transform:scaleY(.13)}}
     @keyframes cmp-shine{to{background-position:230% center}}
     @keyframes cmp-in{from{opacity:0;transform:translateY(7px)}}
     @media(prefers-reduced-motion:reduce){.cmp-letter,.cmp-panel{animation:none}.cmp-action:active{transform:none}}
@@ -58,7 +60,16 @@
     if (hidden.has(control.getAttribute('onclick').match(escapedRoutes)?.[1])) control.classList.add('cmp-old-hidden');
   }
   for (const route of screens) document.getElementById('page-' + route)?.classList.add('cmp-old-hidden');
-  for (const id of ['winter-video','music-player','winter-canvas']) document.getElementById(id)?.classList.add('cmp-old-hidden');
+  for (const item of document.querySelectorAll('.dash-season,.winter-player,#winterSnow')) item.classList.add('cmp-old-hidden');
+  if (typeof window.winterSnow === 'function') window.winterSnow(false);
+  const oldSearch = window.v11search;
+  if (typeof oldSearch === 'function') window.v11search = (...args) => {
+    oldSearch(...args);
+    const removed = /^(Universe|Passport|Studio|SKYLON ID|Плейлист|Winter Season|Winter Aurora)(?:\s|$)/i;
+    for (const result of document.querySelectorAll('#v11results button')) {
+      if (removed.test(result.textContent.trim())) result.remove();
+    }
+  };
   const originalSwitch = window.switchPage;
   if (typeof originalSwitch === 'function') window.switchPage = (route,...rest) =>
     hidden.has(route) ? undefined : originalSwitch(route,...rest);
@@ -204,6 +215,13 @@
       const sort = select('Сортировка',[['new','Сначала новые'],['old','Сначала старые'],['title','По названию']]);
       filter.append(search,category,rarity,sort);
       body.append(filter);
+      if (typeof window.switchPage === 'function' && typeof window.showCollection === 'function') {
+        body.append(button('Подарки и прежние медали', () => {
+          close();
+          window.switchPage('collection', null);
+          window.showCollection('gifts');
+        }));
+      }
       const grid = el('div','','cmp-grid');
       body.append(grid);
       function draw() {
@@ -296,7 +314,7 @@
   home.prepend(logo);
   let performing = false;
   async function animateLogo() {
-    if (performing || matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('evo-reduced')) return;
+    if (performing || typeof letters.animate !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('evo-reduced')) return;
     performing = true;
     letters.classList.add('cmp-performing');
     const steps = [[-18,18,-16],[11,-17,13],[25,9,14],[-22,16,-14],[17,18,14],[25,-10,17]];
@@ -304,15 +322,32 @@
     try {
       await Promise.all(Array.from(letters.children,(node,i)=>{
         const [x,y,a] = steps[i];
-        return motion(node,[{transform:'scale(1)'},{transform:'scale(1.13)',offset:.15},
-          {transform:'translate('+x+'px,'+y+'px) rotate('+a+'deg)',offset:.54},
+        return motion(node,[{transform:'scale(1)'},{transform:'scale(1.16) translateY(-4px)',offset:.13},
+          {transform:'translateX(-4px) rotate(-8deg)',offset:.23},
+          {transform:'translateX(4px) rotate(8deg)',offset:.32},
+          {transform:'translate('+x+'px,'+y+'px) rotate('+a+'deg)',offset:.52},
+          {transform:'translate('+x+'px,'+y+'px) rotate('+(-a/2)+'deg)',offset:.64},
+          {transform:'translate('+x*.5+'px,'+y*.5+'px) rotate('+a*.3+'deg)',offset:.82},
           {transform:i===0?'translate(-13px,10px) rotate(-35deg)':'none'}],
-        {duration:1050+i*45,easing:'ease-in-out',fill:i===0?'forwards':'none'});
+        {duration:1850+i*65,easing:'ease-in-out',fill:i===0?'forwards':'none'});
       }));
-      arms.classList.add('visible');
       const fallen = letters.children[0];
-      await motion(fallen,[{transform:'translate(-13px,10px) rotate(-35deg)'},{transform:'none'}],{duration:480,easing:'ease-out',fill:'forwards'});
-      fallen.getAnimations().forEach(animation=>{if (animation.playState==='finished' && animation.effect.getTiming().fill==='forwards') animation.cancel();});
+      const helper = letters.children[1];
+      await motion(helper,[{transform:'none'},{transform:'rotate(-12deg) translateX(-6px)'}],
+        {duration:220,easing:'ease-out',fill:'forwards'});
+      arms.classList.add('visible');
+      await motion(arms,[{transform:'rotate(-25deg) scaleX(.35)'},{transform:'rotate(-25deg) scaleX(1.5)'}],
+        {duration:240,easing:'ease-out',fill:'forwards'});
+      await Promise.all([
+        motion(fallen,[{transform:'translate(-13px,10px) rotate(-35deg)'},{transform:'translate(-5px,3px) rotate(-12deg)'},{transform:'none'}],
+          {duration:500,easing:'cubic-bezier(.2,.8,.25,1)',fill:'forwards'}),
+        motion(arms,[{transform:'rotate(-25deg) scaleX(1.5)'},{transform:'rotate(-25deg) scaleX(.35)'}],{duration:500,easing:'ease-out',fill:'forwards'}),
+        motion(helper,[{transform:'rotate(-12deg) translateX(-6px)'},{transform:'none'}],
+          {duration:500,easing:'ease-out',fill:'forwards'})
+      ]);
+      for (const node of [fallen,helper,arms]) node.getAnimations().forEach(animation=>{
+        if (animation.playState==='finished' && animation.effect.getTiming().fill==='forwards') animation.cancel();
+      });
     } finally {
       arms.classList.remove('visible');
       letters.classList.remove('cmp-performing');
