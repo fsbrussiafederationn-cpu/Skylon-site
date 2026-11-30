@@ -1,0 +1,16 @@
+<resources>
+    <color name="skylon_background">#101116</color>
+
+    <style name="AppTheme" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/skylon_background</item>
+        <item name="android:colorAccent">#A3B9FF</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/skylon_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/skylon_icon</item>
+        <item name="postSplashScreenTheme">@style/AppTheme</item>
+    </style>
+</resources>

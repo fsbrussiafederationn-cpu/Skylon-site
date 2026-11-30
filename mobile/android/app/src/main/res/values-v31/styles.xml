@@ -1,0 +1,9 @@
+<resources>
+
+
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/skylon_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/skylon_splash</item>
+        <item name="postSplashScreenTheme">@style/AppTheme</item>
+    </style>
+</resources>

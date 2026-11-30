@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:name="mark" android:pivotX="54" android:pivotY="54">
+        <path android:fillColor="#F3F3F5"
+            android:pathData="M59,31 L34,55 L50,55 L42,77 L74,47 L57,47 L64,31 Z" />
+        <path android:fillColor="#A3B9FF"
+            android:pathData="M71,30 L74,36 L80,39 L74,42 L71,48 L68,42 L62,39 L68,36 Z" />
+    </group>
+</vector>

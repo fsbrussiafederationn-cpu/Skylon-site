@@ -1,0 +1,3 @@
+<resources>
+    <item type="drawable" name="skylon_app_icon">@mipmap/ic_launcher</item>
+</resources>

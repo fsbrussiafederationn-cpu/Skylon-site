@@ -1,0 +1,23 @@
+<resources>
+    <string name="pin_setup">Защита SKYLON</string>
+    <string name="pin_unlock">Вход в SKYLON</string>
+    <string name="pin_hint">PIN-код</string>
+    <string name="pin_confirm">Повторите PIN-код</string>
+    <string name="pin_help">Введите от 6 до 12 цифр</string>
+    <string name="pin_save">Сохранить PIN-код</string>
+    <string name="pin_open">Разблокировать</string>
+    <string name="pin_mismatch">PIN-коды не совпадают</string>
+    <string name="pin_invalid">Неверный PIN-код</string>
+    <string name="pin_wait">Повторите попытку через %1$d сек.</string>
+    <string name="lock_error">Не удалось открыть защищённое хранилище</string>
+    <string name="bio_enable">Разрешить вход по биометрии</string>
+    <string name="bio_unlock">Войти по биометрии</string>
+    <string name="bio_cancel">Ввести PIN-код</string>
+    <string name="bio_error">Биометрия недоступна. Введите PIN-код</string>
+    <string name="push_channel">Обновления SKYLON</string>
+    <string name="push_title">SKYLON</string>
+    <string name="push_body">Откройте SKYLON, чтобы посмотреть обновления</string>
+    <string name="push_opt_in">Получать общие уведомления SKYLON?</string>
+    <string name="push_allow">Разрешить</string>
+    <string name="push_decline">Пропустить</string>
+</resources>

@@ -1,0 +1,3 @@
+<resources>
+    <item type="drawable" name="skylon_app_icon">@drawable/skylon_launcher</item>
+</resources>
