@@ -195,7 +195,19 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <input id="email" placeholder="Введите ваш Email" type="email"/>
 <input id="password" placeholder="Введите пароль" type="password"/>
 <button class="main-btn" id="auth-btn" onclick="authUser(false)">Войти</button><button class="btn bo" onclick="authUser(true)">Создать аккаунт</button><p class="v13hint">При регистрации требуется подтверждение email.</p><button class="v13link" onclick="document.getElementById('legal-dialog').showModal()">Политика и условия</button>
-<div class="msg" id="message"></div>
+<button class="v13link" id="request-password-reset" type="button">Забыли пароль?</button>
+<div class="msg" id="message" role="status"></div>
+</div>
+<div class="auth hidden" id="recovery-screen">
+<h2>Новый пароль</h2>
+<form id="recovery-form">
+<label for="recovery-password">Пароль</label>
+<input id="recovery-password" type="password" minlength="6" autocomplete="new-password" required>
+<label for="recovery-confirm">Повторите пароль</label>
+<input id="recovery-confirm" type="password" minlength="6" autocomplete="new-password" required>
+<button class="main-btn" type="submit">Сохранить пароль</button>
+</form>
+<p class="msg" id="recovery-message" role="status"></p>
 </div>
 <div class="app" id="app-screen">
 <aside class="winter-player" id="music-player"><button aria-controls="winter-panel" aria-expanded="false" class="winter-toggle" onclick="const p=document.getElementById('winter-panel');p.hidden=!p.hidden;this.setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden){const f=document.getElementById('winter-video');if(!f.src)f.src=f.dataset.src;}" type="button"><span class="winter-note">♫</span><span><b>Last Christmas</b><small>Wham!</small></span><span>⌃</span></button><div hidden="" id="winter-panel"><iframe allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen="" data-src="https://www.youtube-nocookie.com/embed/E8gmARGvPlI" id="winter-video" title="Wham! — Last Christmas"></iframe><a href="https://www.youtube.com/watch?v=E8gmARGvPlI" rel="noopener noreferrer" target="_blank">Открыть в YouTube</a></div></aside>
@@ -400,7 +412,87 @@ window.scatterText = (el, ev) => {
 };
 
 // ---- Вход ----
-supabase.auth.getSession().then(({ data: { session } }) => { if (session?.user?.email_confirmed_at) initApp(session.user); else if(session) supabase.auth.signOut(); });
+const recoveryUrl = new URL(location.href);
+const recoveryRequested = recoveryUrl.searchParams.has('recover');
+const recoveryParams = new URLSearchParams(location.hash.slice(1));
+const recoveryError = recoveryParams.has('error') || recoveryUrl.searchParams.has('error');
+let recoveryUserId = null;
+const recoveryStorage = 'skylon-password-recovery-user';
+function showPasswordRecovery(userId) {
+  recoveryUserId = userId;
+  sessionStorage.setItem(recoveryStorage, userId);
+  $('auth-screen').classList.add('hidden');
+  $('app-screen').classList.remove('active');
+  $('recovery-screen').classList.remove('hidden');
+  $('recovery-password').focus();
+}
+supabase.auth.onAuthStateChange((event, session) => {
+  if (event === 'PASSWORD_RECOVERY' && session?.user?.id) showPasswordRecovery(session.user.id);
+});
+supabase.auth.getSession().then(({ data: { session } }) => {
+  if (recoveryUserId) return;
+  if (recoveryRequested) {
+    if (!recoveryError && session?.user?.id && sessionStorage.getItem(recoveryStorage) === session.user.id) {
+      showPasswordRecovery(session.user.id);
+      return;
+    }
+    $('message').textContent = 'Ссылка недействительна или устарела. Запросите новую.';
+    return;
+  }
+  if (session?.user?.email_confirmed_at) initApp(session.user);
+  else if (session) supabase.auth.signOut();
+});
+$('request-password-reset').addEventListener('click', async event => {
+  const button = event.currentTarget;
+  const email = $('email');
+  if (!email.value.trim() || !email.checkValidity()) {
+    $('message').textContent = 'Введите действующий адрес электронной почты.';
+    email.focus();
+    return;
+  }
+  const redirect = new URL(location.pathname, location.origin);
+  redirect.searchParams.set('recover', '1');
+  button.disabled = true;
+  try {
+    const { error } = await supabase.auth.resetPasswordForEmail(email.value.trim(), { redirectTo: redirect.href });
+    if (error) throw error;
+    $('message').textContent = 'Если этот адрес зарегистрирован, на него придёт письмо со ссылкой.';
+  } catch {
+    $('message').textContent = 'Не удалось отправить запрос. Попробуйте позже.';
+  } finally {
+    button.disabled = false;
+  }
+});
+$('recovery-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = event.submitter || $('recovery-form').querySelector('button');
+  if (button.disabled || !recoveryUserId) return;
+  const password = $('recovery-password').value;
+  const message = $('recovery-message');
+  if (password !== $('recovery-confirm').value) {
+    message.textContent = 'Пароли не совпадают.';
+    return;
+  }
+  button.disabled = true;
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.user?.id !== recoveryUserId) throw Error('Сессия истекла. Запросите новую ссылку.');
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw error;
+    sessionStorage.removeItem(recoveryStorage);
+    recoveryUserId = null;
+    await supabase.auth.signOut({ scope: 'local' });
+    history.replaceState(null, '', location.pathname);
+    $('recovery-form').reset();
+    $('recovery-screen').classList.add('hidden');
+    $('auth-screen').classList.remove('hidden');
+    $('message').textContent = 'Пароль изменён. Войдите с новым паролем.';
+  } catch (error) {
+    message.textContent = error.message || 'Не удалось изменить пароль.';
+  } finally {
+    button.disabled = false;
+  }
+});
 window.authUser = async (register=false) => {
   const email = $('email').value.trim(), password = $('password').value, btn = $('auth-btn'), msg = $('message');
   if (!email || !password) return msg.innerText = 'Введите Email и Пароль';
@@ -676,14 +768,53 @@ const nextNav=document.querySelector('#sidebar .nav');if(nextNav){const obs=new 
 
 async function nx(a,v={}){const {data,error}=await supabase.rpc('skylon_next',{a,v});if(error)throw Error(error.message);return data}
 async function nxRun(f){try{await f()}catch(e){alert(e.message)}}
-function nxImage(p){return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p?.avatar_url||'')?`<img class="nx-av" src="${p.avatar_url}" alt="">`: `<span class="nx-av">${esc((p?.nickname||p?.name||'S')[0])}</span>`}
-async function nxUpload(file,action){if(!file)return; if(!/^image\/(jpeg|png|webp)$/.test(file.type))throw Error('Выбери JPG, PNG или WebP');const bitmap=await createImageBitmap(file);const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const n=Math.min(bitmap.width,bitmap.height);canvas.getContext('2d').drawImage(bitmap,(bitmap.width-n)/2,(bitmap.height-n)/2,n,n,0,0,256,256);bitmap.close();await nx(action,{image:canvas.toDataURL('image/jpeg',.8)});await refreshProfile();if(action==='clan_avatar')await nxClans()}
+const profileAvatarBucket = 'skylon-profile-avatars';
+function profileAvatarSrc(value = '') {
+  if (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(value)) return value;
+  const object = /^skylon-storage:([0-9a-f-]{36}\/[0-9a-f-]{36}\.jpg)$/.exec(value)?.[1];
+  return object ? supabase.storage.from(profileAvatarBucket).getPublicUrl(object).data.publicUrl : '';
+}
+function nxImage(p) {
+  const src = profileAvatarSrc(p?.avatar_url);
+  return src ? `<img class="nx-av" src="${esc(src)}" alt="">`
+    : `<span class="nx-av">${esc((p?.nickname||p?.name||'S')[0])}</span>`;
+}
+async function nxUpload(file, action) {
+  if (!file) return;
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw Error('Выбери JPG, PNG или WebP');
+  const bitmap = await createImageBitmap(file);
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 256;
+  const n = Math.min(bitmap.width, bitmap.height);
+  try {
+    canvas.getContext('2d').drawImage(bitmap, (bitmap.width-n)/2, (bitmap.height-n)/2, n, n, 0, 0, 256, 256);
+  } finally { bitmap.close(); }
+  if (action === 'avatar') {
+    const owner = me?.id;
+    if (!owner) throw Error('Войдите в аккаунт');
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', .85));
+    if (!blob) throw Error('Не удалось подготовить фотографию');
+    if (me?.id !== owner) throw Error('Аккаунт изменился');
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
+    const objectName = owner + '/' + id.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5') + '.jpg';
+    const { error: uploadError } = await supabase.storage.from(profileAvatarBucket).upload(objectName, blob, {
+      contentType: 'image/jpeg', cacheControl: '86400'
+    });
+    if (uploadError) throw uploadError;
+    const { error } = await supabase.rpc('skylon_set_profile_avatar', { object_name: objectName });
+    if (error) throw error;
+  } else {
+    await nx(action, { image: canvas.toDataURL('image/jpeg', .8) });
+  }
+  await refreshProfile();
+  if (action === 'clan_avatar') await nxClans();
+}
 async function nxClans(){const rows=await nx('clans');$('w-clans-result').innerHTML=rows.map(c=>`<button class="nx-row" onclick="nxRun(()=>nxClan(${Number(c.id)}))">${nxImage(c)}<span><b>${esc(c.name)}</b><small>${c.members} участников</small></span><strong>${esc(c.sc)} SC</strong></button>`).join('')||'Кланов пока нет'}
 async function nxClan(id){const c=await nx('clan',{id});if(!c)return;const d=$('nx-clan-dialog');d.innerHTML=`<button class="btn bo" onclick="this.closest('dialog').close()">Закрыть</button><div class="nx-row">${nxImage(c)}<h2>${esc(c.name)}</h2></div>${c.own?`<input id="nx-clan-name" value="${esc(c.name)}"><button class="btn" onclick="nxRun(async()=>{await nx('rename',{name:$('nx-clan-name').value});await nxClan(${id});await nxClans()})">Переименовать</button><label>Аватар клана<input type="file" accept="image/jpeg,image/png,image/webp" onchange="nxRun(async()=>{await nxUpload(this.files[0],'clan_avatar');await nxClan(${id})})"></label>`:!c.joined?`<button class="btn" onclick="nxRun(async()=>{await v12Call('join_clan','${id}');await nxClan(${id});await nxClans()})">Вступить</button>`:''}<h3>Участники</h3>${c.members.map(m=>`<div class="nx-row">${nxImage(m)}<span><b>${esc(m.nickname||'Member')}</b><small>@${esc(m.username||'—')}</small></span><b style="color:${/^#[0-9a-f]{6}$/i.test(m.color||'')?m.color:'#aaa'}">${esc(m.tag||'')}</b>${c.own?`<button onclick="nxRun(async()=>{const tag=prompt('Тег (до 12 символов)');if(tag===null)return;const color=prompt('Цвет HEX','#b9a7ff');if(color===null)return;await nx('tag',{user:'${m.id}',tag,color});await nxClan(${id})})">✎</button>`:''}</div>`).join('')}<h3>Коллекция участников</h3><div class="nx-gifts">${c.gifts.map(g=>`<div>${giftArt(g.code)}<small>#${esc(g.serial)}</small></div>`).join('')||'Нет подарков'}</div>`;if(!d.open)d.showModal()}
 async function nxCards(){const owned=await nx('cards');document.querySelectorAll('[data-nx-card]').forEach(b=>{const k=b.dataset.nxCard;b.disabled=owned.includes(k)||k==='game';b.textContent=owned.includes(k)?'Оформлена':k==='game'?'Только администрация':`Оформить · ${({black:1000,premium:2500,platinum:5000})[k]} G`})}
 const nxOldLoad=v12Load;v12Load=async k=>{if(k==='clans')return nxRun(nxClans);if(k==='black')return nxRun(nxCards);return nxOldLoad(k)};
 const nxOldAvatar=nextAvatar;nextAvatar=p=>p?.avatar_url?nxImage(p):nxOldAvatar(p);
-const nxOldProfile=profileHTML;profileHTML=(p,own)=>{let h=nxOldProfile(p,own);if(p.avatar_url&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.avatar_url))h=h.replace(/(<div class="av[^" ]*"[^>]*>)[\s\S]*?(<\/div>)/,`$1${nxImage(p)}$2`);return h};
+const nxOldProfile=profileHTML;profileHTML=(p,own)=>{let h=nxOldProfile(p,own);if(profileAvatarSrc(p.avatar_url))h=h.replace(/(<div class="av[^" ]*"[^>]*>)[\s\S]*?(<\/div>)/,`$1${nxImage(p)}$2`);return h};
 window.nextMedalPick=()=>nxRun(async()=>{const n=Number(prompt('Номер полученной медали: 1–'+Math.min(5,prof.prestige||0)));if(!n)return;await nx('medal',{number:n});localStorage.setItem('next-medal-'+prof.id,n);await refreshProfile()});
 const nxTheme=window.v11theme;window.v11theme=t=>{nxTheme(t);document.documentElement.dataset.nxTheme=t;rdTheme()};window.v11theme(localStorage.getItem('v11theme')||'aurora');
 

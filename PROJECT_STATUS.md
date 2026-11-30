@@ -1,0 +1,28 @@
+# SKYLON Competition Update
+
+Working branch: `staging/competition-check`. Version 1.2.1 is an intermediate Android build. Production release is pending.
+
+| Requirement | Status |
+| --- | --- |
+| Liquid Glass across app and mobile optimizations | Competition theme implemented. Full visual audit and performance measurements pending. |
+| Side menu and old routes | Legacy links hidden in Competition module. Removal of obsolete code and route audit pending. |
+| Competition Collection and Pack | Five tiers, artwork, server sequence, reward grant, history, catalog and banner implemented. |
+| YooMoney | Existing SkyCoin checkout is present. Competition checkout and verified provider notification still need integration. |
+| Inventory | Competition items, filters, search and details implemented. Unified legacy gifts and frames integration pending. |
+| Fragments and Gift Box | Catalogs and transactional opening RPC exist. Fragments odds total 100%. Both cases disabled. Gift economics and missing artwork need resolution before release. |
+| Case animation | Client reel, center indicator, result card and persistent request ID exist. Device timing and rarity effects need verification. |
+| Profile and gift orbit | Existing profile and orbital rendering need a full visual and performance audit. |
+| XP and frames | Server progression formula and frame selection exist. Award automation and frame art integration pending. Frame 9 condition unspecified. |
+| Gifts | Legacy collectibles preserved. Individual 3D assets, lifecycle and details need work. |
+| Interactive logo | Letter animation implemented. Device verification pending. |
+| Bank and PIN / biometric | Existing cards and Android device lock are present. Dedicated bank sessions and transaction verification pending. |
+| SkyCoin transfers and simulation | Pending. Investment release remains gated on confirmation that currency cannot be cashed out or requisite review. |
+| Avatar | Crop editor exists. Storage upload, ownership policies and avatar selection RPC added. Staging test pending. |
+| Administration | Existing panel and Evolution access checks preserved. Catalog, economy and progression management need extension. |
+| Password recovery | Email request and recovery password form added. JavaScript syntax verified. Isolated flow verification pending. Sending a real email and verifying Supabase redirect configuration remain pending. |
+| Schema and security | Six migrations and three baseline tables installed in Staging. Production backup, migration validation and release pending. |
+| Android and production | Signed 1.2.1 and five Android 14 tests passed before latest changes. Protected Vercel Preview built. Production untouched. |
+| Release tests | Staging tests covered sequence, idempotency, purchase history, inventory isolation, case settlement and level 310. Production accounts, end-to-end auth/payment and remaining features need verification. |
+
+Last verified build: [Android 1.2.1](https://github.com/fsbrussiafederationn-cpu/Skylon-site/actions/runs/46534676149).
+Prior [Staging checks](https://github.com/fsbrussiafederationn-cpu/Skylon-site/actions/runs/46534433936) and [Android device tests](https://github.com/fsbrussiafederationn-cpu/Skylon-site/actions/runs/46535606643).
