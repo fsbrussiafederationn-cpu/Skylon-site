@@ -74,7 +74,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 window.__adminLoaded = true;
 
 const supabase = createClient('https://tecqxmhcahupuwxqphqg.supabase.co', 'sb_publishable_6I_vruE3TLMGPddEdCs1Ww_hjsGfrcS');
-const ADMIN_EMAIL = 'skylon.verified@gmail.com';
+async function hasAdminAccess() { const {data,error} = await supabase.rpc('is_admin'); return !error && data === true; }
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const color = c => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : '#ffffff';
@@ -87,7 +87,7 @@ window.addEventListener('unhandledrejection', e => showErr('users-list', e.reaso
 async function loadUsers() {
   try {
     const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user || user.email !== ADMIN_EMAIL) {
+    if (authError || !user || !(await hasAdminAccess())) {
       showAdminLogin();
       return;
     }
@@ -225,11 +225,11 @@ function showAdminLogin() {
     const password = $('admin-password').value;
     const btn = $('admin-login-btn');
     const msg = $('login-error');
-    if (email !== ADMIN_EMAIL) { msg.textContent = 'Доступ запрещён'; return; }
     btn.disabled = true; msg.textContent = ''; btn.textContent = 'Вход...';
     try {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) { msg.textContent = 'Не удалось войти. Проверь почту и пароль.'; return; }
+      if (!(await hasAdminAccess())) { msg.textContent = 'Доступ запрещён'; return; }
       location.reload();
     } catch (e) { msg.textContent = 'Ошибка соединения. Попробуй снова.'; }
     finally { btn.disabled = false; btn.textContent = 'Войти'; }
