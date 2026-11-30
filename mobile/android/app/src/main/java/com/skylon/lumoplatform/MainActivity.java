@@ -44,6 +44,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import com.getcapacitor.BridgeWebViewClient;
+import com.getcapacitor.BridgeWebChromeClient;
 import java.security.GeneralSecurityException;
 import java.util.Arrays;
 import javax.crypto.Cipher;
@@ -110,6 +111,16 @@ public class MainActivity extends BridgeActivity {
         WebView web = getBridge().getWebView();
         web.setBackgroundColor(ContextCompat.getColor(this, R.color.skylon_background));
         web.getSettings().setAllowFileAccess(false);
+        web.setWebChromeClient(new BridgeWebChromeClient(getBridge()) {
+            @Override public void onPermissionRequest(android.webkit.PermissionRequest request) {
+                // The native spectrum permission does not authorize microphone capture in web pages.
+                if (Arrays.asList(request.getResources()).contains(android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE)) {
+                    request.deny();
+                    return;
+                }
+                super.onPermissionRequest(request);
+            }
+        });
         if (savedInstanceState != null) importingTrack = savedInstanceState.getInt("importingTrack", -1);
         music = new MusicPanel(this, (FrameLayout) root);
         getOnBackPressedDispatcher().addCallback(this, musicBack);
