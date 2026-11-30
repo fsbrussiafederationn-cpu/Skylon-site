@@ -24,7 +24,7 @@
   style.textContent = `
     @keyframes evo-enter {from{opacity:0;transform:translateY(6px) scale(.99)}to{opacity:1;transform:none}}
     @keyframes evo-shield {50%{box-shadow:0 0 38px #7278eb45, inset 0 0 24px #797bda28}}
-    #auth-screen:not(.hidden) .skylon-emblem{animation:evo-shield 4s ease-in-out infinite;box-shadow:0 0 14px #7278eb20}
+    #auth-screen:not(.hidden) .skylon-emblem{margin-left:auto;margin-right:auto;animation:evo-shield 4s ease-in-out infinite;box-shadow:0 0 14px #7278eb20}
     #auth-screen .evo-password{position:relative;width:min(100%,420px);width:100%;max-width:420px}
     #auth-screen .evo-password input{width:100%!important;padding-right:88px}
     #auth-screen .evo-password button{position:absolute;right:5px;top:3px;min-height:42px;border:0;background:transparent;color:#bcc7ff;font-size:.84rem}
@@ -52,7 +52,7 @@
     .evo-prize{box-sizing:border-box;flex:0 0 124px;padding:12px 8px;min-height:88px;border:1px solid #3c476c;border-bottom:3px solid #738cc9;background:#161d33;text-align:center;display:grid;place-items:center}
     .evo-prize.rare{border-bottom-color:#b990fa}.evo-prize.legendary{border-bottom-color:#ffd186}
     .evo-winner{padding:14px;border:1px solid #aeb8f3;border-radius:14px;animation:evo-enter .28s ease-out}.evo-admin header,.evo-user,.evo-admin nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-    .evo-admin header h1{flex:1;font-size:24px;margin:0}.evo-admin nav{margin:16px 0}.evo-admin h2{font-size:17px;margin:14px 0}
+    .evo-admin ul{padding-inline-start:24px}.evo-admin header h1{flex:1;font-size:24px;margin:0}.evo-admin nav{margin:16px 0}.evo-admin h2{font-size:17px;margin:14px 0}
     .evo-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:10px}
     .evo-metric,.evo-user,.evo-chart{border:1px solid #38425f;border-radius:16px;background:#161c2d;padding:12px;margin-bottom:8px}
     .evo-metric strong{display:block;color:#e5eaff;font-size:23px}
