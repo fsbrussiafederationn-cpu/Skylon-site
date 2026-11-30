@@ -54,6 +54,7 @@ public class MainActivity extends BridgeActivity {
     private FrameLayout gate;
     private boolean unlocked;
     private boolean foreground;
+    private PlatformOfflineView offline;
     private TextView biometricStatus;
     private BiometricPrompt biometricPrompt;
     private boolean automaticBiometricPending;
@@ -155,6 +156,8 @@ public class MainActivity extends BridgeActivity {
             }
         });
         if (savedInstanceState != null) importingTrack = savedInstanceState.getInt("importingTrack", -1);
+        offline = new PlatformOfflineView(this, () -> web.loadUrl(ORIGIN + "/"));
+        ((FrameLayout) root).addView(offline, new FrameLayout.LayoutParams(-1, -1));
         music = new MusicPanel(this, (FrameLayout) root);
         getOnBackPressedDispatcher().addCallback(this, musicBack);
         installAndroidWebExperience(web);
@@ -192,6 +195,7 @@ public class MainActivity extends BridgeActivity {
 
     private void showLock() {
         unlocked = false;
+        if (offline != null) offline.setUnlocked(false);
         cancelBiometricPrompt();
         biometricStatus = null;
         automaticBiometricPending = false;
@@ -371,6 +375,7 @@ public class MainActivity extends BridgeActivity {
     private void unlock() {
         if (!foreground || unlocked) return;
         unlocked = true;
+        if (offline != null) offline.setUnlocked(true);
         cancelBiometricPrompt();
         getSystemService(InputMethodManager.class).hideSoftInputFromWindow(gate.getWindowToken(), 0);
         gate.removeAllViews();
@@ -448,6 +453,21 @@ public class MainActivity extends BridgeActivity {
                     WebView view, android.webkit.WebResourceRequest request) {
                 android.webkit.WebResourceResponse media = EvolutionMedia.load(getAssets(), request);
                 return media != null ? media : super.shouldInterceptRequest(view, request);
+            }
+            @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) {
+                super.onPageStarted(view, url, icon);
+                if (isSkylonHome(url)) offline.loading();
+            }
+            @Override public void onReceivedError(WebView view, android.webkit.WebResourceRequest request,
+                    android.webkit.WebResourceError error) {
+                super.onReceivedError(view, request, error);
+                if (request.isForMainFrame() && isSkylonHome(request.getUrl().toString())) offline.unavailable();
+            }
+            @Override public void onReceivedHttpError(WebView view, android.webkit.WebResourceRequest request,
+                    android.webkit.WebResourceResponse response) {
+                super.onReceivedHttpError(view, request, response);
+                if (request.isForMainFrame() && isSkylonHome(request.getUrl().toString())
+                    && response.getStatusCode() >= 500) offline.unavailable();
             }
             @Override public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);

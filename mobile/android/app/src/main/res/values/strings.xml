@@ -26,4 +26,7 @@
     <string name="pin_delete">Удалить цифру</string>
     <string name="pin_empty_dots">○ ○ ○ ○ ○ ○</string>
     <string name="pin_count">Введено цифр: %1$d</string>
+    <string name="platform_offline_title">SKYLON недоступен</string>
+    <string name="platform_offline_detail">Проверь подключение к интернету и попробуй открыть платформу снова.</string>
+    <string name="platform_offline_retry">Повторить подключение</string>
 </resources>
