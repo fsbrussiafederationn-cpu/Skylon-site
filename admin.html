@@ -111,12 +111,12 @@ async function loadUsers() {
       <div>
         <div class="user-nick" style="color:${color(u.name_color)}">${esc(u.nickname || 'Без ника')} ${u.is_verified ? '<span style="color:#1DA1F2">✔</span>' : ''} ${u.is_premium ? '<span style="color:#fc0">👑</span>' : ''} ${u.is_banned ? '<span style="color:#f44;font-size:.8rem;margin-left:10px">[ЗАБАНЕН]</span>' : ''}</div>
         <div class="user-email">${esc(u.email)}</div>
-        <button onclick="v10Credit('${u.id}')">Начислить SC (${esc(u.skycoin||0)})</button><div class="user-id">ID: ${esc(u.display_id || 'Нет')} | Голда: ${esc(u.gold)}</div>
+        <button onclick="v10Credit('${u.id}')">Начислить SC (${esc(u.skycoin||0)})</button><div class="user-id">ID: ${esc(u.custom_id || u.display_id || 'Нет')} | Голда: ${esc(u.gold)}</div>
       </div>
       <div class="controls">
         <div class="row"><input type="text" id="nick-${u.id}" placeholder="Ник" value="${esc(u.nickname || '')}"><button onclick="changeNick('${u.id}')">Ник</button></div>
         <div class="row"><input type="color" id="color-${u.id}" value="${color(u.name_color)}" style="padding:0;height:40px"><button onclick="changeColor('${u.id}')">Цвет</button></div>
-        <div class="row"><input type="number" id="did-${u.id}" placeholder="ID" value="${esc(u.display_id || '')}"><button onclick="changeId('${u.id}')">ID</button></div>
+        <div class="row"><input type="text" maxlength="32" id="did-${u.id}" placeholder="ID" value="${esc(u.custom_id || u.display_id || '')}"><button onclick="changeId('${u.id}')">ID</button></div>
         <div class="row"><input type="number" id="gold-${u.id}" placeholder="Голда (+/-)"><button onclick="giveGold('${u.id}')">Голда</button></div>
         <button onclick="toggleVerify('${u.id}')" style="background:${u.is_verified ? '#444' : '#1DA1F2'};color:#fff">${u.is_verified ? 'Снять галочку' : 'Верифицировать'}</button>
         <button onclick="togglePremium('${u.id}')" style="background:${u.is_premium ? '#444' : '#fc0'};color:${u.is_premium ? '#fff' : '#000'}">${u.is_premium ? 'Снять Премиум' : 'Премиум'}</button>
@@ -174,7 +174,7 @@ window.showHistory = async () => {
 };
 window.showBans = async () => {
   const { data } = await supabase.from('profiles').select('*').eq('is_banned', true);
-  $('log-list').innerHTML = !data?.length ? '<p>Нет банов.</p>' : data.map(u => `<div style="background:#0a0a0a;padding:10px;border-radius:8px;margin-bottom:10px;border-left:3px solid #f44"><b>${esc(u.nickname)}</b> (${esc(u.display_id)})<br><span style="color:#888;font-size:.85rem">Причина: ${esc(u.ban_reason)} | Забанил: ${esc(u.banned_by)}</span></div>`).join('');
+  $('log-list').innerHTML = !data?.length ? '<p>Нет банов.</p>' : data.map(u => `<div style="background:#0a0a0a;padding:10px;border-radius:8px;margin-bottom:10px;border-left:3px solid #f44"><b>${esc(u.nickname)}</b> (${esc(u.custom_id || u.display_id)})<br><span style="color:#888;font-size:.85rem">Причина: ${esc(u.ban_reason)} | Забанил: ${esc(u.banned_by)}</span></div>`).join('');
   $('log-modal').style.display = 'flex';
 };
 
@@ -189,7 +189,7 @@ window.changeLevel = id => {const level=Number($('level-'+id).value); if(!Number
 window.changeMedal = id => {const prestige=Number($('medal-'+id).value); if(!Number.isInteger(prestige)||prestige<0||prestige>5)return; update(id,{prestige},'medal',String(prestige));};
 window.changeNick = id => { const n = $('nick-' + id).value.trim(); if (!n) return; update(id, { nickname: n }, 'nick', `С "${U[id].nickname}" на "${n}"`); };
 window.changeColor = id => update(id, { name_color: $('color-' + id).value });
-window.changeId = id => { const v = parseInt($('did-' + id).value); if (!(v >= 10000000 && v <= 99999999)) return alert('ID должен быть 8 знаков'); update(id, { display_id: v }, 'id', 'Новый ID: ' + v); };
+window.changeId = async id => { const v=$('did-'+id).value.trim(); if(!/^[A-Za-z0-9]{1,32}$/.test(v)) return alert('ID: 1–32 латинские буквы или цифры'); const {error}=await supabase.rpc('skylon_set_custom_id',{p_user:id,p_id:v}); if(error)return alert('Ошибка: '+error.message); await logAction(id,'id','Новый ID: '+v); loadUsers(); };
 window.giveGold = id => { const a = parseInt($('gold-' + id).value); if (!a) return; update(id, { gold: Math.max(0, (U[id].gold || 0) + a) }, 'gold', (a > 0 ? '+' : '') + a + ' G'); };
 window.toggleVerify = id => update(id, { is_verified: !U[id].is_verified }, 'verify', U[id].is_verified ? 'Снята' : 'Выдана');
 window.togglePremium = id => update(id, { is_premium: !U[id].is_premium }, 'premium', U[id].is_premium ? 'Снят' : 'Выдан');
