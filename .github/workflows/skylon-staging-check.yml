@@ -1,0 +1,74 @@
+name: Check SKYLON staging database
+
+on:
+  push:
+    branches:
+      - staging/competition-check
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skylon-staging-check
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      STAGING_URI: ${{ secrets.SKYLON_STAGING_DATABASE_URL }}
+    steps:
+      - name: Check staging connection without writing data
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          import subprocess
+          from urllib.parse import unquote, urlsplit
+
+          uri = os.environ.get("STAGING_URI", "")
+          try:
+              address = urlsplit(uri)
+              username = unquote(address.username or "")
+              host = address.hostname or ""
+              password = unquote(address.password or "")
+              valid = (
+                  address.scheme in {"postgres", "postgresql"}
+                  and re.fullmatch(r"postgres\.[a-z0-9]{20}", username)
+                  and username != "postgres.tecqxmhcahupuwxqphqg"
+                  and host.endswith(".pooler.supabase.com")
+                  and address.port in {None, 5432}
+                  and address.path == "/postgres"
+                  and password and "[YOUR-PASSWORD]" not in password
+              )
+          except ValueError:
+              valid = False
+          if not valid:
+              raise SystemExit("Expected a non-production Supabase Session pooler URI with a password.")
+          settings = dict(os.environ)
+          settings.pop("STAGING_URI", None)
+          settings.update(PGHOST=host, PGPORT="5432", PGDATABASE="postgres",
+                          PGUSER=username, PGPASSWORD=password, PGSSLMODE="require", PGCONNECT_TIMEOUT="15")
+          sql = """
+          begin read only;
+          select 'profiles=' || (to_regclass('public.profiles') is not null)::text;
+          select 'historical_payments=' || (to_regclass('public.skylon_payments') is not null)::text;
+          select 'historical_withdrawals=' || (to_regclass('public.v10_withdrawals') is not null)::text;
+          select 'evolution=' || (to_regprocedure('public.evolution_is_developer()') is not null)::text;
+          select 'competition=' || (to_regprocedure('public.competition_collection()') is not null)::text;
+          select 'competition_cases=' || (to_regprocedure('public.competition_cases()') is not null)::text;
+          rollback;
+          """
+          try:
+              result = subprocess.run(["psql", "-XAtq", "-v", "ON_ERROR_STOP=1"], input=sql,
+                                      text=True, capture_output=True, env=settings, timeout=30)
+          except (OSError, subprocess.TimeoutExpired):
+              raise SystemExit("PostgreSQL client unavailable or connection timed out.") from None
+          if result.returncode:
+              if "password authentication failed" in result.stderr.lower():
+                  raise SystemExit("Staging database rejected the password.")
+              raise SystemExit("Staging PostgreSQL connection or metadata query failed.")
+          print("Staging connection succeeded. No changes were made.")
+          print(result.stdout.strip())
+          PY
