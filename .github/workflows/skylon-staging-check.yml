@@ -25,39 +25,29 @@ jobs:
           import os
           import re
           import subprocess
-          from urllib.parse import unquote, urlsplit
+          from urllib.parse import unquote
 
           uri = os.environ.get("STAGING_URI", "").strip()
           if not uri:
               raise SystemExit("Secret SKYLON_STAGING_DATABASE_URL is missing or empty for this workflow.")
           if "[YOUR-PASSWORD]" in uri:
               raise SystemExit("The URI still contains the password placeholder.")
-          try:
-              address = urlsplit(uri)
-              username = unquote(address.username or "")
-              host = address.hostname or ""
-              password = unquote(address.password or "")
-              port = address.port or 5432
-          except ValueError:
-              raise SystemExit("Malformed URI: check that special characters in the password are percent-encoded.") from None
-          if address.scheme not in {"postgres", "postgresql"}:
-              raise SystemExit("Expected the full PostgreSQL URI starting with postgresql://.")
-          if address.fragment or address.path != "/postgres":
-              raise SystemExit("Invalid URI database path: check for a truncated URI or unescaped password characters.")
-          if not host.endswith(".pooler.supabase.com"):
-              raise SystemExit("Host is not a Supabase pooler. Choose Session pooler rather than Direct connection.")
-          if port not in {5432, 6543}:
-              raise SystemExit("Expected Supabase pooler port 5432 or 6543.")
-          if not re.fullmatch(r"postgres\.[a-z0-9]{20}", username):
-              raise SystemExit("Pooler user is missing the Supabase project reference.")
-          if username == "postgres.tecqxmhcahupuwxqphqg":
-              raise SystemExit("Rejected the production project. Use the URI from Skylon Staging.")
-          if not password:
-              raise SystemExit("Password is missing from the URI.")
+          host = "aws-1-eu-west-1.pooler.supabase.com"
+          username = "postgres.qaalegmkapomhvszgjde"
+          # The destination is fixed. Treat the password as an opaque field even if the URI was pasted unescaped.
+          pattern = (
+              r"postgres(?:ql)?://" + re.escape(username) + r":([^\r\n]+)@" +
+              re.escape(host) + r":5432/postgres(?:\?[^\r\n]*)?"
+          )
+          match = re.fullmatch(pattern, uri)
+          if not match:
+              raise SystemExit("Secret does not match the confirmed Skylon Staging Session pooler target.")
+          raw_password = match.group(1)
+          passwords = list(dict.fromkeys((unquote(raw_password), raw_password)))
           settings = dict(os.environ)
           settings.pop("STAGING_URI", None)
-          settings.update(PGHOST=host, PGPORT=str(port), PGDATABASE="postgres",
-                          PGUSER=username, PGPASSWORD=password, PGSSLMODE="require", PGCONNECT_TIMEOUT="15")
+          settings.update(PGHOST=host, PGPORT="5432", PGDATABASE="postgres",
+                          PGUSER=username, PGSSLMODE="require", PGCONNECT_TIMEOUT="15")
           sql = """
           begin read only;
           select 'profiles=' || (to_regclass('public.profiles') is not null)::text;
@@ -68,15 +58,19 @@ jobs:
           select 'competition_cases=' || (to_regprocedure('public.competition_cases()') is not null)::text;
           rollback;
           """
-          try:
-              result = subprocess.run(["psql", "-XAtq", "-v", "ON_ERROR_STOP=1"], input=sql,
-                                      text=True, capture_output=True, env=settings, timeout=30)
-          except (OSError, subprocess.TimeoutExpired):
-              raise SystemExit("PostgreSQL client unavailable or connection timed out.") from None
-          if result.returncode:
-              if "password authentication failed" in result.stderr.lower():
-                  raise SystemExit("Staging database rejected the password.")
-              raise SystemExit("Staging PostgreSQL connection or metadata query failed.")
+          for password in passwords:
+              settings["PGPASSWORD"] = password
+              try:
+                  result = subprocess.run(["psql", "-XAtq", "-v", "ON_ERROR_STOP=1"], input=sql,
+                                          text=True, capture_output=True, env=settings, timeout=30)
+              except (OSError, subprocess.TimeoutExpired):
+                  raise SystemExit("PostgreSQL client unavailable or connection timed out.") from None
+              if result.returncode == 0:
+                  break
+              if "password authentication failed" not in result.stderr.lower():
+                  raise SystemExit("Staging PostgreSQL connection or metadata query failed.")
+          else:
+              raise SystemExit("Staging database rejected the password.")
           print("Staging connection succeeded. No changes were made.")
           print(result.stdout.strip())
           PY
