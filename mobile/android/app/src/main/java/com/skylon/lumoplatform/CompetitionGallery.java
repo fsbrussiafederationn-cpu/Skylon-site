@@ -57,7 +57,7 @@ final class CompetitionGallery extends FrameLayout {
         top.setPadding(dp(18), dp(10), dp(12), dp(8));
         TextView heading = text(title, 23, 0xfff7f0dc, true);
         top.addView(heading, new LinearLayout.LayoutParams(0, -2, 1));
-        top.addView(button("Закрыть", exit));
+        top.addView(button("Закрыть", exit), new LinearLayout.LayoutParams(-2, -2));
         shell.addView(top);
 
         ScrollView scroll = new ScrollView(getContext());
