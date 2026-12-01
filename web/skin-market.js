@@ -27,7 +27,8 @@ const errors = {
   market_unavailable:'Предложение уже недоступно.',
   market_no_item:'Нет свободных экземпляров для продажи.',
   market_closed:'Рынок временно закрыт на обслуживание.',
-  market_invalid:'Проверьте параметры сделки.'
+  market_invalid:'Проверьте параметры сделки.',
+  market_buyback_price:'Цена выше лимита выкупа SKYLON.'
 };
 const message = error=>errors[error?.message] || errors[error?.code] || 'Не удалось выполнить запрос. Попробуйте снова.';
 const empty = text => `<p class="market-empty">${text}</p>`;
@@ -87,7 +88,7 @@ export function setupSkinMarket(root,dialog,client,{user,navigate,onTrade}) {
     panel.innerHTML=rows.map(row=>{
       const item=byKey.get(keyOf(row.case_code,row.item_code));
       if(!item)return '';
-      return `<article class="market-list-row">${artFor(item)}<div><strong>${item.name}</strong><small>${row.purchased?'Куплен':labels[row.state] || ''}</small></div>
+      return `<article class="market-list-row">${artFor(item)}<div><strong>${item.name}</strong><small>${row.bought_by_skylon?'Выкуплен SKYLON':row.purchased?'Куплен':labels[row.state] || ''}</small>${row.state==='active' && row.buyback_at?`<small>Выкуп возможен с ${new Date(row.buyback_at).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})}</small>`:''}</div>
         <b>${fmt(row.price)} G</b>${row.state==='active'?`<button type="button" class="btn bo" data-cancel="${row.id}">Снять</button>`:''}</article>`;
     }).join('') || empty(loadError?'Данные рынка недоступны.':!snapshot?'Загрузка…':tab==='mine'?'У вас нет активных лотов.':'История сделок пуста.');
   }
@@ -108,13 +109,15 @@ export function setupSkinMarket(root,dialog,client,{user,navigate,onTrade}) {
     dialog.innerHTML=`<h2>Выставить на продажу</h2>${cover(selected)}
       <form data-sale><label>Цена в Gold SKYLON<input name="price" inputmode="numeric" pattern="[1-9][0-9]{0,15}" required></label>
       <p>Вы получите указанную цену целиком.</p>
+      ${snapshot?.buyback_limit>0?`<label class="skin-buyback"><input name="auto" type="checkbox">
+        <span>Разрешить выкуп SKYLON<small>Цена до ${fmt(snapshot.buyback_limit)} G. Через 24 часа лот попадает в очередь. До 5 выкупов за сутки на игрока.</small></span></label>`:''}
       <p role="status" data-sale-status></p>
       <button class="btn bw">Выставить лот</button></form>
       <button type="button" class="btn bo" data-close>Закрыть</button>`;
     dialog.showModal();
     dialog.querySelector('input').focus();
   }
-  async function trade(action,id,price,item) {
+  async function trade(action,id,price,item,auto=false) {
     if(busy)return;
     busy=true;
     const viewer=user()?.id;
@@ -122,9 +125,11 @@ export function setupSkinMarket(root,dialog,client,{user,navigate,onTrade}) {
     const button=dialog.querySelector('form button');
     if(button)button.disabled=true;
     try {
-      const {data,error}=await client.rpc('skylon_skin_trade',{
-        p_action:action,p_id:id,p_price:price ?? null,p_case:item?.box ?? null,p_item:item?.id ?? null
-      });
+      const {data,error}=await (auto
+        ? client.rpc('skylon_skin_list',{p_id:id,p_case:item.box,p_item:item.id,p_price:price,p_auto:true})
+        : client.rpc('skylon_skin_trade',{
+          p_action:action,p_id:id,p_price:price ?? null,p_case:item?.box ?? null,p_item:item?.id ?? null
+        }));
       if(user()?.id!==viewer)return;
       if(error) {
         (saleStatus || status).textContent=message(error);
@@ -163,9 +168,14 @@ export function setupSkinMarket(root,dialog,client,{user,navigate,onTrade}) {
     if(busy || !selected)return;
     const price=event.target.elements.price.value;
     if(!Number.isSafeInteger(Number(price)) || Number(price)<=0)return;
-    const signature=keyOf(selected.box,selected.id)+'/'+price;
+    const auto=event.target.elements.auto?.checked ?? false;
+    if(auto && Number(price)>snapshot?.buyback_limit) {
+      dialog.querySelector('[data-sale-status]').textContent=message({message:'market_buyback_price'});
+      return;
+    }
+    const signature=keyOf(selected.box,selected.id)+'/'+price+'/'+auto;
     if(pending?.signature!==signature)pending={signature,id:crypto.randomUUID()};
-    void trade('list',pending.id,price,selected);
+    void trade('list',pending.id,price,selected,auto);
   });
   return {inspect,enter(){select(undefined);},clear(){
     request++;snapshot=null;pending=null;selected=null;tab='catalog';status.textContent='';render();

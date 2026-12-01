@@ -597,3 +597,7 @@ body .market-tile:hover { border-color: #b6a6ff !important; }
 .market-list-row small { display: block; color: var(--astral-muted); }
 body #skin-market-dialog { margin: auto; width: min(440px,calc(100vw - 24px)); border-radius: 20px; padding: 16px; }
 #skin-market-dialog :is(h2,.market-cover,.btn,form) { margin-bottom: 8px; }
+
+#skin-market-dialog .skin-buyback { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0; }
+#skin-market-dialog .skin-buyback input { width: auto; margin: 3px 0 0; accent-color: var(--astral-accent); }
+.skin-buyback small { display: block; color: var(--astral-muted); }
