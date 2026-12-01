@@ -1,0 +1,43 @@
+.bank-entry { margin: 12px 0 8px; }
+.bank-heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.bank-heading span { color: #b6a6ff; font-weight: 800; font-size: .75rem; letter-spacing: .2em; }
+.bank-heading h1 { font-size: clamp(2.4rem,8vw,4rem); line-height: 1; letter-spacing: -.075em; }
+.bank-heading .btn, .bank-balance .btn { width: auto; }
+.bank-access, .bank-dashboard section, .bank-balance {
+  border-radius: 22px;
+  border: 1px solid #c5bafa32;
+  background: linear-gradient(140deg, #24243a, #131621 65%);
+  box-shadow: inset 0 1px #ffffff12, 0 12px 32px #0004;
+  padding: clamp(14px,4vw,25px);
+  min-width: 0;
+}
+.bank-access { width: min(100%,440px); margin: 20px auto; }
+.bank-access h2 { margin: 12px 0 5px; letter-spacing: -.04em; }
+.bank-access p, .bank-dashboard p { color: #a9aabd; font-size: .88rem; }
+.bank-mark { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; color: #171126; background: #cbbdff; font-weight: 900; }
+.bank-dashboard { display: grid; gap: 12px; }
+.bank-balance { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; background: radial-gradient(ellipse at 10% 0,#3e326a,#191b2e 75%); }
+.bank-balance span, .bank-loans span { display: block; color: #c4bbdf; }
+.bank-balance strong { color: #e5dcff; font-size: clamp(1.45rem,5vw,2.4rem); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.bank-cards, .bank-tools { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit,minmax(min(100%,245px),1fr)); }
+.bank-dashboard h2 { margin-bottom: 10px; font-size: 1.15rem; }
+.bank-card { display: grid; align-content: start; gap: 5px; min-width: 0; padding: 10px; border-radius: 16px; border: 1px solid #ffffff20; background: #171926; }
+.bank-card img, .bank-card .bp-metal { display: block; width: 100%; max-height: 172px; object-fit: contain; }
+.bank-number { color: #cfc5ef; letter-spacing: .075em; font-variant-numeric: tabular-nums; }
+.bank-catalog { margin-top: 10px; }
+.bank-access label, .bank-tools label { display: block; margin: 12px 0; font-size: .85rem; font-weight: 650; }
+.bank-access input, .bank-tools :is(input:not([type=checkbox]),textarea,select) { width: 100%; margin: 5px 0 0; padding: 10px; text-align: left; }
+.bank-tools textarea { min-height: 90px; resize: vertical; }
+.bank-tools button { margin-top: 7px; }
+.bank-tools .bank-agreement { display: flex; align-items: flex-start; gap: 8px; }
+.bank-agreement input { width: 22px; height: 22px; margin: 0; accent-color: #b6a6ff; flex: none; }
+.bank-agreement small { display: block; color: #b9b2ce; }
+.bank-dashboard .bank-blocked { color: #ffb4c6; }
+.bank-status:empty { display: none; }
+.bank-status { margin-top: 6px; color: #e8dfff !important; }
+.bank-loans article, .bank-admin-loan { padding: 12px; margin: 8px 0; border: 1px solid #d5ccff24; border-radius: 14px; overflow-wrap: anywhere; }
+.bank-loans article { display: grid; gap: 8px; }
+.bank-admin-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.bank-admin-actions button { width: auto; }
+
+body .mc:has(#page-bank.active) .hb { display: none; }

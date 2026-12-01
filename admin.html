@@ -52,6 +52,7 @@ button{padding:10px 15px;background:var(--accent);color:#000;border:none;border-
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;800;900&display=swap">
 <link rel="stylesheet" href="/web/astral.css">
+<link rel="stylesheet" href="/web/bank.css">
 </head>
 <body class="astral-admin">
 <div class="container"><div class="v11hero"><small>SKYLON / CONTROL CENTER</small><h2>Command Center</h2><p>Управление платформой</p></div>
@@ -64,6 +65,7 @@ button{padding:10px 15px;background:var(--accent);color:#000;border:none;border-
       <a href="index.html" class="btn-back">← На главную</a>
     </div>
   </div>
+  <section class="user-card bank-admin" id="bank-admin" hidden><h2>Кредиты SKYLON Bank</h2><button type="button" data-refresh>Обновить заявки</button><p class="bank-status" data-status role="status"></p><div data-bank-requests></div></section>
   <div id="users-list">Загрузка...</div>
 </div>
 
@@ -86,6 +88,7 @@ setTimeout(function () {
 </script>
 
 <script type="module">
+import { setupBankAdmin } from '/web/bank.js';
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 window.__adminLoaded = true;
 
@@ -95,6 +98,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const color = c => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : '#ffffff';
 const showErr = (where, e) => { $(where).innerHTML = '<div class="err">Ошибка: ' + esc(e?.message || e) + '</div>'; };
+const bankAdmin = setupBankAdmin($('bank-admin'),supabase);
 let adminNickname = 'Admin', isMaintMode = false, U = {};
 
 window.addEventListener('error', e => showErr('users-list', e.message));
@@ -117,6 +121,7 @@ async function loadUsers() {
     document.querySelector('.header').style.display = '';
     v10Admin();
     loadPayAdmin();
+    void bankAdmin.load();
     const { data: m, error: me } = await supabase.rpc('get_maintenance');
     if (me) { $('users-list').innerHTML = '<div class="err">Нет функции get_maintenance. Запусти SQL для техобслуживания: ' + esc(me.message) + '</div>'; }
     isMaintMode = m === true; updateMaintBtn();
@@ -230,6 +235,7 @@ window.banUser = id => {
 window.unbanUser = id => update(id, { is_banned: false, ban_reason: null, ban_until: null, banned_by: null }, 'unban', 'Разбанен');
 
 function showAdminLogin() {
+  bankAdmin.hide();
   document.querySelector('.header').style.display = 'none';
   $('users-list').innerHTML = `
     <form id="admin-login" class="user-card" style="max-width:400px;margin:60px auto">

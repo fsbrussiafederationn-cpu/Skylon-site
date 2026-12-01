@@ -2,45 +2,184 @@ const art = '/web/skycases/';
 const fragments = [
   ['uncommon-fragment', 'Uncommon Fragment', '82,118%'],
   ['rare-fragment', 'Rare Fragment', '12,62%'],
-  [null, 'Epic Fragment', '4,73%'],
+  ['epic-fragment', 'Epic Fragment', '4,73%'],
   ['legendary-fragment', 'Legendary Fragment', '0,47%'],
   ['arcane-fragment', 'Arcane Fragment', '0,06%'],
   ['nameless-fragment', 'Nameless Fragment', '0,002%']
 ];
 const skins = [
-  ['akr12-pixel-camouflage', 'AKR12 Pixel Camouflage'],
-  ['desert-eagle-blood', 'Desert Eagle Blood'],
-  ['desert-eagle-predator', 'Desert Eagle Predator'],
-  ['g22-nest', 'G22 Nest'],
-  ['g22-pixel-camouflage', 'G22 Pixel Camouflage'],
-  ['izobrazhenie_2026-07-22_180902774', 'Karambit Gold'],
-  ['izobrazhenie_2026-07-28_223741701', 'G22 Relic'],
-  ['izobrazhenie_2026-07-28_223832814', 'Пистолет · фиолетовый скин'],
-  ['izobrazhenie_2026-07-28_224034774', 'AWM V2'],
-  ['izobrazhenie_2026-07-28_224049020', 'AWM Treasure Hunter'],
-  ['izobrazhenie_2026-07-28_224154248', 'Charm Black Spot'],
-  ['izobrazhenie_2026-07-28_224227021', 'Charm V2'],
-  ['m9-bayonet-ancient', 'M9 Bayonet Ancient'],
-  ['m9-bayonet-dragon-glass', 'M9 Bayonet Dragon Glass'],
-  ['m9-bayonet-scratch', 'M9 Bayonet Scratch'],
-  ['m9-bayonet-universe', 'M9 Bayonet Universe']
+  ['akr12-pixel-camouflage', 'AKR12 Pixel Camouflage', '12%'],
+  ['desert-eagle-blood', 'Desert Eagle Blood', '12%'],
+  ['desert-eagle-predator', 'Desert Eagle Predator', '6%'],
+  ['g22-nest', 'G22 Nest', '12%'],
+  ['g22-pixel-camouflage', 'G22 Pixel Camouflage', '12%'],
+  ['izobrazhenie_2026-07-22_180902774', 'Karambit Gold', '1%'],
+  ['izobrazhenie_2026-07-28_223741701', 'G22 Relic', '6%'],
+  ['izobrazhenie_2026-07-28_223832814', 'Пистолет · фиолетовый скин', '12%'],
+  ['izobrazhenie_2026-07-28_224034774', 'AWM V2', '2%'],
+  ['izobrazhenie_2026-07-28_224049020', 'AWM Treasure Hunter', '1%'],
+  ['izobrazhenie_2026-07-28_224154248', 'Charm Black Spot', '6%'],
+  ['izobrazhenie_2026-07-28_224227021', 'Charm V2', '6%'],
+  ['m9-bayonet-ancient', 'M9 Bayonet Ancient', '2%'],
+  ['m9-bayonet-dragon-glass', 'M9 Bayonet Dragon Glass', '2%'],
+  ['m9-bayonet-scratch', 'M9 Bayonet Scratch', '6%'],
+  ['m9-bayonet-universe', 'M9 Bayonet Universe', '2%']
 ];
 const cases = [
-  { title: 'Fragment Box', image: 'fragment-box', tone: 'gold', items: fragments },
-  { title: 'Gift Box', image: 'gift-box', tone: 'elite', items: skins }
+  { code:'fragments', title:'Fragment Box', image:'fragment-box', tone:'gold', price:10, items:fragments },
+  { code:'gift-box', title:'Gift Box', image:'gift-box', tone:'elite', price:100, items:skins }
 ];
+const pct = new Intl.NumberFormat('ru-RU',{maximumFractionDigits:3});
+const tone = odds => {
+  const value = Number(odds.replace(',','.').replace('%',''));
+  return value >= 10 ? 'blue' : value >= 4 ? 'violet' : value >= 1 ? 'pink' : value >= .1 ? 'amber' : 'red';
+};
+const errorMessages = {
+  case_balance:'Недостаточно Gold.',
+  case_closed:'Открытие кейсов временно недоступно.',
+  case_config:'Кейс временно недоступен.',
+  case_forbidden:'Открытие недоступно для этого аккаунта.',
+  case_operation_used:'Этот запрос уже обработан.',
+  PGRST202:'Открытие появится после обновления сервера.'
+};
+const renderItem = ([id,name,odds],showOdds=true) => `<li data-rarity="${tone(odds)}">
+  <img src="${art}${id}.webp" width="200" height="100" alt="" ${showOdds?'loading="lazy"':''} decoding="async">
+  <span>${name}</span>${showOdds?`<b>${odds}</b>`:''}</li>`;
 
-export function renderSkyCases(root) {
-  root.innerHTML = cases.map(({ title, image, tone, items }) => `
-    <details class="competition-tier sky-case" data-tone="${tone}">
-      <summary><img src="${art}${image}.webp" width="200" height="100" alt="" loading="lazy" decoding="async">
-        <span><strong>${title}</strong><small>Содержимое кейса</small></span>
-      </summary>
-      <p>Открытие пока недоступно.</p>
-      <ul class="sky-case-rewards">${items.map(([id, name, odds]) => `
-        <li>${id ? `<img src="${art}${id}.webp" width="200" height="100" alt="" loading="lazy" decoding="async">` :
-          '<span class="sky-case-missing">Нет изображения</span>'}
-          <span>${name}</span>${odds ? `<b>${odds}</b>` : ''}
-        </li>`).join('')}</ul>
-    </details>`).join('');
+export function setupSkyCases(root,dialog,client,{user,updateBalance}) {
+  let catalog = new Map(), inventory = [], generation = 0, busy = false, animation;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const ownership = root.parentElement.querySelector('[data-case-inventory]');
+  const advisory = (text) => {dialog.querySelector('[data-case-dialog-status]').textContent=text;};
+  const keyFor = code => `skylon.case.${user()?.id}.${code}`;
+  function products(caseItem) {
+    const current = catalog.get(caseItem.code);
+    return caseItem.items.map(([id,name,defaultOdds])=>[id,name,
+      Number.isInteger(current?.items?.[id])?`${pct.format(current.items[id]/1000)}%`:defaultOdds]);
+  }
+
+  function render() {
+    const expanded = new Set([...root.querySelectorAll('details[open]')].map(e=>e.dataset.case));
+    root.innerHTML = cases.map(box=>{
+      const current = catalog.get(box.code);
+      const price = Number.isSafeInteger(current?.price) && current.price>0 ? current.price : box.price;
+      return `<details class="competition-tier sky-case" data-case="${box.code}" data-tone="${box.tone}" ${expanded.has(box.code)?'open':''}>
+        <summary><img src="${art}${box.image}.webp" width="200" height="100" alt="" loading="lazy" decoding="async">
+          <span><strong>${box.title}</strong><small>${price} G за открытие</small></span></summary>
+        <div class="sky-case-action"><button type="button" class="btn bw" data-open-case="${box.code}" ${current?.enabled?'':'disabled'}>Открыть за ${price} G</button>
+          ${current?.enabled?'':'<p>Открытие пока недоступно.</p>'}</div>
+        <ul class="sky-case-rewards">${products(box).map(item=>renderItem(item)).join('')}</ul>
+      </details>`;
+    }).join('');
+    const owned = inventory.flatMap(row=>{
+      const item=cases.find(box=>box.code===row.case_code)?.items.find(([id])=>id===row.item_code);
+      return item && Number.isSafeInteger(row.quantity)?[[item,row.quantity]]:[];
+    });
+    ownership.hidden=!owned.length;
+    ownership.querySelector('ul').innerHTML=owned.map(([item,quantity])=>renderItem(item,false).replace('</li>',`<b>×${quantity}</b></li>`)).join('');
+  }
+
+  async function load() {
+    const viewer=user()?.id, current=generation;
+    if (!viewer) return;
+    const {data,error}=await client.rpc('skylon_web_cases');
+    if(current!==generation || user()?.id!==viewer || error || !Array.isArray(data?.catalog))return;
+    catalog = new Map(data.catalog.map(row=>[row.code,row]));
+    inventory = Array.isArray(data.inventory)?data.inventory:[];
+    render();
+  }
+
+  function clear() {
+    generation++;
+    busy=false;
+    animation?.cancel();
+    animation=null;
+    if(dialog.open)dialog.close();
+    catalog.clear();
+    inventory=[];
+    render();
+  }
+
+  async function roll(box,prize) {
+    if(reduce.matches || document.body.classList.contains('v11reduce'))return;
+    const reel=dialog.querySelector('.case-reel');
+    const items=products(box);
+    const stop=36, visible=stop+5;
+    const itemsOnReel=Array.from({length:visible},(_,i)=>i===stop?prize:items[Math.floor(Math.random()*items.length)]);
+    reel.innerHTML=itemsOnReel.map(item=>renderItem(item,false)).join('');
+    const viewport=reel.parentElement;
+    viewport.hidden=false;
+    const position=i=>viewport.clientWidth/2-reel.children[i].offsetLeft-reel.children[i].offsetWidth/2;
+    const from=position(2), to=position(stop);
+    const translate=x=>`translate3d(${x}px,0,0)`;
+    const rolling=animation=reel.animate([
+      {transform:translate(from),easing:'cubic-bezier(.12,.75,.22,1)'},
+      {transform:translate(to),easing:'linear'}
+    ],{duration:5150,fill:'forwards'});
+    dialog.querySelector('[data-skip-case]').hidden=false;
+    try{await rolling.finished;}catch{}
+    if(animation===rolling)animation=null;
+  }
+
+  async function open(box) {
+    if(busy || !catalog.get(box.code)?.enabled)return;
+    const current=++generation;
+    busy=true;
+    const key=keyFor(box.code);
+    let operation=crypto.randomUUID();
+    try {operation=sessionStorage.getItem(key) || operation;sessionStorage.setItem(key,operation);} catch {}
+    dialog.innerHTML=`<div class="case-dialog-body">
+      <header><h2>${box.title}</h2><button class="btn bo" type="button" data-close-case aria-label="Закрыть">×</button></header>
+      <p data-case-dialog-status role="status">Получаем результат…</p>
+      <div class="case-window" hidden><div class="case-marker" aria-hidden="true"></div><ul class="case-reel"></ul></div>
+      <button class="btn bo case-skip" type="button" data-skip-case hidden>Показать результат</button>
+      <section class="case-reveal" data-case-reveal hidden></section>
+    </div>`;
+    dialog.showModal();
+    try {
+      const {data,error}=await client.rpc('skylon_web_open_case',{p_case:box.code,p_operation:operation});
+      if(current!==generation)return;
+      if(error){
+        const code=Object.hasOwn(errorMessages,error.message)?error.message:error.code;
+        if(Object.hasOwn(errorMessages,code))try{sessionStorage.removeItem(key);}catch{}
+        advisory(errorMessages[code] || 'Не удалось получить результат. Повторите открытие, чтобы проверить тот же запрос.');
+        return;
+      }
+      const prize=products(box).find(([id])=>id===data?.item);
+      if(!prize){advisory('Результат недоступен. Повторите запрос.');return;}
+      try{sessionStorage.removeItem(key);}catch{}
+      updateBalance(data.balance);
+      void load();
+      advisory('Открываем кейс…');
+      await roll(box,prize);
+      if(current!==generation || !dialog.open)return;
+      dialog.querySelector('.case-window').hidden=true;
+      dialog.querySelector('[data-skip-case]').hidden=true;
+      advisory('Предмет добавлен в коллекцию.');
+      const reveal=dialog.querySelector('[data-case-reveal]');
+      reveal.innerHTML=`<img class="case-prize-art" src="${art}${prize[0]}.webp" alt="" width="200" height="100"><h3>${prize[1]}</h3><span>Шанс выпадения ${prize[2]}</span>`;
+      reveal.dataset.rarity=tone(prize[2]);
+      reveal.hidden=false;
+    } catch { if(current===generation)advisory('Связь прервалась. Повторите запрос, чтобы получить результат.'); }
+    finally {if(current===generation)busy=false;}
+  }
+
+  root.addEventListener('click',event=>{
+    const code=event.target.closest('[data-open-case]')?.dataset.openCase;
+    const box=cases.find(item=>item.code===code);
+    if(box)void open(box);
+  });
+  dialog.addEventListener('click',event=>{
+    if(event.target.closest('[data-close-case]'))dialog.close();
+    if(event.target.closest('[data-skip-case]'))animation?.finish();
+  });
+  dialog.addEventListener('close',()=>{
+    generation++;
+    busy=false;
+    animation?.cancel();
+    animation=null;
+    void load();
+  });
+  render();
+  return {load,clear};
 }

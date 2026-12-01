@@ -188,6 +188,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;800;900&display=swap">
 <link rel="stylesheet" href="/web/astral.css">
+<link rel="stylesheet" href="/web/bank.css">
 </head>
 <body>
 <div class="gradbg"></div>
@@ -288,9 +289,14 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 </div>
 </div></div>
 <div class="pg" id="page-music"><div class="card"><h2>SKYLON Music</h2><p>Добавляй прямые HTTPS-ссылки на аудиофайлы. Плейлист хранится в этом браузере.</p><input id="music-name" maxlength="100" placeholder="Название трека"/><input id="music-url" placeholder="https://.../track.mp3" type="url"/><button class="btn bw" onclick="addTrack()">Добавить трек</button><div id="music-list"></div><div id="now-playing">SKYLON Music</div><audio controls="" id="music-audio" preload="none" style="width:100%"></audio></div></div>
-<div class="pg" id="page-economy"><header class="rd-head"><small>SKYLON PAY</small><h1>Кошелёк</h1></header><div class="rd-pass rd-wallet"><small>ДОСТУПНЫЙ БАЛАНС</small><div id="v10-balance"></div><button class="btn" onclick="switchPage('scstore',null)">＋ Пополнить SC</button></div><div class="card rd-panel"><h3>Вывод G</h3><p class="rd-muted">Standoff 2 · 100–10 000 G</p><label>ID игрока<input id="v10-game" inputmode="numeric" placeholder="ID Standoff 2"/></label><label>Сумма<input id="v10-qty" max="10000" min="100" placeholder="G" type="number"/></label><button class="btn" onclick="v10Request()">Подать заявку</button><details><summary>Условия вывода</summary><p>Общий лимит 10 000 G в месяц UTC. SC не выводятся.</p></details><div id="v10-history"></div></div></div><div class="pg" id="page-cases">
+<div class="pg" id="page-economy"><header class="rd-head"><small>SKYLON PAY</small><h1>Кошелёк</h1></header><div class="rd-pass rd-wallet"><small>ДОСТУПНЫЙ БАЛАНС</small><div id="v10-balance"></div><button class="btn bo bank-entry" type="button" onclick="switchPage('bank',null)">Открыть SKYLON Bank</button><button class="btn" onclick="switchPage('scstore',null)">＋ Пополнить SC</button></div><div class="card rd-panel"><h3>Вывод G</h3><p class="rd-muted">Standoff 2 · 100–10 000 G</p><label>ID игрока<input id="v10-game" inputmode="numeric" placeholder="ID Standoff 2"/></label><label>Сумма<input id="v10-qty" max="10000" min="100" placeholder="G" type="number"/></label><button class="btn" onclick="v10Request()">Подать заявку</button><details><summary>Условия вывода</summary><p>Общий лимит 10 000 G в месяц UTC. SC не выводятся.</p></details><div id="v10-history"></div></div></div><div class="pg" id="page-bank">
+<header class="bank-heading"><div><span>SKYLON</span><h1>Bank</h1></div><button class="btn bo" type="button" onclick="switchPage('economy',null)">Кошелёк</button></header>
+<div id="bank-root"></div>
+</div>
+<div class="pg" id="page-cases">
 <header class="rd-head"><h1>Кейсы</h1></header>
 <div id="sky-cases" class="competition-list"></div>
+<section class="card sky-case-inventory" data-case-inventory hidden><h2>Предметы из кейсов</h2><ul class="sky-case-rewards"></ul></section>
 <details class="competition-tier sky-case-archive" id="astral-archive" hidden><summary><strong>Архив Astral</strong></summary><p id="astral-history"></p></details>
 </div>
 <div class="pg" id="page-market"><div class="card"><h2>SKYLON NFT Market</h2><p>Коллекционные подарки · ограниченный выпуск</p><h3 class="astral-title">SKYLON | Astral Genesis</h3><p>LIMITED EDITION · 60 экземпляров</p><div class="giftgrid" id="astral-list"></div><h3 class="astral-title">Другие подарки</h3><div class="giftgrid" id="market-list"></div></div></div><div class="pg" id="page-p2p"><div class="card"><h2>P2P Market</h2><p>Покупай подарки у других игроков или выставляй свои. Комиссия продажи 5%.</p><button class="btn" onclick="switchPage('collection',null);showCollection('gifts')">Мои подарки · Продать</button><h3>Объявления игроков</h3><div class="giftgrid" id="v10-market"></div></div></div>
@@ -336,11 +342,13 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 </main>
 </div>
 <div class="astral-toast" id="astral-toast" role="status" hidden></div>
+<dialog aria-label="Открытие кейса" id="case-dialog"></dialog>
 <dialog aria-label="Коллекционный подарок" id="gift-dialog"></dialog>
 <script type="module">
 import { animateBalance, copyText, profileShare, setupShell, syncNavigation, uiIcon } from '/web/astral.js';
 import { progressView, parseProgress, frameArtwork, frameControl } from '/web/progression.js';
-import { renderSkyCases } from '/web/skycases.js';
+import { setupBank } from '/web/bank.js';
+import { setupSkyCases } from '/web/skycases.js';
 import { giftMotion } from '/web/gift-motion.js';
 import { legalCenter } from '/legal/center.js';
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
@@ -359,7 +367,11 @@ const isAdminEmail = user => ADMIN_EMAILS.has((user?.email || '').toLowerCase())
 function syncAdminButton(user){ for(const id of ['admin-nav','admin-home']) $(id).classList.toggle('hidden', !isAdminEmail(user)); }
 window.openAdmin = async () => { const {data:{user},error} = await supabase.auth.getUser(); if(error || !isAdminEmail(user)) return alert('Доступ запрещён'); const role = await supabase.rpc('is_admin'); if(role.error || role.data !== true) return alert('Supabase: '+(role.error?.message || 'Нет прав администратора')); location.href = './admin.html'; };
 const $ = id => document.getElementById(id);
-renderSkyCases($('sky-cases'));
+const skyCases = setupSkyCases($('sky-cases'),$('case-dialog'),supabase,{user:()=>me,updateBalance:setGold});
+const bank = setupBank($('bank-root'),supabase,{
+  user:()=>me,cardArt:kind=>{const selected=bpKinds.find(card=>card[0]===kind);return selected?bpArt(selected,true):'';},
+  updateBalance:()=>{void refreshProfile();}
+});
 let me = null, prof = null, spinning = false, slotsBusy = false, coinBusy = false, chatTimer = null;
 const CHECK = `<svg class="vi" viewBox="0 0 24 24"><path d="M12 2L15 5H19V9L22 12L19 15V19H15L12 22L9 19H5V15L2 12L5 9V5H9L12 2Z" fill="#0088cc"/><path d="M8 12L11 15L16 9" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
 const DEV_AVATAR = 'https://i.postimg.cc/mcLKPxQs/9463c396450159c96a61c614f00eb9f4.jpg';
@@ -582,6 +594,8 @@ window.authUser = async (register=false) => {
 
 };
 window.logout = async () => {
+  bank.leave();
+  skyCases.clear();
   $('music-audio').pause(); $('music-audio').removeAttribute('src'); $('music-audio').load(); trackIndex=-1; $('now-playing').textContent='SKYLON Music';
   await supabase.auth.signOut();
   syncAdminButton(null); me = null; prof = null;
@@ -634,10 +648,12 @@ window.copyId = () => {
 window.toggleSidebar = setupShell();
 window.switchPage = (id, el) => {
  if (!$('page-'+id)) { console.warn('Unknown page',id); return; }
- if(id==='cases')loadAstralArchive();
+ if(id==='cases'){void loadAstralArchive();void skyCases.load();}
+ if(id!=='bank' && $('page-bank').classList.contains('active')) bank.leave();
   document.querySelectorAll('.pg').forEach(p => p.classList.remove('active'));
   $('page-' + id).classList.add('active');
   syncNavigation(id);
+  if(id==='bank' && me) void bank.enter();
   if (chatTimer) { clearInterval(chatTimer); chatTimer = null; }
   if (id === 'notifications') loadNotifications();
   if (id === 'chat') { loadChat(); chatTimer = setInterval(loadChat, 3000); }
