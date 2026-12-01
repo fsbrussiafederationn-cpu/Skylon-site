@@ -24,6 +24,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   apk:
@@ -167,6 +168,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if gh release view v2.0.0-rc.1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then exit 0; fi
           gh release create v2.0.0-rc.1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --prerelease --title 'SKYLON Android 2.0.0 RC 1' \
             --notes 'Signed Android candidate. Package upgrade from 1.2.2 was tested on Android 14. The APK opens the current production web app.' \
