@@ -29,6 +29,7 @@ public class LockTest {
         context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         assertTrue(context.getPackageName().endsWith(".preview"));
         assertTrue(context.getSharedPreferences("device-lock", Context.MODE_PRIVATE).edit().clear().commit());
+        assertTrue(context.getSharedPreferences(LegalOnboarding.PREFS, Context.MODE_PRIVATE).edit().clear().commit());
     }
 
     @Test
@@ -38,6 +39,10 @@ public class LockTest {
             onView(withHint(R.string.pin_hint)).perform(replaceText("438291"), closeSoftKeyboard());
             onView(withHint(R.string.pin_confirm)).perform(replaceText("438291"), closeSoftKeyboard());
             onView(withText(R.string.pin_save)).perform(click());
+            onView(withText("SKYLON\nLEGAL CENTER")).check(matches(isDisplayed()));
+            onView(withText("Принимаю условия публичной оферты")).perform(androidx.test.espresso.action.ViewActions.scrollTo(), click());
+            onView(withText("Ознакомлен с политикой конфиденциальности")).perform(androidx.test.espresso.action.ViewActions.scrollTo(), click());
+            onView(withText("Продолжить")).perform(androidx.test.espresso.action.ViewActions.scrollTo(), click());
             scenario.onActivity(activity -> assertTrue(activity.getBridge().getWebView().isShown()));
             onView(withText("SKYLON  ·  Competition Pack")).perform(click());
             onView(withText("LEGAL CENTER")).check(matches(isDisplayed()));

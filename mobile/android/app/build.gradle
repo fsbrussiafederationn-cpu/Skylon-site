@@ -6,6 +6,7 @@ def firebaseConfig = file('google-services.json')
 android {
     namespace "com.skylon.lumoplatform"
     compileSdk rootProject.ext.compileSdkVersion
+    sourceSets.main.assets.srcDir("../../../legal/revisions/1.1")
     androidResources { noCompress += ["mp4", "mp3"] }
     defaultConfig {
         applicationId "com.skylon.lumoplatform"

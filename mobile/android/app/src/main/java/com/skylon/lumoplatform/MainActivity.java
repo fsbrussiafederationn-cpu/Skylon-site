@@ -167,11 +167,10 @@ public class MainActivity extends BridgeActivity {
         getOnBackPressedDispatcher().addCallback(this, musicBack);
         installAndroidWebExperience(web);
         getOnBackPressedDispatcher().addCallback(this, evolutionBack);
-        competitionEntry = new Button(this);
+        competitionEntry = LegalOnboarding.glassButton(this, "SKYLON  ·  Competition Pack");
         competitionEntry.setText("SKYLON  ·  Competition Pack");
         competitionEntry.setAllCaps(false);
         competitionEntry.setTextColor(0xffffe8be);
-        competitionEntry.setBackgroundColor(0xff242032);
         competitionEntry.setOnClickListener(view -> openCompetition());
         competitionEntry.setVisibility(View.GONE);
         ((FrameLayout) root).addView(competitionEntry, new FrameLayout.LayoutParams(-1, dp(48), Gravity.TOP));
@@ -391,6 +390,11 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void unlock() {
+        if (!foreground || unlocked) return;
+        LegalOnboarding.showIfNeeded(this, this::finishUnlock);
+    }
+
+    private void finishUnlock() {
         if (!foreground || unlocked) return;
         unlocked = true;
         competitionEntry.setVisibility(View.VISIBLE);
