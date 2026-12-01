@@ -1,24 +1,69 @@
-:where(#app-screen,#auth-screen,#recovery-screen,#sidebar,.cmp-panel,.legal-center,.legal-admin,.container) :is(button:not(.float-gift):not(.cmp-logo),input[type=submit],.btn-back){
-  --glass-tint:rgba(180,155,120,.10);
-  background:linear-gradient(164deg,rgba(255,255,255,.20),rgba(255,255,255,.045) 42%,rgba(10,12,20,.24)),var(--glass-tint) !important;
-  border:1px solid rgba(238,219,183,.27) !important;
-  border-radius:14px;
-  box-shadow:inset 0 1px rgba(255,255,255,.29),inset 0 -1px rgba(255,255,255,.08),0 6px 16px rgba(0,0,0,.24);
-  color:#f7eee3;
-  transition:transform 150ms ease,box-shadow 150ms ease,filter 150ms ease;
+/* Translucent surfaces that let the live scene tint the glass. */
+:root{--glass-a:134,180,255;--glass-b:114,248,216}
+body{
+  background:
+    radial-gradient(ellipse at 12% 18%,#252a39 0%,transparent 42%),
+    radial-gradient(ellipse at 89% 52%,#291d31 0%,transparent 47%),
+    #111114;
+  background-attachment:fixed;
 }
-:where(#app-screen,#auth-screen,#recovery-screen,.cmp-panel,.legal-center) :is(.main-btn,.cmp-case-open){--glass-tint:rgba(181,126,51,.30)}
-:where(#app-screen,#auth-screen,#recovery-screen,#sidebar,.cmp-panel,.legal-center,.legal-admin,.container) button:not(:disabled):active{transform:scale(.97);filter:brightness(1.2)}
-:where(#app-screen,#auth-screen,#recovery-screen,#sidebar,.cmp-panel,.legal-center,.legal-admin,.container) button:focus-visible{outline:2px solid #e8c47c;outline-offset:2px}
-@media(prefers-reduced-motion:reduce){:where(#app-screen,#auth-screen,#recovery-screen,#sidebar,.cmp-panel,.legal-center,.legal-admin,.container) button{transition:none}}
-button:not(.float-gift):not(.gift-open), input[type="submit"], [role="button"], .btn-back {
-  background:linear-gradient(155deg,#ffffff32,#ffffff0c 48%,#0e101a35),#65574738!important;
-  border:1px solid #efd6a54a!important;
-  border-radius:14px;
-  color:#fff1dc;
-  box-shadow:inset 0 1px #ffffff46,0 5px 14px #0004;
+button,input[type=submit],a.ni,[role=button],.btn-back,.competition-tier summary{
+  --glass-reflection:radial-gradient(ellipse at 11% -20%,rgba(var(--glass-a),.51),transparent 52%),radial-gradient(ellipse at 91% 126%,rgba(var(--glass-b),.37),transparent 56%);
+  color:#faf8f7;
+  background:var(--glass-reflection),linear-gradient(147deg,#ffffff22,#ffffff0b 49%,#ffffff15) #1d1e23a8!important;
+  border:1px solid #ffffff37!important;
+  border-radius:clamp(16px,4vw,27px);
+  box-shadow:inset 0 1px 1px #ffffff42,inset 0 -1px 2px #a5baff3b,inset 1px 0 2px #ffffff23,0 6px 21px #0005;
+  -webkit-backdrop-filter:blur(16px) saturate(155%);
+  backdrop-filter:blur(16px) saturate(155%);
+  transition:transform .16s ease,filter .16s ease,box-shadow .16s ease;
 }
-button:not(:disabled):focus-visible,[role="button"]:focus-visible{outline:2px solid #ebc88e;outline-offset:2px}
-button:disabled{opacity:.56;cursor:not-allowed}
+:is(button,a.ni,[role=button],.competition-tier summary):nth-child(3n+2){--glass-a:255,135,166;--glass-b:171,147,251}
+:is(button,a.ni,[role=button],.competition-tier summary):nth-child(3n+3){--glass-a:100,235,214;--glass-b:250,206,113}
+:is(button,a.ni,.competition-tier summary):hover{filter:brightness(1.09)}
+:is(button,a.ni,.competition-tier summary):active{transform:scale(.97)}
+:is(button,a.ni,[role=button],.competition-tier summary):focus-visible{outline:2px solid #e6eaff;outline-offset:3px}
+button:disabled{opacity:.55;cursor:not-allowed}
+:is(.nav,.v11nav,.sidebar,#sidebar,.card,.giftcard,.pc,.legal-card,.legal-document,.auth){
+  background:linear-gradient(150deg,#ffffff12,#ffffff06),#1a1b22c7!important;
+  border-color:#ffffff20!important;
+  -webkit-backdrop-filter:blur(19px) saturate(145%);
+  backdrop-filter:blur(19px) saturate(145%);
+}
 #gift-dialog .gd-art{perspective:820px;transform-style:preserve-3d}
 #gift-dialog .gd-art .giftart{transform-origin:center;backface-visibility:visible}
+.competition-banner,.competition-intro{
+  display:flex;align-items:center;gap:clamp(12px,4vw,32px);padding:clamp(14px,4vw,32px);margin:14px 0 22px;
+  background:radial-gradient(ellipse at 18% 0%,#82724f51,transparent 58%),linear-gradient(146deg,#ffffff18,#ffffff06),#1a1920a6;
+  border:1px solid #f1dfb44a;border-radius:26px;
+  box-shadow:inset 0 1px #fff3,0 12px 30px #0006;
+  backdrop-filter:blur(22px) saturate(145%);
+}
+.competition-banner img{width:clamp(64px,18vw,138px);max-height:118px;object-fit:contain}
+.competition-banner div,.competition-intro div{flex:1;min-width:0}
+.competition-banner h2,.competition-intro h1{margin:0;color:#ffe9bc;font-size:clamp(20px,6vw,42px);line-height:1.08}
+.competition-banner p,.competition-intro p,.competition-note{margin:.5em 0;color:#e3ddda}
+.competition-banner button{padding:10px 14px;min-height:44px}
+.competition-intro img{width:clamp(76px,25vw,220px);max-height:180px;object-fit:contain}
+.competition-list,.competition-cases{display:grid;gap:12px}
+.competition-cases{margin:22px 0}
+.competition-tier{border-radius:22px;background:#1a1a22aa;border:1px solid #fff2;overflow:hidden}
+.competition-tier summary{display:flex;align-items:center;gap:12px;list-style:none;padding:12px;cursor:pointer;min-height:58px}
+.competition-tier summary::-webkit-details-marker{display:none}
+.competition-tier summary::after{content:'+';font-size:1.25rem}
+.competition-tier[open] summary::after{content:'−'}
+.competition-tier summary img{width:clamp(44px,14vw,88px);height:57px;object-fit:contain}
+.competition-tier summary>span,.competition-tier summary>strong{flex:1;min-width:0}
+.competition-tier summary span span,.competition-tier summary small,.competition-tier summary strong{display:block;overflow-wrap:anywhere}
+.competition-tier summary b{white-space:nowrap}
+.competition-tier[data-tone=bronze] summary{--glass-a:225,143,89;--glass-b:197,174,121}
+.competition-tier[data-tone=silver] summary{--glass-a:174,198,235;--glass-b:229,243,250}
+.competition-tier[data-tone=gold] summary{--glass-a:253,201,87;--glass-b:184,128,65}
+.competition-tier[data-tone=elite] summary{--glass-a:249,180,87;--glass-b:154,113,216}
+.competition-tier[data-tone=diamond] summary{--glass-a:113,192,255;--glass-b:186,139,255}
+.competition-item{padding:12px 16px;color:#ece3db}
+.competition-item img{display:block;max-width:100%;width:320px;max-height:155px;object-fit:contain;margin:auto}
+.competition-odds{list-style:none;padding:0;max-width:340px}
+.competition-odds li{display:flex;justify-content:space-between;padding:4px 0}
+@media(max-width:440px){.competition-banner{flex-wrap:wrap}.competition-banner button{width:100%}}
+@media(prefers-reduced-motion:reduce){button,a.ni,.competition-tier summary{transition:none}}
