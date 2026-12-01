@@ -32,3 +32,20 @@ Frame asset mapping uses four variants each of bronze, silver, gold and elite go
 [Staging frame and transaction tests](https://github.com/fsbrussiafederationn-cpu/Skylon-site/actions/runs/46631604297) and [Staging avatar policy tests](https://github.com/fsbrussiafederationn-cpu/Skylon-site/actions/runs/46537169208). The supplied red Gift Box image is visible in chat. A repository-readable source file was unavailable during this pass.
 
 Android preview at `59d186c` passed [all five Android 14 tests](https://github.com/fsbrussiafederationn-cpu/Skylon-site/actions/runs/46632207355). The prior attempt on `707ef3f` lost its emulator during the lock test. Vercel reported a successful preview for `67aba45`. The externalized assets were verified byte-for-byte against their previous inlined originals, and the HTML document is 161,038 bytes.
+
+## Legal Center
+
+Exact TXT originals live in `legal/documents/`. The Supabase migration creates
+the version registry, accepts/revokes confirmations, records deletion requests,
+and exposes administrator publication and statistics. Legal consent is optional.
+Staging activates the PostgREST hook and restrictive Storage and public-table
+policies. The Staging SQL test verifies exact SHA-256, missing acceptance,
+tampered hash, account data preservation, revocation, deletion request replay,
+and mandatory publication. [Staging run](https://github.com/fsbrussiafederationn-cpu/Skylon-site/actions/runs/46634246049)
+
+The three supplied originals contain unfilled particulars. Their exact text is
+staged for verification. Production needs completed source documents, a backup,
+and review of the existing PostgREST hook, non-REST entry points, public Storage,
+and Realtime configuration before enforcement is activated. The Android build
+loads the established SKYLON web deployment. Legal onboarding on that domain
+requires the coordinated web and database rollout.

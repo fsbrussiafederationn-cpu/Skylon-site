@@ -40,6 +40,18 @@ public class LockTest {
             onView(withText(R.string.pin_save)).perform(click());
             scenario.onActivity(activity -> assertTrue(activity.getBridge().getWebView().isShown()));
             onView(withText("SKYLON  ·  Competition Pack")).perform(click());
+            onView(withText("LEGAL CENTER")).check(matches(isDisplayed()));
+            onView(withText(android.R.string.ok)).perform(click());
+            java.util.concurrent.CountDownLatch injected = new java.util.concurrent.CountDownLatch(1);
+            scenario.onActivity(activity -> activity.getBridge().getWebView().evaluateJavascript(
+                "window.skylonLegalApproved = true", value -> injected.countDown()));
+            try {
+                assertTrue(injected.await(5, java.util.concurrent.TimeUnit.SECONDS));
+            } catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+                throw new AssertionError(exception);
+            }
+            onView(withText("SKYLON  ·  Competition Pack")).perform(click());
             onView(withText("Competition Collection")).check(matches(isDisplayed()));
             scenario.onActivity(activity -> assertFalse(activity.getBridge().getWebView().isShown()));
             onView(withText("Смотреть кейсы")).perform(click());

@@ -454,6 +454,21 @@ public class MainActivity extends BridgeActivity {
 
     private void openCompetition() {
         if (!unlocked || competitionBack.isEnabled()) return;
+        getBridge().getWebView().evaluateJavascript("window.skylonLegalApproved === true", result -> {
+            if (!unlocked || !foreground || competitionBack.isEnabled()) return;
+            if ("true".equals(result)) {
+                openApprovedCompetition();
+            } else {
+                new androidx.appcompat.app.AlertDialog.Builder(this)
+                    .setTitle("LEGAL CENTER")
+                    .setMessage("Войдите и подтвердите актуальные документы, чтобы открыть Competition.")
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show();
+            }
+        });
+    }
+
+    private void openApprovedCompetition() {
         competitionBack.setEnabled(true);
         competitionEntry.setVisibility(View.GONE);
         getBridge().getWebView().setVisibility(View.INVISIBLE);
