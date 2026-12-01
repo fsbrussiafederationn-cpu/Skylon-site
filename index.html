@@ -846,7 +846,7 @@ const giftArt = (key) => {
 };
 let marketBusy=false;
 async function loadMarket(){const el=$('market-list'), limited=$('astral-list');renderSnopHol();el.textContent=limited.textContent='Загрузка…';const {data,error}=await supabase.from('skylon_gift_catalog').select('*').order('price');if(error){el.textContent=limited.textContent=error.message;return;}const render=g=>`<div class="giftcard ${g.rarity==='Immortal'?'immortal-gift':''}"><button class="gift-open" data-code="${esc(g.code)}" onclick="openGiftCard(this)">${giftArt(g.code)}</button><b>${esc(g.name)}</b><small>${esc(g.rarity)} · ${esc(g.sold)} / ${esc(g.supply)} выпущено</small><button class="btn bw" data-gift="${esc(g.code)}" ${g.sold>=g.supply?'disabled':''}>${g.sold>=g.supply?'SOLD OUT':esc(g.price)+' G'}</button></div>`;const rows=data||[];renderSnopHol(rows.find(g=>g.code===snopHol.code));limited.innerHTML=rows.filter(g=>Object.hasOwn(astralArt,g.code)).reverse().map(render).join('')||'Коллекция ещё не установлена';el.innerHTML=rows.filter(g=>g.code!==snopHol.code && !Object.hasOwn(astralArt,g.code)).map(render).join('');for(const target of [el,limited])target.querySelectorAll('[data-gift]').forEach(b=>b.onclick=()=>buyGift(b.dataset.gift));}
-async function buyGift(code,price){if(marketBusy||!confirm(price?'Купить Snop Hol за '+formatGiftPrice(price)+' G?':'Купить подарок за голду?'))return;marketBusy=true;try{const {error}=await supabase.rpc('skylon_buy_gift',{gift_code:code});if(error)return alert(error.message);await refreshProfile();await loadMarket();alert('Подарок добавлен в Collection');}finally{marketBusy=false;}}
+async function buyGift(code,price){if(marketBusy||!confirm(price?'Купить Snop Hol за '+formatGiftPrice(price)+' G?':'Купить подарок за голду?'))return;marketBusy=true;try{const {error}=await supabase.rpc('skylon_buy_gift',{gift_code:code});if(error)return alert(error.message);await refreshProfile();await loadMarket();alert('Подарок добавлен в Collection');return true;}finally{marketBusy=false;}}
 async function fetchPinned(id){const {data,error}=await supabase.rpc('skylon_pinned_gifts',{uid:id});if(error){console.warn(error.message);return [];}return data||[];}
 function floatingGifts(items,owner,own){const restingSlots=[[-1,0],[1,0],[-.65,-1],[.65,-1],[-.65,1],[.65,1]];const tones={immortal:'244 207 118',legendary:'240 162 95',epic:'190 151 255',rare:'119 190 255',uncommon:'113 213 172'};return (items||[]).slice(0,6).map((g,i)=>`<button type="button" class="float-gift" style="--gift-x:${restingSlots[i][0]};--gift-y:${restingSlots[i][1]};--orbit-delay:${-24*i/Math.min(items.length,6)}s;--gift-light:${tones[String(g.rarity).toLowerCase()]||'182 166 255'}" data-detail="${esc(g.name)} · #${String(g.serial).padStart(5,'0')} · ${esc(g.rarity)}" aria-label="${esc(g.name)}" title="${esc(g.name)}" data-code="${esc(g.code)}" data-serial="${Number(g.serial)}" data-owner="${esc(owner||'Юзер')}" data-own="${own}" onclick="openGiftCard(this)">${giftArt(g.code)}</button>`).join('');}
 let pinBusy=false, collectionRequest=0;
@@ -858,6 +858,7 @@ let giftCardRequest=0;
 window.openGiftCard=async el=>{
  const req=++giftCardRequest, d=$('gift-dialog'), code=el.dataset.code, serial=Number(el.dataset.serial)||0, own=el.dataset.own==='true';
  const owner=own?(prof?.nickname||'Мой профиль'):el.dataset.owner;
+ d.classList.toggle('snop-sheet',code===snopHol.code);
  d.innerHTML=`<div class="gd-body" role="status"><span class="astral-skeleton" aria-hidden="true"></span>Загрузка… <button class="gd-ok" onclick="this.closest('dialog').close()">Закрыть</button></div>`;
  if(!d.open)d.showModal();
  const {data,error}=await supabase.from('skylon_gift_catalog').select('*').eq('code',code).single();
@@ -868,16 +869,40 @@ window.openGiftCard=async el=>{
  let owned=null;
  if(own&&serial){const r=await supabase.from('skylon_owned_gifts').select('pinned').eq('owner_id',me.id).eq('gift_code',code).eq('serial',serial).maybeSingle();owned=r.data;}
  if(req!==giftCardRequest||!d.open)return;
- const m=code===snopHol.code?['SKYLON Exclusive','—','Прозрачный']:giftModels[code]||['Original','—','—'];
- const rows=[['Владелец',serial?(owner||'—'):'Не приобретён'],['Модель',m[0]],['Узор',m[1]],['Фон',m[2]],['Редкость',g.rarity],['Количество',`${preview?g.supply+' экз.':g.sold+' / '+g.supply+' выпущено'}`],['Цена выпуска',`${Number(g.price).toLocaleString('ru-RU')} G`]];
- d.innerHTML=`<div class="gd-hero"><button class="gd-close" aria-label="Закрыть">×</button><button class="gd-art" aria-label="Повторить анимацию">${giftArt(code)}</button><h2>${esc(g.name)} ${serial?'#'+String(serial).padStart(5,'0'):''}</h2><div class="gd-sub">${esc(m[0])}</div>${owned?`<div class="gd-actions"><button id="gd-transfer">Передать</button><button id="gd-pin">${owned.pinned?'Снять':'Носить'}</button><button id="gd-sell">Продать / снять</button></div>`:''}</div><div class="gd-body"><table class="gd-table">${rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>${owned?'<p class="gd-note">Передача: 50 G. Продажа: комиссия 5% с округлением вверх.</p>':''}<button class="gd-ok">OK</button></div>`;
- if(code===snopHol.code) {
-   const row=document.createElement('tr');
-   row.innerHTML='<td>Цена в рублях</td><td>'+formatGiftPrice(g.release_price_rub ?? snopHol.release_price_rub)+' ₽</td>';
-   d.querySelector('.gd-table tbody').append(row);
- }
+ const isSnop=code===snopHol.code;
+ const m=isSnop?['SKYLON Exclusive','Монограмма SKYLON','Графит']:giftModels[code]||['Original','—','—'];
+ const soldOut=!preview && Number(g.sold)>=Number(g.supply);
+ const rows=[['Владелец',serial?(owner||'—'):isSnop&&soldOut?'—':'Не приобретён'],['Модель',m[0]],['Узор',m[1]],['Фон',m[2]],['Редкость',g.rarity],['Количество',`${preview?g.supply+' экз.':g.sold+' / '+g.supply+' выпущено'}`],['Цена выпуска',`${formatGiftPrice(g.price)} G`]];
+ if(isSnop) rows.push(['Цена в рублях',`${formatGiftPrice(g.release_price_rub ?? snopHol.release_price_rub)} ₽`]);
+ const purchaseLabel=preview?'Выпуск готовится':soldOut?'Выпуск распродан':`Купить за ${formatGiftPrice(g.price)} G`;
+ const pattern=isSnop?`<div class="snop-pattern" aria-hidden="true">${'<span>S</span>'.repeat(24)}</div>`:'';
+ d.innerHTML=`
+   <div class="gd-hero">${pattern}
+     <button class="gd-close" type="button" aria-label="Закрыть">×</button>
+     <button class="gd-art" type="button" aria-label="Повторить анимацию">${giftArt(code)}</button>
+     <h2>${esc(g.name)}${serial?` <span>#${String(serial).padStart(5,'0')}</span>`:''}</h2>
+     <div class="gd-sub">${isSnop?`<span>SKYLON Exclusive</span><span>${esc(g.rarity)}</span>`:esc(m[0])}</div>
+     ${owned?`<div class="gd-actions"><button id="gd-transfer">Передать</button><button id="gd-pin">${owned.pinned?'Снять':'Носить'}</button><button id="gd-sell">Продать / снять</button></div>`:''}
+   </div>
+   <div class="gd-body">
+     <div class="gd-table-frame"><table class="gd-table" aria-label="Характеристики подарка"><tbody>
+       ${rows.map(([k,v])=>isSnop?`<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`:`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}
+     </tbody></table></div>
+     ${owned?'<p class="gd-note">Передача: 50 G. Продажа: комиссия 5% с округлением вверх.</p>':''}
+     ${isSnop && !serial?`<button class="gd-buy btn" type="button" ${preview||soldOut?'disabled':''}>${purchaseLabel}</button>`:'<button class="gd-ok">OK</button>'}
+   </div>`;
  const play=()=>playGift(code);
- d.querySelector('.gd-art').onclick=play;d.querySelector('.gd-close').onclick=d.querySelector('.gd-ok').onclick=()=>d.close();play();
+ d.querySelector('.gd-art').onclick=play;
+ d.querySelector('.gd-close').onclick=()=>d.close();
+ const ok=d.querySelector('.gd-ok');
+ if(ok)ok.onclick=()=>d.close();
+ const purchase=d.querySelector('.gd-buy:not(:disabled)');
+ if(purchase)purchase.onclick=async()=>{
+   purchase.disabled=true;
+   try{if(await buyGift(code,g.price) && req===giftCardRequest && d.open)d.close();}
+   finally{purchase.disabled=false;}
+ };
+ play();
  if(owned){d.querySelector('#gd-transfer').onclick=()=>v10Gift(code,serial,'transfer');d.querySelector('#gd-sell').onclick=()=>v10Gift(code,serial,'list');}
  if(owned)d.querySelector('#gd-pin').onclick=async e=>{if(pinBusy)return;pinBusy=true;const b=e.currentTarget;b.disabled=true;try{const {error}=await supabase.rpc('skylon_pin_gift',{p_code:code,p_serial:serial,p_pin:!owned.pinned});if(error){alert(error.message);return;}owned.pinned=!owned.pinned;b.textContent=owned.pinned?'Снять':'Носить';await refreshProfile();if($('page-collection').classList.contains('active'))await showCollection('gifts');}finally{pinBusy=false;b.disabled=false;}};
 };

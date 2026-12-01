@@ -613,3 +613,40 @@ body #skin-market-dialog { margin: auto; width: min(440px,calc(100vw - 24px)); b
 #gift-dialog .gd-art:has(.snop-video) { position:relative; }
 .snop-video { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none; }
 #gift-dialog .gd-art:has(.snop-video) img { opacity:0; }
+
+body #gift-dialog.snop-sheet {
+  width:min(100%,520px);
+  max-width:min(100%,520px);
+  max-height:94dvh;
+  background:#1e2c39;
+  border-color:#384b5c;
+  color:#f0f3f7;
+  overscroll-behavior:contain;
+}
+#gift-dialog.snop-sheet::backdrop { background:#070b15aa; backdrop-filter:blur(4px); }
+#gift-dialog.snop-sheet .gd-hero {
+  isolation:isolate; overflow:hidden; padding:16px 16px 20px;
+  background:radial-gradient(ellipse at 50% 25%,#31323c,#181a1f 65%,#111318);
+}
+.snop-pattern {
+  display:grid; grid-template-columns:repeat(6,1fr); grid-template-rows:repeat(4,1fr);
+  position:absolute; inset:-12px -18px 22px; z-index:-1;
+  color:#aaaac215; pointer-events:none; align-items:center;
+  mask-image:linear-gradient(#000 45%,transparent 100%);
+}
+.snop-pattern span { display:block; font-size:clamp(18px,7vw,34px); font-weight:900; font-style:italic; transform:rotate(-25deg); }
+.snop-pattern span:nth-child(3n) { transform:rotate(-25deg) scale(.73); }
+#gift-dialog.snop-sheet .gd-art { width:min(69vw,285px); height:auto; aspect-ratio:1; }
+#gift-dialog.snop-sheet .gd-hero h2 { font-size:clamp(1.5rem,5.6vw,2rem); margin:0 0 7px; }
+#gift-dialog.snop-sheet .gd-hero h2 span { color:#b5bac8; font-size:.8em; }
+#gift-dialog.snop-sheet .gd-close { z-index:2; width:42px; height:42px; }
+#gift-dialog.snop-sheet .gd-sub { display:flex; flex-wrap:wrap; justify-content:center; gap:5px; }
+#gift-dialog.snop-sheet .gd-sub span { padding:3px 9px; border-radius:999px; background:#28253d; color:#d5c7ff; font-size:.74rem; }
+#gift-dialog.snop-sheet .gd-body { background:#1e2c39; padding:14px 14px calc(14px + env(safe-area-inset-bottom)); }
+#gift-dialog.snop-sheet .gd-table-frame { border:1px solid #3b4d60; border-radius:14px; overflow:hidden; }
+#gift-dialog.snop-sheet .gd-table { border:0; font-size:.9rem; }
+#gift-dialog.snop-sheet .gd-table :is(th,td) { text-align:left; padding:10px; border:0; border-bottom:1px solid #3b4d60; overflow-wrap:anywhere; }
+#gift-dialog.snop-sheet .gd-table tr:last-child :is(th,td) { border-bottom:0; }
+#gift-dialog.snop-sheet .gd-table th { width:35%; color:#edf1f8; background:#263446; border-right:1px solid #3b4d60; font-weight:650; }
+#gift-dialog.snop-sheet .gd-table td { color:#e7edf5; font-weight:600; }
+body #gift-dialog.snop-sheet .gd-buy { min-height:48px; margin-top:14px; color:#141122 !important; background:#c5b6ff !important; border-radius:17px !important; font-weight:750; }
