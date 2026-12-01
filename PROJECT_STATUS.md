@@ -30,3 +30,5 @@ Prior [Staging checks](https://github.com/fsbrussiafederationn-cpu/Skylon-site/a
 Frame asset mapping uses four variants each of bronze, silver, gold and elite gold, three blue variants and the final violet frame. This mapping was selected for the twenty numbered rewards from the thirty supplied variants.
 
 [Staging frame and transaction tests](https://github.com/fsbrussiafederationn-cpu/Skylon-site/actions/runs/46631604297) and [Staging avatar policy tests](https://github.com/fsbrussiafederationn-cpu/Skylon-site/actions/runs/46537169208). The supplied red Gift Box image is visible in chat. A repository-readable source file was unavailable during this pass.
+
+Android preview at `59d186c` passed [all five Android 14 tests](https://github.com/fsbrussiafederationn-cpu/Skylon-site/actions/runs/46632207355). The prior attempt on `707ef3f` lost its emulator during the lock test. Vercel reported a successful preview for `67aba45`. The externalized assets were verified byte-for-byte against their previous inlined originals, and the HTML document is 161,038 bytes.
