@@ -189,6 +189,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;800;900&display=swap">
 <link rel="stylesheet" href="/web/astral.css">
 <link rel="stylesheet" href="/web/astral-home.css">
+<link rel="stylesheet" href="/web/astral-scenes.css">
 <link rel="stylesheet" href="/web/bank.css">
 </head>
 <body>
@@ -206,13 +207,21 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <div class="pm" id="pm" onclick="if(event.target===this)closeProfile()">
 <div class="pmb"><button class="pmx" onclick="closeProfile()">×</button><div id="pm-body"></div></div>
 </div>
-<main class="auth" id="auth-screen" aria-label="Вход в SKYLON">
-<div class="logo" onclick="scatterText(this,event)"><span>S</span><span>K</span><span>Y</span><span>L</span><span>O</span><span>N</span></div>
-<p class="sub v13brand"><img alt="" src="lumo.png"/> Lumoplatform</p>
+<main class="auth astral-auth" id="auth-screen" aria-label="Вход в SKYLON">
+<div class="auth-emblem" aria-hidden="true">S</div>
+<div class="auth-brand">SKYLON</div>
+<p class="auth-subbrand">Lumoplatform</p>
 <h1>Вход в SKYLON</h1>
-<form id="auth-form"><label for="email">Электронная почта</label><input id="email" placeholder="name@example.com" type="email" autocomplete="email">
-<label for="password" id="password-label">Пароль</label><input id="password" placeholder="Введите пароль" type="password" autocomplete="current-password">
-<button class="main-btn" id="auth-btn" type="submit">Войти</button><button class="btn bo" id="register-btn" type="button" onclick="authUser(true)">Создать аккаунт</button><button type="button" class="v13link" id="recover-btn">Забыли пароль?</button><p class="v13hint" id="register-hint">При регистрации требуется подтверждение email.</p></form><button type="button" class="v13link" onclick="openSkylonLegal()">Политика и условия</button>
+<p id="auth-intro">Продолжайте, чтобы войти в свой аккаунт.</p>
+<form id="auth-form">
+  <div class="auth-field"><span data-home-icon="mail" aria-hidden="true"></span><label for="email" class="auth-label">Электронная почта</label><input id="email" placeholder="Электронная почта" type="email" autocomplete="email"></div>
+  <div class="auth-field"><span data-home-icon="lock" aria-hidden="true"></span><label for="password" class="auth-label">Пароль</label><input id="password" placeholder="Пароль" type="password" autocomplete="current-password"><button id="auth-toggle-password" type="button" aria-label="Показать пароль" aria-pressed="false" data-home-icon="eye"></button></div>
+  <button type="button" class="v13link" id="recover-btn">Забыли пароль?</button>
+  <button class="main-btn" id="auth-btn" type="submit">Войти</button>
+  <button class="btn bo" id="register-btn" type="button" onclick="authUser(true)">Создать аккаунт</button>
+  <p class="v13hint" id="register-hint">При регистрации требуется подтверждение email.</p>
+</form>
+<button type="button" class="v13link auth-legal" onclick="openSkylonLegal()">Условия и политика конфиденциальности</button>
 <div class="msg" id="message" role="status"></div>
 </main>
 <div class="app" id="app-screen">
@@ -290,7 +299,20 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <div class="pg" id="page-studio"><header class="rd-head"><small>ПЕРСОНАЛИЗАЦИЯ</small><h1>Studio</h1><p>Твой стиль. Твои настройки.</p></header><div class="rd-themes"><button class="rd-theme aurora" data-theme="aurora" onclick="v11theme('aurora');rdTheme()"><i></i><strong>Aurora</strong><small>Аметист</small></button><button class="rd-theme ocean" data-theme="ocean" onclick="v11theme('ocean');rdTheme()"><i></i><strong>Ocean</strong><small>Лазурь</small></button><button class="rd-theme gold" data-theme="gold" onclick="v11theme('gold');rdTheme()"><i></i><strong>Gold</strong><small>Шампань</small></button></div><div class="card rd-panel"><h3>Эффекты</h3><label class="rd-setting"><span>Уменьшить анимации<small>Спокойный интерфейс</small></span><input id="v11motion" onchange="v11motion(this.checked)" type="checkbox"/></label></div></div>
 <div class="pg" id="page-museum"><div class="card"><h2>SKYLON Museum</h2><div class="giftgrid" id="v11museum">Загрузка…</div></div></div>
 <div class="pg" id="page-passport"><header class="rd-head"><small>ЦИФРОВОЙ ПРОФИЛЬ</small><h1>Passport</h1></header><div class="rd-pass" id="v11passport"></div></div>
-<div class="pg" id="page-universe"><header class="rd-head"><small>НАВИГАЦИЯ</small><h1>Universe</h1><p>Вся платформа в одном месте</p></header><div class="rd-universe"><button onclick="switchPage('home',null)"><i>⌂</i><strong>Главная</strong><small>Обзор</small><b>↗</b></button><button onclick="switchPage('market',null)"><i>✦</i><strong>Коллекции</strong><small>Каталог</small><b>↗</b></button><button onclick="switchPage('economy',null)"><i>◈</i><strong>Кошелёк</strong><small>Баланс</small><b>↗</b></button><button onclick="switchPage('chat',null)"><i>☏</i><strong>Чат</strong><small>Сообщество</small><b>↗</b></button><button onclick="switchPage('profile',null)"><i>◎</i><strong>Профиль</strong><small>Личный кабинет</small><b>↗</b></button><button onclick="switchPage('cases',null)"><i>◇</i><strong>Кейсы</strong><small>Знаки Astral</small><b>↗</b></button><button onclick="switchPage('top',null)"><i>♜</i><strong>Рейтинг</strong><small>Лидеры SC</small><b>↗</b></button><button onclick="switchPage('assistant',null)"><i>?</i><strong>Гид</strong><small>Помощь</small><b>↗</b></button></div></div>
+<div class="pg astral-universe" id="page-universe">
+<header class="section-planet rd-head"><h1>Universe</h1><p>Вся платформа в одном месте</p></header>
+<div class="universe-tiles">
+  <button type="button" data-home-icon="home" onclick="switchPage('home',null)"><strong>Главная</strong><small>Обзор платформы</small><span aria-hidden="true">›</span></button>
+  <button type="button" data-home-icon="collection" onclick="switchPage('market',null)"><strong>Коллекции</strong><small>Каталог подарков</small><span aria-hidden="true">›</span></button>
+  <button type="button" data-home-icon="wallet" onclick="switchPage('economy',null)"><strong>Кошелёк</strong><small>Баланс и операции</small><span aria-hidden="true">›</span></button>
+  <button type="button" data-home-icon="chat" onclick="switchPage('chat',null)"><strong>Чат</strong><small>Сообщество</small><span aria-hidden="true">›</span></button>
+  <button type="button" data-home-icon="person" onclick="switchPage('profile',null)"><strong>Профиль</strong><small>Личный кабинет</small><span aria-hidden="true">›</span></button>
+  <button type="button" data-home-icon="gift" onclick="switchPage('cases',null)"><strong>Кейсы</strong><small>Скины и фрагменты</small><span aria-hidden="true">›</span></button>
+  <button type="button" data-home-icon="chart" onclick="switchPage('top',null)"><strong>Рейтинг</strong><small>Лидеры SC</small><span aria-hidden="true">›</span></button>
+  <button type="button" data-home-icon="book" onclick="switchPage('assistant',null)"><strong>Гид</strong><small>Помощь и правила</small><span aria-hidden="true">›</span></button>
+</div>
+<button type="button" class="btn bo universe-home" onclick="switchPage('home',null)">← На главную</button>
+</div>
 <div class="pg" id="page-privacy"><div class="card"><h2>Privacy Center</h2><div class="next-person" id="next-privacy-person"></div><p>Не передавай пароль и коды подтверждения. Выход завершает текущую сессию.</p><button class="btn bo" onclick="logout()">Выйти из аккаунта</button><p>Управление другими сессиями пока недоступно.</p></div></div>
 <div class="pg" id="page-search"><div class="card"><h2>Поиск</h2><input id="v11query" oninput="v11search()" placeholder="Найти раздел"/><div id="v11results"></div></div></div>
 <div class="pg" id="page-assistant"><header class="rd-head"><small>ЦЕНТР ПОМОЩИ</small><h1>Гид по SKYLON</h1><p>Всё, что нужно для начала.</p></header><div class="rd-faq"><details><summary>Как заработать первые G?<span>+</span></summary><p>Ежедневный бонус — 15 G. Открой профиль и нажми «Забрать бонус». Повторно бонус доступен через 24 часа.</p><button class="btn bo" onclick="switchPage('profile',null)">Открыть профиль</button></details><details><summary>Как пополнить баланс?<span>+</span></summary><p>SkyCoin приобретаются в магазине: 100 SC = 500 ₽. G и SC — разные валюты.</p><button class="btn bo" onclick="switchPage('scstore',null)">Магазин SC</button></details><details><summary>Где мои подарки?<span>+</span></summary><p>Купленные подарки находятся в коллекции. Закреплённые подарки видны в профиле.</p><button class="btn bo" onclick="switchPage('collection',null)">Моя коллекция</button></details><details><summary>Как работают кейсы?<span>+</span></summary><p>За 100 G выдаётся коллекционный знак Astral. Каждые 100 открытий — знак Eclipse. Знаки не выводятся и не продаются.</p><button class="btn bo" onclick="switchPage('cases',null)">Кейсы</button></details><details><summary>Как вывести G?<span>+</span></summary><p>В кошельке укажи ID Standoff 2 и сумму от 100 G. Общий лимит — 10 000 G в месяц UTC. SC не выводятся.</p><button class="btn bo" onclick="switchPage('economy',null)">Кошелёк</button></details><details><summary>Как изменить профиль?<span>+</span></summary><p>Нажми карандаш в личном кабинете. Ник меняется раз в сутки.</p><button class="btn bo" onclick="switchPage('profile',null)">Профиль</button></details><details><summary>Как связаться с поддержкой?<span>+</span></summary><p>Если заказ не зачислен, сохрани его ID и обратись в поддержку. Не передавай пароли или коды.</p><button class="btn bo" onclick="switchPage('support',null)">Поддержка</button></details></div></div>
@@ -320,7 +342,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
       <span class="home-pill">Коллекция</span>
       <h1>SKYLON <span> | Astral Genesis</span></h1>
       <p>Лимитированные цифровые подарки</p>
-      <button type="button" class="home-action" onclick="switchPage('market',null);document.getElementById('astral-list').scrollIntoView({block:'start'})">В коллекцию <span aria-hidden="true">→</span></button>
+      <button type="button" class="home-action" onclick="switchPage('market',null);document.getElementById('nft-open-astral').click()">В коллекцию <span aria-hidden="true">→</span></button>
     </div>
   </section>
   <nav class="home-shortcuts" aria-label="Быстрый доступ">
@@ -370,7 +392,31 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <div id="sky-cases" class="competition-list"></div>
 <details class="competition-tier sky-case-archive" id="astral-archive" hidden><summary><strong>Архив Astral</strong></summary><p id="astral-history"></p></details>
 </div>
-<div class="pg" id="page-market"><div class="card"><h2>SKYLON NFT Market</h2><p>Коллекционные подарки · ограниченный выпуск</p><section class="exclusive-gift" id="exclusive-gift"></section><section class="exclusive-gift pepe-feature" id="plush-pepe-gift"></section><h3 class="astral-title">SKYLON | Astral Genesis</h3><p>LIMITED EDITION · 60 экземпляров</p><div class="giftgrid" id="astral-list"></div><h3 class="astral-title">Другие подарки</h3><div class="giftgrid" id="market-list"></div></div></div><div class="pg" id="page-p2p"><div class="card"><h2>P2P Market</h2><p>Покупай подарки у других игроков или выставляй свои. Комиссия продажи 5%.</p><button class="btn" onclick="switchPage('collection',null);showCollection('gifts')">Мои подарки · Продать</button><h3>Объявления игроков</h3><div class="giftgrid" id="v10-market"></div></div></div>
+<div class="pg astral-market" id="page-market">
+  <header class="market-banner">
+    <img src="/web/art/ccc71398ed0008b0.webp" alt="" width="480" height="480" decoding="async">
+    <h1>NFT <em>Market</em></h1><p>Коллекционные цифровые подарки</p>
+    <div class="gift-view-tabs" aria-label="Вид каталога">
+      <button type="button" data-gift-view="collections" data-home-icon="collection" aria-pressed="true">Коллекции</button>
+      <button type="button" data-gift-view="all" data-home-icon="grid" aria-pressed="false">Все подарки</button>
+    </div>
+  </header>
+  <div class="gift-market-filters" aria-label="Фильтры подарков">
+    <label class="gift-search"><span data-home-icon="search" aria-hidden="true"></span><input id="nft-query" type="search" placeholder="Поиск подарков" aria-label="Поиск подарков"></label>
+    <div class="gift-filter-pills"><button type="button" data-gift-filter="all" aria-pressed="true">Все</button><button type="button" data-gift-filter="astral" aria-pressed="false">Astral Genesis</button><button type="button" data-gift-filter="exclusive" aria-pressed="false">Exclusive</button><button type="button" data-gift-filter="immortal" aria-pressed="false">Immortal</button></div>
+    <select id="nft-sort" aria-label="Сортировка подарков"><option value="rarity">По редкости</option><option value="price">Цена ↑</option><option value="price-desc">Цена ↓</option></select>
+  </div>
+  <section class="market-collection-banner" id="nft-promo">
+    <img src="/web/art/2f85ee646aaf0473.webp" alt="" width="480" height="480" decoding="async">
+    <h2>SKYLON | Astral Genesis</h2><p>Лимитированная коллекция</p>
+    <button class="home-action" type="button" id="nft-open-astral">Перейти в коллекцию <span aria-hidden="true">→</span></button>
+  </section>
+  <p id="nft-status" role="status"></p>
+  <section id="nft-astral-section"><h2 class="nft-section-title">Astral Genesis</h2><div class="giftgrid nft-gift-grid" id="astral-list"></div></section>
+  <section id="nft-exclusive-section"><h2 class="nft-section-title">Эксклюзивные выпуски</h2><div class="nft-exclusive-grid"><section class="exclusive-gift" id="exclusive-gift"></section><section class="exclusive-gift pepe-feature" id="plush-pepe-gift"></section></div></section>
+  <section id="nft-other-section"><h2 class="nft-section-title" id="nft-other-heading">Другие подарки</h2><div class="giftgrid nft-gift-grid" id="market-list"></div></section>
+</div>
+<div class="pg" id="page-p2p"><div class="card"><h2>P2P Market</h2><p>Покупай подарки у других игроков или выставляй свои. Комиссия продажи 5%.</p><button class="btn" onclick="switchPage('collection',null);showCollection('gifts')">Мои подарки · Продать</button><h3>Объявления игроков</h3><div class="giftgrid" id="v10-market"></div></div></div>
 <div class="pg" id="page-skinmarket">
   <header class="rd-head"><h1>Рынок скинов</h1><p>Предложения игроков в Gold SKYLON</p></header>
   <div class="skin-market-tabs" aria-label="Разделы рынка">
@@ -415,13 +461,20 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <label>Аватар профиля<input accept="image/jpeg,image/png,image/webp" onchange="nxRun(()=&gt;nxUpload(this.files[0],'avatar'))" type="file"/></label></div>
 <div class="card"><h2>Ежедневный бонус</h2><p>Заходи каждый день и забирай 15G!</p><button class="btn bw" id="daily-btn" onclick="claimDaily()">Забрать бонус</button><p class="daily-status" id="daily-status" role="status"></p></div>
 </div>
-<div class="pg" id="page-orbit">
-  <header class="rd-head"><h1>Две орбиты</h1><p>Выберите, на какой орбите остановится звезда. Шанс угадать — 50%.</p></header>
-  <section class="card orbit-game" id="orbit-game">
-    <div class="orbit-display" aria-hidden="true"><i></i><i></i><b>✦</b></div>
-    <div class="orbit-stakes"><span>Ставка <b>0,05 G</b></span><span>Выплата за победу <b>0,10 G</b></span></div>
-    <div class="orbit-controls"><button type="button" class="btn bo" data-orbit="lunar">Лунная орбита</button><button type="button" class="btn bw" data-orbit="solar">Солнечная орбита</button></div>
+<div class="pg astral-orbit" id="page-orbit">
+  <header class="section-planet rd-head"><small class="orbit-type" data-home-icon="game">Мини-игра</small><h1>Две орбиты</h1><p>Выберите, на какой орбите остановится звезда. Шанс угадать — 50%.</p></header>
+  <section class="orbit-game" id="orbit-game">
+    <div class="orbit-board">
+      <div class="orbit-display" aria-hidden="true"><i></i><i></i><b>✦</b></div>
+      <div class="orbit-stakes"><span data-home-icon="wallet">Ставка <b>0,05 G</b></span><span data-home-icon="trophy">Выплата за победу <b>0,10 G</b></span></div>
+    </div>
+    <div class="orbit-controls" aria-label="Выбор орбиты">
+      <button type="button" class="btn bo" data-orbit="lunar" data-home-icon="moon" aria-pressed="false">Лунная орбита</button>
+      <button type="button" class="btn bo" data-orbit="solar" data-home-icon="sun" aria-pressed="false">Солнечная орбита</button>
+    </div>
+    <button type="button" class="btn orbit-submit" data-play-orbit data-home-icon="play" disabled>Сделать ход</button>
     <p role="status">Выберите орбиту, чтобы сделать ход.</p>
+    <div class="orbit-facts"><span>Шанс победы <b>50%</b></span><span>Чистый выигрыш <b>0,05 G</b></span></div>
   </section>
 </div>
 <div class="pg" id="page-earn">
@@ -673,10 +726,18 @@ $('auth-form').addEventListener('submit', event => {
   event.preventDefault();
   authUser(false);
 });
+$('auth-toggle-password').onclick=()=>{
+  const visible=$('password').type==='password';
+  $('password').type=visible?'text':'password';
+  $('auth-toggle-password').setAttribute('aria-pressed',String(visible));
+  $('auth-toggle-password').setAttribute('aria-label',visible?'Скрыть пароль':'Показать пароль');
+};
 function showRecovery() {
   legal.recovery();
   recoveryMode = true;
   $('auth-screen').querySelector('h1').textContent = 'Новый пароль';
+  $('auth-intro').textContent = 'Установите новый пароль для своего аккаунта.';
+  if($('password').type==='text')$('auth-toggle-password').click();
   $('email').hidden = $('register-btn').hidden = $('recover-btn').hidden = $('register-hint').hidden = true;
   $('auth-screen').querySelector('label[for=email]').hidden = true;
   $('password').autocomplete = 'new-password';
@@ -733,6 +794,7 @@ window.authUser = async (register=false) => {
 };
 window.logout = async () => {
   rewards.stop();
+  nftRequest++;nftRows=[];nftView='collections';nftFilter='all';$('nft-query').value='';
   bank.leave();
   skyCases.clear();
   skinMarket.clear();
@@ -968,7 +1030,65 @@ const giftArt = (key) => {
  return `<svg class="giftart" viewBox="0 0 100 100"><defs><linearGradient id="${artId}"><stop stop-color="#fff"/><stop offset=".35" stop-color="${colors[key]||'#555'}"/><stop offset="1" stop-color="#15101e"/></linearGradient></defs>${(shapes[key]||shapes.cube).replaceAll("url(#g)",`url(#${artId})`)}</svg>`;
 };
 let marketBusy=false;
-async function loadMarket(){const el=$('market-list'), limited=$('astral-list');renderFeaturedGifts();el.textContent=limited.textContent='Загрузка…';const {data,error}=await supabase.from('skylon_gift_catalog').select('*').order('price');if(error){el.textContent=limited.textContent=error.message;return;}const render=g=>`<div class="giftcard ${g.rarity==='Immortal'?'immortal-gift':''}"><button class="gift-open" data-code="${esc(g.code)}" onclick="openGiftCard(this)">${giftArt(g.code)}</button><b>${esc(g.name)}</b><small>${esc(g.rarity)} · ${esc(g.sold)} / ${esc(g.supply)} выпущено</small><button class="btn bw" data-gift="${esc(g.code)}" ${g.sold>=g.supply?'disabled':''}>${g.sold>=g.supply?'SOLD OUT':esc(g.price)+' G'}</button></div>`;const rows=data||[];renderFeaturedGifts(rows);limited.innerHTML=rows.filter(g=>Object.hasOwn(astralArt,g.code)).reverse().map(render).join('')||'Коллекция ещё не установлена';el.innerHTML=rows.filter(g=>!featuredGifts.has(g.code) && !Object.hasOwn(astralArt,g.code)).map(render).join('');for(const target of [el,limited])target.querySelectorAll('[data-gift]').forEach(b=>b.onclick=()=>buyGift({code:b.dataset.gift}));}
+const nftMarket=$('page-market');
+const nftSortOrder={immortal:7,arcane:6,legendary:5,epic:4,rare:3,uncommon:2,common:1};
+let nftRows=[], nftView='collections', nftFilter='all', nftLoading=false, nftError=false, nftRequest=0;
+function renderNftMarket(){
+  const query=$('nft-query').value.trim().toLowerCase(), sort=$('nft-sort').value;
+  const compare=sort==='rarity'
+    ?(a,b)=>(nftSortOrder[String(b.rarity).toLowerCase()]||0)-(nftSortOrder[String(a.rarity).toLowerCase()]||0)
+    :(a,b)=>(Number(a.price)-Number(b.price))*(sort==='price-desc'?-1:1);
+  const matches=g=>(!query || String(g.name).toLowerCase().includes(query)) &&
+    (nftFilter==='all' || nftFilter==='astral' && Object.hasOwn(astralArt,g.code) ||
+     nftFilter==='exclusive' && featuredGifts.has(g.code) || nftFilter==='immortal' && String(g.rarity).toLowerCase()==='immortal');
+  const normal=nftRows.filter(g=>!featuredGifts.has(g.code) && matches(g)).sort(compare);
+  const astral=nftView==='collections'?normal.filter(g=>Object.hasOwn(astralArt,g.code)):[];
+  const other=nftView==='collections'?normal.filter(g=>!Object.hasOwn(astralArt,g.code)):normal;
+  const render=g=>`<article class="giftcard nft-gift" data-nft-rarity="${esc(String(g.rarity).toLowerCase())}">
+    <small class="nft-rarity">${esc(g.rarity)}</small>
+    <button class="gift-open" type="button" aria-label="Открыть ${esc(g.name)}" data-code="${esc(g.code)}" onclick="openGiftCard(this)">${giftArt(g.code)}</button>
+    <b>${esc(g.name)}</b><small>Выпущено ${esc(g.sold)} / ${esc(g.supply)}</small>
+    <button class="btn bw" type="button" data-gift="${esc(g.code)}" ${Number(g.sold)>=Number(g.supply)?'disabled':''}>${Number(g.sold)>=Number(g.supply)?'Распродано':formatGiftPrice(g.price)+' G'}</button>
+  </article>`;
+  $('astral-list').innerHTML=astral.map(render).join('');
+  $('market-list').innerHTML=other.map(render).join('');
+  $('nft-astral-section').hidden=!astral.length;
+  $('nft-other-section').hidden=!other.length;
+  $('nft-other-heading').textContent=nftView==='all'?'Подарки':'Другие подарки';
+  $('nft-promo').hidden=nftView!=='collections' || !!query || !['all','astral'].includes(nftFilter);
+  const featured=[...featuredGifts.values()].filter(matches);
+  $('nft-exclusive-section').hidden=!featured.length;
+  for(const [code,id] of featuredGiftSlots)$(id).hidden=!featured.some(g=>g.code===code);
+  $('nft-status').textContent=nftLoading?'Загрузка подарков…':nftError?'Не удалось загрузить каталог.':!normal.length&&!featured.length?'Подарки не найдены.':'';
+  nftMarket.querySelectorAll('[data-gift-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.giftView===nftView)));
+  nftMarket.querySelectorAll('[data-gift-filter]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.giftFilter===nftFilter)));
+}
+async function loadMarket(){
+  const viewer=me?.id, request=++nftRequest;
+  nftLoading=true;nftError=false;
+  renderFeaturedGifts(nftRows);
+  renderNftMarket();
+  const {data,error}=await supabase.from('skylon_gift_catalog').select('*').order('price');
+  if(request!==nftRequest || me?.id!==viewer)return;
+  nftLoading=false;nftError=!!error;
+  if(!error)nftRows=data||[];
+  renderFeaturedGifts(nftRows);
+  renderNftMarket();
+}
+$('nft-query').addEventListener('input',renderNftMarket);
+$('nft-sort').addEventListener('change',renderNftMarket);
+nftMarket.addEventListener('click',event=>{
+  const button=event.target.closest('button');
+  if(!button)return;
+  if(button.dataset.gift)void buyGift({code:button.dataset.gift});
+  if(button.dataset.giftView){nftView=button.dataset.giftView;renderNftMarket();}
+  if(button.dataset.giftFilter){nftFilter=button.dataset.giftFilter;renderNftMarket();}
+  if(button.id==='nft-open-astral'){
+    nftView='collections';nftFilter='astral';$('nft-query').value='';renderNftMarket();
+    const section=$('nft-astral-section').hidden?$('nft-promo'):$('nft-astral-section');
+    section.scrollIntoView({block:'start'});
+  }
+});
 async function buyGift(gift) {
  if(marketBusy||!me||!confirm(gift.name?`Купить ${gift.name} за ${giftPrice(gift)}?`:'Купить подарок за голду?'))return;
  marketBusy=true;

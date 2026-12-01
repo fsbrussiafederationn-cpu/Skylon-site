@@ -59,6 +59,13 @@ export function setupPlayerRewards({client,user,profile,collection,award,game,on
   let state={medals:[],equipped:null,cents:0}, timer, version=0, polling=false, playing=false, currentAward, candidate, pending, equipping=false, acknowledging=false;
   const status=game.querySelector('[role=status]');
   const choices=[...game.querySelectorAll('[data-orbit]')];
+  const submit=game.querySelector('[data-play-orbit]');
+  let selectedOrbit;
+  function selectOrbit(choice) {
+    selectedOrbit=choice;
+    choices.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.orbit===choice)));
+    if(submit)submit.disabled=playing || !choice;
+  }
 
   function showAward() {
     if(document.hidden || award.open || acknowledging)return;
@@ -94,7 +101,7 @@ export function setupPlayerRewards({client,user,profile,collection,award,game,on
   function stop(){
     version++;clearInterval(timer);timer=null;
     state={medals:[],equipped:null,cents:0};
-    pending=null;currentAward=null;candidate=null;status.textContent='';
+    pending=null;currentAward=null;candidate=null;status.textContent='';selectOrbit(undefined);
     if(collection.open)collection.close();
     if(award.open)award.close();
   }
@@ -160,8 +167,14 @@ export function setupPlayerRewards({client,user,profile,collection,award,game,on
   });
 
   game.addEventListener('click',async event=>{
-    const choice=event.target.closest('button[data-orbit]')?.dataset.orbit;
-    const viewer=user()?.id;
+    const orbit=event.target.closest('button[data-orbit]')?.dataset.orbit;
+    if(orbit && !playing) {
+      selectOrbit(orbit);
+      status.textContent=`Выбрана ${orbitNames[orbit].toLowerCase()}.`;
+      return;
+    }
+    if(!event.target.closest('[data-play-orbit]'))return;
+    const choice=selectedOrbit, viewer=user()?.id;
     if(!viewer || playing || equipping || !Object.hasOwn(orbitNames,choice))return;
     const pendingKey='skylon.orbit.'+viewer;
     if(!pending){
@@ -176,6 +189,7 @@ export function setupPlayerRewards({client,user,profile,collection,award,game,on
     const token=++version;
     playing=true;
     choices.forEach(button=>button.disabled=true);
+    if(submit)submit.disabled=true;
     game.dataset.spinning='true';
     const started=performance.now();
     status.textContent='Орбита выбирается…';
@@ -197,7 +211,7 @@ export function setupPlayerRewards({client,user,profile,collection,award,game,on
       status.textContent=data.landed===choice
         ? `${orbitNames[data.landed]} · Выплата 0,10 G, чистый выигрыш 0,05 G.`
         : `${orbitNames[data.landed]} · Списана ставка 0,05 G.`;
-    }finally{playing=false;delete game.dataset.spinning;choices.forEach(button=>button.disabled=false);}
+    }finally{playing=false;delete game.dataset.spinning;choices.forEach(button=>button.disabled=false);if(submit)submit.disabled=!selectedOrbit;}
   });
 
   return {start,stop,showCollection,cents:()=>state.cents,equipped:()=>state.equipped,count:()=>state.medals.length};
