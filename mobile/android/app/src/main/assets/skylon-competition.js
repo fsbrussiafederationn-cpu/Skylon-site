@@ -30,7 +30,17 @@
     .cmp-panel progress,.cmp-section progress,.cmp-profile-progress progress{width:100%;height:7px;accent-color:#eaa560}
     .cmp-reel{position:relative;overflow:hidden;border:1px solid #ffffff27;border-radius:16px;margin:12px 0}
     .cmp-reel::after{content:'';position:absolute;inset:0 auto 0 50%;width:2px;background:#ffe0a2;pointer-events:none}
-    .cmp-track{display:flex;width:max-content}
+    .cmp-track{position:relative;display:flex;width:max-content}
+    .cmp-case-open{display:block;margin:20px auto;min-width:min(245px,100%);background:#684014;border-color:#f8ba6870;color:#ffe9c8}
+    .cmp-prize{border:1px solid var(--rarity);max-width:360px;margin:12px auto;animation:cmp-prize-in .38s ease-out both}
+    .cmp-prize[data-rarity=Epic]{animation-duration:.52s}
+    .cmp-prize[data-rarity=Legendary]{box-shadow:0 0 26px #f58cda39;animation-duration:.65s}
+    .cmp-prize[data-rarity=Arcane]{box-shadow:0 0 36px #fa696e50;animation-duration:.72s}
+    .cmp-prize[data-rarity=Nameless]{box-shadow:0 0 45px #ffd78055;animation:cmp-nameless-in .82s ease-out both}
+    @keyframes cmp-prize-in{from{opacity:0;transform:scale(.93) translateY(7px)}}
+    @keyframes cmp-nameless-in{0%{opacity:0;transform:scale(.85);filter:brightness(1.8)}55%{transform:scale(1.045)}}
+    @media(prefers-reduced-motion:reduce){.cmp-prize{animation:none!important}}
+    .evo-reduced .cmp-prize,.v11reduce .cmp-prize{animation:none!important}
     .cmp-tile{box-sizing:border-box;flex:0 0 128px;padding:8px;display:grid;place-items:center;text-align:center;border:1px solid #ffffff19;border-bottom:3px solid var(--rarity,#94abde);background:#1b2134}
     .cmp-tile img{width:100%;height:60px;object-fit:contain}
     .cmp-status{margin:16px 0;color:#d9ccbb}.cmp-old-hidden{display:none!important}
@@ -101,9 +111,15 @@
   let generation = 0;
   let trigger = null;
   let collection = null;
+  let stopReel = null;
+  function cancelReel() {
+    stopReel?.();
+    stopReel = null;
+  }
   function close() {
     if (panel.hidden) return false;
     generation++;
+    cancelReel();
     panel.hidden = true;
     contents.replaceChildren();
     if (trigger?.isConnected && !trigger.closest('#sidebar')) trigger.focus();
@@ -116,6 +132,7 @@
   }).observe(app,{attributes:true,attributeFilter:['class']});
   function open(title, invoking, load) {
     if (!app.classList.contains('active')) return;
+    cancelReel();
     if (panel.hidden) trigger = invoking || document.activeElement;
     if (sidebar.classList.contains('open') && window.toggleSidebar) window.toggleSidebar();
     const card = el('header');
@@ -218,25 +235,42 @@
             start.remove();
             const showPrize = () => {
               if (!body.isConnected || panel.hidden) return;
-              status.replaceChildren(el('p','Получено · '+result.title),caseTile(result,'cmp-item'),button('В инвентарь',showInventory));
+              const prize = caseTile(result,'cmp-item cmp-prize');
+              prize.dataset.rarity = result.rarity || '';
+              status.replaceChildren(el('p','Получено · '+result.title),prize,button('В инвентарь',showInventory));
             };
             if (matchMedia('(prefers-reduced-motion: reduce)').matches ||
                 document.documentElement.classList.contains('evo-reduced') || !strip.animate) { showPrize(); return; }
             strip.replaceChildren();
             const target = 22;
             for (let i=0;i<28;i++) strip.append(caseTile(i===target?result:row.items[i%row.items.length]));
-            const width=strip.children[target].getBoundingClientRect().width;
-            const stop=reel.clientWidth/2-(target+.5)*width;
-            const animation=strip.animate([{transform:'translateX(0px)'},
-              {transform:'translateX('+stop*.05+'px)',offset:.15,easing:'cubic-bezier(.15,.55,.3,1)'},
-              {transform:'translateX('+stop+'px)'}],{duration:4200,fill:'forwards'});
-            const skip=button('Пропустить',()=>{ animation.finish(); });
+            const winningTile = strip.children[target];
+            const landing = () => reel.clientWidth/2 - winningTile.offsetLeft - winningTile.offsetWidth/2;
+            const stop = landing();
+            const animation = strip.animate([
+              {transform:'translateX(0px)',easing:'cubic-bezier(.6,0,.8,.5)'},
+              {transform:'translateX('+stop*.11+'px)',offset:.18,easing:'cubic-bezier(.12,.48,.25,1)'},
+              {transform:'translateX('+stop+'px)'}
+            ],{duration:4200,fill:'forwards'});
+            const align = () => { strip.style.transform = 'translateX('+landing()+'px)'; };
+            const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(align) : null;
+            stopReel = () => {
+              animation.onfinish = null;
+              animation.cancel();
+              observer?.disconnect();
+            };
+            const skip = button('Пропустить',()=>animation.finish());
             status.replaceChildren(skip);
-            animation.onfinish=showPrize;
+            animation.onfinish = () => {
+              align();
+              animation.cancel();
+              observer?.observe(reel);
+              showPrize();
+            };
           } catch (error) {
             if (body.isConnected) { status.textContent=error.message; start.disabled=false; }
           }
-        });
+        }, 'cmp-action cmp-case-open');
         body.append(start);
       }
       body.append(status,el('h2','Возможные предметы'));
