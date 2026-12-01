@@ -398,6 +398,7 @@ function profileHTML(p, own) {
     <div class="profile-actions">
       ${own ? `<button type="button" class="btn collection-link" onclick="switchPage('collection',null)">${uiIcon('collection')} Collection</button>` : ''}
       ${p.id ? `<button type="button" class="btn bo" data-share="${esc(p.id)}">${uiIcon('share')} Поделиться</button>` : ''}
+      ${own ? `<button type="button" class="btn bo profile-edit" aria-label="Редактировать профиль" onclick="rdEdit(true)">${uiIcon('edit')}</button>` : ''}
     </div>
     <div class="stats">
       <div class="st">${uiIcon('wallet')}<small>Баланс</small><b>${Number(p.gold || 0).toLocaleString('ru-RU')} G</b></div>
@@ -408,7 +409,7 @@ function profileHTML(p, own) {
 }
 function renderOwn() {
   if (!prof) return;
-  nextIdentity(prof); $('profile-view').innerHTML = profileHTML(prof, true) + '<button class="rd-pencil" aria-label="Редактировать профиль" onclick="rdEdit(true)">✎</button>';
+  nextIdentity(prof); $('profile-view').innerHTML = profileHTML(prof, true);
   if (document.activeElement !== $('nick-input')) $('nick-input').value = prof.nickname || '';
   if (document.activeElement !== $('bio-input')) $('bio-input').value = prof.bio || '';
   if (document.activeElement !== $('username-input')) $('username-input').value = prof.username ? '@'+prof.username : '';

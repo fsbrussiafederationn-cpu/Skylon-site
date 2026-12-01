@@ -394,6 +394,9 @@ body .pc .float-gift .giftart {
   margin: 0 !important;
   background: transparent !important;
   object-fit: contain !important;
+  mask-image: radial-gradient(ellipse, #000 53%, #000c 73%, transparent 100%);
+}
+body .pc .float-gift {
   filter: drop-shadow(0 2px 6px rgb(var(--gift-light) / .44));
 }
 body .pc .avatar-stage:has(.float-gift:focus-visible) .float-gift { animation-play-state: paused !important; }
@@ -433,8 +436,7 @@ body .pc .st .astral-icon { grid-row: span 2; width: 17px; height: 17px; color: 
 body .pc .st:first-child .astral-icon { color: var(--astral-gold); }
 body .pc .st small { color: #a4a8ba; font-size: .6875rem; letter-spacing: 0; text-transform: none; margin: 0; }
 body .pc .st b { color: var(--astral-text); font-size: .83rem; overflow-wrap: anywhere; }
-body .rd-pencil { background: #d3cbff13 !important; border: 1px solid var(--astral-line) !important; box-shadow: none !important; backdrop-filter: none; top: 12px; right: 12px; z-index: 6; width: 44px; height: 44px; }
-body .pc.premium + .rd-pencil { right: 55px; }
+body .pc .profile-actions .profile-edit { width: 44px; min-width: 44px; padding: 0; }
 @media (min-width: 550px) {
   body .top { padding-inline: clamp(18px,4vw,48px); }
   body .dash-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
@@ -445,6 +447,8 @@ body .pc.premium + .rd-pencil { right: 55px; }
   body .top-brand { letter-spacing: .06em; }
   body .top .v13balances span { font-size: .6875rem !important; }
   body .competition-banner img { width: 63px; }
+  body .pc .profile-actions { gap: 5px; }
+  body .pc .profile-actions .btn:not(.profile-edit) { min-width: 0; padding-inline: 8px; }
 }
 @media (max-height: 470px) {
   body:has(.ci input:focus) .v11nav { visibility: hidden; }
