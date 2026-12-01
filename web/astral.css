@@ -492,3 +492,19 @@ body.v11reduce *, body.v11reduce *::before, body.v11reduce *::after { animation-
   body .pc .avatar-stage .float-gift { animation: none !important; }
 }
 body.v11reduce .pc .avatar-stage .float-gift { animation: none !important; }
+
+body .sky-case summary img { height: 66px; width: clamp(75px, 22vw, 128px); }
+.sky-case > p, .sky-case-archive > p { padding: 14px; color: var(--astral-muted); }
+.sky-case-archive { margin-top: 16px; }
+.sky-case-rewards { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,122px),1fr)); gap: 8px; padding: 0 12px 12px; list-style: none; }
+.sky-case-rewards li { display: grid; align-content: start; gap: 4px; padding: 8px; border-radius: 12px; background: #d3cbff08; border: 1px solid var(--astral-line); min-width: 0; font-size: .79rem; }
+.sky-case-rewards :is(img,.sky-case-missing) { width: 100%; height: auto; aspect-ratio: 2; object-fit: contain; }
+.sky-case-rewards b { color: var(--astral-gold); font-size: .75rem; }
+.sky-case-missing { display: grid; place-items: center; font-size: .65rem; color: var(--astral-muted); text-align: center; }
+body .pc.premium .avatar-stage.has-earned-frame::after { display: none; }
+body .pc .avatar-stage.has-earned-frame .av { border: 0 !important; box-shadow: none !important; }
+.earned-frame { position: absolute; z-index: 4; width: 120px; height: 120px; object-fit: contain; pointer-events: none; filter: hue-rotate(var(--frame-hue)); }
+.frame-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; padding: 0 10px 12px; font-size: .75rem; color: var(--astral-muted); }
+.frame-controls .btn { width: auto; padding: 5px 10px; font-size: .75rem; }
+.card .daily-status { margin: 8px 0 0; }
+.daily-status:empty { display: none; }
