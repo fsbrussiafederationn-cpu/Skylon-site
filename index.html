@@ -306,7 +306,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const supabase = createClient('https://tecqxmhcahupuwxqphqg.supabase.co', 'sb_publishable_6I_vruE3TLMGPddEdCs1Ww_hjsGfrcS');
 const legal = legalCenter(supabase);
 const playGift = giftMotion(document.getElementById('gift-dialog'));
-const legalAvailable = supabase.rpc('legal_status').then(({data,error}) => !error && data.documents.length >= 3);
+const legalAvailable = supabase.rpc('legal_status').then(({data,error}) => !error && Array.isArray(data?.documents) && data.documents.length >= 3);
 window.openSkylonLegal = async () => (await legalAvailable) && document.querySelector('#app-screen.active')
   ? legal.profile() : legal.guest();
 const ADMIN_EMAILS = new Set(['skylon.verified@gmail.com','angelinaskylona@gmail.com']);
