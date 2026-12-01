@@ -9,6 +9,9 @@ const icons = {
   crown: '<path d="m3 6 5 5 4-7 4 7 5-5-2 11H5L3 6Zm3 14h12"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/>',
   lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',
+  shield: '<path d="M12 3 4 6v5c0 4.5 3.4 8.2 8 10 4.6-1.8 8-5.5 8-10V6l-8-3Z"/><path d="m9 12 2 2 4-4"/>',
+  id: '<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="10" r="1.5"/><path d="M6 15c.6-2 4.4-2 5 0m3-5h4m-4 4h3"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>',
   eye: '<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/>',
   chart: '<path d="M3 20h18M5 17v-6h3v6m3 0V7h3v10m3 0V3h3v14"/>',
   book: '<path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v15"/>',
@@ -113,12 +116,19 @@ export function setupShell() {
   const close = drawer.querySelector('.menu-close');
   const outside = document.querySelectorAll('.top, .mc, .v11nav');
   const list = drawer.querySelector('.nav');
-  const menuIcons = { messenger: 'chat', friends: 'people', clans: 'people', music: 'music', market: 'collection', p2p: 'collection', cases: 'collection', orbit: 'spark', inventory: 'collection', skinmarket: 'wallet', shop: 'wallet', chat: 'chat', top: 'medal', notifications: 'bell', economy: 'wallet', competition: 'medal', collection: 'collection', coop: 'people' };
+  const menuIcons = {
+    home: 'home', identity: 'id', studio: 'edit', passport: 'book', universe: 'grid',
+    privacy: 'lock', search: 'search', assistant: 'tasks', messenger: 'mail',
+    friends: 'people', clans: 'shield', music: 'music', market: 'gift', p2p: 'cart',
+    cases: 'collection', orbit: 'game', inventory: 'collection', skinmarket: 'spark',
+    shop: 'cart', chat: 'chat', top: 'chart', notifications: 'bell', economy: 'wallet',
+    competition: 'trophy', coop: 'people', support: 'mail'
+  };
   const links = [...list.querySelectorAll('.ni')];
   links.forEach((link, index) => {
     const page = link.getAttribute('onclick')?.match(/switchPage\('([^']+)/)?.[1];
     const icon = link.querySelector('.depth-nav-icon');
-    if (icon) icon.innerHTML = uiIcon(menuIcons[page]);
+    if (icon && page) icon.innerHTML = uiIcon(menuIcons[page]);
     link.style.setProperty('--menu-delay', `${Math.min(index, 9) * 23}ms`);
     if (link.tagName !== 'A' || link.hasAttribute('href')) return;
     link.tabIndex = 0;
@@ -130,17 +140,6 @@ export function setupShell() {
       }
     });
   });
-  let scrollFrame;
-  function shiftMenu() {
-    const bounds = list.getBoundingClientRect();
-    const offsets = links.map(link => Math.max(0, bounds.top + 32 - link.getBoundingClientRect().top));
-    links.forEach((link, index) => link.style.setProperty('--menu-shift', `${-Math.min(16, offsets[index] * .26)}px`));
-  }
-  list.addEventListener('scroll', () => {
-    if (motionOff() || scrollFrame) return;
-    scrollFrame = requestAnimationFrame(() => { scrollFrame = null; shiftMenu(); });
-  }, { passive: true });
-
   function toggle() {
     const open = !drawer.classList.contains('open');
     drawer.classList.toggle('open', open);

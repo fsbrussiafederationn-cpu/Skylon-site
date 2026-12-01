@@ -194,6 +194,7 @@ function setupLetters(header,brand) {
     generation++;
     active=false;
     clearTimeout(revealTimer);
+    layer.getAnimations({subtree:true}).forEach(animation=>animation.cancel());
     layer.replaceChildren();
     header.classList.remove('brand-playing','brand-eyes','brand-running');
   }
@@ -212,7 +213,7 @@ function setupLetters(header,brand) {
     header.classList.add('brand-playing');
     revealTimer=setTimeout(async()=>{
       if(token!==generation || motionOff()){reset();return;}
-      const area=header.getBoundingClientRect();
+      const area=layer.getBoundingClientRect();
       header.classList.add('brand-running');
       const journeys=letters.map((letter,i)=>{
         const start=letter.getBoundingClientRect();
@@ -224,8 +225,9 @@ function setupLetters(header,brand) {
         actor.style.top=`${start.top-area.top}px`;
         actor.style.width=`${start.width}px`;
         actor.style.height=`${start.height}px`;
-        actor.style.fontSize=getComputedStyle(letter).fontSize;
-        actor.style.lineHeight=getComputedStyle(letter).lineHeight;
+        const typography=getComputedStyle(letter);
+        actor.style.font=typography.font;
+        actor.style.letterSpacing=typography.letterSpacing;
         layer.append(actor);
         const x=target.left+target.width/2-start.left-start.width/2;
         const y=target.top+target.height/2-start.top-start.height/2;
@@ -233,18 +235,17 @@ function setupLetters(header,brand) {
         const peek=x+right*(target.width/2+start.width*.31);
         const move=(dx,dy,scale=1,angle=0)=>`translate(${dx}px,${dy}px) rotate(${angle}deg) scale(${scale})`;
         const trip=actor.animate([
-          {transform:move(0,0),offset:0},
-          {transform:move(-right*5,-3,1.05,-right*8),offset:.08},
-          {transform:move(x*.52,-7+i%3*8,.86,right*15),offset:.24},
-          {transform:move(x,y,.49),offset:.42},
-          {transform:move(x,y,.49),offset:.52},
-          {transform:move(peek,y-3,.68,right*12),offset:.64},
-          {transform:move(peek,y-3,.68,right*12),offset:.72},
-          {transform:move(x,y,.48),offset:.79},
-          {transform:move(x*.42,4,.83,-right*7),offset:.88},
-          {transform:move(0,0,1.04),offset:.97},
+          {transform:move(0,0),offset:0,easing:'ease-in-out'},
+          {transform:move(-right*5,-3,1.05,-right*8),offset:.09,easing:'ease-in'},
+          {transform:move(x*.48,-7+i%3*8,.86,right*12),offset:.24,easing:'ease-out'},
+          {transform:move(x,y,.49),offset:.40},
+          {transform:move(x,y,.49),offset:.46,easing:'ease-out'},
+          {transform:move(peek,y-3,.68,right*10),offset:.55},
+          {transform:move(peek,y-3,.68,right*10),offset:.59,easing:'ease-in-out'},
+          {transform:move(x,y,.49),offset:.65,easing:'ease-in'},
+          {transform:move(x*.46,3,.83,-right*6),offset:.81,easing:'ease-out'},
           {transform:move(0,0),offset:1}
-        ],{duration:1870,delay:i*42,easing:'ease-in-out',fill:'both'});
+        ],{duration:3450,delay:i*58,fill:'both'});
         return trip.finished.catch(()=>{});
       });
       await Promise.all(journeys);
