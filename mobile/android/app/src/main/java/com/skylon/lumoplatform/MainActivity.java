@@ -458,21 +458,8 @@ public class MainActivity extends BridgeActivity {
 
     private void openCompetition() {
         if (!unlocked || competitionBack.isEnabled()) return;
-        getBridge().getWebView().evaluateJavascript("window.skylonLegalApproved === true", result -> {
-            if (!unlocked || !foreground || competitionBack.isEnabled()) return;
-            if ("true".equals(result)) {
-                openApprovedCompetition();
-            } else {
-                new androidx.appcompat.app.AlertDialog.Builder(this)
-                    .setTitle("LEGAL CENTER")
-                    .setMessage("Войдите и подтвердите актуальные документы, чтобы открыть Competition.")
-                    .setPositiveButton(android.R.string.ok, null)
-                    .show();
-            }
-        });
-    }
-
-    private void openApprovedCompetition() {
+        // This native catalog contains only bundled public artwork and descriptions.
+        // Account data, rewards and purchases stay on the server-authorized web routes.
         competitionBack.setEnabled(true);
         competitionEntry.setVisibility(View.GONE);
         getBridge().getWebView().setVisibility(View.INVISIBLE);
@@ -507,7 +494,11 @@ public class MainActivity extends BridgeActivity {
         String script;
         try {
             script = readAssetScript("skylon-android.js") + "\n" + readAssetScript("skylon-evolution.js")
-                + "\n" + readAssetScript("skylon-competition.js");
+                + "\n" + readAssetScript("skylon-competition.js")
+                + "\n;(function(){if(document.getElementById('skylon-glass-native'))return;"
+                + "var css=document.createElement('style');css.id='skylon-glass-native';"
+                + "css.textContent=" + org.json.JSONObject.quote(readAssetScript("skylon-glass.css"))
+                + ";document.head.appendChild(css);})();";
         } catch (IOException exception) {
             android.util.Log.e("Skylon", "Android web assets unavailable", exception);
             return;

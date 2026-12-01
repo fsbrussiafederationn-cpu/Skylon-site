@@ -59,3 +59,13 @@ passed. Signed [APK 1.2.2](https://github.com/fsbrussiafederationn-cpu/Skylon-si
 keeps `com.skylon.lumoplatform`, increases versionCode to 10, and uses the
 same certificate as 1.2.1. This build requires the coordinated Production
 web and Supabase rollout to exercise Legal Center on the existing app domain.
+
+Android 1.2.3 adds a bundled Legal Center after device unlock and before the web
+sign-in screen. The draft 1.1 documents include the operator's confirmed date,
+email, retention periods and SkyMedia details. The earlier operator address
+(office 289) remains unchanged. Office 286 is listed separately for the named
+processor. The supplied location string mixes Russia and Cyprus. Actual
+database region, infrastructure processor details, and enforcement of the
+stated retention policies still require verification before Production
+publication. Local review does not create an account-level acceptance.
+The public, read-only case catalog is available after the local onboarding.

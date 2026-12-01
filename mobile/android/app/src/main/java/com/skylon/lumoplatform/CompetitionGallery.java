@@ -104,7 +104,7 @@ final class CompetitionGallery extends FrameLayout {
         LinearLayout fragments = card(0xff394662);
         fragments.addView(text("Fragments", 20, Color.WHITE, true));
         fragments.addView(image("fragments-box", "Коробка Fragments", 122));
-        fragments.addView(text("10 G · шанс выпадения по редкости", 14, 0xffe6d4bb, false));
+        fragments.addView(text("10 G после запуска · сейчас доступен просмотр", 14, 0xffe6d4bb, false));
         String[] names = {"Uncommon", "Rare", "Epic", "Legendary", "Arcane", "Nameless"};
         String[] odds = {"82,118%", "12,62%", "4,73%", "0,47%", "0,06%", "0,002%"};
         String[] art = {"fragment-uncommon", "fragment-rare", null, "fragment-legendary", "fragment-arcane", "fragment-nameless"};
