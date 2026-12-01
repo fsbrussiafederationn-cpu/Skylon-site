@@ -1,4 +1,5 @@
 import { art, cases, tone } from './skycases.js';
+import { competitionPacks } from './competition.js';
 
 const references = {
   'akr12-pixel-camouflage':70,'desert-eagle-blood':28,'desert-eagle-predator':74.99,'g22-nest':700,
@@ -8,11 +9,11 @@ const references = {
   'm9-bayonet-ancient':9000,'m9-bayonet-dragon-glass':53699,'m9-bayonet-scratch':38000,'m9-bayonet-universe':31000,
   'uncommon-fragment':.04,'rare-fragment':.21,'epic-fragment':1.09,'legendary-fragment':8.48,'arcane-fragment':64,'nameless-fragment':8267
 };
-const items = cases.flatMap(box=>box.items.map(([id,name,odds])=>({
-  id,name,box:box.code,collection:box.title,image:art+id+'.webp',rarity:tone(odds),reference:references[id]
+const items = cases.flatMap(box=>box.items.map(([id,name,odds,rarity])=>({
+  id,name,box:box.code,collection:box.title,image:art+id+'.webp',rarity:tone(odds,rarity),reference:references[id]
 })));
-['Five-Seven Competitive','TEC-9 Restored','AKR Storm','M4 Storm','Butterfly Storm'].forEach((name,index)=>{
-  items.push({id:'competition-'+index,name,box:'competition',collection:'Competition Pack',image:`/web/competition/skin-${index+1}.webp`,rarity:'violet'});
+competitionPacks.forEach(({tier,skin})=>{
+  items.push({id:'competition-'+(tier-1),name:skin,box:'competition',collection:'Competition Pack',image:`/web/competition/skin-${tier}.webp`,rarity:'violet'});
 });
 const keyOf = (box,id)=>box+'/'+id;
 const byKey = new Map(items.map(item=>[keyOf(item.box,item.id),item]));

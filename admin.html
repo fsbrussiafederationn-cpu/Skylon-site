@@ -16,60 +16,44 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SKYLON Admin</title>
-<style>
-:root{--bg:#050505;--surface:#111;--accent:#ff6a00;--danger:#ff4444}
-body{margin:0;font-family:'Inter',sans-serif;background:var(--bg);color:#fff;padding:20px;background-image:radial-gradient(circle at top right,rgba(255,106,0,.1),transparent 50%)}
-.container{max-width:900px;margin:0 auto}
-.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px}
-h1{color:var(--accent);margin:0}
-.btn-back{background:#222;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-size:.9rem;border:1px solid #333}
-.btn-log{background:#ff4444;color:#fff;padding:10px 20px;border-radius:8px;border:none;cursor:pointer;font-weight:700;width:auto}
-.btn-history{background:#1DA1F2;color:#fff;padding:10px 20px;border-radius:8px;border:none;cursor:pointer;font-weight:700;width:auto}
-.btn-maint{padding:10px 20px;border-radius:8px;border:none;cursor:pointer;font-weight:700;width:auto}
-.btn-maint.off{background:#333;color:#fff}
-.btn-maint.on{background:#ff4444;color:#fff;animation:pulse 1.5s infinite}
-@keyframes pulse{50%{opacity:.7}}
-.user-card{background:var(--surface);padding:20px;border-radius:12px;margin-bottom:15px;border:1px solid #222;display:flex;flex-direction:column;gap:15px}
-.user-email{font-weight:800;font-size:1.1rem;color:#888;word-break:break-all}
-.user-nick{font-weight:700;margin-bottom:3px;display:flex;align-items:center;gap:5px}
-.user-id{color:#666;font-size:.75rem;margin-top:5px}
-.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;background:#0a0a0a;padding:15px;border-radius:10px;border:1px solid #222}
-input,select{padding:10px;background:#000;border:1px solid #333;color:#fff;border-radius:8px;width:100%;font-family:inherit;box-sizing:border-box}
-input:focus,select:focus{outline:none;border-color:var(--accent)}
-button{padding:10px 15px;background:var(--accent);color:#000;border:none;border-radius:8px;font-weight:700;cursor:pointer;width:100%}
-.btn-danger{background:var(--danger);color:#fff}
-.btn-msg{background:#fff}
-.row{display:flex;gap:5px}
-.err{color:#ff6b6b;background:#1a0a0a;border:1px solid #ff4444;border-radius:10px;padding:15px;word-break:break-word}
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:1000;justify-content:center;align-items:center}
-.modal-content{background:#111;padding:20px;border-radius:12px;width:90%;max-width:600px;max-height:80vh;overflow-y:auto;border:1px solid #333}
-.modal-header{display:flex;justify-content:space-between;margin-bottom:15px}
-.modal-header button{width:auto}
-</style>
-<style>
-:root{--accent:#a78bfa;--surface:#141522;--bg:#090a12;--aurora:#a78bfa}body{background:#090a12;color:#f4f3ff}.gradbg{background:radial-gradient(ellipse at 15% 0%,#392365 0%,transparent 48%),radial-gradient(ellipse at 100% 80%,#12374c 0%,transparent 45%),#090a12;animation:none}.bgv{display:none!important}.card,.auth,.sb,.giftcard,.yp,.controls,.user-card,.modal-content{background:rgba(21,22,36,.88)!important;border:1px solid #ffffff16!important;border-radius:22px!important;box-shadow:0 12px 35px #0003}.top{position:sticky;top:0;background:#0b0c17dd;backdrop-filter:blur(18px);border-bottom:1px solid #ffffff14}.top:after{content:'SKYLON';position:absolute;left:50%;transform:translateX(-50%);letter-spacing:4px;font-size:12px;pointer-events:none}.btn,.main-btn,button:not(.gift-open){border-radius:14px}.bw,.main-btn{background:linear-gradient(125deg,#bba5ff,#7863ed)!important;color:#100c20!important}.ni.active{background:#a78bfa22!important;color:#c9b8ff!important}.logo,.mlogo{background-image:linear-gradient(100deg,#fff,#bba5ff,#fff)!important}.v11hero{padding:28px 20px;border:1px solid #ffffff20;border-radius:26px;background:radial-gradient(ellipse at 90% 0%,#7050a877,transparent 65%),#141526;text-align:left;margin:14px 0;width:100%}.v11hero h2{font-size:clamp(26px,6vw,48px);letter-spacing:-1px;margin:12px 0}.v11hero p{color:#b9b5d0;line-height:1.6}.v11grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.v11tile{background:#ffffff08;border:1px solid #ffffff19;color:inherit;padding:16px;text-align:left;cursor:pointer;min-height:72px}.v11tile small{display:block;color:#aaa5c2;margin-top:5px}.v11nav{position:fixed;bottom:0;left:0;right:0;z-index:150;display:flex;justify-content:space-around;background:#10111fee;backdrop-filter:blur(18px);border-top:1px solid #ffffff20;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}.v11nav button{background:transparent;color:#d7d2ed;border:0;padding:8px 4px;font-size:11px;display:grid;justify-items:center;gap:4px}.v11nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6}.app.active{padding-bottom:80px}.v11id{background:linear-gradient(135deg,#25243b,#10111d 65%,#45346a);border:1px solid #ffffff35;border-radius:22px;padding:25px;line-height:1.8;overflow-wrap:anywhere}.v11id strong{font-size:24px}.v11muted{color:#aaa5c2;font-size:13px}.v11line{padding:12px 0;border-bottom:1px solid #ffffff15;overflow-wrap:anywhere}.v11line button{margin-top:8px}.v11search{display:grid;gap:6px}.v11search button{text-align:left;padding:12px;background:#ffffff0a;color:inherit;border:1px solid #ffffff16}.v11theme-ocean{--accent:#67e8f9;--aurora:#67e8f9}.v11theme-gold{--accent:#f5cc78;--aurora:#f5cc78}.v11theme-ocean .gradbg{background:radial-gradient(ellipse at top,#164e63,transparent 65%),#090a12}.v11theme-gold .gradbg{background:radial-gradient(ellipse at top,#59411e,transparent 65%),#090a12}.v11reduce *{animation:none!important;transition:none!important}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}@media(min-width:850px){.v11nav{left:50%;right:auto;transform:translateX(-50%);width:550px;border-radius:22px 22px 0 0}.v11grid{grid-template-columns:repeat(3,minmax(0,1fr))}} 
-</style><style>.header{padding:20px;border:1px solid #ffffff20;border-radius:22px;background:#151626}h1{color:#c4b5fd}.controls{background:#0c0d17!important}button{background:#a78bfa}.user-card{border-color:#ffffff20!important}</style><link rel="stylesheet" href="/web/glass.css">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;800;900&display=swap">
 <link rel="stylesheet" href="/web/astral.css">
 <link rel="stylesheet" href="/web/bank.css">
+<link rel="stylesheet" href="/web/admin.css">
 </head>
 <body class="astral-admin">
-<div class="container"><div class="v11hero"><small>SKYLON / CONTROL CENTER</small><h2>Command Center</h2><p>Управление платформой</p></div>
-  <div class="header" style="display:none">
-    <h1>Админ-панель</h1>
-    <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <button class="btn-maint off" id="maint-btn" onclick="toggleMaintenance()">Тех.Обслуживание</button>
-      <button class="btn-history" onclick="showHistory()">История действий</button>
-      <button class="btn-log" onclick="showBans()">История Банов</button>
-      <a href="index.html" class="btn-back">← На главную</a>
+<main class="container">
+  <header class="admin-heading">
+    <div><h1>Админ-панель SKYLON</h1><p>Пользователи, награды и операции</p></div>
+    <a href="/" class="btn-back">← На сайт</a>
+  </header>
+  <div class="header" hidden>
+    <nav class="admin-tabs" aria-label="Разделы админ-панели">
+      <button type="button" data-admin-view="users" aria-pressed="true">Пользователи</button>
+      <button type="button" data-admin-view="finance" aria-pressed="false">Финансы</button>
+    </nav>
+    <div class="admin-actions">
+      <button type="button" id="helper-grant">Медаль помощника</button>
+      <button type="button" class="btn-history" onclick="showHistory()">Журнал действий</button>
+      <button type="button" class="btn-log" onclick="showBans()">Блокировки</button>
+      <button type="button" class="btn-maint off" id="maint-btn" onclick="toggleMaintenance()">Техобслуживание</button>
     </div>
   </div>
-  <button type="button" id="helper-grant" class="helper-grant" hidden>Выдать медаль Помощника</button>
+  <section id="admin-users" aria-label="Пользователи">
+    <div class="admin-search" id="users-tools" hidden>
+      <label for="users-search">Найти пользователя</label>
+      <input type="search" id="users-search" placeholder="Ник, @username, ID или почта" autocomplete="off">
+      <p id="users-count" role="status"></p>
+      <p id="progress-error" role="status" hidden></p>
+    </div>
+    <div id="users-list">Загрузка…</div>
+  </section>
+  <section id="admin-finance" aria-label="Финансы" hidden>
+    <section class="user-card bank-admin" id="bank-admin" hidden><h2>Кредиты SKYLON Bank</h2><button type="button" data-refresh>Обновить заявки</button><p class="bank-status" data-status role="status"></p><div data-bank-requests></div></section>
+  </section>
   <dialog class="reward-dialog" id="helper-admin-dialog" aria-label="Выдача медали помощника"></dialog>
-  <section class="user-card bank-admin" id="bank-admin" hidden><h2>Кредиты SKYLON Bank</h2><button type="button" data-refresh>Обновить заявки</button><p class="bank-status" data-status role="status"></p><div data-bank-requests></div></section>
-  <div id="users-list">Загрузка...</div>
-</div>
+</main>
 
 <div id="log-modal" class="modal"><div class="modal-content">
   <div class="modal-header"><h2>История банов</h2><button onclick="document.getElementById('log-modal').style.display='none'">×</button></div>
@@ -103,12 +87,39 @@ const color = c => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : '#ffffff';
 const showErr = (where, e) => { $(where).innerHTML = '<div class="err">Ошибка: ' + esc(e?.message || e) + '</div>'; };
 setupHelperAdmin($('helper-grant'),$('helper-admin-dialog'),supabase);
 const bankAdmin = setupBankAdmin($('bank-admin'),supabase);
-let adminNickname = 'Admin', isMaintMode = false, U = {};
+let adminNickname = 'Admin', isMaintMode = false, U = {}, reachingUsers = 0, legacyProgress = false;
+const panel = document.querySelector('.header');
+const userList = $('users-list');
+const usersSearch = $('users-search');
+const finance = $('admin-finance');
+
+function filterUsers() {
+  const search = usersSearch.value.trim().toLocaleLowerCase().replace(/^@/,'');
+  let visible = 0;
+  for (const card of userList.querySelectorAll('[data-user]')) {
+    const u = U[card.dataset.user];
+    card.hidden = ![u.nickname,u.username,u.email,u.display_id,u.custom_id]
+      .some(value=>String(value??'').toLocaleLowerCase().includes(search));
+    if (!card.hidden) visible++;
+  }
+  $('users-count').textContent = `Найдено: ${visible} из ${Object.keys(U).length}`;
+  if ($('users-empty')) $('users-empty').hidden = visible>0;
+}
+usersSearch.addEventListener('input',filterUsers);
+
+panel.querySelectorAll('[data-admin-view]').forEach(button=>button.addEventListener('click',()=>{
+  const showFinance = button.dataset.adminView==='finance';
+  finance.hidden = !showFinance;
+  $('admin-users').hidden = showFinance;
+  panel.querySelectorAll('[data-admin-view]').forEach(other=>other.setAttribute('aria-pressed',String(other===button)));
+  if (showFinance) { void v10Admin(); void loadPayAdmin(); void bankAdmin.load(); }
+}));
 
 window.addEventListener('error', e => showErr('users-list', e.message));
 window.addEventListener('unhandledrejection', e => showErr('users-list', e.reason));
 
 async function loadUsers() {
+  const request = ++reachingUsers;
   try {
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user || !ADMIN_EMAILS.has((user.email || '').toLowerCase())) {
@@ -122,52 +133,76 @@ async function loadUsers() {
       $('login-error').textContent = roleError ? 'Ошибка проверки прав: ' + roleError.message : 'Нет прав администратора в Supabase.';
       return;
     }
-    document.querySelector('.header').style.display = '';
-    v10Admin();
-    loadPayAdmin();
-    void bankAdmin.load();
-    $('helper-grant').hidden=false;
+    panel.hidden = false;
+    $('users-tools').hidden = false;
     const { data: m, error: me } = await supabase.rpc('get_maintenance');
-    if (me) { $('users-list').innerHTML = '<div class="err">Нет функции get_maintenance. Запусти SQL для техобслуживания: ' + esc(me.message) + '</div>'; }
+    $('maint-btn').disabled=!!me;
     isMaintMode = m === true; updateMaintBtn();
 
     const { data: meP } = await supabase.from('profiles').select('nickname').eq('id', user.id).maybeSingle();
     if (meP?.nickname) adminNickname = meP.nickname;
 
     const { data, error } = await supabase.from('profiles').select('*').order('display_id', { ascending: true });
+    if (request!==reachingUsers) return;
     if (error) return showErr('users-list', error);
-    U = {}; data.forEach(u => U[u.id] = u);
-
-    $('users-list').innerHTML = data.map(u => `
-    <div class="user-card">
-      <div>
-        <div class="user-nick" style="color:${color(u.name_color)}">${esc(u.nickname || 'Без ника')} ${u.is_verified ? '<span style="color:#1DA1F2">✔</span>' : ''} ${u.is_premium ? '<span style="color:#fc0">👑</span>' : ''} ${u.is_banned ? '<span style="color:#f44;font-size:.8rem;margin-left:10px">[ЗАБАНЕН]</span>' : ''}</div>
-        <div class="user-email">${esc(u.email)}</div>
-        <button onclick="v10Credit('${u.id}')">Начислить SC (${esc(u.skycoin||0)})</button><div class="user-id">ID: ${esc(u.custom_id || u.display_id || 'Нет')} | Голда: ${esc(u.gold)}</div>
-      </div>
-      <div class="controls">
-        <div class="row"><input type="text" id="nick-${u.id}" placeholder="Ник" value="${esc(u.nickname || '')}"><button onclick="changeNick('${u.id}')">Ник</button></div>
-        <div class="row"><input type="color" id="color-${u.id}" value="${color(u.name_color)}" style="padding:0;height:40px"><button onclick="changeColor('${u.id}')">Цвет</button></div>
-        <div class="row"><input type="text" maxlength="32" id="did-${u.id}" placeholder="ID" value="${esc(u.custom_id || u.display_id || '')}"><button onclick="changeId('${u.id}')">ID</button></div>
-        <div class="row"><input type="number" id="gold-${u.id}" placeholder="Голда (+/-)"><button onclick="giveGold('${u.id}')">Голда</button></div>
-        <button onclick="toggleVerify('${u.id}')" style="background:${u.is_verified ? '#444' : '#1DA1F2'};color:#fff">${u.is_verified ? 'Снять галочку' : 'Верифицировать'}</button>
-        <button onclick="togglePremium('${u.id}')" style="background:${u.is_premium ? '#444' : '#fc0'};color:${u.is_premium ? '#fff' : '#000'}">${u.is_premium ? 'Снять Премиум' : 'Премиум'}</button>
-        <div class="row"><input type="text" id="banner-${u.id}" placeholder="URL баннера" value="${esc(u.banner_url || '')}"><button onclick="setBanner('${u.id}')">Баннер</button></div>
-        <div class="row"><input type="text" id="msg-${u.id}" placeholder="Сообщение..."><button class="btn-msg" onclick="sendMessage('${u.id}')">Отправить</button></div>
-      </div>
-      <div class="controls"><div>Уровень: ${esc(u.level || 1)} · XP: ${esc(u.xp || 0)} · Медали: ${esc(u.prestige || 0)}/5</div>
-<div class="row"><input type="number" id="xp-${u.id}" placeholder="XP (+/-)"><button onclick="changeXP('${u.id}')">XP</button></div>
-<div class="row"><input type="number" min="1" max="50" id="level-${u.id}" value="${esc(u.level || 1)}"><button onclick="changeLevel('${u.id}')">Уровень</button></div>
-<div class="row"><select id="medal-${u.id}">${['Нет','Бронза','Серебро','Золото','Элит Голд','Diamond'].map((n,i)=>`<option value="${i}" ${i===Number(u.prestige||0)?'selected':''}>${n}</option>`).join('')}</select><button onclick="changeMedal('${u.id}')">Медаль</button></div></div>
-<div class="controls" style="border-color:#f44">
-        <select id="reason-${u.id}"><option value="4001">4001: Безопасность</option><option value="1001">1001: Злоупотребление</option></select>
-        <select id="time-${u.id}"><option value="1">1 День</option><option value="7">7 Дней</option><option value="30">30 Дней</option><option value="9999">Навсегда</option></select>
-        <button class="btn-danger" onclick="banUser('${u.id}')">Забанить</button>
-        ${u.is_banned ? `<button onclick="unbanUser('${u.id}')" style="background:#fff;color:#000">Разбанить</button>` : ''}
-      </div>
-    </div>`).join('');
+    const {data:levels,error:progressError} = data.length ?
+      await supabase.rpc('skylon_admin_web_levels',{p_users:data.map(u=>u.id)}) : {data:{}};
+    if (request!==reachingUsers) return;
+    U = Object.fromEntries(data.map(u=>[u.id,u]));
+    legacyProgress = progressError?.code==='PGRST202';
+    $('progress-error').hidden = !progressError;
+    $('progress-error').textContent = legacyProgress
+      ? 'Пока доступна прежняя прогрессия до 50. Уровни до 3000 появятся после обновления Supabase.'
+      : 'Не удалось загрузить прогрессию. Обновите страницу для повторной попытки.';
+    const expanded = new Set([...userList.querySelectorAll('details[open]')].map(card=>card.dataset.user));
+    userList.innerHTML = data.map(u => {
+      const progress = levels?.[u.id];
+      const disabled = progress || legacyProgress ? '' : 'disabled';
+      const limit = progress ? 3000 : 50;
+      const level = progress?.level ?? u.level ?? 1;
+      const xp = progress?.xp ?? u.xp ?? 0;
+      return `<details class="user-card admin-player" data-user="${u.id}" ${expanded.has(u.id)?'open':''}>
+      <summary>
+        <span><strong style="color:${color(u.name_color)}">${esc(u.nickname || 'Без ника')}</strong>
+          <small>${esc(u.email || '')}</small></span>
+        <span class="player-tags"><span>ID ${esc(u.custom_id || u.display_id || '—')}</span>
+          <span>Уровень ${esc(level)}</span>${u.is_banned?'<span class="blocked">Блокировка</span>':''}</span>
+      </summary>
+      <div class="player-tools">
+        <section class="controls"><h3>Уровень и награды</h3>
+          <p>Уровень ${esc(level)} из ${limit} · XP ${esc(xp)} · Медали ${esc(u.prestige || 0)} / 5</p>
+          <label for="level-${u.id}">Новый уровень</label>
+          <div class="row"><input type="number" min="1" max="${limit}" id="level-${u.id}" value="${esc(level)}" ${disabled}><button type="button" onclick="changeLevel('${u.id}')" ${disabled}>Установить уровень</button></div>
+          <label for="xp-${u.id}">Изменить опыт</label>
+          <div class="row"><input type="number" id="xp-${u.id}" placeholder="XP (+/−)" ${disabled}><button type="button" onclick="changeXP('${u.id}')" ${disabled}>Сохранить XP</button></div>
+          <label for="medal-${u.id}">Медаль престижа</label>
+          <div class="row"><select id="medal-${u.id}">${['Нет','Бронза','Серебро','Золото','Элит Голд','Diamond'].map((n,i)=>`<option value="${i}" ${i===Number(u.prestige||0)?'selected':''}>${n}</option>`).join('')}</select><button onclick="changeMedal('${u.id}')">Сохранить медаль</button></div>
+          <p class="progress-message" id="progress-${u.id}" role="status"></p>
+        </section>
+        <section class="controls"><h3>Профиль</h3>
+          <div class="row"><input type="text" aria-label="Ник" id="nick-${u.id}" value="${esc(u.nickname || '')}"><button onclick="changeNick('${u.id}')">Сохранить ник</button></div>
+          <div class="row"><input type="color" aria-label="Цвет ника" id="color-${u.id}" value="${color(u.name_color)}"><button onclick="changeColor('${u.id}')">Сохранить цвет</button></div>
+          <div class="row"><input type="text" maxlength="32" aria-label="ID" id="did-${u.id}" value="${esc(u.custom_id || u.display_id || '')}"><button onclick="changeId('${u.id}')">Сохранить ID</button></div>
+          <div class="row"><input type="text" aria-label="URL баннера" id="banner-${u.id}" placeholder="URL баннера" value="${esc(u.banner_url || '')}"><button onclick="setBanner('${u.id}')">Сохранить баннер</button></div>
+          <div class="row"><button onclick="toggleVerify('${u.id}')">${u.is_verified?'Снять верификацию':'Верифицировать'}</button>
+            <button onclick="togglePremium('${u.id}')">${u.is_premium?'Снять премиум':'Выдать премиум'}</button></div>
+        </section>
+        <section class="controls"><h3>Баланс и сообщения</h3>
+          <p>${esc(u.gold ?? 0)} G · ${esc(u.skycoin ?? 0)} SC</p>
+          <div class="row"><input type="number" aria-label="Изменение Gold" id="gold-${u.id}" placeholder="Gold (+/−)"><button onclick="giveGold('${u.id}')">Изменить Gold</button></div>
+          <button onclick="v10Credit('${u.id}')">Начислить Skycoin</button>
+          <div class="row"><input type="text" aria-label="Сообщение" id="msg-${u.id}" placeholder="Сообщение"><button class="btn-msg" onclick="sendMessage('${u.id}')">Отправить</button></div>
+        </section>
+        <section class="controls admin-moderation"><h3>Модерация</h3>
+          <select aria-label="Причина" id="reason-${u.id}"><option value="4001">4001 · Безопасность</option><option value="1001">1001 · Злоупотребление</option></select>
+          <select aria-label="Срок блокировки" id="time-${u.id}"><option value="1">1 день</option><option value="7">7 дней</option><option value="30">30 дней</option><option value="9999">Навсегда</option></select>
+          ${u.is_banned?`<button onclick="unbanUser('${u.id}')">Разблокировать</button>`:`<button class="btn-danger" onclick="banUser('${u.id}')">Заблокировать</button>`}
+        </section>
+      </div></details>`;
+    }).join('')+'<p class="user-card" id="users-empty" hidden>Пользователи не найдены.</p>';
+    filterUsers();
   } catch (e) {
-    showErr('users-list', e);
+    if (request===reachingUsers) showErr('users-list', e);
   }
 }
 
@@ -200,7 +235,7 @@ async function update(id, patch, logType, details) {
 
 window.showHistory = async () => {
   const { data, error } = await supabase.from('admin_logs').select('*').order('created_at', { ascending: false }).limit(50);
-  const L = { gold: 'Голда', verify: 'Верификация', premium: 'Премиум', nick: 'Ник', id: 'ID', ban: 'Бан', unban: 'Разбан' };
+  const L = { gold: 'Голда', verify: 'Верификация', premium: 'Премиум', nick: 'Ник', id: 'ID', ban: 'Бан', unban: 'Разбан', level: 'Уровень', xp: 'Опыт', medal: 'Медаль' };
   $('history-list').innerHTML = error ? '<div class="err">' + esc(error.message) + '</div>' : !data?.length ? '<p>Пусто.</p>' : data.map(l => `<div style="background:#0a0a0a;padding:10px;border-radius:8px;margin-bottom:10px;border-left:3px solid #1DA1F2"><b>${esc(l.admin_nickname)}</b> -> <b>${esc(l.target_nickname)}</b><br><span style="color:#888;font-size:.85rem">${L[l.action_type] || esc(l.action_type)} (${esc(l.details)})</span><br><span style="color:#555;font-size:.75rem">${new Date(l.created_at).toLocaleString()}</span></div>`).join('');
   $('history-modal').style.display = 'flex';
 };
@@ -210,14 +245,51 @@ window.showBans = async () => {
   $('log-modal').style.display = 'flex';
 };
 
+async function saveProgress(id, values) {
+  const status = $('progress-'+id);
+  const controls = status.closest('.controls');
+  if (controls.getAttribute('aria-busy')==='true') return;
+  controls.setAttribute('aria-busy','true');
+  status.textContent = 'Сохраняем изменения…';
+  try {
+    const {data,error} = await supabase.rpc('skylon_admin_web_progress',{p_user:id,...values});
+    if (error || !data) {
+      status.textContent = error?.code==='PGRST202' ? 'Требуется обновление сервера.' : 'Не удалось сохранить уровень и XP.';
+      return;
+    }
+    await loadUsers();
+    const result = $('progress-'+id);
+    if (result) result.textContent = `Сохранено. Уровень ${data.level}, XP ${data.xp}.`;
+  } finally { controls.removeAttribute('aria-busy'); }
+}
 window.changeXP = id => {
- const delta = Number($('xp-'+id).value); if (!Number.isSafeInteger(delta) || !delta || Math.abs(delta)>1000000) return alert('Введите целое число XP до 1000000');
- let level=Number(U[id].level||1), xp=Math.max(0,Number(U[id].xp||0)+delta), prestige=Number(U[id].prestige||0);
- while(prestige<5 && xp>=50+10*(level-1)){xp-=50+10*(level-1); if(level<50) level++; else {prestige++; level=prestige===5?50:1;}}
- if(prestige===5) xp=0;
- update(id,{xp,level,prestige},'xp',String(delta));
+  const delta = Number($('xp-'+id).value);
+  if (!Number.isSafeInteger(delta) || !delta || Math.abs(delta)>1000000) {
+    $('progress-'+id).textContent = 'Введите целое изменение XP от −1 000 000 до 1 000 000.';
+    return;
+  }
+  if (legacyProgress) {
+    let level=Number(U[id].level||1), xp=Math.max(0,Number(U[id].xp||0)+delta), prestige=Number(U[id].prestige||0);
+    while(prestige<5 && xp>=50+10*(level-1)){
+      xp-=50+10*(level-1);
+      if(level<50) level++;
+      else { prestige++; level=prestige===5?50:1; }
+    }
+    void update(id,{xp:prestige===5?0:xp,level,prestige},'xp',String(delta));
+    return;
+  }
+  void saveProgress(id,{p_delta:delta});
 };
-window.changeLevel = id => {const level=Number($('level-'+id).value); if(!Number.isInteger(level)||level<1||level>50)return alert('Уровень от 1 до 50'); update(id,{level,xp:0},'level',String(level));};
+window.changeLevel = id => {
+  const level = Number($('level-'+id).value);
+  const limit = legacyProgress ? 50 : 3000;
+  if (!Number.isInteger(level) || level<1 || level>limit) {
+    $('progress-'+id).textContent = `Укажите уровень от 1 до ${limit}.`;
+    return;
+  }
+  if (legacyProgress) { void update(id,{level,xp:0},'level',String(level)); return; }
+  void saveProgress(id,{p_level:level});
+};
 window.changeMedal = id => {const prestige=Number($('medal-'+id).value); if(!Number.isInteger(prestige)||prestige<0||prestige>5)return; update(id,{prestige},'medal',String(prestige));};
 window.changeNick = id => { const n = $('nick-' + id).value.trim(); if (!n) return; update(id, { nickname: n }, 'nick', `С "${U[id].nickname}" на "${n}"`); };
 window.changeColor = id => update(id, { name_color: $('color-' + id).value });
@@ -240,10 +312,12 @@ window.banUser = id => {
 window.unbanUser = id => update(id, { is_banned: false, ban_reason: null, ban_until: null, banned_by: null }, 'unban', 'Разбанен');
 
 function showAdminLogin() {
-  $('helper-grant').hidden=true;
   if($('helper-admin-dialog').open)$('helper-admin-dialog').close();
   bankAdmin.hide();
-  document.querySelector('.header').style.display = 'none';
+  panel.hidden = true;
+  finance.hidden = true;
+  $('admin-users').hidden = false;
+  $('users-tools').hidden = true;
   $('users-list').innerHTML = `
     <form id="admin-login" class="user-card" style="max-width:400px;margin:60px auto">
       <h1 style="text-align:center">SKYLON</h1>
@@ -272,10 +346,10 @@ function showAdminLogin() {
 }
 
 window.v10Credit=async id=>{const qty=Number(prompt('Количество SC после проверки оплаты'));if(!Number.isSafeInteger(qty)||qty<1||!confirm('Начислить '+qty+' SC?'))return;const {error}=await supabase.rpc('v10_credit',{uid:id,qty});if(error)return alert(error.message);loadUsers();};
-async function v10Admin(){let el=document.getElementById('v10-admin');if(!el){el=document.createElement('div');el.id='v10-admin';el.className='user-card';$('users-list').before(el);}el.replaceChildren();const {data,error}=await supabase.from('v10_withdrawals').select('*').order('created_at',{ascending:false});if(error){el.textContent=error.message;return;}const m=new Date().toISOString().slice(0,7);const used=data.filter(w=>w.reserved_month?.startsWith(m)&&['approved','paid'].includes(w.status)).reduce((n,w)=>n+Number(w.amount),0);el.append(document.createTextNode('Выводы · резерв и выплаты месяца: '+used+' / 10000 G'));for(const w of data){const row=document.createElement('div');row.textContent=`${w.game_id} · ${w.amount} G · ${w.status} · ${w.id}`;for(const action of w.status==='pending'?['approve','reject']:w.status==='approved'?['paid','reject']:[]){const b=document.createElement('button');b.textContent=({approve:'Одобрить',reject:'Отклонить',paid:'Выплачено'})[action];b.onclick=async()=>{if(!confirm('Подтвердить '+b.textContent+'?'))return;const {error}=await supabase.rpc('v10_decide',{req:w.id,action});if(error)return alert(error.message);loadUsers();};row.append(b);}el.append(row);}}
+async function v10Admin(){let el=document.getElementById('v10-admin');if(!el){el=document.createElement('div');el.id='v10-admin';el.className='user-card';finance.append(el);}el.replaceChildren();const {data,error}=await supabase.from('v10_withdrawals').select('*').order('created_at',{ascending:false});if(error){el.textContent=error.message;return;}const m=new Date().toISOString().slice(0,7);const used=data.filter(w=>w.reserved_month?.startsWith(m)&&['approved','paid'].includes(w.status)).reduce((n,w)=>n+Number(w.amount),0);el.append(document.createTextNode('Выводы · резерв и выплаты месяца: '+used+' / 10000 G'));for(const w of data){const row=document.createElement('div');row.textContent=`${w.game_id} · ${w.amount} G · ${w.status} · ${w.id}`;for(const action of w.status==='pending'?['approve','reject']:w.status==='approved'?['paid','reject']:[]){const b=document.createElement('button');b.textContent=({approve:'Одобрить',reject:'Отклонить',paid:'Выплачено'})[action];b.onclick=async()=>{if(!confirm('Подтвердить '+b.textContent+'?'))return;const {error}=await supabase.rpc('v10_decide',{req:w.id,action});if(error)return alert(error.message);void v10Admin();};row.append(b);}el.append(row);}}
 async function loadPayAdmin() {
   let el = $('pay-admin');
-  if (!el) { el = document.createElement('section'); el.id = 'pay-admin'; el.className = 'user-card'; $('users-list').before(el); }
+  if (!el) { el = document.createElement('section'); el.id = 'pay-admin'; el.className = 'user-card'; finance.append(el); }
   el.innerHTML = '<h2>SKYLON PAY</h2><button id="pay-refresh">Обновить платежи</button><div id="pay-results">Загрузка...</div>';
   $('pay-refresh').onclick = loadPayAdmin;
   const out = $('pay-results');

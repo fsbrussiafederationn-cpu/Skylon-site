@@ -192,6 +192,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <link rel="stylesheet" href="/web/astral-scenes.css">
 <link rel="stylesheet" href="/web/header-music.css">
 <link rel="stylesheet" href="/web/bank.css">
+<link rel="stylesheet" href="/web/competition.css">
 </head>
 <body>
 <div class="gradbg"></div>
@@ -234,8 +235,9 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <button type="button" class="dock-wallet" data-nav="economy" aria-label="Кошелёк" onclick="switchPage('economy',null)"><span class="home-crystal" aria-hidden="true"></span></button>
 <button type="button" data-nav="market" data-home-icon="cart" onclick="switchPage('market',null)">Маркет</button>
 <button type="button" data-nav="profile" data-home-icon="person" onclick="switchPage('profile',null)">Профиль</button>
+</nav>
 <canvas class="dock-snow" aria-hidden="true"></canvas>
-</nav><div class="top"><button type="button" class="burger" id="menu-trigger" data-brand-hide aria-label="Открыть меню" aria-controls="sidebar" aria-expanded="false" onclick="toggleSidebar()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h12M4 17h16"/></svg></button><div class="top-brand">
+<div class="top"><button type="button" class="burger" id="menu-trigger" data-brand-hide aria-label="Открыть меню" aria-controls="sidebar" aria-expanded="false" onclick="toggleSidebar()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h12M4 17h16"/></svg></button><div class="top-brand">
   <canvas class="brand-spectrum" id="brand-spectrum" aria-hidden="true"></canvas>
   <button type="button" class="brand-word" aria-label="SKYLON — оживить буквы"><span class="brand-letter" aria-hidden="true">S</span><span class="brand-letter" aria-hidden="true">K</span><span class="brand-letter" aria-hidden="true">Y</span><span class="brand-letter" aria-hidden="true">L</span><span class="brand-letter" aria-hidden="true">O</span><span class="brand-letter" aria-hidden="true">N</span></button>
   <span class="brand-subtitle">Lumoplatform</span>
@@ -274,34 +276,40 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <div class="pg" id="page-friends"><div class="card"><h2>Друзья</h2><input id="w-friends-a" placeholder="ID пользователя"/><button class="btn bo" onclick="winterAction('friends','friend')">Запрос</button><button class="btn bo" onclick="winterAction('friends','accept')">Принять</button><button class="btn bo" onclick="winterAction('friends','friends')">Обновить</button><div id="w-friends-result" style="white-space:pre-wrap;overflow-wrap:anywhere"></div></div></div><div class="pg" id="page-clans"><header class="rd-head"><small>SKYLON / ALLIANCES</small><h1>Кланы</h1></header><div class="card"><input id="w-clans-a" placeholder="Название клана"/><button class="btn" onclick="nxRun(async()=&gt;{if(confirm('Создать клан за 500 G?')){await nx('create',{name:$('w-clans-a').value});await refreshProfile();await nxClans()}})">Создать · 500 G</button><button class="btn bo" onclick="nxRun(async()=&gt;{await v12Call('leave_clan');await nxClans()})">Покинуть клан</button></div><h3>Рейтинг по SC</h3><div id="w-clans-result"></div><dialog id="nx-clan-dialog"></dialog></div>
 <div class="pg" id="page-competition">
   <header class="competition-intro"><div><h1>Competition Pack</h1><p>Пять последовательных наборов с медалями и скинами.</p></div><img src="/web/skycases/medal-5.webp" alt="" decoding="async"></header>
+  <p class="pack-status" id="pack-status" data-pack-status role="status"></p>
   <section class="competition-list" aria-label="Competition Collection">
 <details class="competition-tier" data-tone="bronze">
   <summary><img src="/web/skycases/medal-1.webp" alt="" loading="lazy" decoding="async">
-  <span><small>Уровень I</small><strong>Bronze</strong><span>Five-Seven Competitive</span></span><b>50 ₽</b></summary>
+  <span><small>Уровень I</small><strong>Bronze</strong><span>Five-Seven Competitive</span></span><b data-pack-price>50 SC</b></summary>
   <div class="competition-item"><img src="/web/competition/skin-1.webp" alt="Five-Seven Competitive" loading="lazy" decoding="async"><p>Five-Seven Competitive и медаль Bronze.</p></div>
+  <button type="button" class="btn bo pack-buy" data-buy-pack="1" aria-describedby="pack-status" disabled>Купить за 50 SC</button>
 </details>
 <details class="competition-tier" data-tone="silver">
   <summary><img src="/web/skycases/medal-2.webp" alt="" loading="lazy" decoding="async">
-  <span><small>Уровень II</small><strong>Silver</strong><span>TEC-9 Restored</span></span><b>100 ₽</b></summary>
+  <span><small>Уровень II</small><strong>Silver</strong><span>TEC-9 Restored</span></span><b data-pack-price>100 SC</b></summary>
   <div class="competition-item"><img src="/web/competition/skin-2.webp" alt="TEC-9 Restored" loading="lazy" decoding="async"><p>TEC-9 Restored и медаль Silver.</p></div>
+  <button type="button" class="btn bo pack-buy" data-buy-pack="2" aria-describedby="pack-status" disabled>Купить за 100 SC</button>
 </details>
 <details class="competition-tier" data-tone="gold">
   <summary><img src="/web/skycases/medal-3.webp" alt="" loading="lazy" decoding="async">
-  <span><small>Уровень III</small><strong>Gold</strong><span>AKR Storm</span></span><b>500 ₽</b></summary>
+  <span><small>Уровень III</small><strong>Gold</strong><span>AKR Storm</span></span><b data-pack-price>500 SC</b></summary>
   <div class="competition-item"><img src="/web/competition/skin-3.webp" alt="AKR Storm" loading="lazy" decoding="async"><p>AKR Storm и медаль Gold.</p></div>
+  <button type="button" class="btn bo pack-buy" data-buy-pack="3" aria-describedby="pack-status" disabled>Купить за 500 SC</button>
 </details>
 <details class="competition-tier" data-tone="elite">
   <summary><img src="/web/skycases/medal-4.webp" alt="" loading="lazy" decoding="async">
-  <span><small>Уровень IV</small><strong>Elite Gold</strong><span>M4 Storm</span></span><b>899 ₽</b></summary>
+  <span><small>Уровень IV</small><strong>Elite Gold</strong><span>M4 Storm</span></span><b data-pack-price>899 SC</b></summary>
   <div class="competition-item"><img src="/web/competition/skin-4.webp" alt="M4 Storm" loading="lazy" decoding="async"><p>M4 Storm и медаль Elite Gold.</p></div>
+  <button type="button" class="btn bo pack-buy" data-buy-pack="4" aria-describedby="pack-status" disabled>Купить за 899 SC</button>
 </details>
 <details class="competition-tier" data-tone="diamond">
   <summary><img src="/web/skycases/medal-5.webp" alt="" loading="lazy" decoding="async">
-  <span><small>Уровень V</small><strong>Diamond</strong><span>Butterfly Storm</span></span><b>1 999 ₽</b></summary>
+  <span><small>Уровень V</small><strong>Diamond</strong><span>Butterfly Storm</span></span><b data-pack-price>1 999 SC</b></summary>
   <div class="competition-item"><img src="/web/competition/skin-5.webp" alt="Butterfly Storm" loading="lazy" decoding="async"><p>Butterfly Storm и медаль Diamond.</p></div>
+  <button type="button" class="btn bo pack-buy" data-buy-pack="5" aria-describedby="pack-status" disabled>Купить за 1 999 SC</button>
 </details>
   </section>
-  <p class="competition-note">Полный набор — 3 548 ₽. Сейчас открыт просмотр коллекции.</p>
+  <p class="competition-note">Полный набор — 3 548 SC.</p>
   <button type="button" class="btn bo" onclick="switchPage('cases',null)">Кейсы</button>
 </div>
 <div class="pg" id="page-black"><section class="bankpro"><small>PRIVATE MEMBERSHIP</small><h2>SKYLON Bank</h2><p>Цифровые карты · Статус · Коллекция</p><div id="bp-stack" class="bp-stack"></div><div class="bp-nav"><button id="bp-prev" aria-label="Предыдущая">‹</button><span id="bp-count"></span><button id="bp-next" aria-label="Следующая">›</button></div><div class="bp-info"><b id="bp-title"></b><span id="bp-desc"></span></div><p>Выберите карту</p><div id="bp-choices" class="bp-choices"></div><button id="bp-buy" class="btn">Оформить</button><div id="w-black-result" role="status" aria-live="polite"></div><button id="bp-profile" class="btn bo" hidden>Показать карту в профиле</button><button id="bp-refresh" class="btn bo">Обновить статус</button></section></div>
@@ -452,7 +460,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
   <ul class="inventory-grid"></ul>
 </section>
 </div>
-<div class="pg" id="page-collection"><div class="card"><h2>Collection</h2><div class="collection-tabs"><button class="btn bo" onclick="showCollection('medals')">Медали</button><button class="btn bo" onclick="showCollection('gifts')">Подарки</button></div><div class="giftgrid" id="collection-list"></div></div></div>
+<div class="pg" id="page-collection"><div class="card"><h2>Collection</h2><div class="collection-tabs"><button class="btn bo" onclick="showCollection('medals')">Медали</button><button class="btn bo" onclick="showCollection('gifts')">Подарки</button></div><div class="giftgrid" id="collection-list"></div><section id="competition-owned" class="pack-owned" hidden><h3>Медали Competition Pack</h3><ul></ul></section></div></div>
 <div class="pg" id="page-shop"><div class="card"><h2>Магазин SKYLON</h2><div id="shop-list"></div></div></div>
 <div class="pg" id="page-chat"><div class="chat">
 <div class="cm" id="chat-messages"></div>
@@ -517,12 +525,14 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <dialog aria-label="Открытие кейса" id="case-dialog"></dialog>
 <dialog aria-label="Коллекционный подарок" id="gift-dialog"></dialog>
 <audio id="background-radio" preload="none" hidden></audio>
+<dialog class="pack-award" id="pack-award" aria-label="Награда Competition Pack"></dialog>
 <script type="module">
 import { animateBalance, copyText, profileShare, setupShell, syncNavigation, uiIcon } from '/web/astral.js';
 import { progressView, parseProgress, frameArtwork, frameControl } from '/web/progression.js';
 import { setupBank } from '/web/bank.js';
 import { setupHeaderMusic } from '/web/header-music.js';
 import { setupDockSnow } from '/web/dock-snow.js';
+import { setupCompetition } from '/web/competition.js';
 import { setupPlayerRewards, helperArt } from '/web/reward-features.js';
 import { setupSkinMarket } from '/web/skin-market.js';
 import { setupSkyCases } from '/web/skycases.js';
@@ -549,6 +559,9 @@ const skinMarket = setupSkinMarket($('page-skinmarket'),$('skin-market-dialog'),
   onTrade:balance=>{setGold(balance);void skyCases.load();}
 });
 const skyCases = setupSkyCases($('sky-cases'),$('page-inventory').querySelector('[data-case-inventory]'),$('case-dialog'),supabase,{user:()=>me,updateBalance:setGold,inspectItem:skinMarket.inspect});
+const competition = setupCompetition($('page-competition'),$('pack-award'),$('competition-owned'),supabase,{
+  user:()=>me,updateBalance:balance=>{if(prof && Number.isSafeInteger(balance)){prof.skycoin=balance;setGold(prof.gold);}}
+});
 const bank = setupBank($('bank-root'),supabase,{
   user:()=>me,cardArt:kind=>{const selected=bpKinds.find(card=>card[0]===kind);return selected?bpArt(selected,true):'';},
   updateBalance:()=>{void refreshProfile();}
@@ -813,6 +826,7 @@ window.logout = async () => {
   nftRequest++;nftRows=[];nftView='collections';nftFilter='all';$('nft-query').value='';
   bank.leave();
   skyCases.clear();
+  competition.clear();
   skinMarket.clear();
   $('music-audio').pause(); $('music-audio').removeAttribute('src'); $('music-audio').load(); trackIndex=-1; $('now-playing').textContent='SKYLON Music';
   await supabase.auth.signOut();
@@ -871,11 +885,12 @@ window.copyId = () => {
   if (id) copyText(String(id));
 };
 window.toggleSidebar = setupShell();
-setupDockSnow(document.querySelector('.dock-snow'), $('app-screen'));
+setupDockSnow(document.querySelector('.dock-snow'), document.querySelector('.astral-dock'), $('app-screen'));
 window.switchPage = (id, el) => {
  if (!$('page-'+id)) { console.warn('Unknown page',id); return; }
  if(id==='cases'){void loadAstralArchive();void skyCases.load();}
  if(id==='inventory')void skyCases.load();
+ if(id==='competition'||id==='collection')void competition.load();
  if(id!=='bank' && $('page-bank').classList.contains('active')) bank.leave();
   document.querySelectorAll('.pg').forEach(p => p.classList.remove('active'));
   $('page-' + id).classList.add('active');
@@ -1150,7 +1165,7 @@ async function buyGift(gift) {
 async function fetchPinned(id){const {data,error}=await supabase.rpc('skylon_pinned_gifts',{uid:id});if(error){console.warn(error.message);return [];}return data||[];}
 function floatingGifts(items,owner,own){const restingSlots=[[-1,0],[1,0],[-.65,-1],[.65,-1],[-.65,1],[.65,1]];const tones={immortal:'244 207 118',legendary:'240 162 95',epic:'190 151 255',rare:'119 190 255',uncommon:'113 213 172'};return (items||[]).slice(0,6).map((g,i)=>`<button type="button" class="float-gift" style="--gift-x:${restingSlots[i][0]};--gift-y:${restingSlots[i][1]};--orbit-delay:${-24*i/Math.min(items.length,6)}s;--gift-light:${tones[String(g.rarity).toLowerCase()]||'182 166 255'}" data-detail="${esc(g.name)} · #${String(g.serial).padStart(5,'0')} · ${esc(g.rarity)}" aria-label="${esc(g.name)}" title="${esc(g.name)}" data-code="${esc(g.code)}" data-serial="${Number(g.serial)}" data-owner="${esc(owner||'Юзер')}" data-own="${own}" onclick="openGiftCard(this)">${giftArt(g.code)}</button>`).join('');}
 let pinBusy=false, collectionRequest=0;
-window.showCollection=async tab=>{const req=++collectionRequest;const el=$('collection-list');if(tab==='medals'){await refreshProfile();if(req!==collectionRequest)return;const pr=Math.max(0,Math.min(5,Number(prof?.prestige)||0));el.innerHTML=MEDALS.map((m,i)=>`<div class="giftcard ${i>=pr?'locked-medal':''}">${medalHTML(i+1)}<small>${i<pr?'Получена':'Не получена'}</small></div>`).join('');return;}el.textContent='Загрузка…';const {data,error}=await supabase.from('skylon_owned_gifts').select('serial,pinned,skylon_gift_catalog(code,name,rarity)').eq('owner_id',me.id);if(req!==collectionRequest)return;if(error){el.textContent=error.message;return;}el.innerHTML=(data||[]).map(x=>{const g=x.skylon_gift_catalog;return `<div class="giftcard ${g.rarity==='Immortal'?'immortal-gift':''}"><button class="gift-open" data-code="${esc(g.code)}" data-serial="${Number(x.serial)}" data-own="true" onclick="openGiftCard(this)">${giftArt(g.code)}</button><b>${esc(g.name)}</b><small>#${String(x.serial).padStart(5,'0')} · ${esc(g.rarity)}</small><button class="btn bo pin-btn ${x.pinned?'pinned':''}" data-code="${esc(g.code)}" data-serial="${Number(x.serial)}" data-pin="${!x.pinned}">${x.pinned?'Открепить':'Закрепить в профиле'}</button><button class="btn bo" data-code="${esc(g.code)}" data-serial="${Number(x.serial)}" data-own="true" onclick="openGiftCard(this)">Продать / передать</button></div>`;}).join('')||'Коллекция пока пуста';el.querySelectorAll('[data-pin]').forEach(b=>b.onclick=async()=>{if(pinBusy)return;pinBusy=true;b.disabled=true;try{const {error}=await supabase.rpc('skylon_pin_gift',{p_code:b.dataset.code,p_serial:Number(b.dataset.serial),p_pin:b.dataset.pin==='true'});if(error)return alert(error.message.includes('Maximum 6')?'Можно закрепить не более 6 подарков':error.message);await refreshProfile();if(req===collectionRequest)await showCollection('gifts');}finally{pinBusy=false;b.disabled=false;}});};
+window.showCollection=async tab=>{$('page-collection').dataset.tab=tab;const req=++collectionRequest;const el=$('collection-list');if(tab==='medals'){await refreshProfile();if(req!==collectionRequest)return;const pr=Math.max(0,Math.min(5,Number(prof?.prestige)||0));el.innerHTML=MEDALS.map((m,i)=>`<div class="giftcard ${i>=pr?'locked-medal':''}">${medalHTML(i+1)}<small>${i<pr?'Получена':'Не получена'}</small></div>`).join('');return;}el.textContent='Загрузка…';const {data,error}=await supabase.from('skylon_owned_gifts').select('serial,pinned,skylon_gift_catalog(code,name,rarity)').eq('owner_id',me.id);if(req!==collectionRequest)return;if(error){el.textContent=error.message;return;}el.innerHTML=(data||[]).map(x=>{const g=x.skylon_gift_catalog;return `<div class="giftcard ${g.rarity==='Immortal'?'immortal-gift':''}"><button class="gift-open" data-code="${esc(g.code)}" data-serial="${Number(x.serial)}" data-own="true" onclick="openGiftCard(this)">${giftArt(g.code)}</button><b>${esc(g.name)}</b><small>#${String(x.serial).padStart(5,'0')} · ${esc(g.rarity)}</small><button class="btn bo pin-btn ${x.pinned?'pinned':''}" data-code="${esc(g.code)}" data-serial="${Number(x.serial)}" data-pin="${!x.pinned}">${x.pinned?'Открепить':'Закрепить в профиле'}</button><button class="btn bo" data-code="${esc(g.code)}" data-serial="${Number(x.serial)}" data-own="true" onclick="openGiftCard(this)">Продать / передать</button></div>`;}).join('')||'Коллекция пока пуста';el.querySelectorAll('[data-pin]').forEach(b=>b.onclick=async()=>{if(pinBusy)return;pinBusy=true;b.disabled=true;try{const {error}=await supabase.rpc('skylon_pin_gift',{p_code:b.dataset.code,p_serial:Number(b.dataset.serial),p_pin:b.dataset.pin==='true'});if(error)return alert(error.message.includes('Maximum 6')?'Можно закрепить не более 6 подарков':error.message);await refreshProfile();if(req===collectionRequest)await showCollection('gifts');}finally{pinBusy=false;b.disabled=false;}});};
 
 
 const giftModels={shadow_dragon:['Obsidian','Dark Flame','Midnight Purple'],astral_crown:['Astral Crystal','Star Orbit','Royal Violet'],lunar_fox:['Moon Crystal','Stardust','Cosmic Blue'],emerald_dragon:['Emerald','Jade Orbit','Emerald Night'],void_chest:['Void Crystal','Arcane Energy','Deep Violet'],solar_fox:['Solar Flame','Sun Orbit','Solar Gold']};

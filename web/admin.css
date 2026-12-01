@@ -1,0 +1,39 @@
+body.astral-admin { font-family:Inter,system-ui,sans-serif; margin:0; color:#f2effa; }
+.admin-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin:0 0 18px; }
+.admin-heading h1 { margin:0; font-size:clamp(1.55rem,4vw,2.4rem); }
+.admin-heading p, .controls p { margin:3px 0; color:#c1b8d5; }
+.astral-admin .btn-back { display:inline-grid; place-items:center; padding:9px 14px; border:1px solid #ac94d75c; border-radius:11px; color:#e4d6fd; background:#221b33; text-decoration:none; }
+body.astral-admin .header { display:grid; gap:12px; padding:12px; border:1px solid #9a81cf43; border-radius:16px; margin:0 0 15px; }
+.admin-tabs,.admin-actions { display:flex; flex-wrap:wrap; gap:6px; }
+body.astral-admin button { width:auto; min-height:40px; padding:8px 11px; font-size:.84rem; font-weight:650; }
+body.astral-admin button[aria-pressed=true] { border-color:#c49dff!important; background:#56377c!important; }
+.admin-search { display:grid; gap:6px; margin:0 0 12px; }
+.admin-search p { margin:2px 0 0; font-size:.8rem; color:#bfb5d0; }
+#progress-error { color:#f0be89; }
+.astral-admin input,.astral-admin select { box-sizing:border-box; width:100%; min-width:0; min-height:40px; padding:8px 10px; font:inherit; }
+.astral-admin input[type=color] { padding:2px; min-height:40px; }
+.user-card { display:grid; gap:8px; padding:14px; margin:0 0 10px; background:#171525; border:1px solid #a48ad640; border-radius:14px; }
+.admin-player { display:block; padding:0; }
+.admin-player summary { padding:12px; display:flex; align-items:center; flex-wrap:wrap; gap:10px; list-style:none; cursor:pointer; }
+.admin-player summary::-webkit-details-marker { display:none; }
+.admin-player summary > span:first-child { flex:1 1 155px; min-width:0; overflow-wrap:anywhere; }
+.admin-player summary::after { content:'›'; margin-left:auto; color:#cfb7ff; font-size:1.6rem; line-height:1; }
+.admin-player[open] summary::after { rotate:90deg; }
+.admin-player summary small { display:block; margin-top:4px; color:#bcb0cb; }
+.player-tags { display:flex; gap:5px; flex-wrap:wrap; }
+.player-tags span { padding:4px 7px; color:#e1cfff; background:#302346; border-radius:8px; font-size:.74rem; }
+.player-tags .blocked { color:#ffc0cc; background:#482b3d; }
+.player-tools { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr)); gap:8px; padding:0 10px 10px; }
+body.astral-admin .controls { display:grid; align-content:start; grid-template-columns:minmax(0,1fr); gap:7px; padding:10px; background:#121020; border:1px solid #9a81cf38; border-radius:12px; }
+.controls h3 { margin:0 0 2px; color:#e7d6ff; font-size:.95rem; }
+.controls label { color:#cabedc; font-size:.8rem; }
+.controls .row { display:flex; gap:5px; align-items:center; }
+.controls .row button { flex:0 1 auto; }
+.controls .row :is(input,select) { flex:1 1 60px; }
+.progress-message:empty { display:none; }
+body.astral-admin .admin-moderation { border-color:#d2839c46; }
+.astral-admin .err { padding:10px; color:#ffc2cb; background:#331828; border-radius:10px; overflow-wrap:anywhere; }
+.astral-admin .modal { display:none; position:fixed; z-index:1000; inset:0; justify-content:center; align-items:center; }
+.astral-admin .modal-content { box-sizing:border-box; width:min(600px,calc(100vw - 24px)); overflow:auto; padding:16px; border-radius:14px; }
+.astral-admin .modal-header { display:flex; gap:12px; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.astral-admin [hidden] { display:none!important; }

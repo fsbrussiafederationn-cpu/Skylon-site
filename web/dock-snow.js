@@ -1,5 +1,5 @@
 const binWidth = 6;
-const collectionTime = 8.5;
+const collectionTime = 13;
 const random = (min, max) => min + Math.random() * (max - min);
 
 function drawSweeper(ctx, x, ledge, time) {
@@ -61,13 +61,13 @@ function drawSweeper(ctx, x, ledge, time) {
   ctx.restore();
 }
 
-export function setupDockSnow(canvas, app) {
+export function setupDockSnow(canvas, dock, app) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const wallet = canvas.parentElement.querySelector('.dock-wallet');
-  let width = 0, height = 0, ledge = 0, snowColor;
+  const wallet = dock.querySelector('.dock-wallet');
+  let width = 0, height = 0, ledge = 0, left = 0, right = 0, snowColor;
   let bins = [], flakes = [], powder = [];
   let frame = 0, previous = 0, elapsed = 0, emission = 0;
   let sweeper = null;
@@ -81,34 +81,42 @@ export function setupDockSnow(canvas, app) {
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    ledge = height - 5;
+    const edge = dock.getBoundingClientRect();
+    ledge = edge.top - rect.top + 1;
+    left = edge.left - rect.left + 12;
+    right = edge.right - rect.left - 12;
     const center = wallet.getBoundingClientRect();
     const gapLeft = center.left - rect.left - 4;
     const gapRight = center.right - rect.left + 4;
     bins = Array.from({length: Math.floor(width / binWidth)}, (_, i) => {
       const x = (i + .5) * binWidth;
-      const collects = x > 9 && x < width - 9 && (x < gapLeft || x > gapRight);
+      const collects = x > left && x < right && (x < gapLeft || x > gapRight);
       return {x, depth: 0, capacity: collects ? random(3.5, 7.5) : 0};
     });
     snowColor = ctx.createLinearGradient(0, ledge - 9, 0, ledge + 2);
     snowColor.addColorStop(0, '#f4f4ffc9');
     snowColor.addColorStop(1, '#a18de5b5');
-    flakes = [];
+    flakes = Array.from({length: 24},()=>snowflake(random(0,Math.max(0,ledge-6))));
     powder = [];
     sweeper = null;
     elapsed = emission = 0;
+  }
+
+  function snowflake(y) {
+    return {x:random(0,width),y,speed:Math.max(1,height/720)*random(91,154),
+      phase:random(0,7),size:random(.6,2.4),crystal:Math.random()<.14};
   }
 
   function tick(now) {
     const dt = previous ? Math.min((now - previous) / 1000, .05) : 0;
     previous = now;
     elapsed += dt;
-    if (!sweeper && elapsed >= collectionTime) sweeper = {x: -30, time: 0};
+    if (!sweeper && elapsed >= collectionTime) sweeper = {x: left - 25, time: 0};
 
-    emission += dt * (width < 400 ? 14 : 19);
+    emission += dt * Math.min(37, 10 + width / 28);
     while (emission >= 1) {
       emission--;
-      flakes.push({x: random(0, width), y: -3, speed: random(49, 92), phase: random(0, 7), size: random(.65, 1.75)});
+      flakes.push(snowflake(-7));
     }
 
     ctx.clearRect(0, 0, width, height);
@@ -123,15 +131,28 @@ export function setupDockSnow(canvas, app) {
       }
       ctx.globalAlpha = Math.min(.9, .18 + flake.size * .4);
       ctx.beginPath();
-      ctx.arc(flake.x, flake.y, flake.size, 0, Math.PI * 2);
-      ctx.fill();
+      if (flake.crystal) {
+        const radius = flake.size + 2.2;
+        for (let arm=0; arm<3; arm++) {
+          const angle = flake.phase + now*.00035 + arm*Math.PI/3;
+          const dx = Math.cos(angle)*radius, dy = Math.sin(angle)*radius;
+          ctx.moveTo(flake.x-dx,flake.y-dy);
+          ctx.lineTo(flake.x+dx,flake.y+dy);
+        }
+        ctx.lineWidth = .85;
+        ctx.strokeStyle = '#ede7ff';
+        ctx.stroke();
+      } else {
+        ctx.arc(flake.x, flake.y, flake.size*.72, 0, Math.PI * 2);
+        ctx.fill();
+      }
       return true;
     });
     ctx.globalAlpha = 1;
 
     if (sweeper) {
       sweeper.time += dt;
-      sweeper.x += dt * (width + 48) / 4.6;
+      sweeper.x += dt * (right - left + 50) / 4.6;
       for (const bin of bins) {
         if (!bin.depth || bin.x > sweeper.x + 23) continue;
         for (let i = 0; i < Math.ceil(bin.depth / 2); i++) {
@@ -165,7 +186,7 @@ export function setupDockSnow(canvas, app) {
 
     if (sweeper) {
       drawSweeper(ctx, sweeper.x, ledge, sweeper.time);
-      if (sweeper.x > width + 18) {
+      if (sweeper.x > right + 25) {
         sweeper = null;
         elapsed = 0;
       }
@@ -184,7 +205,9 @@ export function setupDockSnow(canvas, app) {
     }
   }
 
-  new ResizeObserver(() => { resize(); sync(); }).observe(canvas);
+  const layout = new ResizeObserver(() => { resize(); sync(); });
+  layout.observe(canvas);
+  layout.observe(dock);
   const observer = new MutationObserver(sync);
   observer.observe(app, {attributes: true, attributeFilter: ['class']});
   observer.observe(document.body, {attributes: true, attributeFilter: ['class']});

@@ -1,3 +1,5 @@
+import { competitionPacks } from './competition.js';
+
 export const art = '/web/skycases/';
 const fragments = [
   ['uncommon-fragment', 'Uncommon Fragment', '82,118%'],
@@ -8,29 +10,33 @@ const fragments = [
   ['nameless-fragment', 'Nameless Fragment', '0,002%']
 ];
 const skins = [
-  ['akr12-pixel-camouflage', 'AKR12 Pixel Camouflage', '12%'],
-  ['desert-eagle-blood', 'Desert Eagle Blood', '12%'],
-  ['desert-eagle-predator', 'Desert Eagle Predator', '6%'],
-  ['g22-nest', 'G22 Nest', '12%'],
-  ['g22-pixel-camouflage', 'G22 Pixel Camouflage', '12%'],
-  ['izobrazhenie_2026-07-22_180902774', 'Karambit Gold', '1%'],
-  ['izobrazhenie_2026-07-28_223741701', 'G22 Relic', '6%'],
-  ['izobrazhenie_2026-07-28_223832814', 'USP Genesis', '12%'],
-  ['izobrazhenie_2026-07-28_224034774', 'AWM Sport V2', '2%'],
-  ['izobrazhenie_2026-07-28_224049020', 'AWM Treasure Hunter', '1%'],
-  ['izobrazhenie_2026-07-28_224154248', 'Charm Black Spot', '6%'],
-  ['izobrazhenie_2026-07-28_224227021', 'Charm V2', '6%'],
-  ['m9-bayonet-ancient', 'M9 Bayonet Ancient', '2%'],
-  ['m9-bayonet-dragon-glass', 'M9 Bayonet Dragon Glass', '2%'],
-  ['m9-bayonet-scratch', 'M9 Bayonet Scratch', '6%'],
-  ['m9-bayonet-universe', 'M9 Bayonet Universe', '2%']
+  ['akr12-pixel-camouflage', 'AKR12 Pixel Camouflage', '', 'rare'],
+  ['desert-eagle-blood', 'Desert Eagle Blood', '', 'uncommon'],
+  ['desert-eagle-predator', 'Desert Eagle Predator', '', 'rare'],
+  ['g22-nest', 'G22 Nest', '', 'arcane'],
+  ['g22-pixel-camouflage', 'G22 Pixel Camouflage', '', 'common'],
+  ['izobrazhenie_2026-07-22_180902774', 'Karambit Gold', '', 'nameless'],
+  ['izobrazhenie_2026-07-28_223741701', 'G22 Relic', '', 'nameless'],
+  ['izobrazhenie_2026-07-28_223832814', 'USP Genesis', '', 'nameless'],
+  ['izobrazhenie_2026-07-28_224034774', 'AWM Sport V2', '', 'nameless'],
+  ['izobrazhenie_2026-07-28_224049020', 'AWM Treasure Hunter', '', 'nameless'],
+  ['izobrazhenie_2026-07-28_224154248', 'Charm Black Spot', '', 'nameless'],
+  ['izobrazhenie_2026-07-28_224227021', 'Charm V2', '', 'nameless'],
+  ['m9-bayonet-ancient', 'M9 Bayonet Ancient', '', 'arcane'],
+  ['m9-bayonet-dragon-glass', 'M9 Bayonet Dragon Glass', '', 'arcane'],
+  ['m9-bayonet-scratch', 'M9 Bayonet Scratch', '', 'arcane'],
+  ['m9-bayonet-universe', 'M9 Bayonet Universe', '', 'arcane']
 ];
 export const cases = [
   { code:'fragments', title:'Fragment Box', image:'fragment-box', tone:'gold', price:10, items:fragments },
   { code:'gift-box', title:'Gift Box', image:'gift-box', tone:'elite', price:100, items:skins }
 ];
 const pct = new Intl.NumberFormat('ru-RU',{maximumFractionDigits:3});
-export const tone = odds => {
+const giftTiers = {common:'neutral',uncommon:'green',rare:'blue',arcane:'red',nameless:'amber'};
+const competitionItems = competitionPacks.map(({tier,skin})=>['competition-'+(tier-1),skin,'','competition']);
+const inventoryCases = [...cases, {code:'competition',items:competitionItems}];
+export const tone = (odds,rarity) => {
+  if (rarity) return giftTiers[rarity] || 'violet';
   const value = Number(odds.replace(',','.').replace('%',''));
   return value >= 10 ? 'blue' : value >= 4 ? 'violet' : value >= 1 ? 'pink' : value >= .1 ? 'amber' : 'red';
 };
@@ -42,9 +48,9 @@ const errorMessages = {
   case_operation_used:'Этот запрос уже обработан.',
   PGRST202:'Открытие появится после обновления сервера.'
 };
-const renderItem = ([id,name,odds],showOdds=true) => `<li data-rarity="${tone(odds)}">
+const renderItem = ([id,name,odds,rarity],showOdds=true) => `<li data-rarity="${tone(odds,rarity)}">
   <img src="${art}${id}.webp" width="200" height="100" alt="" ${showOdds?'loading="lazy"':''} decoding="async">
-  <span>${name}</span>${showOdds?`<b>${odds}</b>`:''}</li>`;
+  <span>${name}</span>${showOdds && odds?`<b>${odds}</b>`:''}</li>`;
 
 export function setupSkyCases(root,ownership,dialog,client,{user,updateBalance,inspectItem}) {
   let catalog = new Map(), generation = 0, loadRequest = 0, busy = false, animation;
@@ -56,8 +62,20 @@ export function setupSkyCases(root,ownership,dialog,client,{user,updateBalance,i
   const keyFor = code => `skylon.case.${user()?.id}.${code}`;
   function products(caseItem) {
     const current = catalog.get(caseItem.code);
-    return caseItem.items.map(([id,name,defaultOdds])=>[id,name,
-      Number.isInteger(current?.items?.[id])?`${pct.format(current.items[id]/1000)}%`:defaultOdds]);
+    return caseItem.items.map(([id,name,fallbackOdds,rarity])=>[id,name,
+      !rarity && Number.isInteger(current?.items?.[id])?`${pct.format(current.items[id]/1000)}%`:fallbackOdds,rarity]);
+  }
+
+  function renderTiers(box,current) {
+    return Object.keys(giftTiers).map(rarity=>{
+      const items=products(box).filter(item=>item[3]===rarity);
+      const oldWeight=items.every(([id])=>Number.isInteger(current?.items?.[id]))
+        ? items.reduce((sum,[id])=>sum+current.items[id],0) : null;
+      const weight=current?.rarities?.[rarity] ?? oldWeight;
+      return `<section class="gift-box-tier" data-rarity="${giftTiers[rarity]}"><h3>${rarity}
+        <span>${Number.isInteger(weight)?pct.format(weight/1000)+'%':'—'}</span></h3>
+        <ul class="sky-case-rewards">${items.map(item=>renderItem(item)).join('')}</ul></section>`;
+    }).join('');
   }
 
   function render() {
@@ -70,20 +88,21 @@ export function setupSkyCases(root,ownership,dialog,client,{user,updateBalance,i
           <span><strong>${box.title}</strong><small>${price} G за открытие</small></span></summary>
         <div class="sky-case-action"><button type="button" class="btn bw" data-open-case="${box.code}" ${current?.enabled?'':'disabled'}>Открыть за ${price} G</button>
           ${current?.enabled?'':'<p>Открытие пока недоступно.</p>'}</div>
-        <ul class="sky-case-rewards">${products(box).map(item=>renderItem(item)).join('')}</ul>
+        ${box.code==='gift-box'?renderTiers(box,current):
+          `<ul class="sky-case-rewards">${products(box).map(item=>renderItem(item)).join('')}</ul>`}
       </details>`;
     }).join('');
   }
 
   function renderInventory(inventory) {
     const owned = inventory.flatMap(({case_code,item_code,quantity})=>{
-      const box = cases.find(entry=>entry.code===case_code);
+      const box = inventoryCases.find(entry=>entry.code===case_code);
       const item = box && products(box).find(([id])=>id===item_code);
       return item && Number.isSafeInteger(quantity) && quantity>0 ? [[box.code,item,quantity]] : [];
     });
-    grid.innerHTML = owned.map(([caseCode,[id,name,odds],quantity])=>`
-      <li class="inventory-item" data-rarity="${tone(odds)}"><button type="button" class="inventory-inspect" data-box="${caseCode}" data-item="${id}">
-        <img src="${art}${id}.webp" width="200" height="100" alt="" loading="lazy" decoding="async">
+    grid.innerHTML = owned.map(([caseCode,[id,name,odds,rarity],quantity])=>`
+      <li class="inventory-item" data-rarity="${tone(odds,rarity)}"><button type="button" class="inventory-inspect" data-box="${caseCode}" data-item="${id}">
+        <img src="${caseCode==='competition'?'/web/competition/skin-'+(Number(id.slice(12))+1):art+id}.webp" width="200" height="100" alt="" loading="lazy" decoding="async">
         ${quantity>1?`<span class="inventory-quantity" aria-label="Количество: ${quantity}">×${quantity}</span>`:''}
         <span class="inventory-name">${name}</span></button>
       </li>`).join('');
@@ -182,8 +201,8 @@ export function setupSkyCases(root,ownership,dialog,client,{user,updateBalance,i
       dialog.querySelector('[data-skip-case]').hidden=true;
       advisory('Предмет добавлен в коллекцию.');
       const reveal=dialog.querySelector('[data-case-reveal]');
-      reveal.innerHTML=`<img class="case-prize-art" src="${art}${prize[0]}.webp" alt="" width="200" height="100"><h3>${prize[1]}</h3><span>Шанс выпадения ${prize[2]}</span>`;
-      reveal.dataset.rarity=tone(prize[2]);
+      reveal.innerHTML=`<img class="case-prize-art" src="${art}${prize[0]}.webp" alt="" width="200" height="100"><h3>${prize[1]}</h3><span>${prize[3]?'Редкость · '+prize[3]:'Шанс выпадения '+prize[2]}</span>`;
+      reveal.dataset.rarity=tone(prize[2],prize[3]);
       reveal.hidden=false;
     } catch { if(current===generation)advisory('Связь прервалась. Повторите запрос, чтобы получить результат.'); }
     finally {if(current===generation)busy=false;}

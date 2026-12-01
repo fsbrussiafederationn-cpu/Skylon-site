@@ -140,6 +140,29 @@ export function setupShell() {
       }
     });
   });
+
+  let scrollFrame;
+  function shiftRows() {
+    scrollFrame = null;
+    const top = list.scrollTop, bottom = top + list.clientHeight;
+    const hasBelow = bottom < list.scrollHeight - 1;
+    const shifts = links.map(link=>{
+      if (!link.offsetHeight) return 0;
+      const distance = Math.min(top>0 ? link.offsetTop-top : Infinity,
+        hasBelow ? bottom-link.offsetTop-link.offsetHeight : Infinity);
+      return Math.max(0,Math.min(1,1-distance/22)) ** 2;
+    });
+    links.forEach((link,index)=>{
+      link.style.setProperty('--swipe-x',`${shifts[index]*38}px`);
+      link.style.setProperty('--swipe-opacity',String(1-shifts[index]*.48));
+    });
+  }
+  function scheduleRows() {
+    if (!motionOff() && !scrollFrame) scrollFrame = requestAnimationFrame(shiftRows);
+  }
+  list.addEventListener('scroll',scheduleRows,{passive:true});
+  new ResizeObserver(scheduleRows).observe(list);
+
   function toggle() {
     const open = !drawer.classList.contains('open');
     drawer.classList.toggle('open', open);
@@ -148,6 +171,7 @@ export function setupShell() {
     drawer.inert = !open;
     outside.forEach(element => { element.inert = open; });
     document.body.classList.toggle('astral-menu-open', open);
+    if (open) scheduleRows();
     (open ? close : trigger).focus({ preventScroll: true });
   }
   document.addEventListener('keydown', event => {
