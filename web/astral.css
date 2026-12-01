@@ -650,3 +650,6 @@ body #gift-dialog.snop-sheet {
 #gift-dialog.snop-sheet .gd-table th { width:35%; color:#edf1f8; background:#263446; border-right:1px solid #3b4d60; font-weight:650; }
 #gift-dialog.snop-sheet .gd-table td { color:#e7edf5; font-weight:600; }
 body #gift-dialog.snop-sheet .gd-buy { min-height:48px; margin-top:14px; color:#141122 !important; background:#c5b6ff !important; border-radius:17px !important; font-weight:750; }
+.pepe-feature .snop-cover img, #gift-dialog.pepe-sheet .gd-art { border-radius:14px; overflow:hidden; }
+#gift-dialog.pepe-sheet .gd-hero { background:#151518; }
+#gift-dialog.pepe-sheet .gd-art { width:100%; max-width:440px; margin-bottom:12px; }

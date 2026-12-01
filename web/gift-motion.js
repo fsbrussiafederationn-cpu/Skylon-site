@@ -38,12 +38,12 @@ export function giftMotion(dialog) {
     cancel();
     if(!dialog.open||document.hidden||reduced.matches||localStorage.getItem('v11motion')==='1')return;
     const art=dialog.querySelector('.gd-art .giftart');
-    if(code==='snop_hol' && art) {
+    if((code==='snop_hol' || code==='plush_pepe') && art) {
       const clip=document.createElement('video');
       clip.className='snop-video';
       clip.muted=true;
       clip.playsInline=true;
-      clip.src='/web/gifts/snop-hol.webm';
+      clip.src=code==='plush_pepe'?'/web/gifts/plush-pepe.mp4':'/web/gifts/snop-hol.webm';
       clip.addEventListener('ended',()=>{if(video===clip)cancel();},{once:true});
       clip.addEventListener('error',()=>{if(video===clip)cancel();},{once:true});
       art.parentElement.append(clip);
