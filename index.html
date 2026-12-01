@@ -226,6 +226,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <a class="ni" onclick="switchPage('market',this)"><span aria-hidden="true" class="depth-nav-icon">💎</span>NFT Market</a>
 <a class="ni" onclick="switchPage('p2p',this)"><span aria-hidden="true" class="depth-nav-icon">🔄</span>P2P Market</a>
 <a class="ni" onclick="switchPage('cases',this)"><span aria-hidden="true" class="depth-nav-icon">🎁</span>Кейсы</a>
+<a class="ni" onclick="switchPage('inventory',this)"><span aria-hidden="true" class="depth-nav-icon">◇</span>Инвентарь</a>
 <a class="ni" onclick="switchPage('shop',this)"><span aria-hidden="true" class="depth-nav-icon">🛒</span>Магазин</a>
 <a class="ni" onclick="switchPage('chat',this)"><span aria-hidden="true" class="depth-nav-icon">🌐</span>Глобальный чат</a>
 <a class="ni" onclick="switchPage('top',this)"><span aria-hidden="true" class="depth-nav-icon">🏆</span>Топ игроков</a>
@@ -294,12 +295,19 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <div id="bank-root"></div>
 </div>
 <div class="pg" id="page-cases">
-<header class="rd-head"><h1>Кейсы</h1></header>
+<header class="rd-head inventory-heading"><h1>Кейсы</h1><button type="button" class="btn bo" onclick="switchPage('inventory',null)">Инвентарь</button></header>
 <div id="sky-cases" class="competition-list"></div>
-<section class="card sky-case-inventory" data-case-inventory hidden><h2>Предметы из кейсов</h2><ul class="sky-case-rewards"></ul></section>
 <details class="competition-tier sky-case-archive" id="astral-archive" hidden><summary><strong>Архив Astral</strong></summary><p id="astral-history"></p></details>
 </div>
 <div class="pg" id="page-market"><div class="card"><h2>SKYLON NFT Market</h2><p>Коллекционные подарки · ограниченный выпуск</p><h3 class="astral-title">SKYLON | Astral Genesis</h3><p>LIMITED EDITION · 60 экземпляров</p><div class="giftgrid" id="astral-list"></div><h3 class="astral-title">Другие подарки</h3><div class="giftgrid" id="market-list"></div></div></div><div class="pg" id="page-p2p"><div class="card"><h2>P2P Market</h2><p>Покупай подарки у других игроков или выставляй свои. Комиссия продажи 5%.</p><button class="btn" onclick="switchPage('collection',null);showCollection('gifts')">Мои подарки · Продать</button><h3>Объявления игроков</h3><div class="giftgrid" id="v10-market"></div></div></div>
+<div class="pg" id="page-inventory">
+<header class="rd-head inventory-heading"><h1>Инвентарь</h1><button type="button" class="btn bo" onclick="switchPage('cases',null)">Кейсы</button></header>
+<section data-case-inventory aria-label="Предметы из кейсов">
+  <p class="inventory-status" role="status">Загрузка инвентаря…</p>
+  <button type="button" class="btn bo inventory-retry" hidden>Повторить</button>
+  <ul class="inventory-grid"></ul>
+</section>
+</div>
 <div class="pg" id="page-collection"><div class="card"><h2>Collection</h2><div class="collection-tabs"><button class="btn bo" onclick="showCollection('medals')">Медали</button><button class="btn bo" onclick="showCollection('gifts')">Подарки</button></div><div class="giftgrid" id="collection-list"></div></div></div>
 <div class="pg" id="page-shop"><div class="card"><h2>Магазин SKYLON</h2><div id="shop-list"></div></div></div>
 <div class="pg" id="page-chat"><div class="chat">
@@ -367,7 +375,7 @@ const isAdminEmail = user => ADMIN_EMAILS.has((user?.email || '').toLowerCase())
 function syncAdminButton(user){ for(const id of ['admin-nav','admin-home']) $(id).classList.toggle('hidden', !isAdminEmail(user)); }
 window.openAdmin = async () => { const {data:{user},error} = await supabase.auth.getUser(); if(error || !isAdminEmail(user)) return alert('Доступ запрещён'); const role = await supabase.rpc('is_admin'); if(role.error || role.data !== true) return alert('Supabase: '+(role.error?.message || 'Нет прав администратора')); location.href = './admin.html'; };
 const $ = id => document.getElementById(id);
-const skyCases = setupSkyCases($('sky-cases'),$('case-dialog'),supabase,{user:()=>me,updateBalance:setGold});
+const skyCases = setupSkyCases($('sky-cases'),$('page-inventory').querySelector('[data-case-inventory]'),$('case-dialog'),supabase,{user:()=>me,updateBalance:setGold});
 const bank = setupBank($('bank-root'),supabase,{
   user:()=>me,cardArt:kind=>{const selected=bpKinds.find(card=>card[0]===kind);return selected?bpArt(selected,true):'';},
   updateBalance:()=>{void refreshProfile();}
@@ -649,6 +657,7 @@ window.toggleSidebar = setupShell();
 window.switchPage = (id, el) => {
  if (!$('page-'+id)) { console.warn('Unknown page',id); return; }
  if(id==='cases'){void loadAstralArchive();void skyCases.load();}
+ if(id==='inventory')void skyCases.load();
  if(id!=='bank' && $('page-bank').classList.contains('active')) bank.leave();
   document.querySelectorAll('.pg').forEach(p => p.classList.remove('active'));
   $('page-' + id).classList.add('active');

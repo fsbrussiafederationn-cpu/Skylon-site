@@ -46,10 +46,12 @@ const renderItem = ([id,name,odds],showOdds=true) => `<li data-rarity="${tone(od
   <img src="${art}${id}.webp" width="200" height="100" alt="" ${showOdds?'loading="lazy"':''} decoding="async">
   <span>${name}</span>${showOdds?`<b>${odds}</b>`:''}</li>`;
 
-export function setupSkyCases(root,dialog,client,{user,updateBalance}) {
-  let catalog = new Map(), inventory = [], generation = 0, busy = false, animation;
+export function setupSkyCases(root,ownership,dialog,client,{user,updateBalance}) {
+  let catalog = new Map(), generation = 0, loadRequest = 0, busy = false, animation;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const ownership = root.parentElement.querySelector('[data-case-inventory]');
+  const status = ownership.querySelector('[role=status]');
+  const retry = ownership.querySelector('button');
+  const grid = ownership.querySelector('ul');
   const advisory = (text) => {dialog.querySelector('[data-case-dialog-status]').textContent=text;};
   const keyFor = code => `skylon.case.${user()?.id}.${code}`;
   function products(caseItem) {
@@ -71,23 +73,40 @@ export function setupSkyCases(root,dialog,client,{user,updateBalance}) {
         <ul class="sky-case-rewards">${products(box).map(item=>renderItem(item)).join('')}</ul>
       </details>`;
     }).join('');
-    const owned = inventory.flatMap(row=>{
-      const item=cases.find(box=>box.code===row.case_code)?.items.find(([id])=>id===row.item_code);
-      return item && Number.isSafeInteger(row.quantity)?[[item,row.quantity]]:[];
+  }
+
+  function renderInventory(inventory) {
+    const owned = inventory.flatMap(({case_code,item_code,quantity})=>{
+      const box = cases.find(entry=>entry.code===case_code);
+      const item = box && products(box).find(([id])=>id===item_code);
+      return item && Number.isSafeInteger(quantity) && quantity>0 ? [[item,quantity]] : [];
     });
-    ownership.hidden=!owned.length;
-    ownership.querySelector('ul').innerHTML=owned.map(([item,quantity])=>renderItem(item,false).replace('</li>',`<b>×${quantity}</b></li>`)).join('');
+    grid.innerHTML = owned.map(([[id,name,odds],quantity])=>`
+      <li class="inventory-item" data-rarity="${tone(odds)}">
+        <img src="${art}${id}.webp" width="200" height="100" alt="" loading="lazy" decoding="async">
+        ${quantity>1?`<span class="inventory-quantity" aria-label="Количество: ${quantity}">×${quantity}</span>`:''}
+        <span class="inventory-name">${name}</span>
+      </li>`).join('');
+    status.textContent = owned.length ? '' : 'Нет предметов';
   }
 
   async function load() {
-    const viewer=user()?.id, current=generation;
+    const viewer=user()?.id, current=generation, request=++loadRequest;
     if (!viewer) return;
+    if (!grid.children.length) status.textContent='Загрузка инвентаря…';
+    retry.hidden=true;
     const {data,error}=await client.rpc('skylon_web_cases');
-    if(current!==generation || user()?.id!==viewer || error || !Array.isArray(data?.catalog))return;
+    if(current!==generation || user()?.id!==viewer || request!==loadRequest)return;
+    if(error || !Array.isArray(data?.catalog) || !Array.isArray(data?.inventory)) {
+      status.textContent='Не удалось загрузить инвентарь.';
+      retry.hidden=false;
+      return;
+    }
     catalog = new Map(data.catalog.map(row=>[row.code,row]));
-    inventory = Array.isArray(data.inventory)?data.inventory:[];
     render();
+    renderInventory(data.inventory);
   }
+  retry.addEventListener('click',()=>void load());
 
   function clear() {
     generation++;
@@ -96,7 +115,9 @@ export function setupSkyCases(root,dialog,client,{user,updateBalance}) {
     animation=null;
     if(dialog.open)dialog.close();
     catalog.clear();
-    inventory=[];
+    grid.replaceChildren();
+    status.textContent='Загрузка инвентаря…';
+    retry.hidden=true;
     render();
   }
 
