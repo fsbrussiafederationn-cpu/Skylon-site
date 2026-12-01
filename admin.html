@@ -211,7 +211,7 @@ window.changeMedal = id => {const prestige=Number($('medal-'+id).value); if(!Num
 window.changeNick = id => { const n = $('nick-' + id).value.trim(); if (!n) return; update(id, { nickname: n }, 'nick', `С "${U[id].nickname}" на "${n}"`); };
 window.changeColor = id => update(id, { name_color: $('color-' + id).value });
 window.changeId = async id => { const v=$('did-'+id).value.trim(); if(!/^[A-Za-z0-9]{1,32}$/.test(v)) return alert('ID: 1–32 латинские буквы или цифры'); const {error}=await supabase.rpc('skylon_set_custom_id',{p_user:id,p_id:v}); if(error)return alert('Ошибка: '+error.message); await logAction(id,'id','Новый ID: '+v); loadUsers(); };
-window.giveGold = id => { const a = parseInt($('gold-' + id).value); if (!a) return; update(id, { gold: Math.max(0, (U[id].gold || 0) + a) }, 'gold', (a > 0 ? '+' : '') + a + ' G'); };
+window.giveGold = async id => { const input=$('gold-'+id); const amount=Number(input.value); if(!Number.isSafeInteger(amount)||!amount||Math.abs(amount)>1000000000)return alert('Некорректная сумма'); if(input.disabled)return; const operation=crypto.randomUUID(); input.disabled=true; try { const {error}=await supabase.rpc('skylon_admin_adjust_gold',{target:id,amount,operation}); if(error)throw error; input.value=''; await loadUsers(); } catch(error){alert(error.message||'Не удалось подтвердить операцию. Проверьте баланс перед повтором.');} finally{input.disabled=false;} };
 window.toggleVerify = id => update(id, { is_verified: !U[id].is_verified }, 'verify', U[id].is_verified ? 'Снята' : 'Выдана');
 window.togglePremium = id => update(id, { is_premium: !U[id].is_premium }, 'premium', U[id].is_premium ? 'Снят' : 'Выдан');
 window.setBanner = id => update(id, { banner_url: $('banner-' + id).value.trim() });
