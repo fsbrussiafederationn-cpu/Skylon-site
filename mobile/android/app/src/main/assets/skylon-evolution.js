@@ -126,6 +126,7 @@
     home.appendChild(controls);
     function syncMotion() {
       document.documentElement.classList.toggle('evo-reduced', reduced);
+      window.skylonProfileOrbitVisibility?.(foreground, reduced);
       backgroundToggle.textContent = liveEnabled ? 'Отключить видеофон' : 'Включить видеофон';
       animationToggle.textContent = reduced ? 'Включить анимации' : 'Уменьшить анимации';
       live.hidden = !liveEnabled;
