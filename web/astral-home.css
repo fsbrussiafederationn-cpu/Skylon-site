@@ -64,6 +64,16 @@ body .astral-dock { width:min(calc(100% - 22px),620px); grid-template-columns:re
 .astral-dock::before { width:calc((100% - var(--nav-pad) * 2) / 5); border-radius:27px; }
 body .astral-dock .dock-wallet { justify-self:center; width:clamp(46px,13vw,68px); height:clamp(46px,13vw,68px); min-height:0; margin-top:-9px; border-radius:50%!important; border:1px solid #e0c3ff!important; background:radial-gradient(circle at 50% 30%,#443568,#211837 64%,#6a36a4)!important; box-shadow:0 0 13px #994bea66,inset 0 0 10px #cb8cf055!important; }
 .dock-wallet .home-crystal { width:25px; height:37px; }
+.dock-snow {
+  position:absolute;
+  inset:auto 11px calc(100% - 5px);
+  z-index:2;
+  width:calc(100% - 22px);
+  height:128px;
+  pointer-events:none;
+}
+body.v11reduce .dock-snow { display:none; }
+@media(prefers-reduced-motion:reduce) { .dock-snow { display:none; } }
 @media(min-width:640px) {
   body #page-home { gap:16px; }
   .home-wallets,.home-destinations { gap:12px; }

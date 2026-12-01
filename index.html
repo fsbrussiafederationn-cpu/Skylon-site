@@ -234,6 +234,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <button type="button" class="dock-wallet" data-nav="economy" aria-label="Кошелёк" onclick="switchPage('economy',null)"><span class="home-crystal" aria-hidden="true"></span></button>
 <button type="button" data-nav="market" data-home-icon="cart" onclick="switchPage('market',null)">Маркет</button>
 <button type="button" data-nav="profile" data-home-icon="person" onclick="switchPage('profile',null)">Профиль</button>
+<canvas class="dock-snow" aria-hidden="true"></canvas>
 </nav><div class="top"><button type="button" class="burger" id="menu-trigger" data-brand-hide aria-label="Открыть меню" aria-controls="sidebar" aria-expanded="false" onclick="toggleSidebar()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h12M4 17h16"/></svg></button><div class="top-brand">
   <canvas class="brand-spectrum" id="brand-spectrum" aria-hidden="true"></canvas>
   <button type="button" class="brand-word" aria-label="SKYLON — оживить буквы"><span class="brand-letter" aria-hidden="true">S</span><span class="brand-letter" aria-hidden="true">K</span><span class="brand-letter" aria-hidden="true">Y</span><span class="brand-letter" aria-hidden="true">L</span><span class="brand-letter" aria-hidden="true">O</span><span class="brand-letter" aria-hidden="true">N</span></button>
@@ -521,6 +522,7 @@ import { animateBalance, copyText, profileShare, setupShell, syncNavigation, uiI
 import { progressView, parseProgress, frameArtwork, frameControl } from '/web/progression.js';
 import { setupBank } from '/web/bank.js';
 import { setupHeaderMusic } from '/web/header-music.js';
+import { setupDockSnow } from '/web/dock-snow.js';
 import { setupPlayerRewards, helperArt } from '/web/reward-features.js';
 import { setupSkinMarket } from '/web/skin-market.js';
 import { setupSkyCases } from '/web/skycases.js';
@@ -869,6 +871,7 @@ window.copyId = () => {
   if (id) copyText(String(id));
 };
 window.toggleSidebar = setupShell();
+setupDockSnow(document.querySelector('.dock-snow'), $('app-screen'));
 window.switchPage = (id, el) => {
  if (!$('page-'+id)) { console.warn('Unknown page',id); return; }
  if(id==='cases'){void loadAstralArchive();void skyCases.load();}
