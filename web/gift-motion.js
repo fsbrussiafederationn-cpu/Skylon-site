@@ -22,8 +22,14 @@ function motionFor(code) {
   ];
 }
 export function giftMotion(dialog) {
-  let active;
-  const cancel=()=>{active?.cancel();active=null;};
+  let active, video;
+  const cancel=()=>{
+    active?.cancel();
+    active=null;
+    video?.pause();
+    video?.remove();
+    video=null;
+  };
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   dialog.addEventListener('close',cancel);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel();});
@@ -32,6 +38,19 @@ export function giftMotion(dialog) {
     cancel();
     if(!dialog.open||document.hidden||reduced.matches||localStorage.getItem('v11motion')==='1')return;
     const art=dialog.querySelector('.gd-art .giftart');
+    if(code==='snop_hol' && art) {
+      const clip=document.createElement('video');
+      clip.className='snop-video';
+      clip.muted=true;
+      clip.playsInline=true;
+      clip.src='/web/gifts/snop-hol.webm';
+      clip.addEventListener('ended',()=>{if(video===clip)cancel();},{once:true});
+      clip.addEventListener('error',()=>{if(video===clip)cancel();},{once:true});
+      art.parentElement.append(clip);
+      video=clip;
+      void clip.play().catch(()=>{if(video===clip)cancel();});
+      return;
+    }
     if(!art?.animate)return;
     const [start,peak]=motionFor(code);
     active=art.animate([rest,{...start,offset:.28},{...peak,offset:.62},rest],{

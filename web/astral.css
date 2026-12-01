@@ -601,3 +601,15 @@ body #skin-market-dialog { margin: auto; width: min(440px,calc(100vw - 24px)); b
 #skin-market-dialog .skin-buyback { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0; }
 #skin-market-dialog .skin-buyback input { width: auto; margin: 3px 0 0; accent-color: var(--astral-accent); }
 .skin-buyback small { display: block; color: var(--astral-muted); }
+
+.exclusive-gift { display:grid; grid-template-columns:minmax(0,1fr); align-items:center; gap:12px; padding:14px; margin:15px 0; border-radius:20px; border:1px solid #f4cf7655; background:radial-gradient(ellipse at 15% 15%,#f4cf7622,transparent 58%),linear-gradient(130deg,#232135,#151821); }
+.exclusive-gift .snop-cover { width:100%; min-width:0; padding:0; }
+.snop-cover img { width:min(100%,235px); height:auto; aspect-ratio:1; object-fit:contain; }
+.snop-kicker,.exclusive-gift strong { color:var(--astral-gold); }
+.exclusive-gift h3 { margin:5px 0; font-size:clamp(1.45rem,6vw,2.1rem); }
+.exclusive-gift p { margin:5px 0 8px; }
+.exclusive-gift .btn { margin-top:10px; }
+@media(min-width:550px) { .exclusive-gift {grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);} }
+#gift-dialog .gd-art:has(.snop-video) { position:relative; }
+.snop-video { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none; }
+#gift-dialog .gd-art:has(.snop-video) img { opacity:0; }
