@@ -12,14 +12,14 @@ Working branch: `staging/competition-check`. Version 1.2.1 is an intermediate An
 | Fragments and Gift Box | Catalogs and transactional opening RPC exist. Fragments odds total 100%. Both cases disabled. Gift economics and missing artwork need resolution before release. |
 | Case animation | Client reel, center indicator, result card and persistent request ID exist. Device timing and rarity effects need verification. |
 | Profile and gift orbit | Existing profile and orbital rendering need a full visual and performance audit. |
-| XP and frames | Server progression formula and frame selection exist. Award automation and frame art integration pending. Frame 9 condition unspecified. |
+| XP and frames | Server progression formula and frame selection exist. Server trigger and existing-user backfill added. Twenty frame visuals cropped from the supplied sheet. Active frame and XP now display in the profile. Staging test pending. Frame 9 threshold remains unspecified. |
 | Gifts | Legacy collectibles preserved. Individual 3D assets, lifecycle and details need work. |
 | Interactive logo | Letter animation implemented. Device verification pending. |
 | Bank and PIN / biometric | Existing cards and Android device lock are present. Dedicated bank sessions and transaction verification pending. |
 | SkyCoin transfers and simulation | Pending. Investment release remains gated on confirmation that currency cannot be cashed out or requisite review. |
-| Avatar | Crop editor exists. Storage upload, ownership policies and avatar selection RPC added. Staging test pending. |
+| Avatar | Crop editor exists. Storage upload, ownership policies and avatar selection RPC added. Staging SQL verified ownership, missing-object rejection and profile update. HTTP image upload still needs end-to-end testing. |
 | Administration | Existing panel and Evolution access checks preserved. Catalog, economy and progression management need extension. |
-| Password recovery | Email request and recovery password form added. JavaScript syntax verified. Isolated flow verification pending. Sending a real email and verifying Supabase redirect configuration remain pending. |
+| Password recovery | Email request and recovery password form added. Isolated flow test passed, including expired links, password mismatch, update and sign-out. Sending a real email and verifying Supabase redirect configuration remain pending. |
 | Schema and security | Six migrations and three baseline tables installed in Staging. Production backup, migration validation and release pending. |
 | Android and production | Signed 1.2.1 and five Android 14 tests passed before latest changes. Protected Vercel Preview built. Production untouched. |
 | Release tests | Staging tests covered sequence, idempotency, purchase history, inventory isolation, case settlement and level 310. Production accounts, end-to-end auth/payment and remaining features need verification. |

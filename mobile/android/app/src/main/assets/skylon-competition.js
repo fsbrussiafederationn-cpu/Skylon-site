@@ -25,7 +25,9 @@
     .cmp-item img{display:block;max-height:140px;width:100%;object-fit:contain;margin:8px 0}
     .cmp-item p{margin:8px 0;color:#e3ddde}.cmp-form{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}
     .cmp-form>*{box-sizing:border-box;min-width:0;min-height:44px;border:1px solid #ffffff26;border-radius:10px;color:#fff;background:#222434;padding:8px;}
-    .cmp-panel progress,.cmp-section progress{width:100%;height:7px;accent-color:#eaa560}
+    .cmp-avatar-frame{position:absolute;z-index:6;left:50%;top:50%;width:124px;height:124px;transform:translate(-50%,-50%);pointer-events:none}
+    .cmp-profile-progress{display:block;width:100%;text-align:left;margin:.65rem 0;color:#f4c291}
+    .cmp-panel progress,.cmp-section progress,.cmp-profile-progress progress{width:100%;height:7px;accent-color:#eaa560}
     .cmp-reel{position:relative;overflow:hidden;border:1px solid #ffffff27;border-radius:16px;margin:12px 0}
     .cmp-reel::after{content:'';position:absolute;inset:0 auto 0 50%;width:2px;background:#ffe0a2;pointer-events:none}
     .cmp-track{display:flex;width:max-content}
@@ -379,6 +381,7 @@
     open('Уровни и рамки',event?.currentTarget,()=>section(async()=>{
       await rpc('competition_sync_frames');
       const data = await rpc('competition_progression');
+      showProfileProgress(data, document.querySelector('#profile-view .avatar-stage'));
       const body = el('div','','cmp-section');
       const bar = el('progress');
       bar.max = data.required_xp;
@@ -404,6 +407,38 @@
       body.append(grid);
       return body;
     }));
+  }
+  const profileView = document.getElementById('profile-view');
+  function showProfileProgress(data, stage) {
+    if (!stage?.isConnected || !app.classList.contains('active')) return;
+    stage.querySelector('.cmp-avatar-frame')?.remove();
+    const selected = data.frames.find(frame => frame.frame_no === data.selected);
+    const image = selected && asset(selected.image_url, 'Рамка №'+selected.frame_no);
+    if (image) {
+      image.className = 'cmp-avatar-frame';
+      stage.append(image);
+    }
+    const identity = stage.parentElement.querySelector('.pi');
+    if (!identity) return;
+    identity.querySelector('.cmp-profile-progress')?.remove();
+    const status = button('Уровень '+data.level+' · '+data.xp+' / '+data.required_xp+' XP',
+      showProgress, 'cmp-action cmp-profile-progress');
+    const bar = el('progress');
+    bar.max = data.required_xp;
+    bar.value = Math.min(data.xp, data.required_xp);
+    bar.setAttribute('aria-label', 'Опыт до следующего уровня');
+    status.append(bar);
+    (identity.querySelector('.username') || identity.querySelector('h2'))?.after(status);
+  }
+  if (profileView) {
+    const refresh = async () => {
+      const stage = profileView.querySelector('.avatar-stage');
+      if (!stage || !app.classList.contains('active')) return;
+      try { showProfileProgress(await rpc('competition_progression'), stage); }
+      catch (_) { /* The profile stays available while progression is offline. */ }
+    };
+    new MutationObserver(refresh).observe(profileView,{childList:true});
+    refresh();
   }
   document.getElementById('page-profile')?.append(button('Уровни и рамки',showProgress));
   const logo = button('',animateLogo,'cmp-logo');

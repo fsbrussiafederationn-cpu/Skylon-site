@@ -62,7 +62,8 @@ begin
   set local role authenticated;
   progression := public.competition_progression();
   if jsonb_array_length(public.competition_checkout_history()) <> 5
-     or jsonb_array_length(public.competition_inventory()) <> 10
+     or (select count(*) from jsonb_array_elements(public.competition_inventory()) as item
+         where item->>'source' = 'competition') <> 10
      or (progression->>'level')::integer is distinct from 310
      or (progression->>'required_xp')::numeric is distinct from ceil(100*power(310::numeric,1.25)) then
     raise exception 'Incorrect history, reward count or XP';

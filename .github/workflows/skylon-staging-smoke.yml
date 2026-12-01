@@ -6,6 +6,8 @@ on:
     paths:
       - .github/workflows/skylon-staging-smoke.yml
       - supabase/staging/competition-smoke.sql
+      - supabase/staging/frame-smoke.sql
+      - supabase/migrations/202612010006_competition_frame_awards.sql
 
 permissions:
   contents: read
@@ -28,4 +30,9 @@ jobs:
           PGPASSWORD: ${{ secrets.SKYLON_STAGING_DATABASE_PASSWORD }}
           PGSSLMODE: require
           PGCONNECT_TIMEOUT: '15'
-        run: psql -X -v ON_ERROR_STOP=1 --file supabase/staging/competition-smoke.sql
+        run: |
+          set -euo pipefail
+          if [[ "$(psql -XAt -v ON_ERROR_STOP=1 -c "select to_regprocedure('skylon_competition.award_frames(uuid,integer)') is not null")" != t ]]; then
+            psql -X -v ON_ERROR_STOP=1 --file supabase/migrations/202612010006_competition_frame_awards.sql
+          fi
+          psql -X -v ON_ERROR_STOP=1 --file supabase/staging/competition-smoke.sql --file supabase/staging/frame-smoke.sql
