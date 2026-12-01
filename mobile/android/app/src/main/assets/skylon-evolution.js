@@ -151,7 +151,7 @@
     orbs.forEach(orb => orb.classList.add('evo-orb'));
   }
   function orbit(now) {
-    if (!foreground || document.hidden) { previousFrame = 0; return; }
+    if (window.skylonProfileOrbitActive || !foreground || document.hidden) { previousFrame = 0; return; }
     if (previousFrame) orbTime += Math.min(40, now - previousFrame);
     previousFrame = now;
     if (now % 700 < 35 || !orbTime) updateOrbs();
@@ -175,10 +175,10 @@
   const prior = window.skylonEvolutionForeground;
   window.skylonEvolutionForeground = value => {
     if (prior) prior(value);
-    if (value && !previousFrame) requestAnimationFrame(orbit);
+    if (value && !previousFrame && !window.skylonProfileOrbitActive) requestAnimationFrame(orbit);
   };
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && !previousFrame) requestAnimationFrame(orbit);
+    if (!document.hidden && !previousFrame && !window.skylonProfileOrbitActive) requestAnimationFrame(orbit);
   });
   requestAnimationFrame(orbit);
 

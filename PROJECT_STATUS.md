@@ -11,7 +11,7 @@ Working branch: `staging/competition-check`. Version 1.2.1 is an intermediate An
 | Inventory | Competition items, filters, search and details implemented. Unified legacy gifts and frames integration pending. |
 | Fragments and Gift Box | Catalogs and transactional opening RPC exist. Fragments odds total 100%. Both cases disabled. Gift economics and missing artwork need resolution before release. |
 | Case animation | Client reel, center indicator, result card and persistent request ID exist. Device timing and rarity effects need verification. |
-| Profile and gift orbit | Existing profile and orbital rendering need a full visual and performance audit. |
+| Profile and gift orbit | Perspective orbit uses avatar occlusion, stops offscreen and honors reduced motion. Isolated depth and lifecycle test passed. Device visual and frame-rate audit pending. |
 | XP and frames | Server progression formula and frame selection exist. Server trigger and existing-user backfill added. Twenty frame visuals cropped from the supplied sheet. Active frame and XP now display in the profile. Staging verified automatic grant, permanence, idempotency, selection and account isolation. Frame 9 threshold remains unspecified. |
 | Gifts | Legacy collectibles preserved. Individual 3D assets, lifecycle and details need work. |
 | Interactive logo | Letter animation implemented. Device verification pending. |
