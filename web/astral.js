@@ -1,4 +1,12 @@
 const icons = {
+  home: '<path d="m3 10 9-7 9 7v10H3zM9 20v-6h6v6"/>',
+  game: '<path d="M7 6h10c2 0 3 2 4 5l1 5c.3 2-1.6 3.4-3 2l-3-3H8l-3 3c-1.4 1.4-3.3 0-3-2l1-5c1-3 2-5 4-5Z"/><path d="M6 10h5m-2.5-2.5v5M16 10h.01M19 12h.01"/>',
+  trophy: '<path d="M7 4h10v6a5 5 0 0 1-10 0V4ZM7 6H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4m-5 3v5m-4 0h8"/>',
+  gift: '<rect x="4" y="9" width="16" height="4" rx="1"/><path d="M6 13v8h12v-8M12 9v12m0-12C5 9 5 4 8 4c2 0 4 5 4 5Zm0 0c7 0 7-5 4-5-2 0-4 5-4 5Z"/>',
+  tasks: '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6m-6 4h6m-6 4h3"/>',
+  person: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2Z"/>',
+  cart: '<path d="M2 4h3l3 11h11l3-8H6"/><circle cx="10" cy="19" r="1"/><circle cx="18" cy="19" r="1"/>',
+  crown: '<path d="m3 6 5 5 4-7 4 7 5-5-2 11H5L3 6Zm3 14h12"/>',
   edit: '<path d="m15 5 4 4M4 20l5-1L20 8l-4-4L5 15l-1 5Z"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h1"/>',
   collection: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12 4 7.5M12 12v9"/>',
@@ -77,7 +85,7 @@ export async function profileShare(id) {
 
 export function syncNavigation(page) {
   const navigation = document.querySelector('.v11nav');
-  const current = { bank: 'economy', scstore: 'economy', black: 'economy', p2p: 'economy', messenger: 'chat', collection: 'profile', studio: 'profile', privacy: 'profile', passport: 'profile' }[page] || page;
+  const current = { cases: 'orbit', skinmarket: 'market', inventory: 'market', p2p: 'market', bank: 'economy', scstore: 'economy', black: 'economy', messenger: 'chat', collection: 'profile', studio: 'profile', privacy: 'profile', passport: 'profile' }[page] || page;
   const buttons = [...navigation.querySelectorAll('button')];
   const index = buttons.findIndex(button => button.dataset.nav === current);
   buttons.forEach((button, position) => {
