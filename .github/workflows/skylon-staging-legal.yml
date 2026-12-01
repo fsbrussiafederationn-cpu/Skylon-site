@@ -1,0 +1,42 @@
+name: Install and test Legal Center on Skylon Staging
+
+on:
+  push:
+    branches: [staging/competition-check]
+    paths:
+      - .github/workflows/skylon-staging-legal.yml
+      - supabase/migrations/202612010007_legal_center.sql
+      - supabase/staging/legal-*
+      - legal/documents/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skylon-staging-legal
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install and verify legal documents
+        env:
+          PGHOST: aws-1-eu-west-1.pooler.supabase.com
+          PGPORT: '5432'
+          PGDATABASE: postgres
+          PGUSER: postgres.qaalegmkapomhvszgjde
+          PGPASSWORD: ${{ secrets.SKYLON_STAGING_DATABASE_PASSWORD }}
+          PGSSLMODE: require
+          PGCONNECT_TIMEOUT: '15'
+        run: |
+          set -euo pipefail
+          if [[ "$(psql -XAt -v ON_ERROR_STOP=1 -c "select to_regclass('public.legal_documents') is not null")" != t ]]; then
+            psql -X -v ON_ERROR_STOP=1 --file supabase/migrations/202612010007_legal_center.sql
+          fi
+          python3 supabase/staging/legal-seed.py | psql -X -v ON_ERROR_STOP=1
+          if [[ "$(psql -XAt -v ON_ERROR_STOP=1 -c "select exists(select from pg_policies where policyname='legal_storage_access')")" != t ]]; then
+            psql -X -v ON_ERROR_STOP=1 --file supabase/staging/legal-enforcement.sql
+          fi
+          psql -X -v ON_ERROR_STOP=1 --file supabase/staging/legal-smoke.sql
