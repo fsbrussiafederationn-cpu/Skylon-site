@@ -99,7 +99,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const color = c => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : '#ffffff';
 const showErr = (where, e) => { $(where).innerHTML = '<div class="err">Ошибка: ' + esc(e?.message || e) + '</div>'; };
-let adminNickname = 'Admin', isMaintMode = false, U = {};
+let adminNickname = 'Admin', adminId = null, isMaintMode = false, U = {};
 
 window.addEventListener('error', e => showErr('users-list', e.message));
 window.addEventListener('unhandledrejection', e => showErr('users-list', e.reason));
@@ -118,6 +118,7 @@ async function loadUsers() {
       $('login-error').textContent = roleError ? 'Ошибка проверки прав: ' + roleError.message : 'Нет прав администратора в Supabase.';
       return;
     }
+    adminId = user.id;
     document.querySelector('.header').style.display = '';
     v10Admin();
     loadPayAdmin();
@@ -216,7 +217,39 @@ window.changeMedal = id => {const prestige=Number($('medal-'+id).value); if(!Num
 window.changeNick = id => { const n = $('nick-' + id).value.trim(); if (!n) return; update(id, { nickname: n }, 'nick', `С "${U[id].nickname}" на "${n}"`); };
 window.changeColor = id => update(id, { name_color: $('color-' + id).value });
 window.changeId = async id => { const v=$('did-'+id).value.trim(); if(!/^[A-Za-z0-9]{1,32}$/.test(v)) return alert('ID: 1–32 латинские буквы или цифры'); const {error}=await supabase.rpc('skylon_set_custom_id',{p_user:id,p_id:v}); if(error)return alert('Ошибка: '+error.message); await logAction(id,'id','Новый ID: '+v); loadUsers(); };
-window.giveGold = async id => { const input=$('gold-'+id); const amount=Number(input.value); if(!Number.isSafeInteger(amount)||!amount||Math.abs(amount)>1000000000)return alert('Некорректная сумма'); if(input.disabled)return; const operation=crypto.randomUUID(); input.disabled=true; try { const {error}=await supabase.rpc('skylon_admin_adjust_gold',{target:id,amount,operation}); if(error)throw error; input.value=''; await loadUsers(); } catch(error){alert(error.message||'Не удалось подтвердить операцию. Проверьте баланс перед повтором.');} finally{input.disabled=false;} };
+window.giveGold = async id => {
+  const input = $('gold-'+id);
+  if (!adminId || input.disabled) return;
+  const amount = Number(input.value);
+  if (!Number.isSafeInteger(amount) || !amount || Math.abs(amount)>1000000000) {
+    return alert('Некорректная сумма');
+  }
+  const storageKey = 'skylon:admin-gold:'+adminId+':'+id;
+  input.disabled = true;
+  try {
+    const previous = localStorage.getItem(storageKey);
+    const pending = previous ? JSON.parse(previous) : { amount, operation: crypto.randomUUID() };
+    if (pending.amount !== amount) {
+      input.value = pending.amount;
+      return alert('Сначала повторите неподтверждённую операцию на '+pending.amount+' G.');
+    }
+    localStorage.setItem(storageKey, JSON.stringify(pending));
+    const { error } = await supabase.rpc('skylon_admin_adjust_gold', {
+      target: id, amount, operation: pending.operation
+    });
+    if (error) {
+      if (error.code === '22023' || error.code === '42501') localStorage.removeItem(storageKey);
+      throw error;
+    }
+    localStorage.removeItem(storageKey);
+    input.value = '';
+    await loadUsers();
+  } catch (error) {
+    alert(error.message || 'Не удалось подтвердить операцию. Повторите с той же суммой.');
+  } finally {
+    input.disabled = false;
+  }
+};
 window.toggleVerify = id => update(id, { is_verified: !U[id].is_verified }, 'verify', U[id].is_verified ? 'Снята' : 'Выдана');
 window.togglePremium = id => update(id, { is_premium: !U[id].is_premium }, 'premium', U[id].is_premium ? 'Снят' : 'Выдан');
 window.setBanner = id => update(id, { banner_url: $('banner-' + id).value.trim() });
