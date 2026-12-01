@@ -67,7 +67,7 @@ export function legalCenter(client) {
     if (view === 'guest') content.append(action('Восстановить пароль', () => {
       ++generation;
       dialog.close();
-      document.getElementById('request-password-reset')?.focus();
+      (document.getElementById('request-password-reset') || document.getElementById('recover-btn'))?.focus();
     }));
     else if (view === 'profile') content.append(action('Закрыть', () => { ++generation; dialog.close(); }));
 

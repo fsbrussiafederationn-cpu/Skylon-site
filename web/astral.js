@@ -1,0 +1,161 @@
+const icons = {
+  copy: '<rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h1"/>',
+  collection: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12 4 7.5M12 12v9"/>',
+  share: '<path d="M12 15V3m-4 4 4-4 4 4M6 11H5v9h14v-9h-1"/>',
+  wallet: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M21 10h-5a2 2 0 0 0 0 4h5"/>',
+  spark: '<path d="M12 2c1 6 3 9 10 10-7 1-9 4-10 10-1-6-3-9-10-10 7-1 9-4 10-10Z"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  medal: '<circle cx="12" cy="14" r="6"/><path d="m9 8-3-5h12l-3 5"/>',
+  chat: '<path d="M4 5h16v12H9l-5 4V5Z"/><path d="M8 9h8m-8 4h5"/>',
+  people: '<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2"/>',
+  music: '<path d="M9 17V5l11-2v12"/><ellipse cx="6" cy="17" rx="3" ry="2"/><ellipse cx="17" cy="15" rx="3" ry="2"/>',
+  bell: '<path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 7h16c0-1-2-2-2-7m-8 10a2 2 0 0 0 4 0"/>',
+  grid: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>'
+};
+export const uiIcon = name => `<svg class="astral-icon" viewBox="0 0 24 24" aria-hidden="true">${icons[name] || icons.grid}</svg>`;
+
+const format = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 3 });
+const balances = new WeakMap();
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const motionOff = () => reduced.matches || document.body.classList.contains('v11reduce');
+
+export function animateBalance(element, value, currency) {
+  const target = value == null ? null : Number(value);
+  let state = balances.get(element);
+  if (!state) {
+    state = {};
+    balances.set(element, state);
+  }
+  if (state.target === target) return;
+  cancelAnimationFrame(state.frame);
+  state.target = target;
+  const draw = number => {
+    state.value = number;
+    element.textContent = `${number == null ? '—' : format.format(number)} ${currency}`;
+  };
+  if (state.value == null || !Number.isFinite(target) || motionOff() || document.hidden) {
+    draw(Number.isFinite(target) ? target : null);
+    return;
+  }
+  const from = state.value;
+  const started = performance.now();
+  function frame(now) {
+    const progress = motionOff() ? 1 : Math.min(1, (now - started) / 360);
+    draw(progress === 1 ? target : Math.round(from + (target - from) * (1 - (1 - progress) ** 3)));
+    if (progress < 1) state.frame = requestAnimationFrame(frame);
+  }
+  state.frame = requestAnimationFrame(frame);
+}
+
+let toastTimer;
+function notify(message) {
+  const toast = document.getElementById('astral-toast');
+  clearTimeout(toastTimer);
+  toast.hidden = false;
+  toast.textContent = message;
+  toastTimer = setTimeout(() => { toast.hidden = true; }, 2500);
+}
+export async function copyText(value) {
+  try {
+    await navigator.clipboard.writeText(value);
+    notify('Скопировано');
+  } catch {
+    window.prompt('Скопируйте значение', value);
+  }
+}
+export async function profileShare(id) {
+  const url = new URL(location.pathname, location.origin);
+  url.searchParams.set('profile', id);
+  if (navigator.share) {
+    try { await navigator.share({ title: 'Профиль SKYLON', url: url.href }); return; }
+    catch (error) { if (error.name === 'AbortError') return; }
+  }
+  await copyText(url.href);
+}
+
+export function syncNavigation(page) {
+  const navigation = document.querySelector('.v11nav');
+  const current = { scstore: 'economy', black: 'economy', p2p: 'economy', messenger: 'chat', collection: 'profile', studio: 'profile', privacy: 'profile', passport: 'profile' }[page] || page;
+  const buttons = [...navigation.querySelectorAll('button')];
+  const index = buttons.findIndex(button => button.dataset.nav === current);
+  buttons.forEach((button, position) => {
+    if (position === index) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  });
+  navigation.classList.toggle('has-current', index >= 0);
+  if (index >= 0) navigation.style.setProperty('--nav-index', index);
+  window.scrollTo(0, 0);
+}
+
+export function setupShell() {
+  const drawer = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
+  const trigger = document.getElementById('menu-trigger');
+  const close = drawer.querySelector('.menu-close');
+  const outside = document.querySelectorAll('.top, .mc, .v11nav');
+  const list = drawer.querySelector('.nav');
+  const menuIcons = { messenger: 'chat', friends: 'people', clans: 'people', music: 'music', market: 'collection', p2p: 'collection', cases: 'collection', shop: 'wallet', chat: 'chat', top: 'medal', notifications: 'bell', economy: 'wallet', competition: 'medal', collection: 'collection', coop: 'people' };
+  const links = [...list.querySelectorAll('.ni')];
+  links.forEach((link, index) => {
+    const page = link.getAttribute('onclick')?.match(/switchPage\('([^']+)/)?.[1];
+    const icon = link.querySelector('.depth-nav-icon');
+    if (icon) icon.innerHTML = uiIcon(menuIcons[page]);
+    link.style.setProperty('--menu-delay', `${Math.min(index, 9) * 23}ms`);
+    if (link.tagName !== 'A' || link.hasAttribute('href')) return;
+    link.tabIndex = 0;
+    link.setAttribute('role', 'button');
+    link.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        link.click();
+      }
+    });
+  });
+  let scrollFrame;
+  function shiftMenu() {
+    const bounds = list.getBoundingClientRect();
+    const offsets = links.map(link => Math.max(0, bounds.top + 32 - link.getBoundingClientRect().top));
+    links.forEach((link, index) => link.style.setProperty('--menu-shift', `${-Math.min(16, offsets[index] * .26)}px`));
+  }
+  list.addEventListener('scroll', () => {
+    if (motionOff() || scrollFrame) return;
+    scrollFrame = requestAnimationFrame(() => { scrollFrame = null; shiftMenu(); });
+  }, { passive: true });
+
+  function toggle() {
+    const open = !drawer.classList.contains('open');
+    drawer.classList.toggle('open', open);
+    overlay.classList.toggle('active', open);
+    trigger.setAttribute('aria-expanded', String(open));
+    drawer.inert = !open;
+    outside.forEach(element => { element.inert = open; });
+    document.body.classList.toggle('astral-menu-open', open);
+    (open ? close : trigger).focus({ preventScroll: true });
+  }
+  document.addEventListener('keydown', event => {
+    if (!drawer.classList.contains('open')) return;
+    if (event.key === 'Escape') toggle();
+    if (event.key !== 'Tab') return;
+    const items = [...drawer.querySelectorAll('button:not(:disabled), a[href], [tabindex="0"]')].filter(item => item.getClientRects().length);
+    const first = items[0], last = items.at(-1);
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  });
+
+  let start;
+  document.addEventListener('touchstart', event => {
+    if (event.touches.length !== 1 || !document.querySelector('.app.active') || document.querySelector('dialog[open], .pm.show')) return;
+    const { clientX: x, clientY: y } = event.touches[0];
+    const open = drawer.classList.contains('open');
+    if (open ? drawer.contains(event.target) : x < 22) start = { x, y, open };
+  }, { passive: true });
+  document.addEventListener('touchcancel', () => { start = null; }, { passive: true });
+  document.addEventListener('touchend', event => {
+    if (!start) return;
+    const { clientX, clientY } = event.changedTouches[0];
+    const dx = clientX - start.x, dy = Math.abs(clientY - start.y);
+    if (Math.abs(dx) > Math.max(52, dy * 1.5) && (start.open ? dx < 0 : dx > 0) && start.open === drawer.classList.contains('open')) toggle();
+    start = null;
+  }, { passive: true });
+  return toggle;
+}
