@@ -4,13 +4,25 @@ create table public.legal_documents (
   kind text not null check (kind in ('offer','privacy','consent')),
   version text not null check (length(version) between 1 and 60),
   body text not null check (octet_length(body) between 1 and 200000),
-  checksum text generated always as (encode(sha256(textsend(body)),'hex')) stored,
+  checksum text not null check (checksum ~ '^[0-9a-f]{64}$'),
   effective_at timestamptz not null,
   published_at timestamptz not null default clock_timestamp(),
   requires_reacceptance boolean not null default true,
   unique(kind,version),
   unique(kind,effective_at)
 );
+create function public.legal_document_checksum()
+returns trigger language plpgsql set search_path = ''
+as $$
+begin
+  new.checksum := encode(sha256(convert_to(new.body,'UTF8')),'hex');
+  return new;
+end;
+$$;
+revoke all on function public.legal_document_checksum() from public,anon,authenticated,service_role;
+create trigger legal_document_checksum before insert on public.legal_documents
+for each row execute function public.legal_document_checksum();
+
 create table public.legal_acceptances (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
