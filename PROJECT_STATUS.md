@@ -49,3 +49,13 @@ and review of the existing PostgREST hook, non-REST entry points, public Storage
 and Realtime configuration before enforcement is activated. The Android build
 loads the established SKYLON web deployment. Legal onboarding on that domain
 requires the coordinated web and database rollout.
+
+The expanded [Staging smoke](https://github.com/fsbrussiafederationn-cpu/Skylon-site/actions/runs/46634711262)
+passed for mandatory and minor revisions and preserved fixture gifts, medals,
+balance and XP. Local DOM checks covered pre-auth drafts, optional consent,
+account binding, revocation, deletion requests and refusal. [All five Android
+14 tests](https://github.com/fsbrussiafederationn-cpu/Skylon-site/actions/runs/46634447468)
+passed. Signed [APK 1.2.2](https://github.com/fsbrussiafederationn-cpu/Skylon-site/actions/runs/46634445863/artifacts/15481037877)
+keeps `com.skylon.lumoplatform`, increases versionCode to 10, and uses the
+same certificate as 1.2.1. This build requires the coordinated Production
+web and Supabase rollout to exercise Legal Center on the existing app domain.
