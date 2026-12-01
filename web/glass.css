@@ -1,0 +1,24 @@
+:where(#app-screen,#auth-screen,#recovery-screen,#sidebar,.cmp-panel,.legal-center,.legal-admin,.container) :is(button:not(.float-gift):not(.cmp-logo),input[type=submit],.btn-back){
+  --glass-tint:rgba(180,155,120,.10);
+  background:linear-gradient(164deg,rgba(255,255,255,.20),rgba(255,255,255,.045) 42%,rgba(10,12,20,.24)),var(--glass-tint) !important;
+  border:1px solid rgba(238,219,183,.27) !important;
+  border-radius:14px;
+  box-shadow:inset 0 1px rgba(255,255,255,.29),inset 0 -1px rgba(255,255,255,.08),0 6px 16px rgba(0,0,0,.24);
+  color:#f7eee3;
+  transition:transform 150ms ease,box-shadow 150ms ease,filter 150ms ease;
+}
+:where(#app-screen,#auth-screen,#recovery-screen,.cmp-panel,.legal-center) :is(.main-btn,.cmp-case-open){--glass-tint:rgba(181,126,51,.30)}
+:where(#app-screen,#auth-screen,#recovery-screen,#sidebar,.cmp-panel,.legal-center,.legal-admin,.container) button:not(:disabled):active{transform:scale(.97);filter:brightness(1.2)}
+:where(#app-screen,#auth-screen,#recovery-screen,#sidebar,.cmp-panel,.legal-center,.legal-admin,.container) button:focus-visible{outline:2px solid #e8c47c;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){:where(#app-screen,#auth-screen,#recovery-screen,#sidebar,.cmp-panel,.legal-center,.legal-admin,.container) button{transition:none}}
+button:not(.float-gift):not(.gift-open), input[type="submit"], [role="button"], .btn-back {
+  background:linear-gradient(155deg,#ffffff32,#ffffff0c 48%,#0e101a35),#65574738!important;
+  border:1px solid #efd6a54a!important;
+  border-radius:14px;
+  color:#fff1dc;
+  box-shadow:inset 0 1px #ffffff46,0 5px 14px #0004;
+}
+button:not(:disabled):focus-visible,[role="button"]:focus-visible{outline:2px solid #ebc88e;outline-offset:2px}
+button:disabled{opacity:.56;cursor:not-allowed}
+#gift-dialog .gd-art{perspective:820px;transform-style:preserve-3d}
+#gift-dialog .gd-art .giftart{transform-origin:center;backface-visibility:visible}
