@@ -420,8 +420,11 @@
     }
     const identity = stage.parentElement.querySelector('.pi');
     if (!identity) return;
+    const legacy = stage.closest('.pc')?.querySelector('.lv');
+    if (legacy) legacy.hidden = true;
     identity.querySelector('.cmp-profile-progress')?.remove();
-    const status = button('Уровень '+data.level+' · '+data.xp+' / '+data.required_xp+' XP',
+    const remaining = Math.max(0, data.required_xp - data.xp);
+    const status = button('Уровень '+data.level+' · '+data.xp+' XP · до следующего '+remaining+' XP',
       showProgress, 'cmp-action cmp-profile-progress');
     const bar = el('progress');
     bar.max = data.required_xp;
