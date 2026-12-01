@@ -653,3 +653,42 @@ body #gift-dialog.snop-sheet .gd-buy { min-height:48px; margin-top:14px; color:#
 .pepe-feature .snop-cover img, #gift-dialog.pepe-sheet .gd-art { border-radius:14px; overflow:hidden; }
 #gift-dialog.pepe-sheet .gd-hero { background:#151518; }
 #gift-dialog.pepe-sheet .gd-art { width:100%; max-width:440px; margin-bottom:12px; }
+
+.orbit-game { text-align:center; }
+.orbit-display { position:relative; isolation:isolate; display:grid; place-items:center; height:180px; overflow:hidden; border-radius:17px; background:radial-gradient(ellipse,#292943,#111321 72%); }
+.orbit-display i { position:absolute; width:70%; height:58%; border-radius:50%; border:1px solid #ae9bff66; transform:rotate(-18deg); }
+.orbit-display i:nth-child(2) { border-color:#f4cf7666; transform:rotate(18deg); }
+.orbit-display b { font-size:4rem; color:#d5c7ff; text-shadow:0 0 25px #c1a8ff; }
+.orbit-game[data-landed=solar] b { color:#f4cf76; text-shadow:0 0 25px #f4cf76; }
+.orbit-game[data-spinning=true] .orbit-display b { animation:orbit-charge .65s linear infinite; }
+@keyframes orbit-charge { to {transform:rotate(180deg) scale(.8);} }
+.orbit-stakes,.orbit-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:9px 0; }
+.orbit-stakes span { padding:7px; color:#c0bed4; font-size:.8rem; }
+.orbit-stakes b { display:block; color:#fff; font-size:1.04rem; }
+.reward-profile-medal { min-width:30px; min-height:30px; }
+.reward-profile-medal :is(img,svg) { margin:auto; }
+body .reward-dialog { width:min(440px,calc(100vw - 24px)); margin:auto; padding:16px; border:1px solid #b6a6ff55; border-radius:20px; background:#1b2030; color:#f4f3fc; }
+.reward-dialog h2,.reward-dialog p { margin:0 0 8px; }
+.reward-dialog .btn { margin-top:6px; }
+.reward-dialog form input { width:100%; margin-top:7px; }
+.reward-dialog .reward-medal-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+.reward-medal-grid button { display:grid!important; justify-items:center; align-content:center; min-width:0; gap:4px; padding:5px!important; }
+.reward-medal-grid img,.reward-selected { display:block; width:min(100%,145px); height:90px; object-fit:contain; margin:0 auto; }
+.reward-selected { height:130px; }
+.helper-grant { margin:12px 0; min-height:44px; }
+body #helper-award { --award:#dd9761; position:fixed; inset:0; margin:0; max-width:none; max-height:none; width:100%; height:100%; padding:0; border:0; color:#fff; background:radial-gradient(ellipse at 50% 46%,color-mix(in srgb,var(--award) 30%,#22202d),#0b0c14 78%); }
+body #helper-award[data-tier=silver] { --award:#dce7fa; }
+body #helper-award[data-tier=gold] { --award:#ffd477; }
+body #helper-award[data-tier=brilliant] { --award:#83ecff; }
+.award-stage { display:grid; position:relative; isolation:isolate; justify-items:center; align-content:center; gap:10px; text-align:center; height:100%; min-height:400px; padding:20px; overflow:hidden; }
+.award-stage > p { font-size:clamp(.9rem,4vw,1.15rem); color:#ececf6; }
+.award-stage h2 { font-size:clamp(1.7rem,8vw,3rem); color:var(--award); }
+.award-stage img { width:min(70vw,300px); height:auto; aspect-ratio:1.25; object-fit:contain; animation:award-entry .87s cubic-bezier(.16,1,.3,1) both; }
+.award-stage .btn { width:min(100%,230px); margin-top:8px; }
+.award-thanks { overflow-wrap:anywhere; }
+@keyframes award-entry { from {opacity:0;transform:scale(.62) rotateX(-52deg);} to {opacity:1;transform:scale(1) rotateX(0);} }
+.award-shards { position:absolute; inset:0; z-index:-1; pointer-events:none; }
+.award-shards i { position:absolute; left:50%; top:53%; width:12px; height:23px; clip-path:polygon(55% 0,100% 35%,37% 100%,0 60%); background:linear-gradient(130deg,#fff,var(--award),#7463ef); opacity:0; animation:award-shard 1.18s var(--delay) ease-out both; }
+@keyframes award-shard { 15% {opacity:.85;} 100% {opacity:0;transform:rotate(var(--angle)) translateY(var(--distance)) rotate(120deg); } }
+@media(prefers-reduced-motion:reduce) { .award-shards { display:none; } .award-stage img,.orbit-game[data-spinning=true] b { animation:none; } }
+body.v11reduce :is(.award-stage img,.orbit-game[data-spinning=true] b,.award-shards i) { animation:none; }

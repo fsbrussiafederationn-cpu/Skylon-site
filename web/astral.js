@@ -40,9 +40,10 @@ export function animateBalance(element, value, currency) {
   }
   const from = state.value;
   const started = performance.now();
+  const precision = currency === 'G' && (!Number.isInteger(from) || !Number.isInteger(target)) ? 100 : 1;
   function frame(now) {
     const progress = motionOff() ? 1 : Math.min(1, (now - started) / 360);
-    draw(progress === 1 ? target : Math.round(from + (target - from) * (1 - (1 - progress) ** 3)));
+    draw(progress === 1 ? target : Math.round((from + (target - from) * (1 - (1 - progress) ** 3)) * precision) / precision);
     if (progress < 1) state.frame = requestAnimationFrame(frame);
   }
   state.frame = requestAnimationFrame(frame);
@@ -95,7 +96,7 @@ export function setupShell() {
   const close = drawer.querySelector('.menu-close');
   const outside = document.querySelectorAll('.top, .mc, .v11nav');
   const list = drawer.querySelector('.nav');
-  const menuIcons = { messenger: 'chat', friends: 'people', clans: 'people', music: 'music', market: 'collection', p2p: 'collection', cases: 'collection', inventory: 'collection', skinmarket: 'wallet', shop: 'wallet', chat: 'chat', top: 'medal', notifications: 'bell', economy: 'wallet', competition: 'medal', collection: 'collection', coop: 'people' };
+  const menuIcons = { messenger: 'chat', friends: 'people', clans: 'people', music: 'music', market: 'collection', p2p: 'collection', cases: 'collection', orbit: 'spark', inventory: 'collection', skinmarket: 'wallet', shop: 'wallet', chat: 'chat', top: 'medal', notifications: 'bell', economy: 'wallet', competition: 'medal', collection: 'collection', coop: 'people' };
   const links = [...list.querySelectorAll('.ni')];
   links.forEach((link, index) => {
     const page = link.getAttribute('onclick')?.match(/switchPage\('([^']+)/)?.[1];
