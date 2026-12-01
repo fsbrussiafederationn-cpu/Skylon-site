@@ -316,7 +316,7 @@ body.astral-admin { padding: clamp(12px,4vw,32px); }
 .astral-toast { position: fixed; z-index: 1001; inset: auto 16px calc(88px + env(safe-area-inset-bottom)) auto; padding: 12px 18px; border-radius: 14px; background: #28233a; color: var(--astral-text); border: 1px solid var(--astral-line); box-shadow: var(--astral-shadow); animation: astral-page .22s ease; }
 .astral-skeleton { display: block; height: 72px; border-radius: 14px; margin-bottom: 10px; background: linear-gradient(105deg,#201e31 30%,#3a3354 50%,#201e31 70%); background-size: 220% 100%; animation: astral-shimmer 1.5s linear infinite; }
 @keyframes astral-shimmer { to { background-position: -220% 0; } }
-/* Profile showcase. All orbit positions live in a layer beneath the opaque avatar. */
+/* Gifts pass in front of the avatar and frame on the near half of the orbit. */
 #profile-view { position: relative; }
 body .pc, body .pc.premium { isolation: isolate; overflow: hidden; border-radius: 27px !important; }
 body .pc .ban {
@@ -370,7 +370,7 @@ body .pc .avatar-stage .float-gift {
   --orbit-radius: min(119px, 36cqw);
   left: 50% !important;
   top: 50% !important;
-  z-index: 1 !important;
+  z-index: 1;
   width: clamp(43px, 18cqw, 63px) !important;
   min-height: 44px;
   aspect-ratio: 1;
@@ -383,7 +383,8 @@ body .pc .avatar-stage .float-gift {
   box-shadow: none !important;
   backdrop-filter: none;
   transform: translate(calc(-50% + var(--gift-x) * var(--orbit-radius)),calc(-50% + var(--gift-y) * 47px));
-  animation: astral-orbit 24s linear var(--orbit-delay) infinite !important;
+  animation: astral-orbit 24s linear var(--orbit-delay) infinite,
+    astral-orbit-depth 24s steps(1) var(--orbit-delay) infinite !important;
 }
 body .pc .avatar-stage .float-gift::after { content: none; }
 body .pc .float-gift .giftart {
@@ -400,7 +401,7 @@ body .pc .float-gift {
   filter: drop-shadow(0 2px 6px rgb(var(--gift-light) / .44));
 }
 body .pc .avatar-stage:has(.float-gift:focus-visible) .float-gift { animation-play-state: paused !important; }
-body .pc .avatar-stage .float-gift:focus-visible { z-index: 1 !important; }
+body .pc .avatar-stage .float-gift:focus-visible { z-index: 6 !important; }
 body .profile-identity, body .profile-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 7px; }
 body .profile-identity { margin-top: 6px; }
 body .profile-identity button {
@@ -460,6 +461,10 @@ body.v11reduce *, body.v11reduce *::before, body.v11reduce *::after { animation-
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   body *, body *::before, body *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+@keyframes astral-orbit-depth {
+  0%, 100% { z-index: 5; }
+  50% { z-index: 1; }
 }
 @keyframes astral-orbit {
   0.00000% { transform: translate(calc(-50% + var(--orbit-radius) * 1.00000),calc(-50% + 0.00px)) scale(0.870); }

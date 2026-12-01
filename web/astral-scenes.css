@@ -35,18 +35,42 @@ body .astral-auth .main-btn,body .astral-auth #register-btn { min-height:45px; b
 body .astral-auth .auth-legal { color:#c8abf1; font-size:.76rem; margin-top:5px; }
 body .astral-auth .v13hint { margin:8px 0 3px; font-size:.73rem; }
 
-.section-planet { position:relative; isolation:isolate; display:grid; gap:3px; align-content:center; min-height:110px; margin:0 0 12px; padding:8px 0; overflow:hidden; }
-.section-planet::before { content:''; position:absolute; z-index:-1; inset:0 -1px 0 25%; background:linear-gradient(90deg,#0b0b13,transparent 54%),linear-gradient(0deg,#0b0b13,transparent 28%),var(--scene-planet) right 52% / cover no-repeat; opacity:.87; }
+body:has(.astral-landscape.active) {
+  background:radial-gradient(ellipse at 70% 8%,#20162e,transparent 28rem),#0e0e16 !important;
+}
+.astral-landscape { position:relative; isolation:isolate; }
+.astral-landscape::before {
+  content:'';
+  position:absolute;
+  z-index:-1;
+  pointer-events:none;
+  top:-16px;
+  right:0;
+  width:min(84%,620px);
+  aspect-ratio:16 / 9;
+  min-height:142px;
+  background:var(--scene-planet) right top / cover no-repeat;
+  mask-image:linear-gradient(90deg,transparent,#000 47% 91%,transparent),
+    linear-gradient(180deg,transparent,#000 12% 37%,transparent 94%);
+  mask-composite:intersect;
+}
+.section-planet { display:grid; gap:3px; align-content:center; min-height:90px; margin:0 0 12px; padding:8px 0; }
 .section-planet h1 { font-size:clamp(1.8rem,6.6vw,3rem); margin:0; color:#f5f3fd; }
-.section-planet p { margin:0; color:var(--scene-muted); max-width:32ch; }
+body .section-planet p { margin:0; color:#c9c1d5; max-width:32ch; text-shadow:0 1px 5px #0e0e16; }
 body .universe-tiles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 body .universe-tiles button { position:relative; display:grid; justify-items:start; align-content:center; gap:3px; overflow:hidden; min-height:82px; padding:10px; text-align:left; color:#f4f1fb; background:var(--scene-glass)!important; border:1px solid var(--scene-line)!important; border-radius:15px!important; box-shadow:inset 0 1px #d0c0ff12; }
 .universe-tiles strong { font-size:.91rem; }
 .universe-tiles small { color:var(--scene-muted); font-size:.72rem; }
 .universe-tiles .astral-icon { margin-bottom:2px; color:#caa8ff; width:22px; height:22px; }
 .universe-tiles button > span { position:absolute; top:6px; right:8px; color:#e3cbff; font-size:1.2rem; }
-body .universe-home { width:auto; align-self:flex-start; margin-top:10px; }
-body:has(#page-universe.active) .mc > .hb { display:none; }
+body .scene-home {
+  width:auto;
+  align-self:flex-start;
+  margin-top:10px;
+  background:linear-gradient(145deg,#2b2638,#171622 68%,#39324d) !important;
+  border-color:#a78ac86b !important;
+}
+body .mc:has(.astral-landscape.active) > .hb { display:none; }
 
 body #page-market { max-width:1120px; gap:12px; }
 .market-banner,.market-collection-banner { position:relative; isolation:isolate; overflow:hidden; min-height:160px; padding:clamp(12px,4vw,25px); border-radius:18px; border:1px solid var(--scene-line); background:radial-gradient(ellipse at 85% 130%,#57359a91,transparent 65%),#151320; }
@@ -78,7 +102,7 @@ body .nft-gift .btn { font-size:.78rem; min-height:33px; border-radius:999px!imp
 .nft-exclusive-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr)); gap:8px; }
 
 body .astral-orbit { max-width:670px; }
-.astral-orbit .section-planet { min-height:135px; }
+.astral-orbit .section-planet { min-height:124px; }
 .orbit-type { width:max-content; display:flex; align-items:center; gap:4px; padding:4px 9px; border-radius:999px; border:1px solid #9a6fd859; background:#30204f8a; color:#d4b8ff!important; }
 .orbit-type .astral-icon { width:16px; height:16px; }
 .orbit-board { border:1px solid var(--scene-line); border-radius:19px; background:radial-gradient(ellipse at 60% 100%,#30254c,#151421 68%); padding:10px; }
