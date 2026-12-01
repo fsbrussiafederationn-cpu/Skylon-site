@@ -204,7 +204,7 @@
       reel.append(strip);
       for (const item of row.items) strip.append(caseTile(item));
       body.append(reel);
-      const status = el('p','','cmp-status');
+      const status = el('div','','cmp-status');
       status.setAttribute('aria-live','polite');
       if (!row.available) status.textContent = 'Открытие пока недоступно.';
       else {
@@ -239,21 +239,28 @@
               prize.dataset.rarity = result.rarity || '';
               status.replaceChildren(el('p','Получено · '+result.title),prize,button('В инвентарь',showInventory));
             };
-            if (matchMedia('(prefers-reduced-motion: reduce)').matches ||
-                document.documentElement.classList.contains('evo-reduced') || !strip.animate) { showPrize(); return; }
             strip.replaceChildren();
             const target = 22;
             for (let i=0;i<28;i++) strip.append(caseTile(i===target?result:row.items[i%row.items.length]));
             const winningTile = strip.children[target];
             const landing = () => reel.clientWidth/2 - winningTile.offsetLeft - winningTile.offsetWidth/2;
             const stop = landing();
+            const align = () => { strip.style.transform = 'translateX('+landing()+'px)'; };
+            const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(align) : null;
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches ||
+                document.documentElement.classList.contains('evo-reduced') ||
+                document.body.classList.contains('v11reduce') || !strip.animate) {
+              align();
+              observer?.observe(reel);
+              stopReel = () => observer?.disconnect();
+              showPrize();
+              return;
+            }
             const animation = strip.animate([
               {transform:'translateX(0px)',easing:'cubic-bezier(.6,0,.8,.5)'},
               {transform:'translateX('+stop*.11+'px)',offset:.18,easing:'cubic-bezier(.12,.48,.25,1)'},
               {transform:'translateX('+stop+'px)'}
             ],{duration:4200,fill:'forwards'});
-            const align = () => { strip.style.transform = 'translateX('+landing()+'px)'; };
-            const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(align) : null;
             stopReel = () => {
               animation.onfinish = null;
               animation.cancel();
