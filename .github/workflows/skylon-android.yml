@@ -151,7 +151,8 @@ jobs:
           target: google_apis
           disable-animations: true
           working-directory: mobile/android
-          script: bash -euc 'adb install "$RUNNER_TEMP/skylon-previous/SKYLON-Android-1.2.2.apk"; adb install -r dist/SKYLON-Android-2.0.0.apk; adb shell dumpsys package com.skylon.lumoplatform | grep -F "versionName=2.0.0"; adb shell am start -W -n com.skylon.lumoplatform/.MainActivity | grep -F "Status: ok"'
+          script: |
+            bash -euc 'adb install "$RUNNER_TEMP/skylon-previous/SKYLON-Android-1.2.2.apk"; adb install -r dist/SKYLON-Android-2.0.0.apk; adb shell dumpsys package com.skylon.lumoplatform | grep -F "versionName=2.0.0"; adb shell am start -W -n com.skylon.lumoplatform/.MainActivity | grep -F "Status: ok"'
 
   publish-candidate:
     if: github.ref_name == 'remaster/v2' && github.event_name == 'push'
