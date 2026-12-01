@@ -68,3 +68,9 @@ links only after a confirmed account passes the server's `is_admin` check.
 Production role assignments still require verification. Android builds default
 to 2.0.0 (versionCode 11). Production web deployment, backup, signed upgrade
 verification and APK publication are pending.
+
+[Staging verification](https://github.com/fsbrussiafederationn-cpu/Skylon-site/actions/runs/46639093795)
+passed Competition, frame grants and admin Gold authorization, replay,
+negative-balance rejection and audit history. The new web client pauses
+Skycoin orders and withdrawal requests while keeping past records visible.
+Migration 009 revokes client access to the affected order and withdrawal RPCs.
