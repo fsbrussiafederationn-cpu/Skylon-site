@@ -2,7 +2,7 @@ name: Build SKYLON Android
 
 on:
   push:
-    branches: [android-competition, staging/competition-check]
+    branches: [android-competition, staging/competition-check, remaster/v2]
     paths:
       - mobile/**
       - .github/workflows/skylon-android.yml
@@ -16,18 +16,18 @@ on:
       version_name:
         description: Android release version
         type: string
-        default: '1.2.0'
+        default: '2.0.0'
       version_code:
         description: Increasing Android release versionCode
         type: string
-        default: '8'
+        default: '11'
 
 permissions:
   contents: read
 
 jobs:
   apk:
-    if: github.ref == 'refs/heads/android-competition' || github.ref == 'refs/heads/staging/competition-check'
+    if: github.ref == 'refs/heads/android-competition' || github.ref == 'refs/heads/staging/competition-check' || github.ref == 'refs/heads/remaster/v2'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     defaults:
@@ -60,7 +60,7 @@ jobs:
           cd android
           ./gradlew :app:assembleDebug :app:lintDebug --no-daemon
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/SKYLON-Android-1.2.0-Competition-preview.apk
+          cp app/build/outputs/apk/debug/app-debug.apk dist/SKYLON-Android-preview.apk
           cd dist
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs ./*.apk
           sha256sum ./*.apk > SHA256SUMS

@@ -59,3 +59,12 @@ passed. Signed [APK 1.2.2](https://github.com/fsbrussiafederationn-cpu/Skylon-si
 keeps `com.skylon.lumoplatform`, increases versionCode to 10, and uses the
 same certificate as 1.2.1. This build requires the coordinated Production
 web and Supabase rollout to exercise Legal Center on the existing app domain.
+
+## SKYLON 2.0 integration
+
+The `remaster/v2` candidate integrates production navigation and legacy case
+fixes with the stabilization branch. The web application shows administration
+links only after a confirmed account passes the server's `is_admin` check.
+Production role assignments still require verification. Android builds default
+to 2.0.0 (versionCode 11). Production web deployment, backup, signed upgrade
+verification and APK publication are pending.

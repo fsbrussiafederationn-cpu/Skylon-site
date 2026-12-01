@@ -2,11 +2,13 @@ name: Test Competition on Skylon Staging
 
 on:
   push:
-    branches: [staging/competition-check]
+    branches: [staging/competition-check, remaster/v2]
     paths:
       - .github/workflows/skylon-staging-smoke.yml
       - supabase/staging/competition-smoke.sql
       - supabase/staging/frame-smoke.sql
+      - supabase/staging/admin-gold-smoke.sql
+      - supabase/migrations/202612010008_atomic_admin_gold.sql
       - supabase/migrations/202612010006_competition_frame_awards.sql
 
 permissions:
@@ -35,4 +37,7 @@ jobs:
           if [[ "$(psql -XAt -v ON_ERROR_STOP=1 -c "select to_regprocedure('skylon_competition.award_frames(uuid,integer)') is not null")" != t ]]; then
             psql -X -v ON_ERROR_STOP=1 --file supabase/migrations/202612010006_competition_frame_awards.sql
           fi
-          psql -X -v ON_ERROR_STOP=1 --file supabase/staging/competition-smoke.sql --file supabase/staging/frame-smoke.sql
+          if [[ "$(psql -XAt -v ON_ERROR_STOP=1 -c "select to_regprocedure('public.skylon_admin_adjust_gold(uuid,bigint,uuid)') is not null")" != t ]]; then
+            psql -X -v ON_ERROR_STOP=1 --file supabase/migrations/202612010008_atomic_admin_gold.sql
+          fi
+          psql -X -v ON_ERROR_STOP=1 --file supabase/staging/competition-smoke.sql --file supabase/staging/frame-smoke.sql --file supabase/staging/admin-gold-smoke.sql

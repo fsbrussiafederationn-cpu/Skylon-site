@@ -11,8 +11,8 @@ android {
         applicationId "com.skylon.lumoplatform"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode providers.gradleProperty("skylonVersionCode").getOrElse("8").toInteger()
-        versionName providers.gradleProperty("skylonVersionName").getOrElse("1.2.0")
+        versionCode providers.gradleProperty("skylonVersionCode").getOrElse("11").toInteger()
+        versionName providers.gradleProperty("skylonVersionName").getOrElse("2.0.0")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

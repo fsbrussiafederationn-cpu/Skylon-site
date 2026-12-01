@@ -217,7 +217,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <div class="sbo" id="sidebar-overlay" onclick="toggleSidebar()"></div>
 <div class="sb" id="sidebar">
 <div class="sbh"><div class="next-menuhead"><button aria-label="Личный кабинет" id="next-avatar" onclick="switchPage('profile',null)">S</button><button aria-label="Банк" onclick="switchPage('black',null)">💳</button><b>SKYLON</b></div><div onclick="toggleSidebar()" style="color:#666;font-size:1.5rem;cursor:pointer">×</div></div>
-<div aria-hidden="true" class="cat-stage"><img alt="" class="menu-cat" loading="lazy" decoding="async" src="/assets/skylon/sidebar-cat.png"/><span class="cat-zzz">z Z</span></div><div class="nav"><a class="ni" onclick="switchPage('identity',this)"><span aria-hidden="true" class="depth-nav-icon">🪪</span>SKYLON ID</a><a class="ni" onclick="switchPage('studio',this)"><span aria-hidden="true" class="depth-nav-icon">🎨</span>Studio</a><a class="ni" onclick="switchPage('passport',this)"><span aria-hidden="true" class="depth-nav-icon">📘</span>Passport</a><a class="ni" onclick="switchPage('universe',this)"><span aria-hidden="true" class="depth-nav-icon">🌌</span>Universe</a><a class="ni" onclick="switchPage('privacy',this)"><span aria-hidden="true" class="depth-nav-icon">🛡️</span>Privacy Center</a><a class="ni" onclick="switchPage('search',this)"><span aria-hidden="true" class="depth-nav-icon">🔎</span>Поиск</a><a class="ni" onclick="switchPage('assistant',this)"><span aria-hidden="true" class="depth-nav-icon">🤖</span>SKYLON Help</a>
+<div aria-hidden="true" class="cat-stage"><img alt="" class="menu-cat" loading="lazy" decoding="async" src="/assets/skylon/sidebar-cat.png"/><span class="cat-zzz">z Z</span></div><div class="nav"><button type="button" class="ni hidden" id="admin-nav" onclick="openAdmin()">🛡️ Админ-панель</button><a class="ni" onclick="switchPage('identity',this)"><span aria-hidden="true" class="depth-nav-icon">🪪</span>SKYLON ID</a><a class="ni" onclick="switchPage('studio',this)"><span aria-hidden="true" class="depth-nav-icon">🎨</span>Studio</a><a class="ni" onclick="switchPage('passport',this)"><span aria-hidden="true" class="depth-nav-icon">📘</span>Passport</a><a class="ni" onclick="switchPage('universe',this)"><span aria-hidden="true" class="depth-nav-icon">🌌</span>Universe</a><a class="ni" onclick="switchPage('privacy',this)"><span aria-hidden="true" class="depth-nav-icon">🛡️</span>Privacy Center</a><a class="ni" onclick="switchPage('search',this)"><span aria-hidden="true" class="depth-nav-icon">🔎</span>Поиск</a><a class="ni" onclick="switchPage('assistant',this)"><span aria-hidden="true" class="depth-nav-icon">🤖</span>SKYLON Help</a>
 <a class="ni" onclick="switchPage('messenger',this)"><span aria-hidden="true" class="depth-nav-icon">💬</span>Messenger</a><a class="ni" onclick="switchPage('friends',this)"><span aria-hidden="true" class="depth-nav-icon">👥</span>Друзья</a><a class="ni" onclick="switchPage('clans',this)"><span aria-hidden="true" class="depth-nav-icon">⚔️</span>Кланы</a><a class="ni" onclick="switchPage('season',this)"><span aria-hidden="true" class="depth-nav-icon">❄️</span>Winter Season</a><a class="ni active" onclick="switchPage('home',this)"><span aria-hidden="true" class="depth-nav-icon">🏠</span>Главная</a>
 <a class="ni" onclick="switchPage('music',this)"><span aria-hidden="true" class="depth-nav-icon">🎵</span>Плейлист ♫</a>
 <a class="ni" onclick="switchPage('market',this)"><span aria-hidden="true" class="depth-nav-icon">💎</span>NFT Market</a>
@@ -247,7 +247,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <div class="pg" id="page-search"><div class="card"><h2>Поиск</h2><input id="v11query" oninput="v11search()" placeholder="Найти раздел"/><div id="v11results"></div></div></div>
 <div class="pg" id="page-assistant"><header class="rd-head"><small>ЦЕНТР ПОМОЩИ</small><h1>Гид по SKYLON</h1><p>Всё, что нужно для начала.</p></header><div class="rd-faq"><details><summary>Как заработать первые G?<span>+</span></summary><p>Ежедневный бонус — 15 G. Открой профиль и нажми «Забрать бонус». Повторно бонус доступен через 24 часа.</p><button class="btn bo" onclick="switchPage('profile',null)">Открыть профиль</button></details><details><summary>Как пополнить баланс?<span>+</span></summary><p>SkyCoin приобретаются в магазине: 100 SC = 500 ₽. G и SC — разные валюты.</p><button class="btn bo" onclick="switchPage('scstore',null)">Магазин SC</button></details><details><summary>Где мои подарки?<span>+</span></summary><p>Купленные подарки находятся в коллекции. Закреплённые подарки видны в профиле.</p><button class="btn bo" onclick="switchPage('collection',null)">Моя коллекция</button></details><details><summary>Как работают кейсы?<span>+</span></summary><p>За 100 G выдаётся коллекционный знак Astral. Каждые 100 открытий — знак Eclipse. Знаки не выводятся и не продаются.</p><button class="btn bo" onclick="switchPage('cases',null)">Кейсы</button></details><details><summary>Как вывести G?<span>+</span></summary><p>В кошельке укажи ID Standoff 2 и сумму от 100 G. Общий лимит — 10 000 G в месяц UTC. SC не выводятся.</p><button class="btn bo" onclick="switchPage('economy',null)">Кошелёк</button></details><details><summary>Как изменить профиль?<span>+</span></summary><p>Нажми карандаш в личном кабинете. Ник меняется раз в сутки.</p><button class="btn bo" onclick="switchPage('profile',null)">Профиль</button></details><details><summary>Как связаться с поддержкой?<span>+</span></summary><p>Если заказ не зачислен, сохрани его ID и обратись в поддержку. Не передавай пароли или коды.</p><button class="btn bo" onclick="switchPage('support',null)">Поддержка</button></details></div></div>
 <button class="hb" id="home-btn" onclick="switchPage('home',null)">← На главную</button>
-<div class="pg active" id="page-home"><div class="hl">
+<div class="pg active" id="page-home"><button type="button" class="btn hidden" id="admin-home" onclick="openAdmin()" style="margin-bottom:12px">🛡️ Админ-панель</button><div class="hl">
 <div class="mlogo" onclick="scatterText(this,event)"><span>S</span><span>K</span><span>Y</span><span>L</span><span style="position:relative">O<div class="eyes" id="eye-container"><div class="eye"><div class="pupil"></div></div><div class="eye"><div class="pupil"></div></div></div></span><span>N</span></div>
 <div class="dash-head"><div class="dash-kicker">SKYLON / LUMOPLATFORM</div><h1>Твой цифровой мир.</h1><p>Аккаунт, коллекции и сообщество — в одном месте.</p></div><div class="dash-season"><img alt="Winter Aurora" src="season.jpg"/><div><small>СЕЗОН 01</small><b>Winter Aurora</b></div><button onclick="switchPage('season',null)">Открыть</button></div><div class="dash-section">Быстрый доступ</div><div class="dash-grid"><button class="dash-link" onclick="switchPage('economy',null)"><svg viewbox="0 0 24 24"><rect height="14" rx="2" width="18" x="3" y="5"></rect><path d="M3 10h18"></path></svg><b>Кошелёк</b><small>Баланс и пополнение</small></button><button class="dash-link" onclick="switchPage('market',null)"><svg viewbox="0 0 24 24"><path d="M4 8h16v13H4zM3 4h18v4H3zM12 4v17"></path></svg><b>Коллекции</b><small>Лимитированные подарки</small></button><button class="dash-link" onclick="switchPage('chat',null)"><svg viewbox="0 0 24 24"><path d="M3 4h18v13H8l-5 4z"></path></svg><b>Сообщество</b><small>Общий чат</small></button><button class="dash-link" onclick="switchPage('profile',null)"><svg viewbox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21v-2a8 8 0 0 1 16 0v2"></path></svg><b>Профиль</b><small>Аккаунт и достижения</small></button><button class="dash-link" onclick="switchPage('top',null)"><svg viewbox="0 0 24 24"><path d="M4 19V9m8 10V4m8 15v-7"></path></svg><b>Рейтинг</b><small>Лидеры платформы</small></button><button class="dash-link" onclick="switchPage('support',null)"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M9 9a3 3 0 1 1 4 3c-1 1-1 2-1 2m0 3h.01"></path></svg><b>Поддержка</b><small>Связаться с командой</small></button></div><div class="dash-section">Сообщество SKYLON</div><div class="abr">
 <a class="ab b1" href="https://t.me/rggstandoff" target="_blank"><b>RevialGG</b><small>Наша киберспортивная команда.</small></a>
@@ -304,7 +304,19 @@ const supabase = createClient('https://tecqxmhcahupuwxqphqg.supabase.co', 'sb_pu
 const legal = legalCenter(supabase);
 window.openSkylonLegal = () => legal.guest();
 window.skylonLegalApproved = false;
-const ADMIN_EMAIL = 'skylon.verified@gmail.com';
+async function hasAdminAccess(user) {
+  if (!user?.email_confirmed_at) return false;
+  const { data, error } = await supabase.rpc('is_admin');
+  return !error && data === true;
+}
+function syncAdminButton(allowed) {
+  for (const id of ['admin-nav', 'admin-home']) $(id).classList.toggle('hidden', !allowed);
+}
+window.openAdmin = async () => {
+  const { data: { user }, error } = await supabase.auth.getUser();
+  if (error || !(await hasAdminAccess(user))) return alert('Нет прав администратора');
+  location.href = './admin.html';
+};
 const $ = id => document.getElementById(id);
 let me = null, prof = null, spinning = false, slotsBusy = false, coinBusy = false, chatTimer = null;
 const CHECK = `<svg class="vi" viewBox="0 0 24 24"><path d="M12 2L15 5H19V9L22 12L19 15V19H15L12 22L9 19H5V15L2 12L5 9V5H9L12 2Z" fill="#0088cc"/><path d="M8 12L11 15L16 9" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
@@ -396,7 +408,8 @@ async function checkMaintenance() {
   const { data, error } = await supabase.rpc('get_maintenance');
   if (error) return console.error(error);
   const { data: { session } } = await supabase.auth.getSession();
-  $('maintenance-screen').classList.toggle('hidden', !(data === true && session?.user?.email !== ADMIN_EMAIL));
+  const bypass = data === true && await hasAdminAccess(session?.user);
+  $('maintenance-screen').classList.toggle('hidden', data === true && !bypass);
 }
 checkMaintenance(); setInterval(checkMaintenance, 20000);
 
@@ -516,6 +529,7 @@ window.authUser = async (register=false) => {
 window.logout = async () => {
   $('music-audio').pause(); $('music-audio').removeAttribute('src'); $('music-audio').load(); trackIndex=-1; $('now-playing').textContent='SKYLON Music';
   await supabase.auth.signOut();
+  syncAdminButton(false); me = null; prof = null;
   $('app-screen').classList.remove('active'); $('auth-screen').classList.remove('hidden'); $('ban-screen').classList.add('hidden');
   $('email').value = ''; $('password').value = ''; $('auth-btn').innerText = 'Войти / Регистрация';
   if (chatTimer) clearInterval(chatTimer);
@@ -528,7 +542,11 @@ async function initApp(user) {
 }
 
 async function initAcceptedApp(user) {
-  me = user; await sleep(800);
+  me = user;
+  syncAdminButton(false);
+  const allowed = await hasAdminAccess(user);
+  if (me?.id !== user.id) return;
+  syncAdminButton(allowed);
   const { data } = await supabase.from('profiles').select('*').eq('id', user.id).single();
   prof = data ? {...data,pinnedGifts:await fetchPinned(user.id)} : data;
   if (data?.is_banned && (!data.ban_until || new Date(data.ban_until) > new Date())) {
@@ -726,9 +744,9 @@ window.sendChatMessage = async () => {
 async function v10Rpc(name,args={}){const {data,error}=await supabase.rpc(name,args);if(error){alert(error.message);throw error;}return data;}
 async function v10Wallet(){await refreshProfile();$('v10-balance').textContent=`${prof?.gold??0} G · ${prof?.skycoin??0} SC`;const {data,error}=await supabase.from('v10_withdrawals').select('*').eq('user_id',me.id).order('created_at',{ascending:false});$('v10-history').textContent=error?error.message:(data||[]).map(w=>`${w.amount} G — ${({pending:'Ожидает',approved:'Одобрено',paid:'Выплачено',rejected:'Отклонено'})[w.status]}`).join(' | ');}
 window.v10Request=async()=>{if(!confirm('Заморозить указанную сумму?'))return;try{await v10Rpc('v10_request',{game:$('v10-game').value.trim(),qty:Number($('v10-qty').value)});await v10Wallet();}catch{}};
-function renderAstral(data){const n=Number(data.openings);$('gp-balance').textContent='Баланс: '+data.balance+' G';$('astral-progress').textContent=`До Eclipse: ${n%100}/100 · Коллекция: ${n} Astral / ${Math.floor(n/100)} Eclipse`;$('astral-meter').value=n%100;}
-window.v10Case=async()=>{const btn=$('case-open'),reel=$('case-reel'),result=$('case-result');if(btn.disabled||!confirm('Получить знак Astral за 100 G?'))return;btn.disabled=true;const audio=rdAudio();try{const {data,error}=await supabase.rpc('v114_open');if(error)throw error;await rdReveal(audio);reel.replaceChildren();const d=document.createElement('div');d.className='caseprize rare';d.textContent='ASTRAL';reel.append(d);reel.style.transform='none';d.animate([{opacity:0,transform:'scale(.8)'},{opacity:1,transform:'scale(1)'}],{duration:500});renderAstral(data);result.textContent=data.bonus?'Получены Astral и Eclipse!':'Получен знак Astral';await refreshProfile();}catch(e){result.textContent=e.message.includes('insufficient_gold')?'Недостаточно G':e.message.includes('Maintenance')?'Техобслуживание: покупки приостановлены':'Ошибка: '+e.message;}finally{btn.disabled=false;}};
-async function loadCaseGold(){const {data,error}=await supabase.rpc('v114_case_state');if(error){$('gp-balance').textContent='Ошибка загрузки: '+error.message;return;}renderAstral(data);}
+function renderAstral(data){data=Array.isArray(data)?data[0]:data;if(!data || !Number.isFinite(Number(data.openings)) || !Number.isFinite(Number(data.balance)))throw new Error('Некорректный ответ сервера кейсов');const n=Number(data.openings);$('gp-balance').textContent='Баланс: '+data.balance+' G';$('astral-progress').textContent=`До Eclipse: ${n%100}/100 · Коллекция: ${n} Astral / ${Math.floor(n/100)} Eclipse`;$('astral-meter').value=n%100;}
+window.v10Case=async()=>{const btn=$('case-open'),reel=$('case-reel'),result=$('case-result');if(btn.disabled||!confirm('Получить знак Astral за 100 G?'))return;btn.disabled=true;const audio=rdAudio();try{const {data,error}=await supabase.rpc('v114_open');if(error)throw error;const state=Array.isArray(data)?data[0]:data;renderAstral(state);result.textContent=state.bonus?'Получены Astral и Eclipse!':'Получен знак Astral';try{await rdReveal(audio)}catch(e){console.warn(e)};reel.replaceChildren();const d=document.createElement('div');d.className='caseprize rare';d.textContent='ASTRAL';reel.append(d);reel.style.transform='none';d.animate([{opacity:0,transform:'scale(.8)'},{opacity:1,transform:'scale(1)'}],{duration:500});try{await refreshProfile()}catch(e){console.warn(e);result.textContent+=' · Обновите профиль';}}catch(e){result.textContent=e.message.includes('insufficient_gold')?'Недостаточно G':e.message.includes('Maintenance')?'Техобслуживание: покупки приостановлены':'Ошибка: '+e.message;}finally{btn.disabled=false;}};
+async function loadCaseGold(){try{const {data,error}=await supabase.rpc('v114_case_state');if(error)throw error;renderAstral(data);}catch(e){$('gp-balance').textContent='Ошибка загрузки: '+e.message;}}
 async function v10Gift(code,serial,action){let target=null,price=null;if(action==='transfer'){target=prompt('Username или ID получателя. Комиссия 50 G');if(!target||!confirm('Передать подарок?'))return;}else{let v=prompt('Цена G. Введите 0 для снятия с продажи');if(v===null||v.trim()==='')return;price=Number(v);if(price===0)action='cancel';}try{await v10Rpc('v10_trade',{p_code:code,p_serial:serial,p_action:action,p_target:target,p_price:price});$('gift-dialog').close();await refreshProfile();showCollection('gifts');}catch{}}
 async function v10Market(){const el=$('v10-market');el.textContent='Загрузка…';try{const rows=await v10Rpc('v10_market');el.replaceChildren();if(!rows?.length){el.textContent='Пока нет подарков на продаже. Выставь первый!';return;}for(const g of rows){const b=document.createElement('button');b.className='btn';b.textContent=`${g.gift_code} #${g.serial} · ${g.sale_price} G · ${g.seller||''}`;b.onclick=async()=>{if(!confirm('Купить за '+g.sale_price+' G?'))return;try{await v10Rpc('v10_trade',{p_code:g.gift_code,p_serial:g.serial,p_action:'buy',p_price:g.sale_price});await refreshProfile();v10Market();}catch{}};const card=document.createElement('div');card.className='giftcard';const art=document.createElement('div');art.innerHTML=giftArt(g.gift_code);card.append(art,b);el.append(card);}}catch{el.textContent='Не удалось загрузить объявления';}}
 
