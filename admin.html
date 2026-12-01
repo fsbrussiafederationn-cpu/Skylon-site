@@ -67,6 +67,15 @@ button{padding:10px 15px;background:var(--accent);color:#000;border:none;border-
       <button type="submit">Опубликовать редакцию</button>
     </form>
   </details>
+  <section id="user-directory" hidden aria-label="Поиск пользователей">
+    <form id="user-search">
+      <input id="user-query" type="search" maxlength="100" aria-label="Ник, username или email" placeholder="Ник, username или email">
+      <button type="submit">Найти</button>
+    </form>
+    <button type="button" id="users-previous" disabled>Назад</button>
+    <span id="users-page" role="status"></span>
+    <button type="button" id="users-next" disabled>Далее</button>
+  </section>
   <div id="users-list">Загрузка...</div>
 </div>
 
@@ -100,11 +109,35 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const color = c => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : '#ffffff';
 const showErr = (where, e) => { $(where).innerHTML = '<div class="err">Ошибка: ' + esc(e?.message || e) + '</div>'; };
 let adminNickname = 'Admin', adminId = null, isMaintMode = false, U = {};
+const usersPerPage = 25;
+let userPage = 0;
+let userQuery = '';
+let usersRequest = 0;
+
+$('user-search').addEventListener('submit', event => {
+  event.preventDefault();
+  userQuery = $('user-query').value.trim();
+  userPage = 0;
+  loadUsers();
+});
+$('users-previous').addEventListener('click', () => {
+  if (userPage > 0) {
+    userPage--;
+    loadUsers();
+  }
+});
+$('users-next').addEventListener('click', () => {
+  userPage++;
+  loadUsers();
+});
 
 window.addEventListener('error', e => showErr('users-list', e.message));
 window.addEventListener('unhandledrejection', e => showErr('users-list', e.reason));
 
 async function loadUsers() {
+  const request = ++usersRequest;
+  $('users-previous').disabled = true;
+  $('users-next').disabled = true;
   try {
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user?.email_confirmed_at) {
@@ -129,8 +162,23 @@ async function loadUsers() {
     const { data: meP } = await supabase.from('profiles').select('nickname').eq('id', user.id).maybeSingle();
     if (meP?.nickname) adminNickname = meP.nickname;
 
-    const { data, error } = await supabase.from('profiles').select('*').order('display_id', { ascending: true });
+    const offset = userPage * usersPerPage;
+    let users = supabase.from('profiles').select('*', { count: 'exact' })
+      .order('display_id', { ascending: true }).order('id')
+      .range(offset, offset + usersPerPage - 1);
+    if (userQuery) {
+      const term = userQuery.replace(/[\\%_*"]/g, character => '\\' + character);
+      const pattern = JSON.stringify('%' + term + '%');
+      const username = JSON.stringify('%' + (term.startsWith('@') ? term.slice(1) : term) + '%');
+      users = users.or('nickname.ilike.'+pattern+',username.ilike.'+username+',email.ilike.'+pattern);
+    }
+    const { data, count, error } = await users;
+    if (request !== usersRequest) return;
     if (error) return showErr('users-list', error);
+    $('user-directory').hidden = false;
+    $('users-page').textContent = count ? (offset+1)+'–'+(offset+data.length)+' из '+count : 'Пользователи не найдены';
+    $('users-previous').disabled = userPage === 0;
+    $('users-next').disabled = offset + data.length >= count;
     U = {}; data.forEach(u => U[u.id] = u);
 
     $('users-list').innerHTML = data.map(u => `
@@ -267,6 +315,8 @@ window.banUser = id => {
 window.unbanUser = id => update(id, { is_banned: false, ban_reason: null, ban_until: null, banned_by: null }, 'unban', 'Разбанен');
 
 function showAdminLogin() {
+  adminId = null;
+  $('user-directory').hidden = true;
   document.querySelector('.header').style.display = 'none';
   $('users-list').innerHTML = `
     <form id="admin-login" class="user-card" style="max-width:400px;margin:60px auto">
