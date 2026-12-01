@@ -4,13 +4,13 @@ Working branch: `staging/competition-check`. Version 1.2.1 is an intermediate An
 
 | Requirement | Status |
 | --- | --- |
-| Liquid Glass across app and mobile optimizations | Competition theme implemented. Full visual audit and performance measurements pending. |
+| Liquid Glass across app and mobile optimizations | Competition theme implemented. Moved 18 unchanged inline images into cacheable asset files and enabled lazy loading where appropriate. Full visual audit and device measurements pending. |
 | Side menu and old routes | Legacy links hidden in Competition module. Removal of obsolete code and route audit pending. |
 | Competition Collection and Pack | Five tiers, artwork, server sequence, reward grant, history, catalog and banner implemented. |
 | YooMoney | Existing SkyCoin checkout is present. Competition checkout and verified provider notification still need integration. |
 | Inventory | Competition items, filters, search and details implemented. Unified legacy gifts and frames integration pending. |
 | Fragments and Gift Box | Catalogs and transactional opening RPC exist. Fragments odds total 100%. Both cases disabled. Gift economics and missing artwork need resolution before release. |
-| Case animation | Client reel, center indicator, result card and persistent request ID exist. Center landing realigns after resize. Award animation reflects rarity and respects reduced motion. Device timing and live opening still need verification. |
+| Case animation | Client reel, center indicator, result card and persistent request ID exist. Center landing realigns after resize. Award animation reflects rarity and respects reduced motion. Local DOM test covered exact landing, resize, rarity, cleanup and replay. Device timing and live opening still need verification. |
 | Profile and gift orbit | Perspective orbit uses avatar occlusion, stops offscreen and honors reduced motion. Isolated depth and lifecycle test passed. Device visual and frame-rate audit pending. |
 | XP and frames | Server progression formula and frame selection exist. Server trigger and existing-user backfill added. Twenty frame visuals cropped from the supplied sheet. Active frame and XP now display in the profile. Staging verified automatic grant, permanence, idempotency, selection and account isolation. Frame 9 threshold remains unspecified. |
 | Gifts | Legacy collectibles preserved. Individual 3D assets, lifecycle and details need work. |
