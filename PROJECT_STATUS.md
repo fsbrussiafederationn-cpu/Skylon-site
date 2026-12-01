@@ -69,3 +69,10 @@ database region, infrastructure processor details, and enforcement of the
 stated retention policies still require verification before Production
 publication. Local review does not create an account-level acceptance.
 The public, read-only case catalog is available after the local onboarding.
+
+Signed APK 1.2.3 (versionCode 11) at 735eba0 retains the production package
+and signing certificate. Verified the signed artifact checksum and all three
+bundled TXT files plus the glass stylesheet against the repository. All five
+Android 14 tests passed on the retry after the first runner lost its emulator.
+[APK](https://github.com/fsbrussiafederationn-cpu/Skylon-site/actions/runs/46644605557/artifacts/15485309701)
+· [Android CI](https://github.com/fsbrussiafederationn-cpu/Skylon-site/actions/runs/46644606521).
