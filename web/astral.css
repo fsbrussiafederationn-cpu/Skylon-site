@@ -501,7 +501,11 @@ body .sky-case summary img { height: 66px; width: clamp(75px, 22vw, 128px); }
 .sky-case-rewards :is(img,.sky-case-missing) { width: 100%; height: auto; aspect-ratio: 2; object-fit: contain; }
 .sky-case-rewards b { color: var(--astral-gold); font-size: .75rem; }
 .sky-case-missing { display: grid; place-items: center; font-size: .65rem; color: var(--astral-muted); text-align: center; }
-body .pc.premium .avatar-stage.has-earned-frame::after { display: none; }
+body .pc.premium .avatar-stage.has-level-frame::after { display: none; }
+body .pc.premium .avatar-stage.has-level-frame:not(.has-earned-frame) .av {
+  border-color: #b7a5ed8f !important;
+  box-shadow: 0 0 0 5px #171827 !important;
+}
 body .pc .avatar-stage.has-earned-frame .av { border: 0 !important; box-shadow: none !important; }
 .earned-frame { position: absolute; z-index: 4; width: 120px; height: 120px; object-fit: contain; pointer-events: none; filter: hue-rotate(var(--frame-hue)); }
 .frame-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; padding: 0 10px 12px; font-size: .75rem; color: var(--astral-muted); }
