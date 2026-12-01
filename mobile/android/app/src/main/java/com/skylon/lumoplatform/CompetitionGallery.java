@@ -1,7 +1,6 @@
 package com.skylon.lumoplatform;
 
 import android.content.Context;
-import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
@@ -166,12 +165,7 @@ final class CompetitionGallery extends FrameLayout {
     }
 
     private Button button(String label, Runnable action) {
-        Button view = new Button(getContext());
-        view.setText(label);
-        view.setAllCaps(false);
-        view.setMinHeight(dp(48));
-        view.setTextColor(0xffffebc7);
-        view.setBackgroundTintList(ColorStateList.valueOf(0xff2e293b));
+        Button view = LegalOnboarding.glassButton(getContext(), label);
         view.setOnClickListener(v -> action.run());
         return view;
     }

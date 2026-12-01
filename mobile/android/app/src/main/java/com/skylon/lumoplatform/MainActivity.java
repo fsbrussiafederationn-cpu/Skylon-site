@@ -56,6 +56,7 @@ public class MainActivity extends BridgeActivity {
     private boolean foreground;
     private PlatformOfflineView offline;
     private CompetitionGallery competitionGallery;
+    private android.app.Dialog legalOnboarding;
     private Button competitionEntry;
     private TextView biometricStatus;
     private BiometricPrompt biometricPrompt;
@@ -204,6 +205,10 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onStop() {
         foreground = false;
+        if (legalOnboarding != null) {
+            legalOnboarding.dismiss();
+            legalOnboarding = null;
+        }
         if (gate != null) showLock();
         super.onStop();
     }
@@ -390,8 +395,11 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void unlock() {
-        if (!foreground || unlocked) return;
-        LegalOnboarding.showIfNeeded(this, this::finishUnlock);
+        if (!foreground || unlocked || legalOnboarding != null) return;
+        legalOnboarding = LegalOnboarding.showIfNeeded(this, () -> {
+            legalOnboarding = null;
+            finishUnlock();
+        });
     }
 
     private void finishUnlock() {

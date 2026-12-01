@@ -27,11 +27,11 @@ final class LegalOnboarding {
 
     private LegalOnboarding() {}
 
-    static void showIfNeeded(Activity activity, Runnable proceed) {
+    static Dialog showIfNeeded(Activity activity, Runnable proceed) {
         SharedPreferences preferences = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         if (REVISION.equals(preferences.getString("read-local", ""))) {
             proceed.run();
-            return;
+            return null;
         }
         Dialog dialog = new Dialog(activity, android.R.style.Theme_Material_NoActionBar);
         dialog.setCancelable(false);
@@ -83,6 +83,7 @@ final class LegalOnboarding {
         if (dialog.getWindow() != null) {
             dialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         }
+        return dialog;
     }
 
     private static void openDocument(Activity activity, int index) {
@@ -106,7 +107,7 @@ final class LegalOnboarding {
             .setPositiveButton("Закрыть", null).show();
     }
 
-    static Button glassButton(Activity activity, String label) {
+    static Button glassButton(Context activity, String label) {
         Button view = new Button(activity);
         view.setText(label);
         view.setAllCaps(false);
@@ -142,7 +143,7 @@ final class LegalOnboarding {
         return view;
     }
 
-    private static int dp(Activity activity, int amount) {
+    private static int dp(Context activity, int amount) {
         return Math.round(amount * activity.getResources().getDisplayMetrics().density);
     }
 }
