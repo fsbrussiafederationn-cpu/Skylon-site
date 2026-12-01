@@ -120,4 +120,4 @@ jobs:
           target: google_apis
           disable-animations: true
           working-directory: mobile/android
-          script: ./gradlew :app:connectedDebugAndroidTest --no-daemon
+          script: ./gradlew :app:connectedDebugAndroidTest --no-daemon || (find app/build/outputs/androidTest-results -name '*.xml' -exec cat {} +; exit 1)

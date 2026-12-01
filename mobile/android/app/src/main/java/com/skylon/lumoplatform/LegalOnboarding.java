@@ -40,6 +40,7 @@ final class LegalOnboarding {
         scroll.setBackgroundColor(0xff111014);
         LinearLayout content = new LinearLayout(activity);
         content.setOrientation(LinearLayout.VERTICAL);
+        content.setFocusableInTouchMode(true);
         int pad = dp(activity, 24);
         content.setPadding(pad, pad, pad, pad);
         scroll.addView(content);
@@ -79,6 +80,10 @@ final class LegalOnboarding {
         });
         content.addView(exit);
         dialog.setContentView(scroll);
+        content.requestFocus();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
+        }
         dialog.show();
         if (dialog.getWindow() != null) {
             dialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);

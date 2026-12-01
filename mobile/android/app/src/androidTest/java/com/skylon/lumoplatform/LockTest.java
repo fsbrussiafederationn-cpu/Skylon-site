@@ -39,7 +39,7 @@ public class LockTest {
             onView(withHint(R.string.pin_hint)).perform(replaceText("438291"), closeSoftKeyboard());
             onView(withHint(R.string.pin_confirm)).perform(replaceText("438291"), closeSoftKeyboard());
             onView(withText(R.string.pin_save)).perform(click());
-            onView(withText("SKYLON\nLEGAL CENTER")).check(matches(isDisplayed()));
+            onView(withText("SKYLON\nLEGAL CENTER")).perform(androidx.test.espresso.action.ViewActions.scrollTo()).check(matches(isDisplayed()));
             onView(withText("Принимаю условия публичной оферты")).perform(androidx.test.espresso.action.ViewActions.scrollTo(), click());
             onView(withText("Ознакомлен с политикой конфиденциальности")).perform(androidx.test.espresso.action.ViewActions.scrollTo(), click());
             onView(withText("Продолжить")).perform(androidx.test.espresso.action.ViewActions.scrollTo(), click());
