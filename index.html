@@ -227,6 +227,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <a class="ni" onclick="switchPage('p2p',this)"><span aria-hidden="true" class="depth-nav-icon">🔄</span>P2P Market</a>
 <a class="ni" onclick="switchPage('cases',this)"><span aria-hidden="true" class="depth-nav-icon">🎁</span>Кейсы</a>
 <a class="ni" onclick="switchPage('inventory',this)"><span aria-hidden="true" class="depth-nav-icon">◇</span>Инвентарь</a>
+<a class="ni" onclick="switchPage('skinmarket',this)"><span aria-hidden="true" class="depth-nav-icon">◇</span>Рынок скинов</a>
 <a class="ni" onclick="switchPage('shop',this)"><span aria-hidden="true" class="depth-nav-icon">🛒</span>Магазин</a>
 <a class="ni" onclick="switchPage('chat',this)"><span aria-hidden="true" class="depth-nav-icon">🌐</span>Глобальный чат</a>
 <a class="ni" onclick="switchPage('top',this)"><span aria-hidden="true" class="depth-nav-icon">🏆</span>Топ игроков</a>
@@ -300,6 +301,22 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <details class="competition-tier sky-case-archive" id="astral-archive" hidden><summary><strong>Архив Astral</strong></summary><p id="astral-history"></p></details>
 </div>
 <div class="pg" id="page-market"><div class="card"><h2>SKYLON NFT Market</h2><p>Коллекционные подарки · ограниченный выпуск</p><h3 class="astral-title">SKYLON | Astral Genesis</h3><p>LIMITED EDITION · 60 экземпляров</p><div class="giftgrid" id="astral-list"></div><h3 class="astral-title">Другие подарки</h3><div class="giftgrid" id="market-list"></div></div></div><div class="pg" id="page-p2p"><div class="card"><h2>P2P Market</h2><p>Покупай подарки у других игроков или выставляй свои. Комиссия продажи 5%.</p><button class="btn" onclick="switchPage('collection',null);showCollection('gifts')">Мои подарки · Продать</button><h3>Объявления игроков</h3><div class="giftgrid" id="v10-market"></div></div></div>
+<div class="pg" id="page-skinmarket">
+  <header class="rd-head"><h1>Рынок скинов</h1><p>Предложения игроков в Gold SKYLON</p></header>
+  <div class="skin-market-tabs" aria-label="Разделы рынка">
+    <button class="btn bo" type="button" data-market-tab="catalog" aria-pressed="true">Каталог</button>
+    <button class="btn bo" type="button" data-market-tab="mine" aria-pressed="false">Мои лоты</button>
+    <button class="btn bo" type="button" data-market-tab="history" aria-pressed="false">История</button>
+  </div>
+  <form class="skin-market-filters" data-market-filters>
+    <label>Поиск<input name="query" type="search" placeholder="Название предмета"></label>
+    <label>Коллекция<select name="category"><option value="">Все</option><option value="gift-box">Gift Box</option><option value="fragments">Fragment Box</option><option value="competition">Competition Pack</option></select></label>
+    <label>Сортировка<select name="sort"><option value="">По коллекции</option><option value="price">Цена SKYLON ↑</option><option value="reference">Цена SO2 ↓</option></select></label>
+  </form>
+  <p data-market-status class="market-status" role="status"></p>
+  <div data-market-panel></div>
+  <p class="market-source">Цены SO2 — справочный срез от 26.11.2026. Цену сделки SKYLON задаёт продавец. <a href="https://standoff-cheat.ru/vse-skiny-standoff-2/" target="_blank" rel="noopener noreferrer">Источник среза</a></p>
+</div>
 <div class="pg" id="page-inventory">
 <header class="rd-head inventory-heading"><h1>Инвентарь</h1><button type="button" class="btn bo" onclick="switchPage('cases',null)">Кейсы</button></header>
 <section data-case-inventory aria-label="Предметы из кейсов">
@@ -350,12 +367,14 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 </main>
 </div>
 <div class="astral-toast" id="astral-toast" role="status" hidden></div>
+<dialog aria-label="Предмет рынка" id="skin-market-dialog"></dialog>
 <dialog aria-label="Открытие кейса" id="case-dialog"></dialog>
 <dialog aria-label="Коллекционный подарок" id="gift-dialog"></dialog>
 <script type="module">
 import { animateBalance, copyText, profileShare, setupShell, syncNavigation, uiIcon } from '/web/astral.js';
 import { progressView, parseProgress, frameArtwork, frameControl } from '/web/progression.js';
 import { setupBank } from '/web/bank.js';
+import { setupSkinMarket } from '/web/skin-market.js';
 import { setupSkyCases } from '/web/skycases.js';
 import { giftMotion } from '/web/gift-motion.js';
 import { legalCenter } from '/legal/center.js';
@@ -375,7 +394,11 @@ const isAdminEmail = user => ADMIN_EMAILS.has((user?.email || '').toLowerCase())
 function syncAdminButton(user){ for(const id of ['admin-nav','admin-home']) $(id).classList.toggle('hidden', !isAdminEmail(user)); }
 window.openAdmin = async () => { const {data:{user},error} = await supabase.auth.getUser(); if(error || !isAdminEmail(user)) return alert('Доступ запрещён'); const role = await supabase.rpc('is_admin'); if(role.error || role.data !== true) return alert('Supabase: '+(role.error?.message || 'Нет прав администратора')); location.href = './admin.html'; };
 const $ = id => document.getElementById(id);
-const skyCases = setupSkyCases($('sky-cases'),$('page-inventory').querySelector('[data-case-inventory]'),$('case-dialog'),supabase,{user:()=>me,updateBalance:setGold});
+const skinMarket = setupSkinMarket($('page-skinmarket'),$('skin-market-dialog'),supabase,{
+  user:()=>me,navigate:()=>switchPage('skinmarket',null),
+  onTrade:balance=>{setGold(balance);void skyCases.load();}
+});
+const skyCases = setupSkyCases($('sky-cases'),$('page-inventory').querySelector('[data-case-inventory]'),$('case-dialog'),supabase,{user:()=>me,updateBalance:setGold,inspectItem:skinMarket.inspect});
 const bank = setupBank($('bank-root'),supabase,{
   user:()=>me,cardArt:kind=>{const selected=bpKinds.find(card=>card[0]===kind);return selected?bpArt(selected,true):'';},
   updateBalance:()=>{void refreshProfile();}
@@ -604,6 +627,7 @@ window.authUser = async (register=false) => {
 window.logout = async () => {
   bank.leave();
   skyCases.clear();
+  skinMarket.clear();
   $('music-audio').pause(); $('music-audio').removeAttribute('src'); $('music-audio').load(); trackIndex=-1; $('now-playing').textContent='SKYLON Music';
   await supabase.auth.signOut();
   syncAdminButton(null); me = null; prof = null;
@@ -662,6 +686,7 @@ window.switchPage = (id, el) => {
   document.querySelectorAll('.pg').forEach(p => p.classList.remove('active'));
   $('page-' + id).classList.add('active');
   syncNavigation(id);
+  if(id==='skinmarket')skinMarket.enter();
   if(id==='bank' && me) void bank.enter();
   if (chatTimer) { clearInterval(chatTimer); chatTimer = null; }
   if (id === 'notifications') loadNotifications();

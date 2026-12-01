@@ -95,7 +95,7 @@ export function setupShell() {
   const close = drawer.querySelector('.menu-close');
   const outside = document.querySelectorAll('.top, .mc, .v11nav');
   const list = drawer.querySelector('.nav');
-  const menuIcons = { messenger: 'chat', friends: 'people', clans: 'people', music: 'music', market: 'collection', p2p: 'collection', cases: 'collection', inventory: 'collection', shop: 'wallet', chat: 'chat', top: 'medal', notifications: 'bell', economy: 'wallet', competition: 'medal', collection: 'collection', coop: 'people' };
+  const menuIcons = { messenger: 'chat', friends: 'people', clans: 'people', music: 'music', market: 'collection', p2p: 'collection', cases: 'collection', inventory: 'collection', skinmarket: 'wallet', shop: 'wallet', chat: 'chat', top: 'medal', notifications: 'bell', economy: 'wallet', competition: 'medal', collection: 'collection', coop: 'people' };
   const links = [...list.querySelectorAll('.ni')];
   links.forEach((link, index) => {
     const page = link.getAttribute('onclick')?.match(/switchPage\('([^']+)/)?.[1];

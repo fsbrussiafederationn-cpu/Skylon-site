@@ -1,4 +1,4 @@
-const art = '/web/skycases/';
+export const art = '/web/skycases/';
 const fragments = [
   ['uncommon-fragment', 'Uncommon Fragment', '82,118%'],
   ['rare-fragment', 'Rare Fragment', '12,62%'],
@@ -15,8 +15,8 @@ const skins = [
   ['g22-pixel-camouflage', 'G22 Pixel Camouflage', '12%'],
   ['izobrazhenie_2026-07-22_180902774', 'Karambit Gold', '1%'],
   ['izobrazhenie_2026-07-28_223741701', 'G22 Relic', '6%'],
-  ['izobrazhenie_2026-07-28_223832814', 'Пистолет · фиолетовый скин', '12%'],
-  ['izobrazhenie_2026-07-28_224034774', 'AWM V2', '2%'],
+  ['izobrazhenie_2026-07-28_223832814', 'USP Genesis', '12%'],
+  ['izobrazhenie_2026-07-28_224034774', 'AWM Sport V2', '2%'],
   ['izobrazhenie_2026-07-28_224049020', 'AWM Treasure Hunter', '1%'],
   ['izobrazhenie_2026-07-28_224154248', 'Charm Black Spot', '6%'],
   ['izobrazhenie_2026-07-28_224227021', 'Charm V2', '6%'],
@@ -25,12 +25,12 @@ const skins = [
   ['m9-bayonet-scratch', 'M9 Bayonet Scratch', '6%'],
   ['m9-bayonet-universe', 'M9 Bayonet Universe', '2%']
 ];
-const cases = [
+export const cases = [
   { code:'fragments', title:'Fragment Box', image:'fragment-box', tone:'gold', price:10, items:fragments },
   { code:'gift-box', title:'Gift Box', image:'gift-box', tone:'elite', price:100, items:skins }
 ];
 const pct = new Intl.NumberFormat('ru-RU',{maximumFractionDigits:3});
-const tone = odds => {
+export const tone = odds => {
   const value = Number(odds.replace(',','.').replace('%',''));
   return value >= 10 ? 'blue' : value >= 4 ? 'violet' : value >= 1 ? 'pink' : value >= .1 ? 'amber' : 'red';
 };
@@ -46,7 +46,7 @@ const renderItem = ([id,name,odds],showOdds=true) => `<li data-rarity="${tone(od
   <img src="${art}${id}.webp" width="200" height="100" alt="" ${showOdds?'loading="lazy"':''} decoding="async">
   <span>${name}</span>${showOdds?`<b>${odds}</b>`:''}</li>`;
 
-export function setupSkyCases(root,ownership,dialog,client,{user,updateBalance}) {
+export function setupSkyCases(root,ownership,dialog,client,{user,updateBalance,inspectItem}) {
   let catalog = new Map(), generation = 0, loadRequest = 0, busy = false, animation;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const status = ownership.querySelector('[role=status]');
@@ -79,13 +79,13 @@ export function setupSkyCases(root,ownership,dialog,client,{user,updateBalance})
     const owned = inventory.flatMap(({case_code,item_code,quantity})=>{
       const box = cases.find(entry=>entry.code===case_code);
       const item = box && products(box).find(([id])=>id===item_code);
-      return item && Number.isSafeInteger(quantity) && quantity>0 ? [[item,quantity]] : [];
+      return item && Number.isSafeInteger(quantity) && quantity>0 ? [[box.code,item,quantity]] : [];
     });
-    grid.innerHTML = owned.map(([[id,name,odds],quantity])=>`
-      <li class="inventory-item" data-rarity="${tone(odds)}">
+    grid.innerHTML = owned.map(([caseCode,[id,name,odds],quantity])=>`
+      <li class="inventory-item" data-rarity="${tone(odds)}"><button type="button" class="inventory-inspect" data-box="${caseCode}" data-item="${id}">
         <img src="${art}${id}.webp" width="200" height="100" alt="" loading="lazy" decoding="async">
         ${quantity>1?`<span class="inventory-quantity" aria-label="Количество: ${quantity}">×${quantity}</span>`:''}
-        <span class="inventory-name">${name}</span>
+        <span class="inventory-name">${name}</span></button>
       </li>`).join('');
     status.textContent = owned.length ? '' : 'Нет предметов';
   }
@@ -106,6 +106,10 @@ export function setupSkyCases(root,ownership,dialog,client,{user,updateBalance})
     render();
     renderInventory(data.inventory);
   }
+  grid.addEventListener('click',event=>{
+    const item=event.target.closest('button[data-item]');
+    if(item)inspectItem(item.dataset.box,item.dataset.item);
+  });
   retry.addEventListener('click',()=>void load());
 
   function clear() {
