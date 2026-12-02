@@ -97,7 +97,7 @@ export async function profileShare(id) {
 
 export function syncNavigation(page) {
   const navigation = document.querySelector('.v11nav');
-  const current = { orbit: 'games', mines: 'games', 'crystal-drop': 'games', cases: 'games', skinmarket: 'market', inventory: 'market', p2p: 'market', bank: 'economy', scstore: 'economy', black: 'economy', messenger: 'chat', collection: 'profile', studio: 'profile', privacy: 'profile', passport: 'profile' }[page] || page;
+  const current = { orbit: 'games', mines: 'games', 'crystal-drop': 'games', cases: 'games', skinmarket: 'market', inventory: 'market', p2p: 'market', bank: 'economy', scstore: 'economy', black: 'economy', messenger: 'chat', collection: 'profile', achievements: 'profile', studio: 'profile', privacy: 'profile', passport: 'profile' }[page] || page;
   const buttons = [...navigation.querySelectorAll('button')];
   const index = buttons.findIndex(button => button.dataset.nav === current);
   buttons.forEach((button, position) => {

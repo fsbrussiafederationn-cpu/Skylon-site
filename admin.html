@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="/web/bank.css">
 <link rel="stylesheet" href="/web/admin.css">
 <link rel="stylesheet" href="/web/promo-store.css">
+<link rel="stylesheet" href="/web/achievements.css">
 </head>
 <body class="astral-admin">
 <main class="container">
@@ -21,6 +22,7 @@
     <nav class="admin-tabs" aria-label="Разделы админ-панели">
       <button type="button" data-admin-view="users" aria-pressed="true">Пользователи</button>
       <button type="button" data-admin-view="finance" aria-pressed="false">Финансы</button>
+      <button type="button" data-admin-view="achievements" aria-pressed="false">Достижения</button>
       <button type="button" data-admin-view="promos" aria-pressed="false">Промокоды</button>
     </nav>
     <div class="admin-actions">
@@ -54,6 +56,41 @@
     </div>
     <p data-promo-admin-status role="status"></p>
   </section>
+  <section class="user-card achievement-admin" id="admin-achievements" aria-labelledby="achievement-admin-title" hidden>
+    <div class="profile-section-heading">
+      <h2 id="achievement-admin-title">Достижения</h2>
+      <button type="button" data-achievement-admin-reload>Обновить</button>
+    </div>
+    <p role="status" data-achievement-admin-status></p>
+    <label>Достижение<select data-achievement-select><option value="">Новое достижение</option></select></label>
+    <form data-achievement-editor>
+      <img class="achievement-admin-art" data-achievement-preview alt="" width="90" height="90">
+      <label>ID<input name="id" maxlength="47" pattern="[a-z][a-z0-9_]{2,46}" required></label>
+      <label>Название<input name="title" minlength="2" maxlength="75" required></label>
+      <label class="achievement-admin-wide">Описание<textarea name="description" minlength="3" maxlength="360" required></textarea></label>
+      <label class="achievement-admin-wide">Файл изображения или HTTPS-адрес
+        <input name="image" list="achievement-local-art" maxlength="500" required>
+        <datalist id="achievement-local-art"></datalist>
+      </label>
+      <label>Редкость<select name="rarity" required></select></label>
+      <label>Условие<select name="condition_kind" required></select></label>
+      <label>Цель<input name="target" type="number" min="1" value="1" required></label>
+      <label>Награда, XP<input name="reward_xp" type="number" min="0" max="10000" value="0" required></label>
+      <div class="achievement-admin-flags">
+        <label><input name="secret" type="checkbox"> Скрыть условие до получения</label>
+        <label><input name="active" type="checkbox" checked> Доступно для получения</label>
+      </div>
+      <button type="submit">Сохранить</button>
+    </form>
+    <form data-achievement-grant>
+      <h3 class="achievement-admin-wide">Ручная выдача</h3>
+      <label>Игрок<input name="user" maxlength="80" placeholder="ID, UUID или @username" required></label>
+      <label>Достижение<select name="id" required></select></label>
+      <label class="achievement-admin-wide">Причина<textarea name="reason" minlength="3" maxlength="300" required></textarea></label>
+      <button type="submit">Выдать и начислить награду</button>
+    </form>
+    <details><summary>Журнал действий</summary><ol data-achievement-audit></ol></details>
+  </section>
   <dialog class="reward-dialog" id="helper-admin-dialog" aria-label="Выдача медали помощника"></dialog>
 </main>
 
@@ -80,6 +117,7 @@ import { setupHelperAdmin } from '/web/reward-features.js';
 import { MAX_LEVEL, parseProgress, progressChannelName } from '/web/progression.js';
 import { setupBankAdmin } from '/web/bank.js';
 import { setupPromoAdmin } from '/web/promo-store.js';
+import { setupAchievementAdmin } from '/web/achievement-admin.js';
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 window.__adminLoaded = true;
 
@@ -99,6 +137,8 @@ const usersSearch = $('users-search');
 const finance = $('admin-finance');
 const promos = $('promo-admin');
 const promoAdmin = setupPromoAdmin(promos,supabase);
+const achievementAdminPanel = $('admin-achievements');
+const achievementAdmin = setupAchievementAdmin(achievementAdminPanel,supabase);
 
 function filterUsers() {
   const search = usersSearch.value.trim().toLocaleLowerCase().replace(/^@/,'');
@@ -118,10 +158,12 @@ panel.querySelectorAll('[data-admin-view]').forEach(button=>button.addEventListe
   const view = button.dataset.adminView;
   finance.hidden = view!=='finance';
   promos.hidden = view!=='promos';
+  achievementAdminPanel.hidden = view!=='achievements';
   $('admin-users').hidden = view!=='users';
   panel.querySelectorAll('[data-admin-view]').forEach(other=>other.setAttribute('aria-pressed',String(other===button)));
   if (view==='finance') { void v10Admin(); void loadPayAdmin(); void bankAdmin.load(); }
   if (view==='promos') void promoAdmin.load();
+  if (view==='achievements') void achievementAdmin.load();
 }));
 
 window.addEventListener('error', e => showErr('users-list', e.message));
