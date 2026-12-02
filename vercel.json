@@ -3,7 +3,7 @@
   "outputDirectory": "dist",
   "headers": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "headers": [
         { "key": "Vary", "value": "User-Agent" },
         { "key": "Cache-Control", "value": "no-store, max-age=0" },
