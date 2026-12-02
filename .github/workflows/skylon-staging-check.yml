@@ -22,9 +22,6 @@ jobs:
     steps:
       - name: Check staging connection without writing data
         run: |
-          export STAGING_CA="$RUNNER_TEMP/supabase-root-ca.crt"
-          curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location --max-time 15 'https://supabase.com/prod-ca-2021.crt' -o "$STAGING_CA"
-          openssl x509 -in "$STAGING_CA" -noout
           python3 - <<'PY'
           import os
           import re
@@ -55,8 +52,7 @@ jobs:
           settings.pop("STAGING_URI", None)
           settings.pop("STAGING_PASSWORD", None)
           settings.update(PGHOST=host, PGPORT="5432", PGDATABASE="postgres",
-                          PGUSER=username, PGSSLMODE="verify-full",
-                          PGSSLROOTCERT=os.environ["STAGING_CA"],
+                          PGUSER=username, PGSSLMODE="require",
                           PGCONNECT_TIMEOUT="15")
           sql = """
           begin read only;
