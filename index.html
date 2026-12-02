@@ -193,6 +193,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <link rel="stylesheet" href="/web/achievements.css">
 <link rel="stylesheet" href="/web/account-mfa.css">
 <link rel="stylesheet" href="/web/ruler-season.css">
+<link rel="stylesheet" href="/web/ruler-wheel.css">
 <link rel="stylesheet" href="/web/achievement-team-rgg.css">
 </head>
 <body>
@@ -618,26 +619,44 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
   <button class="btn bo scene-home" type="button" onclick="switchPage('home',null)">← На главную</button>
 </div>
 <div class="pg ruler-season" id="page-roulette">
-  <header class="season-hero ruler-hero">
-    <div><p>New Year 2021</p><h1>Рулетка</h1><strong data-ruler="balance" class="ruler-balance" aria-label="Баланс Rulercoin">— RC</strong></div>
-    <img src="/web/achievements/winter-orbit-silver.webp" alt="" width="384" height="384" decoding="async" loading="lazy">
-  </header>
-  <div data-ruler="error" class="season-panel" hidden><p>Не удалось загрузить рулетку.</p><button class="btn bo" data-season-retry type="button">Повторить</button></div>
-  <section class="season-panel ruler-actions" aria-label="Открытие рулетки">
-    <div class="ruler-spins">
-      <button class="btn season-primary" data-spin-count="1" type="button" disabled>1 спин · 500 RC</button>
-      <button class="btn bo" data-spin-count="10" type="button" disabled>10 спинов · 5 000 RC</button>
+  <section class="roulette-stage" aria-labelledby="roulette-title">
+    <header class="roulette-heading">
+      <div><p>New Year 2021</p><h1 id="roulette-title">Рулетка</h1></div>
+      <a class="ruler-balance" href="#ruler-top-up" aria-label="Баланс Rulercoin и пополнение"><strong data-ruler="balance">— RC</strong><span aria-hidden="true">＋</span></a>
+    </header>
+    <div class="roulette-machine" data-ruler="machine" aria-hidden="true">
+      <div class="roulette-rim">
+        <div class="roulette-rotor"></div>
+        <div class="roulette-hub">✦</div>
+      </div>
+      <div class="roulette-pointer"></div>
     </div>
-    <label class="ruler-sound"><input data-ruler="sound" type="checkbox" checked> Звуки рулетки</label>
+    <section class="roulette-controls" aria-label="Управление рулеткой">
+      <div class="roulette-feature" data-ruler="feature" hidden>
+        <img alt="" width="304" height="152" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+        <div><p data-ruler-feature-label>Предмет коллекции</p><strong></strong><small></small></div>
+      </div>
+      <div class="ruler-spins">
+        <button class="btn roulette-play" data-spin-count="1" type="button" disabled>1 спин · 500 RC</button>
+        <button class="btn bo" data-spin-count="10" type="button" disabled>10 спинов · 5 000 RC</button>
+      </div>
+      <p class="roulette-status" data-ruler="spin-status" role="status"></p>
+      <div class="roulette-options">
+        <label class="ruler-sound"><input data-ruler="sound" type="checkbox" checked> Звук</label>
+        <button class="btn bo" type="button" data-ruler="skip" hidden>Показать результат</button>
+        <button class="btn bo" type="button" data-ruler="result" hidden>Смотреть результат</button>
+      </div>
+    </section>
   </section>
-  <section class="season-panel">
+  <div data-ruler="error" class="season-panel" hidden><p>Не удалось загрузить рулетку.</p><button class="btn bo" data-season-retry type="button">Повторить</button></div>
+  <section class="season-panel" id="ruler-top-up">
     <h2>Пополнить Rulercoin</h2><div class="ruler-packs" data-ruler="packs"></div>
     <p data-ruler="payment-status" class="season-status" role="status"></p>
     <a data-ruler="payment-link" class="btn bo" hidden>Открыть в Telegram</a>
   </section>
   <section class="season-panel">
     <div class="ruler-section-head"><h2>Предметы и шансы</h2><button class="btn bo" type="button" onclick="switchPage('inventory',null)">Инвентарь</button></div>
-    <p class="season-note">Сначала выпадает редкость. Все предметы внутри неё равновероятны. Предметы попадают в инвентарь SKYLON.</p>
+    <p class="season-note">Сервер выбирает редкость по шансам ниже, затем предмет внутри неё. Предметы попадают в инвентарь SKYLON.</p>
     <div data-ruler="catalog"></div>
     <a class="ruler-source" href="https://standoff-2.fandom.com/wiki/New_Year_2021_Collection" target="_blank" rel="noopener noreferrer">Коллекция и редкости · Standoff 2 Wiki</a>
   </section>
@@ -830,13 +849,12 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <dialog id="helper-award" aria-label="Награждение медалью"></dialog>
 <dialog aria-label="Предмет рынка" id="skin-market-dialog"></dialog>
 <dialog aria-label="Открытие кейса" id="case-dialog"></dialog>
-<dialog id="ruler-dialog" aria-label="Результат рулетки">
-  <div class="case-dialog-body">
-    <header><h2>Рулетка</h2><button type="button" class="btn bo" data-ruler-close aria-label="Закрыть">×</button></header>
-    <p role="status"></p>
-    <div class="case-window" hidden><div class="case-marker" aria-hidden="true"></div><ul class="case-reel" aria-hidden="true"></ul></div>
-    <button class="btn bo case-skip" type="button" data-ruler-skip hidden>Показать результат</button>
+<dialog id="ruler-dialog" aria-labelledby="ruler-award-title">
+  <div class="ruler-award">
+    <header><h2 id="ruler-award-title">Награда получена</h2><button type="button" class="btn bo" data-ruler-close aria-label="Закрыть">×</button></header>
+    <p data-ruler-award-status></p>
     <ul class="ruler-items ruler-results" aria-label="Выпавшие предметы"></ul>
+    <button class="btn roulette-play" data-ruler-done type="button">Готово</button>
   </div>
 </dialog>
 
