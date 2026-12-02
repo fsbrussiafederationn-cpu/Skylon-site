@@ -21,6 +21,10 @@ on:
         description: Increasing Android release versionCode
         type: string
         default: '12'
+      publish_run:
+        description: Run ID of a verified signed release to publish
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -28,7 +32,7 @@ permissions:
 
 jobs:
   apk:
-    if: github.ref == 'refs/heads/android-competition' || github.ref == 'refs/heads/staging/competition-check' || github.ref == 'refs/heads/remaster/v2'
+    if: inputs.publish_run == '' && (github.ref == 'refs/heads/android-competition' || github.ref == 'refs/heads/staging/competition-check' || github.ref == 'refs/heads/remaster/v2')
     runs-on: ubuntu-latest
     env:
       BUILD_MODE: ${{ inputs.build || (github.ref_name == 'remaster/v2' && 'release') || 'preview' }}
@@ -157,3 +161,43 @@ jobs:
             adb shell dumpsys package com.skylon.lumoplatform | grep -F "versionName=$VERSION_NAME"
             adb shell am start -W -n com.skylon.lumoplatform/.MainActivity | grep -F "Status: ok"
             ./gradlew :app:connectedDebugAndroidTest --no-daemon
+
+  publish:
+    if: github.ref_name == 'remaster/v2' && github.event_name == 'workflow_dispatch' && inputs.publish_run != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ inputs.publish_run }}
+      VERSION_NAME: ${{ inputs.version_name }}
+      VERSION_CODE: ${{ inputs.version_code }}
+    steps:
+      - name: Confirm the signed build passed
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          [[ "$VERSION_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$VERSION_CODE" =~ ^[0-9]+$ ]]
+          run_info=$(gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --json conclusion,headBranch,headSha,workflowName)
+          echo "$run_info" | jq -e '.conclusion=="success" and .headBranch=="remaster/v2" and .workflowName=="Build SKYLON Android"'
+          echo "RELEASE_COMMIT=$(echo "$run_info" | jq -r '.headSha')" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v4
+        with:
+          name: SKYLON-Android-release
+          path: dist
+          run-id: ${{ inputs.publish_run }}
+          github-token: ${{ github.token }}
+      - name: Publish APK and checksum
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum --check SHA256SUMS
+          grep -Fx 'Signer #1 certificate SHA-256 digest: 02f2afdf8a98ceadcc8714b7bd256efabb34463e721ccaca8b0f7ab0a0c31f87' APK-SIGNATURE.txt
+          grep -F "package: name='com.skylon.lumoplatform' versionCode='$VERSION_CODE' versionName='$VERSION_NAME'" APK-METADATA.txt
+          tag="v$VERSION_NAME"
+          release=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,targetCommitish)
+          echo "$release" | jq -e --arg sha "$RELEASE_COMMIT" '.isDraft and .targetCommitish==$sha'
+          gh release upload "$tag" "SKYLON-Android-$VERSION_NAME.apk" SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest
