@@ -1,4 +1,5 @@
 import { uiIcon } from '/web/astral.js';
+import { TEAM_RGG, TEAM_RGG_DURATION, playTeamRggFanfare, teamRggForge } from '/web/achievement-team-rgg.js';
 
 export const rarityLabels = {
   common:'Обычная', uncommon:'Необычная', rare:'Редкая', epic:'Эпическая',
@@ -7,7 +8,8 @@ export const rarityLabels = {
 
 export const conditionLabels = {
   level:'Уровень', visit_streak:'Дней подряд', gift_types:'Видов подарков',
-  friends:'Подтверждённых друзей', years:'Лет с регистрации', manual:'Ручная выдача', founder:'Первые 100 регистраций'
+  friends:'Подтверждённых друзей', years:'Лет с регистрации', manual:'Ручная выдача', founder:'Первые 100 регистраций',
+  clan_membership:'Членство в клане SKYLON'
 };
 
 export const escapeText = value => String(value ?? '').replace(/[&<>"']/g,char=>({
@@ -59,6 +61,7 @@ function rewardText(medal) {
 
 function medalProgress(medal) {
   if (medal.unlocked_at) return 'Получено';
+  if (medal.condition==='clan_membership') return 'Для участников клана SKYLON';
   if (!medal.goal || medal.condition==='manual' || medal.condition==='founder') return 'Заблокировано';
   const unit = ['visit_streak','years'].includes(medal.condition) ? ' дн.' : '';
   return `${number.format(medal.progress)} / ${number.format(medal.goal)}${unit}`;
@@ -188,19 +191,23 @@ export function setupAchievements({client,root,detail,ceremony,user,appActive,na
   function showCeremony(medal,replay=false) {
     const minimal = reduced.matches || document.body.classList.contains('v11reduce');
     const id = rarity(medal);
+    const clanMedal = medal.id===TEAM_RGG;
+    const assemble = clanMedal && !light.checked && !minimal;
+    ceremony.dataset.scene = clanMedal?'team-rgg':'standard';
     ceremony.dataset.rarity = id;
     ceremony.dataset.light = String(light.checked || minimal);
     ceremony.dataset.stage = 'run';
-    const particles = light.checked || minimal ? 0 : id==='immortal' ? 28 : 16;
+    const particles = light.checked || minimal ? 0 : assemble ? 22 : id==='immortal' ? 28 : 16;
+    const art = medalArt(medal,'eager');
     ceremony.innerHTML = `<div class="achievement-cosmos" aria-hidden="true">
-      <div class="achievement-portal"></div><div class="achievement-wave"></div>
+      ${assemble?'':'<div class="achievement-portal"></div><div class="achievement-wave"></div>'}
       ${Array.from({length:particles},(_,index)=>{
         const angle = index*2.399963, distance = 90+index*7;
         return `<i style="--dx:${Math.round(Math.cos(angle)*distance)}px;--dy:${Math.round(Math.sin(angle)*distance)}px;
           --h:${index*37%360};--particle-delay:${index%5*60}ms"></i>`;
       }).join('')}
       </div>
-      <div class="achievement-ceremony-body">${medalArt(medal,'eager')}
+      <div class="achievement-ceremony-body">${assemble?teamRggForge(art):art}
         <div class="achievement-ceremony-result" data-ceremony-result aria-hidden="true">
           <p>ДОСТИЖЕНИЕ РАЗБЛОКИРОВАНО</p><h2>${escapeText(medal.title)}</h2>
           <strong>${rarityLabels[id]}</strong><p>${rewardText(medal)}</p>
@@ -214,7 +221,7 @@ export function setupAchievements({client,root,detail,ceremony,user,appActive,na
     ceremony.setAttribute('aria-label',replay?'Повтор анимации достижения':'Новое достижение');
     ceremony.showModal();
     const revealArt = ceremony.querySelector('.achievement-art');
-    if (!minimal && !light.checked && revealArt?.animate) {
+    if (!assemble && !minimal && !light.checked && revealArt?.animate) {
       revealArt.animate([
         {opacity:0,transform:'perspective(650px) rotateY(-80deg) scale(.3)',offset:0},
         {opacity:1,transform:'perspective(650px) rotateY(18deg) scale(1.13)',offset:.64},
@@ -237,8 +244,8 @@ export function setupAchievements({client,root,detail,ceremony,user,appActive,na
     };
     if (minimal) finishAnimation();
     else {
-      revealTimer = setTimeout(finishAnimation,5000);
-      if (sound.checked) stopAudio = rewardChime(audio);
+      revealTimer = setTimeout(finishAnimation,assemble?TEAM_RGG_DURATION:5000);
+      if (sound.checked) stopAudio = assemble ? playTeamRggFanfare(audio) : rewardChime(audio);
     }
   }
 
@@ -284,7 +291,7 @@ export function setupAchievements({client,root,detail,ceremony,user,appActive,na
       <h2>${escapeText(medal.title)}</h2><p>${escapeText(medal.description)}</p>
       ${earned ? `<p>Получено ${formattedDate.format(new Date(medal.unlocked_at))}</p>`
         : `<p>${iconLock} ${medalProgress(medal)}</p>`}
-      ${!earned && medal.goal && !['manual','founder'].includes(medal.condition) ?
+      ${!earned && medal.goal && !['manual','founder','clan_membership'].includes(medal.condition) ?
         `<progress value="${Number(medal.progress)}" max="${Number(medal.goal)}" aria-label="Прогресс достижения"></progress>` : ''}
       ${medal.reward_xp!=null ? `<p class="achievement-reward">${rewardText(medal)}</p>` : ''}
       ${earned && own ? `<div class="achievement-detail-actions">

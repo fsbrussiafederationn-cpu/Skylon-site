@@ -191,6 +191,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <link rel="stylesheet" href="/web/mines.css">
 <link rel="stylesheet" href="/web/social.css">
 <link rel="stylesheet" href="/web/achievements.css">
+<link rel="stylesheet" href="/web/achievement-team-rgg.css">
 </head>
 <body>
 <div class="gradbg"></div>
@@ -816,7 +817,8 @@ const friendDirectory = setupFriends($('page-friends'),$('friend-request-toast')
   user:()=>me,profile:()=>prof,legacy:v12Call,icon:uiIcon
 });
 const clanDirectory = setupClans($('page-clans'),$('clan-detail-dialog'),supabase,{
-  user:()=>me,next:nx,legacy:v12Call,giftArt:code=>giftArt(code),refreshProfile:()=>refreshProfile()
+  user:()=>me,next:nx,legacy:v12Call,giftArt:code=>giftArt(code),refreshProfile:()=>refreshProfile(),
+  onMembershipChange:()=>achievementUI.pulse()
 });
 const skinMarket = setupSkinMarket($('page-skinmarket'),$('skin-market-dialog'),supabase,{
   user:()=>me,navigate:()=>switchPage('skinmarket',null),
