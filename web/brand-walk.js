@@ -17,7 +17,7 @@ function wait(ms,signal) {
   });
 }
 
-export function setupBrandWalk({app,header,layer,dock,profileButton,profileView,openProfile,giftArt}) {
+export function setupBrandWalk({app,header,layer,dock,profileButton,profileView,openProfile,giftArt,holiday=false}) {
   const sources=[...header.querySelectorAll('.brand-word .brand-letter')];
   const winterTargets=[
     header.querySelector('.burger'),header.querySelector('.sound-toggle'),
@@ -302,9 +302,11 @@ export function setupBrandWalk({app,header,layer,dock,profileButton,profileView,
       activity();
       return;
     }
-    winterTargets.forEach(target=>target.querySelector('.winter-trim')?.remove());
-    garland?.remove();
-    garland=null;
+    if (!holiday) {
+      winterTargets.forEach(target=>target.querySelector('.winter-trim')?.remove());
+      garland?.remove();
+      garland=null;
+    }
     if (walk?.kind==='winter' && !walk.returning) {
       walk.actors.forEach(actor=>actor.querySelector('.walk-gift').replaceChildren());
       void returnHome(walk);
@@ -386,6 +388,7 @@ export function setupBrandWalk({app,header,layer,dock,profileButton,profileView,
   observer.observe(app,{attributes:true,attributeFilter:['class']});
   observer.observe(header,{attributes:true,attributeFilter:['class']});
   observer.observe(document.body,{attributes:true,attributeFilter:['class']});
+  if (holiday) finishDecorations();
   sync();
   return {protest,setWinter};
 }
