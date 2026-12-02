@@ -1,5 +1,9 @@
 # SKYLON Competition Update
 
+## Android 2.0.2
+
+The Android window supports screenshots, screen recording and screen sharing. On Android 14, the signed APK installed over 2.0.1, kept the existing PIN and captured the visible SKYLON sign-in screen after unlock. [Release verification](https://github.com/fsbrussiafederationn-cpu/Skylon-site/actions/runs/46864489408) · [Published APK](https://github.com/fsbrussiafederationn-cpu/Skylon-site/releases/tag/v2.0.2)
+
 ## Android 2.0.1
 
 Production web deployment restores access for Android WebView and redirects the retired maintenance URL to the homepage. The application loads the production site over HTTPS. On the current site the WebView uses the website's navigation, games, music, store and notifications. The native PIN, biometric lock, offline retry and push registration remain in the shell.
