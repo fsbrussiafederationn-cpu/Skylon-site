@@ -190,6 +190,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <link rel="stylesheet" href="/web/crystal-drop.css">
 <link rel="stylesheet" href="/web/mines.css">
 <link rel="stylesheet" href="/web/social.css">
+<link rel="stylesheet" href="/web/achievements.css">
 </head>
 <body>
 <div class="gradbg"></div>
@@ -601,6 +602,26 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
   </section>
   <div id="messages-list">Загрузка…</div>
 </div></div>
+<div class="pg" id="page-achievements">
+  <section class="achievement-collection" aria-labelledby="achievement-title">
+    <button class="achievement-link" type="button" data-achievement-back>← К профилю</button>
+    <h1 id="achievement-title">Достижения</h1>
+    <div class="achievement-filters">
+      <label>Статус<select data-state-filter><option value="">Все</option><option value="earned">Полученные</option><option value="locked">Заблокированные</option></select></label>
+      <label>Редкость<select data-rarity-filter><option value="">Все редкости</option></select></label>
+    </div>
+    <p role="status" data-achievement-status></p>
+    <div class="achievement-grid" data-achievement-grid></div>
+    <details class="achievement-options">
+      <summary>Настройки анимации</summary>
+      <label><input type="checkbox" data-achievement-sound> Звуки достижений</label>
+      <label><input type="checkbox" data-achievement-light> Облегчённые эффекты</label>
+    </details>
+    <button class="achievement-link" type="button" data-achievement-refresh>Обновить</button>
+  </section>
+</div>
+<dialog id="achievement-detail" class="achievement-detail" aria-label="Достижение"></dialog>
+<dialog id="achievement-ceremony" class="achievement-ceremony" aria-label="Новое достижение"></dialog>
 <div class="pg" id="page-profile">
 <div id="profile-view"></div>
 <button type="button" class="btn bo" onclick="openSkylonLegal()">Правовая информация</button>
@@ -610,7 +631,12 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <p style="margin:4px 0 12px;font-size:.75rem">Ник можно менять раз в сутки.</p>
 <div class="row"><input id="username-input" maxlength="33" placeholder="@username"/><button class="btn bw" onclick="saveUsername()">Сохранить</button></div><p style="font-size:.75rem;margin:6px 0 12px">5–32 символа: латиница, цифры, _</p><textarea id="bio-input" maxlength="200" placeholder="Описание профиля (до 200 символов)"></textarea>
 <button class="btn bw" onclick="saveBio()" style="margin-top:8px">Сохранить описание</button>
-<label>Аватар профиля<input accept="image/jpeg,image/png,image/webp" onchange="nxRun(()=&gt;nxUpload(this.files[0],'avatar'))" type="file"/></label></div>
+<label>Аватар профиля<input accept="image/jpeg,image/png,image/webp" onchange="nxRun(()=&gt;nxUpload(this.files[0],'avatar'))" type="file"/></label>
+<div class="profile-banner-editor">
+  <label>Баннер профиля<input id="profile-banner-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
+  <button type="button" class="btn bo" id="profile-banner-reset">Сбросить баннер</button>
+  <p id="profile-banner-status" role="status"></p>
+</div></div>
 <div class="card"><h2>Ежедневный бонус</h2><p>Заходи каждый день и забирай 15G!</p><button class="btn bw" id="daily-btn" onclick="claimDaily()">Забрать бонус</button><p class="daily-status" id="daily-status" role="status"></p></div>
 </div>
 <div class="pg astral-landscape" id="page-games">
@@ -768,6 +794,7 @@ import { setupPlayerRewards, helperArt } from '/web/reward-features.js';
 import { setupSkinMarket } from '/web/skin-market.js';
 import { setupSkyCases } from '/web/skycases.js';
 import { giftMotion } from '/web/gift-motion.js';
+import { achievementShowcase, encodeProfileBanner, setupAchievements } from '/web/achievements.js';
 import { legalCenter } from '/legal/center.js';
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const supabase = createClient('https://tecqxmhcahupuwxqphqg.supabase.co', 'sb_publishable_6I_vruE3TLMGPddEdCs1Ww_hjsGfrcS');
@@ -806,6 +833,15 @@ const bank = setupBank($('bank-root'),supabase,{
   updateBalance:()=>{void refreshProfile();}
 });
 let me = null, prof = null, spinning = false, slotsBusy = false, coinBusy = false, chatTimer = null;
+const achievementUI = setupAchievements({
+  client:supabase,root:$('page-achievements'),detail:$('achievement-detail'),ceremony:$('achievement-ceremony'),
+  user:()=>me,appActive:()=>$('app-screen').classList.contains('active'),
+  navigate:page=>{window.closeProfile();window.switchPage(page,null);},openProfile:id=>window.openProfile(id),
+  onProfile:data=>{
+    if (prof?.id===me?.id && prof) { prof.achievements = data; renderOwn(); }
+  },
+  onProgress:()=>refreshOwnProgress()
+});
 const CHECK = `<svg class="vi" viewBox="0 0 24 24"><path d="M12 2L15 5H19V9L22 12L19 15V19H15L12 22L9 19H5V15L2 12L5 9V5H9L12 2Z" fill="#0088cc"/><path d="M8 12L11 15L16 9" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
 const DEV_AVATAR = 'https://i.postimg.cc/mcLKPxQs/9463c396450159c96a61c614f00eb9f4.jpg';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -836,35 +872,66 @@ const fmtDays = j => { if (!j) return '—'; const d = Math.floor((Date.now() - 
 function profileHTML(p, own) {
   const progress = progressView(p);
   const {level:lvl, xp, required_xp:need} = progress;
-  const pr = p.prestige || 0, max = !need;
+  const pr = Math.max(0,Number(p.prestige)||0), max = !need;
+  const rank = MEDALS[Math.min(5,Math.trunc(pr))-1]?.[0] || 'Участник';
   const pct = max ? 100 : Math.max(0, Math.min(100, Math.floor(xp / need * 100)));
-  const bn = /^https?:\/\//.test(p.banner_url || '') ? ` style="background-image:url('${encodeURI(p.banner_url).replace(/'/g, '%27')}')"` : '';
-  const av = p.display_id === 10000000 ? `<img src="${DEV_AVATAR}" style="width:100%;height:100%;object-fit:cover">` : esc((p.nickname || 'S').charAt(0).toUpperCase());
+  const format = value => value == null ? '—' : Number(value).toLocaleString('ru-RU');
+  const summary = p.achievements;
+  const customCover = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(summary?.banner || '') ? summary.banner : '';
+  const legacyCover = /^https?:\/\//.test(p.banner_url || '') ? p.banner_url : '';
+  const bankCover = Object.hasOwn(bpImages,p.profile_card) ? bpImages[p.profile_card] : '';
+  const cover = customCover || bankCover || legacyCover || '/web/achievements/profile-cover.webp';
+  const avatarIsCustom = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.avatar_url || '');
+  const av = avatarIsCustom ? nxImage(p) : p.display_id === 10000000
+    ? `<img class="nx-av" src="${DEV_AVATAR}" alt="">` : esc((p.nickname || 'S').charAt(0).toUpperCase());
   const publicId = p.custom_id || p.display_id;
-  const bio = p.bio ? `<div class="bio">${esc(p.bio)}</div>` : '';
-  return `<div class="pc ${p.is_premium ? 'premium' : ''}">
-    <div class="ban"${bn}></div>${p.is_premium ? `<svg class="corner-crown" viewBox="0 0 100 80" aria-label="Premium"><defs><linearGradient id="crownGold" x2=".3" y2="1"><stop stop-color="#fff4ad"/><stop offset=".5" stop-color="#ffc338"/><stop offset="1" stop-color="#9c5100"/></linearGradient></defs><path d="M9 20L30 40 50 10 70 40 91 20 80 66Q50 76 20 66Z" fill="url(#crownGold)" stroke="#ffe18a" stroke-width="2"/><path d="M20 59Q50 68 80 59" fill="none" stroke="#fff2a2" stroke-width="5"/><path d="M50 37L58 47 50 57 42 47Z" fill="#e63b44"/><circle cx="9" cy="20" r="5" fill="#ffe18a"/><circle cx="50" cy="10" r="5" fill="#ffe18a"/><circle cx="91" cy="20" r="5" fill="#ffe18a"/></svg>` : ''}
-    <div class="ph"><div class="avatar-stage ${p.pinnedGifts?.length ? 'has-gifts' : ''} ${progress.frame_level ? 'has-level-frame' : ''} ${progress.frame_on ? 'has-earned-frame' : ''}"><div class="av">${av}</div>${progress.frame_on ? frameArtwork(progress.frame_level) : ''}${floatingGifts(p.pinnedGifts,p.nickname,own)}</div><div class="pi">
-      <h2><span style="color:${color(p.name_color)}">${esc(p.nickname || 'Юзер')}</span> ${p.is_verified ? CHECK : ''}${nextMedal(p,own)}</h2>
-      <div class="profile-identity">
-        ${p.username ? `<button type="button" data-copy="@${esc(p.username)}" aria-label="Копировать username">@${esc(p.username)} ${uiIcon('copy')}</button>` : ''}
-        ${publicId ? `<button type="button" data-copy="${esc(publicId)}" aria-label="Копировать ID">ID ${esc(publicId)} ${uiIcon('copy')}</button>` : ''}
+
+  return `<article class="pc profile-redesign ${p.is_premium ? 'premium' : ''}">
+    <div class="profile-hero">
+      <div class="ban ${bankCover && !customCover ? 'card-banner' : ''}"><img src="${esc(cover)}" alt="" decoding="async"></div>
+      <div class="ph">
+        <div class="avatar-stage ${p.pinnedGifts?.length ? 'has-gifts' : ''} ${progress.frame_level ? 'has-level-frame' : ''} ${progress.frame_on ? 'has-earned-frame' : ''}">
+          <div class="av">${av}</div>${progress.frame_on ? frameArtwork(progress.frame_level) : ''}
+          <span class="profile-presence ${summary?.online?'is-online':''}" title="${summary?.online?'В сети':'Не в сети'}"
+            role="img" aria-label="${summary?.online?'В сети':'Не в сети'}"></span>
+          ${floatingGifts(p.pinnedGifts,p.nickname,own)}
+        </div>
+        <div class="pi">
+          <h2><span style="color:${color(p.name_color)}">${esc(p.nickname || 'Юзер')}</span> ${p.is_verified ? CHECK : ''}${nextMedal(p,own)}</h2>
+          ${p.is_premium ? `<span class="profile-premium">${uiIcon('crown')} Премиум</span>` : ''}
+          <div class="profile-identity">
+            ${p.username ? `<button type="button" data-copy="@${esc(p.username)}" aria-label="Копировать username">@${esc(p.username)} ${uiIcon('copy')}</button>` : ''}
+            ${publicId ? `<button type="button" data-copy="${esc(publicId)}" aria-label="Копировать ID">ID ${esc(publicId)} ${uiIcon('copy')}</button>` : ''}
+          </div>
+        </div>
+        ${own ? `<button type="button" class="btn bo profile-edit" aria-label="Редактировать профиль" onclick="rdEdit(true)">${uiIcon('edit')}</button>` : ''}
       </div>
-    </div></div>
-    ${bio}
-    <div class="lv"><div class="lvt"><span>Уровень ${lvl.toLocaleString('ru-RU')} / ${progress.max.toLocaleString('ru-RU')}</span><span>${max ? 'МАКС' : xp + ' / ' + need + ' XP'}</span></div><div class="bar" role="progressbar" aria-label="Опыт до следующего уровня" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div></div>
-    <div class="profile-actions">
-      ${own ? `<button type="button" class="btn collection-link" onclick="switchPage('collection',null)">${uiIcon('collection')} Collection</button>` : ''}
-      ${p.id ? `<button type="button" class="btn bo" data-share="${esc(p.id)}">${uiIcon('share')} Поделиться</button>` : ''}
-      ${own ? `<button type="button" class="btn bo profile-edit" aria-label="Редактировать профиль" onclick="rdEdit(true)">${uiIcon('edit')}</button>` : ''}
     </div>
-    ${own ? (p.webProgress ? frameControl(p.webProgress) : '<p class="frame-controls">Новая система рамок пока недоступна на сервере.</p>') : ''}
-    <div class="stats">
-      <div class="st">${uiIcon('wallet')}<small>Баланс</small><b>${(own?displayedGold(p.gold):Number(p.gold || 0)).toLocaleString('ru-RU')} G</b></div>
-      <div class="st">${uiIcon('spark')}<small>Лучший выигрыш</small><b>${Number(p.biggest_win || 0).toLocaleString('ru-RU')} G</b></div>
-      <div class="st">${uiIcon('clock')}<small>На сайте</small><b>${fmtDays(p.joined_at)}</b></div>
-      <div class="st">${uiIcon('medal')}<small>Медали</small><b>${own?pr+rewards.count():pr+Number(!!p.helperMedal)}</b></div>
-    </div></div>`;
+    <div class="profile-content">
+      <div class="lv">
+        <div class="profile-level-title"><h3>Уровень ${format(lvl)}</h3><span>${uiIcon('crown')} Ранг · ${rank}</span></div>
+        <div class="lvt"><span>${max ? 'Максимальный уровень' : `${format(xp)} / ${format(need)} XP`}</span><span>${pct}%</span></div>
+        <div class="bar" role="progressbar" aria-label="Опыт до следующего уровня" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
+      </div>
+      <div class="profile-social-stats">
+        <div>${uiIcon('people')}<b>${format(summary?.friends)}</b><small>Друзья</small></div>
+        <div title="Репутация за достижения">${uiIcon('spark')}<b>${format(summary?.reputation)}</b><small>Репутация</small></div>
+        <div>${uiIcon('gift')}<b>${format(summary?.gifts)}</b><small>Подарки</small></div>
+      </div>
+      ${achievementShowcase(p,summary,own)}
+      <section class="profile-about"><h3>О себе</h3><p class="bio">${p.bio ? esc(p.bio) : 'Описание пока не добавлено.'}</p></section>
+      <div class="profile-actions">
+        ${own ? `<button type="button" class="btn collection-link" onclick="switchPage('collection',null)">${uiIcon('collection')} Коллекция</button>` : ''}
+        ${p.id ? `<button type="button" class="btn bo" data-share="${esc(p.id)}">${uiIcon('share')} Поделиться</button>` : ''}
+      </div>
+      ${own ? (p.webProgress ? frameControl(p.webProgress) : '<p class="frame-controls">Новая система рамок пока недоступна на сервере.</p>') : ''}
+      <div class="stats">
+        <div class="st">${uiIcon('wallet')}<small>Баланс</small><b>${format(own?displayedGold(p.gold):Number(p.gold || 0))} G</b></div>
+        <div class="st">${uiIcon('spark')}<small>Лучший выигрыш</small><b>${format(p.biggest_win || 0)} G</b></div>
+        <div class="st">${uiIcon('clock')}<small>На сайте</small><b>${fmtDays(p.joined_at)}</b></div>
+        <div class="st">${uiIcon('medal')}<small>Медали</small><b>${own?pr+rewards.count():pr+Number(!!p.helperMedal)}</b></div>
+      </div>
+    </div></article>`;
 }
 function renderHomeProfile(p) {
   const avatar=$('home-avatar');
@@ -925,13 +992,15 @@ async function refreshProfile() {
   if (!me) return;
   const uid = me.id;
   const read = ++progressRead;
-  const [{data}, pinnedGifts, webProgress] = await Promise.all([
+  const [{data}, pinnedGifts, webProgress, card] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', uid).single(),
-    fetchPinned(uid), fetchWebProgress(uid)
+    fetchPinned(uid), fetchWebProgress(uid), supabase.rpc('skylon_profile_card',{p_user:uid})
   ]);
   if (data && me?.id === uid) {
-    const previous = prof?.id===uid ? prof.webProgress : null;
-    prof = {...data,pinnedGifts,webProgress:read===progressRead ? webProgress ?? previous : previous};
+    const previous = prof?.id===uid ? prof : null;
+    prof = {...data,pinnedGifts,achievements:previous?.achievements,
+      profile_card:card.error ? previous?.profile_card : card.data,
+      webProgress:read===progressRead ? webProgress ?? previous?.webProgress : previous?.webProgress};
     renderOwn();
   }
 }
@@ -961,18 +1030,26 @@ $('profile-view').addEventListener('click', async event => {
   } finally { button.disabled = false; }
 });
 
+let publicProfileRequest = 0;
 window.openProfile = async id => {
+  const request = ++publicProfileRequest;
   const { data, error } = await supabase.rpc('get_public_profile', { uid: id });
+  if (request!==publicProfileRequest) return;
   if (error || !data) return alert('Профиль не найден');
-  const [{data:username},{data:custom_id},{data:profile_card},pinnedGifts,webProgress,{data:helperMedal}] = await Promise.all([
+  const [{data:username},{data:custom_id},{data:profile_card},pinnedGifts,webProgress,{data:helperMedal},achievements] = await Promise.all([
     supabase.rpc('skylon_public_username',{uid:id}), supabase.rpc('skylon_public_id',{p_user:id}),
     supabase.rpc('skylon_profile_card',{p_user:id}), fetchPinned(id), fetchWebProgress(id),
-    supabase.rpc('skylon_public_helper_medal',{p_user:id})
+    supabase.rpc('skylon_public_helper_medal',{p_user:id}), achievementUI.fetchProfile(id)
   ]);
-  $('pm-body').innerHTML = profileHTML({...data,id,username,custom_id,profile_card,pinnedGifts,webProgress,helperMedal},false);
+  if (request!==publicProfileRequest) return;
+  $('pm-body').innerHTML = profileHTML({...data,id,username,custom_id,profile_card,pinnedGifts,webProgress,helperMedal,achievements},false);
   $('pm').classList.add('show');
 };
-window.closeProfile = () => $('pm').classList.remove('show');
+window.closeProfile = () => {
+  publicProfileRequest++;
+  $('pm').classList.remove('show');
+  achievementUI.resume();
+};
 window.saveNick = async () => {
   const { error } = await supabase.rpc('change_nickname', { new_nick: $('nick-input').value });
   if (error) return alert(errText(error));
@@ -1098,6 +1175,8 @@ window.logout = async () => {
   $('messages-list').replaceChildren();
   musicPlayer.endSession();
   rewards.stop();
+  achievementUI.stop();
+  window.closeProfile();
   nftRequest++;nftRows=[];nftView='collections';nftFilter='all';$('nft-query').value='';
   bank.leave();
   skyCases.clear();
@@ -1129,9 +1208,9 @@ async function initAcceptedApp(user) {
   me = user; syncAdminButton(user); await sleep(800);
   const { data } = await supabase.from('profiles').select('*').eq('id', user.id).single();
   if (data) {
-    const [pinnedGifts,webProgress] = await Promise.all([fetchPinned(user.id),fetchWebProgress(user.id)]);
+    const [pinnedGifts,webProgress,card] = await Promise.all([fetchPinned(user.id),fetchWebProgress(user.id),supabase.rpc('skylon_profile_card',{p_user:user.id})]);
     if (me?.id !== user.id) return;
-    prof = {...data,pinnedGifts,webProgress};
+    prof = {...data,pinnedGifts,webProgress,profile_card:card.data};
   } else prof = data;
   if (data?.is_banned && (!data.ban_until || new Date(data.ban_until) > new Date())) {
     musicPlayer.endSession();
@@ -1147,6 +1226,7 @@ async function initAcceptedApp(user) {
   musicPlayer.beginSession(user.id);
   if (data?.task_done) { const b = $('claim-btn'); b.innerText = 'Задание выполнено'; b.disabled = true; }
   rewards.start();
+  achievementUI.start(user.id);
   friendDirectory.start();
   const query=new URLSearchParams(location.search);
   const promoEntry=query.get('promo');
@@ -1204,7 +1284,7 @@ window.switchPage = (id, el) => {
  else promoStore.leave();
  if(id==='earn'||id==='wheel') {window.switchPage('economy',null);return;}
    if (id === 'collection') showCollection('medals');
-  if (id === 'profile') refreshProfile();
+  if (id === 'profile') { void refreshProfile(); void achievementUI.pulse(); }
   $('home-btn').classList.toggle('show', id !== 'home');
   $('bg-video').classList.toggle('active', id === 'home');
   const menuLinks = [...document.querySelectorAll('#sidebar .ni')];
@@ -1637,7 +1717,28 @@ window.payHistory = async () => {
 let payBusy=false;
 window.payCreate = async () => {if(payBusy||!me)return;const n=Number($('pay-sc').value);if(!Number.isSafeInteger(n)||n<100||n>10000||n%100!==0)return;payBusy=true;$('pay-create').disabled=true;$('pay-status').textContent='Создание заказа…';try{const {data,error}=await supabase.rpc('skylon_create_order',{p_sc:n});if(error)throw error;const item=Array.isArray(data)?data[0]:data;const id=typeof item==='string'?item:(item?.id??item?.order_id??item?.skylon_create_order);if(typeof id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))throw new Error('Сервер не вернул ID заказа');const {data:order,error:readError}=await supabase.from('skylon_payments').select('id,amount_kopecks,status').eq('id',id).eq('user_id',me.id).single();if(readError)throw readError;if(order.status!=='pending'||Number(order.amount_kopecks)!==n*500)throw new Error('Сумма или статус заказа не совпадают');const form=document.createElement('form');form.method='POST';form.action='https://yoomoney.ru/quickpay/confirm';for(const [key,value] of Object.entries({receiver:'4100119239287808','quickpay-form':'button',paymentType:$('pay-method').value,sum:(Number(order.amount_kopecks)/100).toFixed(2),label:id,successURL:location.origin+'/'})){const field=document.createElement('input');field.type='hidden';field.name=key;field.value=value;form.append(field);}document.body.append(form);$('pay-status').textContent='Переход в ЮMoney…';form.submit();}catch(e){$('pay-status').textContent='Ошибка: '+(e.message||'Не удалось создать заказ');}finally{payBusy=false;window.payQuote();}};
 
-window.rdEdit=on=>{const e=$('rd-edit');if(!e)return;e.hidden=!on;if(on)e.scrollIntoView({behavior:'smooth',block:'center'});};
+window.rdEdit=on=>{
+  const e=$('rd-edit');
+  e.hidden=!on;
+  if(on)e.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+  else achievementUI.resume();
+};
+const bannerInput = $('profile-banner-file'), bannerReset = $('profile-banner-reset');
+async function updateProfileBanner(file) {
+  bannerInput.disabled = bannerReset.disabled = true;
+  const status = $('profile-banner-status');
+  try {
+    const viewer = me?.id;
+    const image = file ? await encodeProfileBanner(file) : null;
+    if (!viewer || me?.id!==viewer) return;
+    await achievementUI.saveBanner(image);
+    status.textContent = file ? 'Баннер сохранён.' : 'Баннер сброшен.';
+  } catch (error) {
+    status.textContent = 'Не удалось сохранить баннер. ' + error.message;
+  } finally { bannerInput.value = ''; bannerInput.disabled = bannerReset.disabled = false; }
+}
+bannerInput.onchange = ()=>{ if (bannerInput.files[0]) void updateProfileBanner(bannerInput.files[0]); };
+bannerReset.onclick = ()=>void updateProfileBanner(null);
 function rdDate(v){const d=new Date(v);return v&&!isNaN(d)?d.toLocaleDateString('ru-RU'):'—';}
 window.rdTheme=()=>{document.querySelectorAll('.rd-theme').forEach(b=>b.classList.toggle('chosen',b.dataset.theme===(localStorage.getItem('v11theme')||'aurora')));};rdTheme();
 
@@ -1665,7 +1766,6 @@ async function nxUpload(file,action){if(!file)return; if(!/^image\/(jpeg|png|web
 async function nxCards(){const owned=await nx('cards');document.querySelectorAll('[data-nx-card]').forEach(b=>{const k=b.dataset.nxCard;b.disabled=owned.includes(k)||k==='game';b.textContent=owned.includes(k)?'Оформлена':k==='game'?'Только администрация':`Оформить · ${({black:1000,premium:2500,platinum:5000})[k]} G`})}
 const nxOldLoad=v12Load;v12Load=async k=>{if(k==='black')return nxRun(nxCards);return nxOldLoad(k)};
 const nxOldAvatar=nextAvatar;nextAvatar=p=>p?.avatar_url?nxImage(p):nxOldAvatar(p);
-const nxOldProfile=profileHTML;profileHTML=(p,own)=>{let h=nxOldProfile(p,own);if(p.avatar_url&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.avatar_url))h=h.replace(/(<div class="av[^" ]*"[^>]*>)[\s\S]*?(<\/div>)/,`$1${nxImage(p)}$2`);return h};
 const nxTheme=window.v11theme;window.v11theme=t=>{nxTheme(t);document.documentElement.dataset.nxTheme=t;rdTheme()};window.v11theme(localStorage.getItem('v11theme')||'aurora');
 
 // Stacked card navigation.
@@ -1681,10 +1781,6 @@ $('bp-buy').addEventListener('click',async()=>{if(bpBusy)return;const k=bpKinds[
 $('bp-profile').onclick=async()=>{try{await bpCall('select',bpKinds[bpIndex][0]);await refreshProfile();$('w-black-result').textContent='Карта установлена в профиль'}catch(e){$('w-black-result').textContent=e.message}};
 $('bp-prev').onclick=()=>bpMove(bpIndex-1);$('bp-next').onclick=()=>bpMove(bpIndex+1);$('bp-refresh').onclick=()=>nxCards();$('bp-choices').addEventListener('click',e=>{const b=e.target.closest('[data-bp]');if(b)bpMove(Number(b.dataset.bp))});let bpX=0;$('bp-stack').addEventListener('touchstart',e=>bpX=e.changedTouches[0].clientX,{passive:true});$('bp-stack').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-bpX;if(Math.abs(dx)>30)bpMove(bpIndex+(dx<0?1:-1))},{passive:true});bpRender();
 
-const cardProfileOriginal=profileHTML;
-profileHTML=(p,own)=>{let h=cardProfileOriginal(p,own);const k=p.profile_card;const art=bpImages[k];if(art)h=h.replace(/<div class="ban"[^>]*><\/div>/,`<div class="ban card-banner"><img src="${art}" alt="Карта ${k}"></div>`);return h;};
-const cardOwnRefresh=refreshProfile;
-refreshProfile=async()=>{await cardOwnRefresh();if(!me||!prof)return;const uid=me.id;const {data,error}=await supabase.rpc('skylon_profile_card',{p_user:uid});if(!error&&me?.id===uid&&prof?.id===uid){prof.profile_card=data;renderOwn()}};
 
 </script>
 <img alt="" aria-hidden="true" id="v13mascot" src="mascot.png"/></body>
