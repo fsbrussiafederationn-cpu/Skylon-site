@@ -1,14 +1,16 @@
 import { conditionLabels, escapeText, rarityLabels, safeAchievementImage } from '/web/achievements.js';
+import { TEAM_RGG } from '/web/achievement-team-rgg.js';
 
 const dateTime = new Intl.DateTimeFormat('ru-RU',{dateStyle:'short',timeStyle:'short'});
 const defaultImage = '/web/achievements/shield.webp';
-const images = ['star','legend','phoenix','collector','community','veteran','chosen','founder','shield'];
+const images = ['star','legend','phoenix','collector','community','veteran','chosen','founder','shield','team-rgg'];
 const errorLabels = {
   achievement_forbidden:'Недостаточно прав.',
   achievement_reason_required:'Укажите причину выдачи, от 3 до 300 символов.',
   achievement_unavailable:'Достижение недоступно.',
   achievement_user_unavailable:'Пользователь не найден или заблокирован.',
   achievement_founder_reserved:'Для основателей нужен подтверждённый список регистраций.',
+  achievement_team_automatic_only:'Team RGG выдаётся участникам клана автоматически.',
   achievement_id_taken:'Этот ID уже занят.',
   achievement_id_missing:'Достижение не найдено.'
 };
@@ -24,6 +26,9 @@ export function setupAchievementAdmin(root,supabase) {
   const catalog = grantForm.elements.namedItem('id');
   const audit = root.querySelector('[data-achievement-audit]');
   const status = root.querySelector('[data-achievement-admin-status]');
+  const binding = root.querySelector('[data-team-rgg-binding]');
+  const bindingStatus = binding.querySelector('[data-team-rgg-status]');
+  const bindButton = binding.querySelector('[data-team-rgg-bind]');
   let definitions = [];
   let loading = false;
   fields.namedItem('rarity').innerHTML = Object.entries(rarityLabels).map(args=>option(...args)).join('');
@@ -43,12 +48,13 @@ export function setupAchievementAdmin(root,supabase) {
   function makeEditable() {
     const condition = fields.namedItem('condition_kind').value;
     const target = fields.namedItem('target');
-    const fixed = condition==='founder' || condition==='manual';
+    const fixed = ['founder','manual','clan_membership'].includes(condition);
     target.readOnly = fixed;
     target.max = ({level:3000,visit_streak:3650,gift_types:10000,friends:10000,years:100})[condition] || 1;
     if (fixed) target.value = 1;
     fields.namedItem('condition_kind').querySelector('[value=founder]').disabled = selector.value!=='skylon_founder';
-    fields.namedItem('condition_kind').disabled = selector.value==='skylon_founder';
+    fields.namedItem('condition_kind').querySelector('[value=clan_membership]').disabled = selector.value!==TEAM_RGG;
+    fields.namedItem('condition_kind').disabled = selector.value==='skylon_founder' || selector.value===TEAM_RGG;
   }
 
   function edit(selected) {
@@ -91,13 +97,33 @@ export function setupAchievementAdmin(root,supabase) {
   async function reload(selected=selector.value) {
     definitions = await rpc('list');
     selector.innerHTML = option('','Новое достижение')+definitions.map(row=>option(row.id,row.title)).join('');
-    catalog.innerHTML = option('','Выберите достижение')+definitions.filter(row=>row.active)
+    catalog.innerHTML = option('','Выберите достижение')+definitions.filter(row=>row.active && row.id!==TEAM_RGG)
       .map(row=>option(row.id,`${row.title} · ${row.reward_xp} XP`)).join('');
     selector.value = selected;
     edit(selector.value);
-    await loadAudit();
+    await Promise.all([loadAudit(),loadBinding()]);
   }
 
+  async function loadBinding(bind=false) {
+    binding.hidden = !definitions.some(row=>row.id===TEAM_RGG);
+    if (binding.hidden) return;
+    bindButton.disabled = true;
+    try {
+      const {data,error} = await supabase.rpc('skylon_achievement_team_rgg_clan',{p_bind:bind});
+      if (error) {
+        bindingStatus.textContent = error.message.includes('achievement_team_clan_missing')
+          ? 'В справочнике должен быть один клан с именем SKYLON.'
+          : 'Не удалось прочитать привязку медали Team RGG.';
+        return;
+      }
+      bindButton.hidden = data!=null;
+      bindingStatus.textContent = data==null ? 'Team RGG ждёт привязки к существующему клану SKYLON.'
+        : `Team RGG привязана к клану №${data}.`;
+      if (bind) await loadAudit();
+    } finally { bindButton.disabled = false; }
+  }
+
+  bindButton.onclick = ()=>void loadBinding(true);
   selector.onchange = ()=>edit(selector.value);
   fields.namedItem('image').oninput = showPreview;
   fields.namedItem('condition_kind').onchange = makeEditable;

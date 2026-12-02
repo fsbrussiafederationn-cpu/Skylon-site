@@ -259,7 +259,7 @@ async function squarePhoto(file) {
   return canvas.toDataURL('image/jpeg',.82);
 }
 
-export function setupClans(root,dialog,client,{user,next,legacy,giftArt,refreshProfile}) {
+export function setupClans(root,dialog,client,{user,next,legacy,giftArt,refreshProfile,onMembershipChange=()=>{}}) {
   const mine=root.querySelector('[data-my-clan]');
   const list=root.querySelector('[data-clans-list]');
   const form=root.querySelector('form');
@@ -386,7 +386,7 @@ export function setupClans(root,dialog,client,{user,next,legacy,giftArt,refreshP
     }
   }
 
-  async function change(work) {
+  async function change(work,{membership=false}={}) {
     if (!current || busy) return;
     const viewer=user()?.id, id=current.id;
     busy=true;
@@ -396,7 +396,9 @@ export function setupClans(root,dialog,client,{user,next,legacy,giftArt,refreshP
     note.textContent='Сохраняем…';
     try {
       const result=await work(id);
-      if (user()?.id!==viewer || !dialog.open) return;
+      if (user()?.id!==viewer) return;
+      if (membership) void onMembershipChange();
+      if (!dialog.open) return;
       if (result?.left) { dialog.close(); await load(); return; }
       if (result) { current={...result,id}; render(current); }
       note=dialog.querySelector('[data-clan-dialog-status]');
@@ -465,12 +467,12 @@ export function setupClans(root,dialog,client,{user,next,legacy,giftArt,refreshP
       await legacy('join_clan',String(id));
       myClan=await legacy('my_clan');
       return clan('view',id);
-    });
+    },{membership:true});
     if (button.hasAttribute('data-clan-leave') && confirm('Покинуть клан?')) void change(async id=>{
       if (enhanced) return clan('leave',id);
       await legacy('leave_clan');
       return {left:true};
-    });
+    },{membership:true});
     if (button.hasAttribute('data-clan-rename')) {
       const name=prompt('Новое название клана',current.name)?.trim();
       if (name) void change(async id=>{ await next('rename',{name}); return clan('view',id); });

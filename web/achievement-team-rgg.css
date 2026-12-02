@@ -1,0 +1,147 @@
+/* Team RGG uses a warm foundry palette and a hand-built laurel. */
+dialog.achievement-ceremony[data-scene="team-rgg"] {
+  position:fixed;
+  box-sizing:border-box;
+  width:100vw;
+  height:100vh;
+  height:100dvh;
+  max-width:none;
+  max-height:none;
+  background:transparent;
+}
+.achievement-ceremony[data-scene="team-rgg"] .achievement-cosmos::before {
+  background:radial-gradient(ellipse at 50% 34%,#542b10 0%,#1a0d09 33%,#080607 68%);
+}
+.achievement-ceremony[data-scene="team-rgg"] .achievement-cosmos i {
+  background:#ffd88d;
+  color:#ffc75f;
+  animation-duration:4.15s;
+}
+.achievement-ceremony[data-scene="team-rgg"] .achievement-ceremony-body { gap:8px; }
+.team-rgg-forge {
+  position:relative;
+  isolation:isolate;
+  width:clamp(170px,min(81vw,63dvh),438px);
+  aspect-ratio:1;
+}
+.team-rgg-forge > div { position:absolute; inset:0; pointer-events:none; }
+.team-rgg-halo {
+  opacity:0;
+  background:radial-gradient(circle,#ffe1ab80 0%,#e1831c2a 40%,transparent 68%);
+  animation:team-rgg-halo 4.65s .22s ease-out both;
+}
+.team-rgg-forge .team-rgg-rim {
+  inset:8%;
+  border-radius:50%;
+  border:1px solid #ffc978;
+  background:
+    radial-gradient(circle,#382726 0%,#130e11 53%,#090709 61%,transparent 63%),
+    conic-gradient(from 25deg,#b2772b,#fff0b6,#9a5719,#382011,#c48b37,#ffe3a2,#51301d,#c88427,#b2772b);
+  box-shadow:inset 0 0 0 4px #462b1f,inset 0 0 19px #ec964b9e,0 0 30px #f99f395b;
+  animation:team-rgg-rim 1.03s .28s cubic-bezier(.12,.7,.2,1) both;
+}
+.team-rgg-stems { animation:team-rgg-rim .66s .66s ease-out both; }
+.team-rgg-stems i {
+  position:absolute;
+  top:23%;
+  height:45%;
+  width:31%;
+  border-radius:50%;
+  border:3px solid transparent;
+  border-left-color:#e5a84c;
+  box-shadow:-2px 3px 4px -3px #ffd288;
+  transform:rotate(-25deg);
+  left:24%;
+}
+.team-rgg-stems i:nth-child(2) { left:auto; right:24%; transform:scaleX(-1) rotate(-25deg); }
+.team-rgg-leaf {
+  position:absolute;
+  left:var(--x);
+  top:var(--y);
+  width:17%;
+  height:7.8%;
+  border-radius:98% 0 96% 0;
+  background:linear-gradient(158deg,#542712 7%,#db9037 26%,#fff5b9 42%,#9e5724 52%,#f6b756 72%,#522e16 92%);
+  box-shadow:0 2px 4px #12070b,0 0 10px #faab43a9;
+  opacity:0;
+  animation:team-rgg-attach .43s var(--delay) cubic-bezier(.17,.61,.34,1) both;
+}
+.team-rgg-leaf::before,.team-rgg-leaf::after { content:''; position:absolute; }
+.team-rgg-leaf::before {
+  inset:43% 5% auto;
+  height:1px;
+  background:linear-gradient(90deg,transparent,#fff0ae,transparent);
+  transform:rotate(-11deg);
+}
+.team-rgg-leaf::after {
+  right:4%;
+  top:38%;
+  width:16%;
+  height:27%;
+  border-radius:50%;
+  background:#fff1b3;
+  box-shadow:0 0 12px 3px #ffc772;
+  animation:team-rgg-spark .54s calc(var(--delay) + 165ms) ease-out both;
+}
+.team-rgg-seal {
+  display:grid;
+  place-items:center;
+  animation:team-rgg-seal 1.06s 3.7s cubic-bezier(.18,.65,.27,1) both;
+}
+.achievement-ceremony[data-scene="team-rgg"] .team-rgg-seal .achievement-art {
+  width:100%;
+  filter:drop-shadow(0 0 21px #e787283f);
+}
+.team-rgg-sweep {
+  overflow:hidden;
+  border-radius:50%;
+  mix-blend-mode:screen;
+}
+.team-rgg-sweep::after {
+  content:'';
+  position:absolute;
+  inset:-25% 0;
+  background:linear-gradient(111deg,transparent 35%,#ffd67799 49%,#fff5cb 50%,transparent 61%);
+  animation:team-rgg-sweep .9s 4.36s ease-in-out both;
+}
+.achievement-ceremony[data-scene="team-rgg"]:not([data-light="true"]) .achievement-ceremony-result {
+  animation-delay:4.62s;
+}
+.achievement-ceremony[data-scene="team-rgg"] .achievement-ceremony-result h2 {
+  color:#ffe09f;
+  letter-spacing:.045em;
+  text-shadow:0 0 22px #ec982a66;
+}
+.achievement-ceremony[data-stage="result"] .team-rgg-forge > :is(.team-rgg-halo,.team-rgg-rim,.team-rgg-stems,.team-rgg-laurel,.team-rgg-sweep) { display:none; }
+.achievement-ceremony[data-stage="result"] .team-rgg-seal { animation:none; }
+
+@keyframes team-rgg-halo {
+  0% { opacity:0; transform:scale(.3); }
+  27% { opacity:.63; }
+  75% { opacity:.9; }
+  100% { opacity:.4; transform:scale(1.48); }
+}
+@keyframes team-rgg-rim {
+  from { opacity:0; transform:perspective(580px) rotateX(38deg) scale(.5); }
+  to { opacity:1; transform:none; }
+}
+@keyframes team-rgg-attach {
+  0% { opacity:0; transform:translate(calc(-50% + var(--from)),calc(-50% + 24px)) rotate(calc(var(--angle) + var(--twist))) scale(.57); }
+  61% { opacity:1; transform:translate(-50%,-50%) rotate(var(--angle)) scale(1.075); }
+  100% { opacity:1; transform:translate(-50%,-50%) rotate(var(--angle)) scale(1); }
+}
+@keyframes team-rgg-spark {
+  0% { opacity:0; transform:scale(.2); }
+  25% { opacity:1; }
+  100% { opacity:0; transform:scale(2.35); }
+}
+@keyframes team-rgg-seal {
+  0% { opacity:0; transform:perspective(680px) rotateY(-27deg) scale(.87); }
+  49% { opacity:1; transform:perspective(680px) rotateY(5deg) scale(1.06); }
+  100% { opacity:1; transform:none; }
+}
+@keyframes team-rgg-sweep {
+  from { opacity:0; transform:translateX(-100%); }
+  48% { opacity:.53; }
+  to { opacity:0; transform:translateX(100%); }
+}
