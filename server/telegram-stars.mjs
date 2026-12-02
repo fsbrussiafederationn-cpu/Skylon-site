@@ -8,13 +8,15 @@ export function readSettings() {
   const {
     SUPABASE_URL: databaseUrl,
     SUPABASE_SERVICE_ROLE_KEY: databaseKey,
-    TELEGRAM_STARS_BOT_TOKEN: token,
-    TELEGRAM_STARS_BOT_USERNAME: username,
+    TELEGRAM_STARS_BOT_TOKEN: rawToken,
+    TELEGRAM_STARS_BOT_USERNAME: rawUsername,
     TELEGRAM_STARS_WEBHOOK_SECRET: secret,
     TELEGRAM_STARS_ENABLED: enabled
   } = process.env;
+  const token=rawToken?.trim();
+  const username=rawUsername?.trim().replace(/^@/,'');
   const database = /^https:\/\/[a-z\d-]+\.supabase\.co\/?$/i.test(databaseUrl||'') && Boolean(databaseKey);
-  const credentials = database && botTokenPattern.test(token||'') && webhookSecretPattern.test(secret||'');
+  const credentials = botTokenPattern.test(token||'') && webhookSecretPattern.test(secret||'');
   return {
     databaseUrl: databaseUrl?.replace(/\/$/,''),
     databaseKey,
@@ -22,7 +24,7 @@ export function readSettings() {
     username,
     secret,
     credentials,
-    available: credentials && botNamePattern.test(username||'') && enabled==='true'
+    available: credentials && database && botNamePattern.test(username||'') && enabled==='true'
   };
 }
 
@@ -88,8 +90,6 @@ export async function database(settings, method, args={}) {
 export async function registerBot(settings) {
   const {token,username,secret}=settings;
   if (!botNamePattern.test(username||'')) throw new Error('Telegram bot username is missing');
-  const packs=await database(settings,'skylon_stars_catalog');
-  if (!Array.isArray(packs) || !packs.length) throw new Error('Telegram Stars database is not ready');
   const bot=await telegram(token,'getMe');
   if (bot.username?.toLowerCase()!==username.toLowerCase()) throw new Error('Telegram bot username does not match');
   const url=site+'/api/telegram-stars-webhook';

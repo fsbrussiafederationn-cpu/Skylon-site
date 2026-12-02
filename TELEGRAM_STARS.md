@@ -22,7 +22,7 @@
    | `TELEGRAM_STARS_BOT_USERNAME` | Имя бота без `@` |
    | `TELEGRAM_STARS_WEBHOOK_SECRET` | Случайная строка. Можно получить командой `openssl rand -hex 32` |
 
-4. Повторно развернуть Production. Запустить `node scripts/register-telegram-stars.mjs` в среде с переменной `TELEGRAM_STARS_WEBHOOK_SECRET`. Токен бота остаётся в Vercel. Скрипт проверит миграцию, имя бота и настроит вебхук и команды Telegram.
+4. Повторно развернуть Production. Запустить `node scripts/register-telegram-stars.mjs` в среде с переменной `TELEGRAM_STARS_WEBHOOK_SECRET`. Токен бота остаётся в Vercel. Скрипт проверит имя бота и настроит вебхук и команды Telegram.
 5. Задать в Production `TELEGRAM_STARS_ENABLED=true` и повторно развернуть проект. До включения магазин показывает статус недоступности и бот отклоняет новые оплаты.
 
 Токен, серверный ключ и секрет вебхука хранятся на сервере. В запросах от сайта используется только токен сессии того пользователя, который создаёт заказ.

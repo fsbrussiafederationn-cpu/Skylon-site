@@ -102,7 +102,11 @@ async function onMessage(settings,message) {
       break;
     case '/start': {
       const order=orderPattern.exec(payload||'')?.[1];
-      if (!order || !settings.available) {
+      if (!settings.available) {
+        await send('Оплата Stars в SKYLON пока недоступна.',button('Магазин Skycoin',storeUrl));
+        break;
+      }
+      if (!order) {
         await send('Выберите пакет Skycoin в магазине SKYLON, чтобы получить счёт.',button('Магазин Skycoin',storeUrl));
         break;
       }
