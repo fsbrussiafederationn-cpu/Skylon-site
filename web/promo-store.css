@@ -1,0 +1,55 @@
+#page-promo-store, .promo-inbox, .promo-admin {
+  --promo-ink:#f6f1ff;
+  --promo-muted:#c6bddb;
+  --promo-line:#cdb4fa35;
+  --promo-light:#ddc8ff;
+}
+#page-promo-store { max-width:790px; margin-inline:auto; }
+.promo-hero, .promo-panel, .promo-message { color:var(--promo-ink); border:1px solid var(--promo-line); border-radius:21px; }
+.promo-hero {
+  isolation:isolate; display:grid; overflow:hidden; position:relative; min-height:210px;
+  align-items:center; padding:clamp(23px,6vw,44px);
+  background:radial-gradient(ellipse at 98% 20%,#7458bd80,transparent 58%),linear-gradient(110deg,#16132a,#211b3c);
+}
+.promo-hero h1 { margin:0; max-width:14ch; font-size:clamp(2rem,7vw,3.8rem); line-height:1.04; letter-spacing:-.05em; }
+.promo-hero p { margin:.6rem 0 0; color:var(--promo-muted); max-width:29ch; line-height:1.55; }
+.promo-ticket {
+  position:absolute; z-index:-1; right:clamp(-39px,1vw,20px); top:50%; width:clamp(155px,36vw,293px);
+  aspect-ratio:1.63; transform:translateY(-48%) rotate(-22deg);
+  border-radius:clamp(12px,3vw,24px); border:1px solid #e4d3ffa2;
+  background:radial-gradient(circle at 22% 18%,#f2defeaa,transparent 48%),linear-gradient(140deg,#a991ea75,#6447b26e 60%,#9b69f2a1);
+  box-shadow:inset 0 0 18px #e4d3ff50,0 12px 35px #0f092c66;
+  opacity:.73;
+}
+.promo-ticket::before { content:''; position:absolute; inset:10%; border:1px solid #e4d3ff55; border-radius:inherit; }
+.promo-ticket::after { content:''; position:absolute; width:24%; inset-block:0; right:0; border-left:2px dashed #e4d3ff9e; }
+.promo-ticket .astral-icon { margin:12% 18%; width:30%; height:53%; color:#f5dbff; filter:drop-shadow(0 0 9px #f4d0ff); }
+.promo-panel { margin-top:14px; padding:clamp(16px,4vw,25px); background:linear-gradient(135deg,#252038,#171525 75%); }
+.promo-panel h2, .promo-inbox h2 { margin:0; color:var(--promo-ink); font-size:clamp(1.05rem,3vw,1.35rem); }
+.promo-panel p { margin:.65rem 0; color:var(--promo-muted); line-height:1.55; }
+.promo-row, .promo-order, .promo-message-code, .promo-message-title { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:9px; }
+.promo-row small { padding:5px 10px; border:1px solid var(--promo-line); border-radius:40px; color:var(--promo-light); }
+.promo-price { font-size:1.7rem; font-weight:750; }
+.promo-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.promo-primary, .promo-secondary {
+  display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:8px 14px; border-radius:11px;
+  border:1px solid var(--promo-line); text-decoration:none; font:inherit; font-size:.86rem; font-weight:680; cursor:pointer;
+}
+.promo-primary { color:#180e2a; background:linear-gradient(132deg,#e4caff,#b793fd); }
+.promo-secondary { color:var(--promo-light); background:#cab1ff13; }
+.promo-primary:disabled,.promo-secondary:disabled { opacity:.5; cursor:default; }
+.promo-primary:focus-visible,.promo-secondary:focus-visible { outline:2px solid #e1ccff; outline-offset:3px; }
+.promo-order { border-top:1px solid var(--promo-line); padding:10px 0; }
+.promo-order small, .promo-message small { display:block; margin-top:3px; color:var(--promo-muted); font-size:.75rem; overflow-wrap:anywhere; }
+.promo-panel ul { list-style:none; margin:9px 0 0; padding:0; }
+.promo-panel [role=status]:empty { display:none; }
+.promo-inbox { margin:14px 0 16px; }
+.promo-message { margin:8px 0; padding:12px; background:#221b37; }
+.promo-message-code { margin-top:6px; }
+.promo-message code { color:var(--promo-light); overflow-wrap:anywhere; user-select:all; font-size:clamp(.84rem,3.7vw,1.05rem); }
+.promo-inbox a { color:var(--promo-light); }
+.promo-admin label { display:grid; gap:7px; color:var(--promo-muted); margin:9px 0; }
+.promo-admin label:has(input) { display:flex; width:fit-content; align-items:center; font-size:.86rem; }
+.promo-admin label input { width:auto; margin:0; }
+.promo-admin textarea { width:100%; min-height:90px; border:1px solid var(--promo-line); border-radius:10px; padding:8px; background:#100e18; color:var(--promo-ink); resize:vertical; }
+@media(max-width:580px){ .promo-ticket{opacity:.42} .promo-hero{min-height:180px} }

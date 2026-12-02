@@ -196,6 +196,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <link rel="stylesheet" href="/web/nicotine-track.css">
 <link rel="stylesheet" href="/web/bank.css">
 <link rel="stylesheet" href="/web/stars-store.css">
+<link rel="stylesheet" href="/web/promo-store.css">
 <link rel="stylesheet" href="/web/competition.css">
 <link rel="stylesheet" href="/web/crystal-drop.css">
 <link rel="stylesheet" href="/web/mines.css">
@@ -261,6 +262,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <div class="sbh"><div class="next-menuhead"><button aria-label="Личный кабинет" id="next-avatar" onclick="switchPage('profile',null)">S</button><button type="button" aria-label="Банк" data-home-icon="wallet" onclick="switchPage('black',null)"></button><b>SKYLON</b></div><button type="button" class="menu-close" aria-label="Закрыть меню" data-home-icon="close" onclick="toggleSidebar()"></button></div>
 <div aria-hidden="true" class="cat-stage"><img alt="" class="menu-cat" src="/web/art/4226da3d5c354afa.png"/><span class="cat-zzz">z Z</span></div><div class="nav"><button type="button" class="ni hidden" id="admin-nav" onclick="openAdmin()"><span class="depth-nav-icon" data-home-icon="shield" aria-hidden="true"></span>Админ-панель</button><a class="ni" onclick="switchPage('identity',this)"><span aria-hidden="true" class="depth-nav-icon">🪪</span>SKYLON ID</a><a class="ni" onclick="switchPage('studio',this)"><span aria-hidden="true" class="depth-nav-icon">🎨</span>Studio</a><a class="ni" onclick="switchPage('passport',this)"><span aria-hidden="true" class="depth-nav-icon">📘</span>Passport</a><a class="ni" onclick="switchPage('universe',this)"><span aria-hidden="true" class="depth-nav-icon">🌌</span>Universe</a><a class="ni" onclick="switchPage('privacy',this)"><span aria-hidden="true" class="depth-nav-icon">🛡️</span>Privacy Center</a><a class="ni" onclick="switchPage('search',this)"><span aria-hidden="true" class="depth-nav-icon">🔎</span>Поиск</a><a class="ni" onclick="switchPage('assistant',this)"><span aria-hidden="true" class="depth-nav-icon">🤖</span>SKYLON Help</a>
 <a class="ni" onclick="switchPage('messenger',this)"><span aria-hidden="true" class="depth-nav-icon">💬</span>Messenger</a><a class="ni" onclick="switchPage('friends',this)"><span aria-hidden="true" class="depth-nav-icon">👥</span>Друзья</a><a class="ni" onclick="switchPage('clans',this)"><span aria-hidden="true" class="depth-nav-icon">⚔️</span>Кланы</a><a class="ni" onclick="switchPage('competition',this)"><span aria-hidden="true" class="depth-nav-icon">◇</span>Competition Pack</a><a class="ni active" onclick="switchPage('home',this)"><span aria-hidden="true" class="depth-nav-icon">🏠</span>Главная</a>
+<button type="button" class="ni" onclick="switchPage('promo-store',this)"><span class="depth-nav-icon" aria-hidden="true"></span>Магазин промокодов</button>
 <a class="ni" onclick="switchPage('music',this)"><span aria-hidden="true" class="depth-nav-icon">🎵</span>SKYLON Music</a>
 <a class="ni" onclick="switchPage('market',this)"><span aria-hidden="true" class="depth-nav-icon">💎</span>NFT Market</a>
 <a class="ni" onclick="switchPage('p2p',this)"><span aria-hidden="true" class="depth-nav-icon">🔄</span>P2P Market</a>
@@ -293,6 +295,27 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
     <ul class="stars-orders" data-stars-orders aria-label="Заказы в Telegram Stars" hidden></ul>
   </section>
   <div class="card"><h2>ЮMoney</h2><p>100 SC = 500 ₽</p><div class="v13pack"><label for="pay-sc">Количество SkyCoin</label><input id="pay-sc" max="10000" min="100" oninput="payQuote()" step="100" type="number" value="100"/><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn bo" onclick="payPick(100)">100 SC</button><button class="btn bo" onclick="payPick(500)">500 SC</button><button class="btn bo" onclick="payPick(1000)">1000 SC</button></div><h2 id="pay-total">500 ₽</h2><label for="pay-method">Способ оплаты</label><select id="pay-method"><option value="AC">Банковская карта</option><option value="PC">Кошелёк ЮMoney</option></select><button class="btn" id="pay-create" onclick="payCreate()">Перейти к оплате</button><p>Оплата через ЮMoney. SC начисляются после подтверждения перевода.</p><p id="pay-status" role="status"></p></div></div><div class="card"><h3>История заказов</h3><button class="btn bo" onclick="payHistory()">Обновить</button><div id="pay-history"></div></div>
+</div>
+<div class="pg" id="page-promo-store">
+  <header class="promo-hero">
+    <div><h1>Магазин промокодов</h1><p>Промокоды Standoff 2 за Telegram Stars.</p></div>
+    <div class="promo-ticket" data-home-icon="gift" aria-hidden="true"></div>
+  </header>
+  <section class="promo-panel" aria-labelledby="promo-product">
+    <div class="promo-row"><h2 id="promo-product">Промокод Standoff 2</h2><small data-promo-remaining>Проверяем наличие…</small></div>
+    <p>Один промокод. После оплаты ищи его в уведомлениях SKYLON.</p>
+    <div class="promo-row"><strong class="promo-price">99 ⭐</strong>
+      <div class="promo-actions">
+        <button type="button" class="promo-primary" data-promo-buy disabled>Купить в Telegram</button>
+        <a class="promo-secondary" data-promo-link hidden>Открыть счёт</a>
+      </div>
+    </div>
+    <p role="status" data-promo-status></p>
+    <button class="promo-secondary" type="button" data-promo-refresh>Обновить</button>
+  </section>
+  <section class="promo-panel" aria-labelledby="promo-orders-title" hidden>
+    <h2 id="promo-orders-title">Мои заказы</h2><ul data-promo-orders></ul>
+  </section>
 </div>
 <div class="pg" id="page-messenger"><div class="reborn-hero"><span class="reborn-kicker">SKYLON / CONNECT</span><h2>Messenger</h2><p>Личные сообщения</p></div><div class="card"><div class="reborn-list" id="w-messenger-result"></div><input id="w-messenger-a" inputmode="numeric" placeholder="ID собеседника"/><input id="w-messenger-b" maxlength="1000" placeholder="Написать сообщение"/><div class="reborn-grid"><button class="btn" onclick="winterAction('messenger','send')">Отправить</button><button class="btn bo" onclick="v12Load('messenger')">Обновить</button></div></div></div>
 <div class="pg" id="page-friends">
@@ -443,6 +466,10 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
   </section>
   <section class="home-updates">
     <h2>Последние обновления</h2>
+    <button type="button" class="home-update" onclick="switchPage('promo-store',null)">
+      <span data-home-icon="gift" aria-hidden="true"></span>
+      <span><strong>Магазин промокодов</strong><small>Промокоды Standoff 2 за 99 ⭐</small></span>
+    </button>
     <button class="home-update" type="button" onclick="switchPage('orbit',null)">
       <img src="/web/medals/helper-brilliant.webp" alt="" loading="lazy" decoding="async">
       <span><span class="home-pill">02.12.2026</span><strong>Две орбиты и медали помощника</strong><small>Мини-игра и коллекция наград в профиле</small></span>
@@ -574,7 +601,13 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <div class="ci"><input id="chat-input" maxlength="300" onkeypress="if(event.key==='Enter')sendChatMessage()" placeholder="Сообщение..."/><button onclick="sendChatMessage()">➤</button></div>
 </div></div>
 <div class="pg" id="page-top"><header class="rd-head"><small>LEADERBOARD</small><h1>Лидеры SkyCoin</h1><p>Топ-10 по балансу SC</p></header><div id="top-list">Загрузка…</div></div>
-<div class="pg" id="page-notifications"><div class="card"><h2>Системные сообщения</h2><div id="messages-list">Загрузка...</div></div></div>
+<div class="pg" id="page-notifications"><div class="card"><h2>Уведомления</h2>
+  <section class="promo-inbox" id="promo-inbox" aria-label="Промокоды" hidden>
+    <h2>Промокоды</h2><div data-promo-codes></div>
+    <a href="https://store.standoff2.com/" target="_blank" rel="noopener noreferrer">Активировать в Standoff 2</a>
+  </section>
+  <div id="messages-list">Загрузка…</div>
+</div></div>
 <div class="pg" id="page-profile">
 <div id="profile-view"></div>
 <button type="button" class="btn bo" onclick="openSkylonLegal()">Правовая информация</button>
@@ -731,6 +764,7 @@ import { setupHeaderMusic } from '/web/header-music.js';
 import { setupMusicPlayer } from '/web/music-player.js';
 import { setupDockSnow } from '/web/dock-snow.js';
 import { setupStarsStore } from '/web/stars-store.js';
+import { setupPromoStore, renderPromoInbox } from '/web/promo-store.js';
 import { setupNicotine } from '/web/nicotine-track.js';
 import { setupCrystalDrop } from '/web/crystal-drop.js';
 import { setupMines } from '/web/mines.js';
@@ -1066,6 +1100,9 @@ window.authUser = async (register=false) => {
 };
 window.logout = async () => {
   starsStore.leave();
+  promoStore.leave();
+  renderPromoInbox($('promo-inbox'),[],copyText);
+  $('messages-list').replaceChildren();
   musicPlayer.endSession();
   rewards.stop();
   nftRequest++;nftRows=[];nftView='collections';nftFilter='all';$('nft-query').value='';
@@ -1118,8 +1155,10 @@ async function initAcceptedApp(user) {
   if (data?.task_done) { const b = $('claim-btn'); b.innerText = 'Задание выполнено'; b.disabled = true; }
   rewards.start();
   friendDirectory.start();
-  const starsEntry=new URLSearchParams(location.search).get('stars');
-  checkDaily(); switchPage(['store','paid'].includes(starsEntry)?'scstore':'home', null); checkUnread();
+  const query=new URLSearchParams(location.search);
+  const promoEntry=query.get('promo');
+  const entry=promoEntry==='store'?'promo-store':promoEntry==='paid'?'notifications':null;
+  checkDaily(); switchPage(entry||(['store','paid'].includes(query.get('stars'))?'scstore':'home'), null); checkUnread();
   const sharedProfile = new URL(location.href).searchParams.get('profile');
   if (sharedProfile && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(sharedProfile)) openProfile(sharedProfile);
 }
@@ -1134,12 +1173,13 @@ window.copyId = () => {
   const id = prof?.custom_id || prof?.display_id;
   if (id) copyText(String(id));
 };
-const starsStore=setupStarsStore($('stars-store'),{
-  getAccessToken:async()=>{
-    const {data}=await supabase.auth.getSession();
-    return data?.session?.user?.id===me?.id ? data?.session?.access_token : null;
-  },
-  refreshBalance:refreshProfile
+async function paymentAccessToken() {
+  const {data}=await supabase.auth.getSession();
+  return data?.session?.user?.id===me?.id ? data?.session?.access_token : null;
+}
+const starsStore=setupStarsStore($('stars-store'),{getAccessToken:paymentAccessToken,refreshBalance:refreshProfile});
+const promoStore=setupPromoStore($('page-promo-store'),{
+  accessToken:paymentAccessToken,openInbox:()=>switchPage('notifications',null),onUpdate:checkUnread
 });
 window.toggleSidebar = setupShell();
 setupDockSnow(document.querySelector('.dock-snow'), document.querySelector('.astral-dock'), $('app-screen'));
@@ -1167,6 +1207,8 @@ window.switchPage = (id, el) => {
  if(id==='economy') v10Wallet();
  if(id==='scstore') {payQuote();payHistory();void starsStore.load();}
  else starsStore.leave();
+ if(id==='promo-store')void promoStore.load();
+ else promoStore.leave();
  if(id==='earn'||id==='wheel') {window.switchPage('economy',null);return;}
    if (id === 'collection') showCollection('medals');
   if (id === 'profile') refreshProfile();
@@ -1183,19 +1225,46 @@ window.switchPage = (id, el) => {
 };
 
 // ---- Уведомления ----
-async function checkUnread() {
-  if (!me) return;
-  const { data } = await supabase.from('messages').select('id').eq('user_id', me.id).eq('is_read', false);
-  for(const id of ['notif-dot','home-notif-dot'])$(id).classList.toggle('hidden',!(data?.length>0));
+function showUnread(unread) {
+  for (const id of ['notif-dot','home-notif-dot']) $(id).classList.toggle('hidden',!unread);
 }
-setInterval(checkUnread, 30000);
+async function checkUnread() {
+  const owner=me?.id;
+  if (!owner) return;
+  const [messages,promos]=await Promise.all([
+    supabase.from('messages').select('id').eq('user_id',owner).eq('is_read',false).limit(1),
+    supabase.rpc('skylon_promo_has_unread')
+  ]);
+  if (me?.id===owner) showUnread(!!messages.data?.length || promos.data===true);
+}
+setInterval(()=>{
+  if ($('page-notifications').classList.contains('active') && $('app-screen').classList.contains('active')) void loadNotifications();
+  else void checkUnread();
+},30000);
+window.addEventListener('focus',()=>{
+  if ($('page-notifications').classList.contains('active') && $('app-screen').classList.contains('active')) void loadNotifications();
+});
 async function loadNotifications() {
-  const { data } = await supabase.from('messages').select('*').eq('user_id', me.id).order('created_at', { ascending: false });
-  const el = $('messages-list');
-  if (!data?.length) return el.innerHTML = '<p style="color:#666;text-align:center">Нет сообщений.</p>';
-  await supabase.from('messages').update({ is_read: true }).eq('user_id', me.id).eq('is_read', false);
-  for(const id of ['notif-dot','home-notif-dot'])$(id).classList.add('hidden');
-  el.innerHTML = data.map(m => `<div style="background:#0a0a0a;padding:15px;border-radius:10px;margin-bottom:10px;border-left:3px solid var(--accent)"><span style="color:var(--accent);font-size:.75rem;font-weight:700">От: ${esc(m.sender_name)}</span><p style="margin:5px 0 0">${esc(m.text)}</p><small style="color:#666">${new Date(m.created_at).toLocaleString()}</small></div>`).join('');
+  const owner=me?.id;
+  if (!owner) return;
+  const [messages,promos]=await Promise.all([
+    supabase.from('messages').select('*').eq('user_id',owner).order('created_at',{ascending:false}),
+    supabase.rpc('skylon_promo_inbox')
+  ]);
+  if (me?.id!==owner) return;
+  const codes=promos.data?.codes||[];
+  renderPromoInbox($('promo-inbox'),codes,copyText);
+  const el=$('messages-list');
+  const rows=messages.data||[];
+  el.innerHTML=rows.map(m=>`<div style="background:#0a0a0a;padding:15px;border-radius:10px;margin-bottom:10px;border-left:3px solid var(--accent)"><span style="color:var(--accent);font-size:.75rem;font-weight:700">От: ${esc(m.sender_name)}</span><p style="margin:5px 0 0">${esc(m.text)}</p><small style="color:#666">${new Date(m.created_at).toLocaleString()}</small></div>`).join('');
+  if (!rows.length && !codes.length) el.textContent=messages.error?'Не удалось загрузить сообщения.':'Нет сообщений.';
+  const unread=rows.filter(row=>!row.is_read).map(row=>row.id);
+  const newPromos=codes.filter(order=>order.unread).map(order=>order.id);
+  await Promise.all([
+    unread.length && supabase.from('messages').update({is_read:true}).eq('user_id',owner).in('id',unread),
+    newPromos.length && supabase.rpc('skylon_promo_inbox',{p_seen:newPromos})
+  ]);
+  if (me?.id===owner) void checkUnread();
 }
 
 // ---- Топ ----
@@ -1525,7 +1594,7 @@ async function v10Gift(code,serial,action){let target=null,price=null;if(action=
 async function v10Market(){const el=$('v10-market');el.textContent='Загрузка…';try{const rows=await v10Rpc('v10_market');el.replaceChildren();if(!rows?.length){el.textContent='Пока нет подарков на продаже. Выставь первый!';return;}for(const g of rows){const b=document.createElement('button');b.className='btn';b.textContent=`${g.gift_code} #${g.serial} · ${g.sale_price} G · ${g.seller||''}`;b.onclick=async()=>{if(!confirm('Купить за '+g.sale_price+' G?'))return;try{await v10Rpc('v10_trade',{p_code:g.gift_code,p_serial:g.serial,p_action:'buy',p_price:g.sale_price});await refreshProfile();v10Market();}catch{}};const card=document.createElement('div');card.className='giftcard';const art=document.createElement('div');art.innerHTML=giftArt(g.gift_code);card.append(art,b);el.append(card);}}catch{el.textContent='Не удалось загрузить объявления';}}
 
 
-const v11sections=[["identity", "SKYLON ID", "Цифровая карта"], ["studio", "Studio", "Темы и оформление"], ["museum", "Museum", "Каталог коллекций"], ["passport", "Passport", "История профиля"], ["universe", "Universe", "Карта разделов"], ["privacy", "Privacy Center", "Безопасность"], ["search", "Поиск", "Разделы платформы"], ["assistant", "SKYLON Help", "Помощник по сайту"], ["home", "Главная", ""], ["market", "Маркет", "Подарки"], ["p2p", "P2P", "Продажа"], ["economy", "Кошелёк", "G SC"], ["chat", "Чат", ""], ["profile", "Профиль", ""], ["cases", "Кейсы", ""], ["music", "Музыка", ""], ["top", "Рейтинг", ""]];
+const v11sections=[["identity", "SKYLON ID", "Цифровая карта"], ["studio", "Studio", "Темы и оформление"], ["museum", "Museum", "Каталог коллекций"], ["passport", "Passport", "История профиля"], ["universe", "Universe", "Карта разделов"], ["privacy", "Privacy Center", "Безопасность"], ["search", "Поиск", "Разделы платформы"], ["assistant", "SKYLON Help", "Помощник по сайту"], ["home", "Главная", ""], ["market", "Маркет", "Подарки"], ["p2p", "P2P", "Продажа"], ["economy", "Кошелёк", "G SC"], ["chat", "Чат", ""], ["profile", "Профиль", ""], ["cases", "Кейсы", ""], ["music", "Музыка", ""], ["promo-store", "Магазин промокодов", "Промокоды Standoff 2"], ["top", "Рейтинг", ""]];
 window.v11theme=(t)=>{if(!['aurora','ocean','gold'].includes(t))return;document.body.classList.remove('v11theme-ocean','v11theme-gold');if(t!=='aurora')document.body.classList.add('v11theme-'+t);localStorage.setItem('v11theme',t)};
 window.v11motion=(v)=>{document.body.classList.toggle('v11reduce',v);localStorage.setItem('v11motion',v?'1':'0')};
 window.v11share=async()=>{if(!prof)return;const text='SKYLON ID · '+(prof.nickname||'Member')+' · #'+(prof.custom_id||prof.display_id||'—');try{if(navigator.share)await navigator.share({text});else await navigator.clipboard.writeText(text)}catch(e){alert('Не удалось поделиться ID')}};

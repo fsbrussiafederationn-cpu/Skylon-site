@@ -3,6 +3,7 @@ export const botNamePattern = /^[a-z][a-z0-9_]{1,28}bot$/i;
 export const botTokenPattern = /^\d+:[a-z0-9_-]+$/i;
 export const webhookSecretPattern = /^[a-z0-9_-]{1,256}$/i;
 export const orderPattern = /^sc_([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})$/i;
+export const promoOrderPattern = /^pc_([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})$/i;
 
 export function readSettings() {
   const {
@@ -53,6 +54,10 @@ export async function telegram(token, method, data={}) {
     const error=new Error('Telegram rejected '+method+' ('+response.status+')');
     if (method==='answerPreCheckoutQuery' && body?.error_code===400 &&
         /query is too old|query id is invalid/i.test(body.description||'')) error.code='expired_query';
+    if (method==='refundStarPayment' && body?.error_code===400 &&
+        /charge_already_refunded|payment (?:has )?already been refunded/i.test(body.description||'')) {
+      error.code='already_refunded';
+    }
     throw error;
   }
   return body.result;
@@ -99,9 +104,9 @@ export async function registerBot(settings) {
   const current=await telegram(token,'getWebhookInfo');
   if (current.url && current.url!==url) throw new Error('Telegram bot already has a different webhook');
   await telegram(token,'setMyCommands',{commands:[
-    {command:'start',description:'Открыть заказ Skycoin'},
+    {command:'start',description:'Открыть заказ SKYLON'},
     {command:'paysupport',description:'Помощь с оплатой'},
-    {command:'terms',description:'Условия покупки Skycoin'}
+    {command:'terms',description:'Условия покупки SKYLON'}
   ]});
   await telegram(token,'setWebhook',{
     url,secret_token:secret,allowed_updates:['message','pre_checkout_query']

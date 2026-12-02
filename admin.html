@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="/web/astral.css">
 <link rel="stylesheet" href="/web/bank.css">
 <link rel="stylesheet" href="/web/admin.css">
+<link rel="stylesheet" href="/web/promo-store.css">
 </head>
 <body class="astral-admin">
 <main class="container">
@@ -32,6 +33,7 @@
     <nav class="admin-tabs" aria-label="Разделы админ-панели">
       <button type="button" data-admin-view="users" aria-pressed="true">Пользователи</button>
       <button type="button" data-admin-view="finance" aria-pressed="false">Финансы</button>
+      <button type="button" data-admin-view="promos" aria-pressed="false">Промокоды</button>
     </nav>
     <div class="admin-actions">
       <button type="button" id="helper-grant">Медаль помощника</button>
@@ -51,6 +53,18 @@
   </section>
   <section id="admin-finance" aria-label="Финансы" hidden>
     <section class="user-card bank-admin" id="bank-admin" hidden><h2>Кредиты SKYLON Bank</h2><button type="button" data-refresh>Обновить заявки</button><p class="bank-status" data-status role="status"></p><div data-bank-requests></div></section>
+  </section>
+  <section class="promo-panel promo-admin" id="promo-admin" aria-labelledby="promo-admin-title" hidden>
+    <h2 id="promo-admin-title">Склад промокодов</h2>
+    <p data-promo-counts></p>
+    <label>Промокоды, по одному в строке<textarea spellcheck="false" autocomplete="off" maxlength="17000"></textarea></label>
+    <label><input type="checkbox" data-promo-confirm>Это действующие коды, разрешённые для продажи</label>
+    <div class="promo-actions">
+      <button type="button" class="promo-primary" data-promo-action="import">Загрузить</button>
+      <button type="button" class="promo-secondary" data-promo-action="disable">Снять с продажи</button>
+      <button type="button" class="promo-secondary" data-promo-action="summary">Обновить</button>
+    </div>
+    <p data-promo-admin-status role="status"></p>
   </section>
   <dialog class="reward-dialog" id="helper-admin-dialog" aria-label="Выдача медали помощника"></dialog>
 </main>
@@ -77,6 +91,7 @@ setTimeout(function () {
 import { setupHelperAdmin } from '/web/reward-features.js';
 import { MAX_LEVEL, parseProgress, progressChannelName } from '/web/progression.js';
 import { setupBankAdmin } from '/web/bank.js';
+import { setupPromoAdmin } from '/web/promo-store.js';
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 window.__adminLoaded = true;
 
@@ -94,6 +109,8 @@ const panel = document.querySelector('.header');
 const userList = $('users-list');
 const usersSearch = $('users-search');
 const finance = $('admin-finance');
+const promos = $('promo-admin');
+const promoAdmin = setupPromoAdmin(promos,supabase);
 
 function filterUsers() {
   const search = usersSearch.value.trim().toLocaleLowerCase().replace(/^@/,'');
@@ -110,11 +127,13 @@ function filterUsers() {
 usersSearch.addEventListener('input',filterUsers);
 
 panel.querySelectorAll('[data-admin-view]').forEach(button=>button.addEventListener('click',()=>{
-  const showFinance = button.dataset.adminView==='finance';
-  finance.hidden = !showFinance;
-  $('admin-users').hidden = showFinance;
+  const view = button.dataset.adminView;
+  finance.hidden = view!=='finance';
+  promos.hidden = view!=='promos';
+  $('admin-users').hidden = view!=='users';
   panel.querySelectorAll('[data-admin-view]').forEach(other=>other.setAttribute('aria-pressed',String(other===button)));
-  if (showFinance) { void v10Admin(); void loadPayAdmin(); void bankAdmin.load(); }
+  if (view==='finance') { void v10Admin(); void loadPayAdmin(); void bankAdmin.load(); }
+  if (view==='promos') void promoAdmin.load();
 }));
 
 window.addEventListener('error', e => showErr('users-list', e.message));

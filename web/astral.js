@@ -122,7 +122,7 @@ export function setupShell() {
     friends: 'people', clans: 'shield', music: 'music', market: 'gift', p2p: 'cart',
     cases: 'collection', orbit: 'game', inventory: 'collection', skinmarket: 'spark',
     shop: 'cart', chat: 'chat', top: 'chart', notifications: 'bell', economy: 'wallet',
-    competition: 'trophy', mines: 'grid', 'crystal-drop': 'spark', coop: 'people', support: 'mail'
+    competition: 'trophy', 'promo-store': 'gift', mines: 'grid', 'crystal-drop': 'spark', coop: 'people', support: 'mail'
   };
   const links = [...list.querySelectorAll('.ni')];
   links.forEach((link, index) => {
