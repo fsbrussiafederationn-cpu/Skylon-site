@@ -5,7 +5,6 @@ import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.action.ViewActions.closeSoftKeyboard;
 import static androidx.test.espresso.action.ViewActions.replaceText;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
-import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withHint;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static org.junit.Assert.assertFalse;
@@ -39,27 +38,7 @@ public class LockTest {
             onView(withHint(R.string.pin_confirm)).perform(replaceText("438291"), closeSoftKeyboard());
             onView(withText(R.string.pin_save)).perform(click());
             scenario.onActivity(activity -> assertTrue(activity.getBridge().getWebView().isShown()));
-            onView(withText("SKYLON  ·  Competition Pack")).perform(click());
-            onView(withText("LEGAL CENTER")).check(matches(isDisplayed()));
-            onView(withText(android.R.string.ok)).perform(click());
-            java.util.concurrent.CountDownLatch injected = new java.util.concurrent.CountDownLatch(1);
-            scenario.onActivity(activity -> activity.getBridge().getWebView().evaluateJavascript(
-                "window.skylonLegalApproved = true", value -> injected.countDown()));
-            try {
-                assertTrue(injected.await(5, java.util.concurrent.TimeUnit.SECONDS));
-            } catch (InterruptedException exception) {
-                Thread.currentThread().interrupt();
-                throw new AssertionError(exception);
-            }
-            onView(withText("SKYLON  ·  Competition Pack")).perform(click());
-            onView(withText("Competition Collection")).check(matches(isDisplayed()));
-            scenario.onActivity(activity -> assertFalse(activity.getBridge().getWebView().isShown()));
-            onView(withText("Смотреть кейсы")).perform(click());
-            onView(withText("Кейсы Competition")).check(matches(isDisplayed()));
-            onView(withText("Uncommon · 82,118%")).perform(androidx.test.espresso.action.ViewActions.scrollTo())
-                .check(matches(isDisplayed()));
-            androidx.test.espresso.Espresso.pressBack();
-            scenario.onActivity(activity -> assertTrue(activity.getBridge().getWebView().isShown()));
+            assertLiveWebsite(scenario);
 
             scenario.moveToState(Lifecycle.State.CREATED);
             scenario.moveToState(Lifecycle.State.RESUMED);
@@ -71,6 +50,34 @@ public class LockTest {
             onView(withText(R.string.pin_open)).perform(androidx.test.espresso.action.ViewActions.scrollTo(), click());
             scenario.onActivity(activity -> assertTrue(activity.getBridge().getWebView().isShown()));
         }
+    }
+
+    private void assertLiveWebsite(ActivityScenario<MainActivity> scenario) {
+        String check = "(function(){"
+            + "return !!document.querySelector('meta[name=skylon-android-ui][content=web]')"
+            + "&& typeof window.switchPage==='function' && "
+            + "['music','universe','competition','mines','crystal-drop','promo-store','scstore','clans','friends']"
+            + ".every(function(page){return !!document.getElementById('page-'+page);})"
+            + "&&!document.getElementById('skylon-android-style')"
+            + "&&!document.getElementById('page-music').classList.contains('cmp-old-hidden');"
+            + "})()";
+        try {
+            long deadline = android.os.SystemClock.elapsedRealtime() + 25000;
+            do {
+                java.util.concurrent.CountDownLatch loaded = new java.util.concurrent.CountDownLatch(1);
+                java.util.concurrent.atomic.AtomicBoolean ready = new java.util.concurrent.atomic.AtomicBoolean();
+                scenario.onActivity(activity -> activity.getBridge().getWebView().evaluateJavascript(check, result -> {
+                    ready.set("true".equals(result));
+                    loaded.countDown();
+                }));
+                if (loaded.await(2, java.util.concurrent.TimeUnit.SECONDS) && ready.get()) return;
+                android.os.SystemClock.sleep(350);
+            } while (android.os.SystemClock.elapsedRealtime() < deadline);
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new AssertionError(exception);
+        }
+        throw new AssertionError("The Android WebView did not load the current SKYLON site.");
     }
 
     private void enterKeypadPin(String pin) {

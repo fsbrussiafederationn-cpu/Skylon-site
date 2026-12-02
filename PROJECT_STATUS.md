@@ -1,5 +1,11 @@
 # SKYLON Competition Update
 
+## Android 2.0.1
+
+Production web deployment restores access for Android WebView and redirects the retired maintenance URL to the homepage. The application loads the production site over HTTPS. On the current site the WebView uses the website's navigation, games, music, store and notifications. The native PIN, biometric lock, offline retry and push registration remain in the shell.
+
+Android 2.0.1 uses versionCode 12 and preserves the package and release certificate. CI verifies the signed upgrade from 2.0.0 and runs the lock and live WebView checks on Android 14.
+
 Working branch: `staging/competition-check`. Version 1.2.1 is an intermediate Android build. Production release is pending.
 
 | Requirement | Status |

@@ -62,6 +62,7 @@ public class MainActivity extends BridgeActivity {
     private boolean automaticBiometricPending;
     private MusicPanel music;
     private boolean webAuthenticated;
+    private boolean legacyWebUi;
     private int authEpoch;
     private int importingTrack = -1;
     private final Handler webObserver = new Handler(Looper.getMainLooper());
@@ -165,7 +166,6 @@ public class MainActivity extends BridgeActivity {
         ((FrameLayout) root).addView(offline, new FrameLayout.LayoutParams(-1, -1));
         music = new MusicPanel(this, (FrameLayout) root);
         getOnBackPressedDispatcher().addCallback(this, musicBack);
-        installAndroidWebExperience(web);
         getOnBackPressedDispatcher().addCallback(this, evolutionBack);
         competitionEntry = new Button(this);
         competitionEntry.setText("SKYLON  ·  Competition Pack");
@@ -184,6 +184,7 @@ public class MainActivity extends BridgeActivity {
         getOnBackPressedDispatcher().addCallback(this, lockedBack);
         lock = new DeviceLock(this);
         showLock();
+        installAndroidWebExperience();
         if (SkylonMessagingService.isConfigured(this)) SkylonMessagingService.createChannel(this);
     }
 
@@ -393,7 +394,7 @@ public class MainActivity extends BridgeActivity {
     private void unlock() {
         if (!foreground || unlocked) return;
         unlocked = true;
-        competitionEntry.setVisibility(View.VISIBLE);
+        competitionEntry.setVisibility(legacyWebUi ? View.VISIBLE : View.GONE);
         updateWebMargins();
         if (offline != null) offline.setUnlocked(true);
         cancelBiometricPrompt();
@@ -447,13 +448,14 @@ public class MainActivity extends BridgeActivity {
         musicBack.setEnabled(hidden);
         if (unlocked) {
             getBridge().getWebView().setVisibility(hidden || competitionBack.isEnabled() ? View.INVISIBLE : View.VISIBLE);
-            competitionEntry.setVisibility(hidden || competitionBack.isEnabled() ? View.GONE : View.VISIBLE);
+            competitionEntry.setVisibility(legacyWebUi && !hidden && !competitionBack.isEnabled()
+                ? View.VISIBLE : View.GONE);
             updateWebMargins();
         }
     }
 
     private void openCompetition() {
-        if (!unlocked || competitionBack.isEnabled()) return;
+        if (!legacyWebUi || !unlocked || competitionBack.isEnabled()) return;
         getBridge().getWebView().evaluateJavascript("window.skylonLegalApproved === true", result -> {
             if (!unlocked || !foreground || competitionBack.isEnabled()) return;
             if ("true".equals(result)) {
@@ -499,7 +501,7 @@ public class MainActivity extends BridgeActivity {
         super.onDestroy();
     }
 
-    private void installAndroidWebExperience(WebView web) {
+    private void installAndroidWebExperience() {
         String script;
         try {
             script = readAssetScript("skylon-android.js") + "\n" + readAssetScript("skylon-evolution.js")
@@ -516,26 +518,35 @@ public class MainActivity extends BridgeActivity {
             }
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) {
                 super.onPageStarted(view, url, icon);
-                if (isSkylonHome(url)) offline.loading();
+                if (isSkylonOrigin(url)) {
+                    offline.loading();
+                    setLegacyWebUi(false);
+                }
             }
             @Override public void onReceivedError(WebView view, android.webkit.WebResourceRequest request,
                     android.webkit.WebResourceError error) {
                 super.onReceivedError(view, request, error);
-                if (request.isForMainFrame() && isSkylonHome(request.getUrl().toString())) offline.unavailable();
+                if (request.isForMainFrame() && isSkylonOrigin(request.getUrl().toString())) offline.unavailable();
             }
             @Override public void onReceivedHttpError(WebView view, android.webkit.WebResourceRequest request,
                     android.webkit.WebResourceResponse response) {
                 super.onReceivedHttpError(view, request, response);
-                if (request.isForMainFrame() && isSkylonHome(request.getUrl().toString())
+                if (request.isForMainFrame() && isSkylonOrigin(request.getUrl().toString())
                     && response.getStatusCode() >= 500) offline.unavailable();
             }
             @Override public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
-                if (isSkylonHome(url)) view.evaluateJavascript(script, ignored -> {
-                    evolutionForeground(unlocked && foreground);
-                    checkWebLogin();
-                });
-                else if (unlocked) checkWebLogin();
+                if (!isSkylonHome(url)) return;
+                // Keep the bundled UI available for a rollback to an older website.
+                view.evaluateJavascript("(function(){return !!document.getElementById('auth-screen') "
+                    + "&& !document.querySelector('meta[name=skylon-android-ui][content=web]');})()", result -> {
+                        if (!"true".equals(result) || !url.equals(view.getUrl())) return;
+                        setLegacyWebUi(true);
+                        view.evaluateJavascript(script, ignored -> {
+                            evolutionForeground(unlocked && foreground);
+                            checkWebLogin();
+                        });
+                    });
             }
         });
     }
@@ -556,16 +567,34 @@ public class MainActivity extends BridgeActivity {
             + (active ? "" : "if(window.skylonEvolutionCloseAdmin)window.skylonEvolutionCloseAdmin();"), null);
     }
 
-    private boolean isSkylonHome(String address) {
+    private void setLegacyWebUi(boolean legacy) {
+        if (legacyWebUi == legacy) return;
+        legacyWebUi = legacy;
+        if (!legacy) {
+            authEpoch++;
+            webObserver.removeCallbacks(observeLogin);
+            updateMusicAuth(false);
+        }
+        competitionEntry.setVisibility(legacy && unlocked ? View.VISIBLE : View.GONE);
+        updateWebMargins();
+    }
+
+    private boolean isSkylonOrigin(String address) {
         if (address == null) return false;
         Uri uri = Uri.parse(address);
         return "https".equals(uri.getScheme()) && "skylon-orpin.vercel.app".equals(uri.getHost())
-            && (uri.getPort() == -1 || uri.getPort() == 443) && ("/".equals(uri.getPath()) || "".equals(uri.getPath()) || uri.getPath() == null);
+            && (uri.getPort() == -1 || uri.getPort() == 443);
+    }
+
+    private boolean isSkylonHome(String address) {
+        if (!isSkylonOrigin(address)) return false;
+        String path = Uri.parse(address).getPath();
+        return path == null || path.isEmpty() || "/".equals(path);
     }
 
     private void checkWebLogin() {
         webObserver.removeCallbacks(observeLogin);
-        if (!unlocked || !foreground || music == null) return;
+        if (!legacyWebUi || !unlocked || !foreground || music == null) return;
         WebView web = getBridge().getWebView();
         if (!isSkylonHome(web.getUrl())) updateMusicAuth(false);
         else {
@@ -592,7 +621,7 @@ public class MainActivity extends BridgeActivity {
         if (params instanceof android.view.ViewGroup.MarginLayoutParams) {
             android.view.ViewGroup.MarginLayoutParams margins = (android.view.ViewGroup.MarginLayoutParams) params;
             int bottom = webAuthenticated ? dp(66) : 0;
-            int top = unlocked && !competitionBack.isEnabled() && !musicBack.isEnabled() ? dp(48) : 0;
+            int top = legacyWebUi && unlocked && !competitionBack.isEnabled() && !musicBack.isEnabled() ? dp(48) : 0;
             if (margins.bottomMargin != bottom || margins.topMargin != top) {
                 margins.bottomMargin = bottom;
                 margins.topMargin = top;
