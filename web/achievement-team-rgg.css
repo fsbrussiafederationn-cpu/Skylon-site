@@ -8,9 +8,11 @@ dialog.achievement-ceremony[data-scene="team-rgg"] {
   max-width:none;
   max-height:none;
   background:transparent;
+  overflow-x:hidden;
 }
 .achievement-ceremony[data-scene="team-rgg"] .achievement-cosmos::before {
-  background:radial-gradient(ellipse at 50% 34%,#542b10 0%,#1a0d09 33%,#080607 68%);
+  background:radial-gradient(ellipse at 48% -14%,#75502c7a,transparent 58%),
+    radial-gradient(ellipse at 52% 39%,#3b2615 0%,#160f10 42%,#080708 77%);
 }
 .achievement-ceremony[data-scene="team-rgg"] .achievement-cosmos i {
   background:#ffd88d;
@@ -35,26 +37,61 @@ dialog.achievement-ceremony[data-scene="team-rgg"] {
 .team-rgg-forge {
   position:relative;
   isolation:isolate;
+  --badge-art:url('/web/achievements/team-rgg.webp');
   width:clamp(170px,min(81vw,63dvh),438px);
   aspect-ratio:1;
 }
-.team-rgg-forge > div { position:absolute; inset:0; pointer-events:none; }
+.team-rgg-forge > div,.team-rgg-camera > div { position:absolute; inset:0; pointer-events:none; }
+.team-rgg-camera {
+  animation:team-rgg-camera var(--shot) linear both;
+}
+.team-rgg-rays {
+  border-radius:50%;
+  background:repeating-conic-gradient(from 6deg,transparent 0deg 14deg,#f3a3474d 17deg,#fff1ad 21deg,transparent 24deg 30deg);
+  mask-image:radial-gradient(transparent 8%,#000 29%,#000b 45%,transparent 71%);
+  opacity:0;
+  animation:team-rgg-final-rays 1.17s var(--flare-start) ease-out both;
+}
 .team-rgg-halo {
   opacity:0;
   background:radial-gradient(circle,#ffe1ab80 0%,#e1831c2a 40%,transparent 68%);
-  animation:team-rgg-halo 4.65s .22s ease-out both;
+  animation:team-rgg-halo 5.22s .22s ease-out both;
 }
-.team-rgg-forge .team-rgg-rim {
-  inset:8%;
+.team-rgg-camera .team-rgg-rim {
+  inset:7%;
   border-radius:50%;
   border:1px solid #ffc978;
   background:
-    radial-gradient(circle,#382726 0%,#130e11 53%,#090709 61%,transparent 63%),
+    radial-gradient(circle,#1e191a 59%,#38231a 62%,transparent 64%),
     conic-gradient(from 25deg,#b2772b,#fff0b6,#9a5719,#382011,#c48b37,#ffe3a2,#51301d,#c88427,#b2772b);
-  box-shadow:inset 0 0 0 4px #462b1f,inset 0 0 19px #ec964b9e,0 0 30px #f99f395b;
-  animation:team-rgg-rim 1.03s .28s cubic-bezier(.12,.7,.2,1) both;
+  box-shadow:inset 0 0 0 5px #482e20,inset 0 0 22px #efbb6ebf,
+    0 5px 0 #80501d,0 10px 0 #331b13,0 13px 10px #080708d6;
+  animation:team-rgg-rim calc(var(--rim-hit) - var(--rim-start)) var(--rim-start) cubic-bezier(.17,.6,.44,1) both;
 }
-.team-rgg-stems { animation:team-rgg-rim .66s .66s ease-out both; }
+.team-rgg-camera .team-rgg-core {
+  inset:16%;
+  border:2px solid #dcb771;
+  border-radius:50%;
+  background:
+    radial-gradient(ellipse at 33% 21%,#61514a80,transparent 53%),
+    repeating-radial-gradient(circle,#1c181b 0 12%,#251e20 12.5% 13%,#1c181b 13.5% 15%);
+  box-shadow:inset 0 0 0 5px #433022,inset 0 0 31px #070506,0 4px 0 #613916;
+  animation:team-rgg-core calc(var(--core-hit) - var(--core-start)) var(--core-start) cubic-bezier(.23,.71,.37,1) both;
+}
+.team-rgg-crests i,.team-rgg-plaque i,.team-rgg-stamp i {
+  position:absolute;
+  inset:0;
+  background:var(--badge-art) center / 100% 100% no-repeat;
+}
+.team-rgg-crests i:first-child {
+  clip-path:polygon(50% 0,61% 13%,50% 21%,39% 13%);
+  animation:team-rgg-upper-crest .55s var(--crest-start) ease-out both;
+}
+.team-rgg-crests i:last-child {
+  clip-path:polygon(50% 72%,60% 83%,50% 99%,40% 83%);
+  animation:team-rgg-lower-crest .48s calc(var(--crest-start) + 390ms) ease-out both;
+}
+.team-rgg-stems { animation:team-rgg-rim .48s .96s ease-out both; }
 .team-rgg-stems i {
   position:absolute;
   top:23%;
@@ -98,15 +135,11 @@ dialog.achievement-ceremony[data-scene="team-rgg"] {
   animation:team-rgg-spark .54s calc(var(--delay) + 165ms) ease-out both;
 }
 .team-rgg-stamp {
-  --stamp-surface:url('/web/achievements/team-rgg.webp');
   transform-origin:50% 42%;
   filter:drop-shadow(0 7px 8px #2b1107) drop-shadow(0 0 9px #ffba68a6);
   animation:team-rgg-stamp-drop calc(var(--stamp-hit) - var(--stamp-start)) var(--stamp-start) cubic-bezier(.44,.04,.84,.6) both;
 }
 .team-rgg-stamp i {
-  position:absolute;
-  inset:0;
-  background:var(--stamp-surface) center / 100% 100% no-repeat;
   animation:team-rgg-stamp-fuse .48s var(--seal-start) ease-out both;
 }
 .team-rgg-stamp i:nth-child(1) {
@@ -139,10 +172,17 @@ dialog.achievement-ceremony[data-scene="team-rgg"] {
   animation:team-rgg-stamp-flare .35s var(--stamp-hit) ease-out both;
 }
 .team-rgg-laurel { transform-origin:50% 50%; animation:team-rgg-stamp-shake .29s var(--stamp-hit) ease-out both; }
+.team-rgg-plaque {
+  transform-origin:50% 67%;
+  animation:team-rgg-plaque calc(var(--plaque-hit) - var(--plaque-start)) var(--plaque-start) cubic-bezier(.44,.07,.63,1) both;
+}
+.team-rgg-plaque i {
+  clip-path:polygon(10.4% 67.7%,17.9% 59.8%,82.1% 59.8%,89.6% 67.7%,82.1% 75.1%,17.9% 75.1%);
+}
 .team-rgg-seal {
   display:grid;
   place-items:center;
-  animation:team-rgg-seal 1.06s var(--seal-start) cubic-bezier(.18,.65,.27,1) both;
+  animation:team-rgg-seal .82s var(--seal-start) cubic-bezier(.18,.65,.27,1) both;
 }
 .achievement-ceremony[data-scene="team-rgg"] .team-rgg-seal .achievement-art {
   width:100%;
@@ -159,19 +199,38 @@ dialog.achievement-ceremony[data-scene="team-rgg"] {
   position:absolute;
   inset:-25% 0;
   background:linear-gradient(111deg,transparent 35%,#ffd67799 49%,#fff5cb 50%,transparent 61%);
-  animation:team-rgg-sweep .9s 4.95s ease-in-out both;
+  animation:team-rgg-sweep .83s var(--flare-start) ease-in-out both;
 }
 .achievement-ceremony[data-scene="team-rgg"] .team-rgg-forge + .achievement-ceremony-result {
-  animation-delay:5.12s;
+  animation-delay:5.49s;
 }
 .achievement-ceremony[data-scene="team-rgg"] .achievement-ceremony-result h2 {
   color:#ffe09f;
   letter-spacing:.045em;
   text-shadow:0 0 22px #ec982a66;
 }
-.achievement-ceremony[data-stage="result"] .team-rgg-forge > :is(.team-rgg-halo,.team-rgg-rim,.team-rgg-stems,.team-rgg-laurel,.team-rgg-stamp,.team-rgg-impact,.team-rgg-sweep) { display:none; }
+.achievement-ceremony[data-stage="result"] .team-rgg-forge > :is(.team-rgg-halo,.team-rgg-rays),
+.achievement-ceremony[data-stage="result"] .team-rgg-camera > :not(.team-rgg-seal) { display:none; }
+.achievement-ceremony[data-stage="result"] .team-rgg-camera { animation:none; transform:scale(.88); }
 .achievement-ceremony[data-stage="result"] .team-rgg-seal { animation:none; }
 
+@keyframes team-rgg-camera {
+  0%,4% { transform:perspective(720px) translate(-13%,3%) rotateY(-49deg) rotateX(19deg) rotateZ(-14deg) scale(1.58); }
+  18% { transform:perspective(720px) translate(-6%,-1%) rotateY(-15deg) rotateX(11deg) rotateZ(-9deg) scale(1.36); animation-timing-function:cubic-bezier(.42,0,.52,1); }
+  28% { transform:perspective(720px) translate(3%,2%) rotateY(-78deg) rotateX(-13deg) rotateZ(9deg) scale(1.23); }
+  40% { transform:perspective(720px) translate(2%,2%) rotateY(25deg) rotateX(-6deg) rotateZ(5deg) scale(1.14); }
+  54% { transform:perspective(720px) translate(0,0) rotateY(13deg) rotateX(6deg) rotateZ(-1deg) scale(1.2); }
+  61% { transform:perspective(720px) translate(-1%,0) rotateY(4deg) rotateX(-3deg) rotateZ(-3deg) scale(1.37); }
+  68% { transform:perspective(720px) translate(-2%,-8%) rotateY(-11deg) rotateX(7deg) rotateZ(-7deg) scale(1.41); animation-timing-function:cubic-bezier(.2,.76,.26,1); }
+  79% { transform:perspective(720px) translate(0,0) rotateY(0deg) rotateX(0deg) rotateZ(0deg) scale(.83); }
+  100% { transform:perspective(720px) translate(0,0) rotateY(0deg) rotateX(0deg) rotateZ(0deg) scale(.88); }
+}
+@keyframes team-rgg-final-rays {
+  0% { opacity:0; transform:scale(.5) rotate(-8deg); }
+  20% { opacity:.92; transform:scale(1.48) rotate(-2deg); }
+  49% { opacity:.5; transform:scale(1.91) rotate(1deg); }
+  100% { opacity:0; transform:scale(2.23) rotate(5deg); }
+}
 @keyframes team-rgg-halo {
   0% { opacity:0; transform:scale(.3); }
   27% { opacity:.63; }
@@ -179,7 +238,26 @@ dialog.achievement-ceremony[data-scene="team-rgg"] {
   100% { opacity:.4; transform:scale(1.48); }
 }
 @keyframes team-rgg-rim {
-  from { opacity:0; transform:perspective(580px) rotateX(38deg) scale(.5); }
+  from { opacity:0; transform:translateX(-34%) translateZ(30px) rotateY(46deg) scale(1.28); }
+  45% { opacity:1; }
+  to { opacity:1; transform:none; }
+}
+@keyframes team-rgg-core {
+  from { opacity:0; transform:translate(-57%,18%) translateZ(56px) rotateY(-54deg) scale(.82); }
+  47% { opacity:1; }
+  to { opacity:1; transform:translateZ(6px); }
+}
+@keyframes team-rgg-upper-crest {
+  from { opacity:0; transform:translate(27%,-30%) rotateZ(28deg); }
+  to { opacity:1; transform:translateZ(8px); }
+}
+@keyframes team-rgg-lower-crest {
+  from { opacity:0; transform:translate(-30%,25%) rotateZ(-27deg); }
+  to { opacity:1; transform:translateZ(8px); }
+}
+@keyframes team-rgg-plaque {
+  from { opacity:0; transform:translate(-42%,34%) translateZ(56px) rotateY(43deg) rotateZ(17deg) scale(1.16); }
+  44% { opacity:1; }
   to { opacity:1; transform:none; }
 }
 @keyframes team-rgg-attach {
@@ -192,6 +270,7 @@ dialog.achievement-ceremony[data-scene="team-rgg"] {
   25% { opacity:1; }
   100% { opacity:0; transform:scale(2.35); }
 }
+.achievement-ceremony[data-light="true"] .team-rgg-rays,
 .achievement-ceremony[data-light="true"] .team-rgg-sweep,
 .achievement-ceremony[data-light="true"] .team-rgg-impact::after { display:none; }
 .achievement-ceremony[data-light="true"] :is(.team-rgg-stamp,.team-rgg-seal .achievement-art) { filter:none; }
