@@ -11,12 +11,24 @@ export default {
   async fetch(request) {
     if (request.method!=='POST') return json({ok:false},405,{allow:'POST'});
     const settings=readSettings();
-    if (!settings.credentials) return json({ok:false},503);
+    if (!settings.secretValid) {
+      console.error('Telegram Stars webhook secret is missing or invalid');
+      return json({ok:false},503);
+    }
     const received=request.headers.get('x-telegram-bot-api-secret-token')||'';
     const expected=Buffer.from(settings.secret);
     const supplied=Buffer.from(received);
     if (expected.length!==supplied.length || !timingSafeEqual(expected,supplied)) return json({ok:false},403);
     const update=await request.json().catch(()=>null);
+    if (update?.operation==='status') {
+      const packs=settings.database ? await database(settings,'skylon_stars_catalog').catch(()=>null) : null;
+      return json({
+        botTokenPresent:!!settings.token,botTokenValid:settings.botTokenValid,
+        databaseConfigured:settings.database,migrationReady:Array.isArray(packs) && packs.length>0,
+        enabled:settings.available
+      });
+    }
+    if (!settings.botTokenValid) return json({ok:false,error:'bot_token'},503);
     if (update?.operation==='register') {
       try {
         return json(await registerBot(settings));

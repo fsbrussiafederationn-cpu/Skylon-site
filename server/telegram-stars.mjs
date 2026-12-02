@@ -16,15 +16,18 @@ export function readSettings() {
   const token=rawToken?.trim();
   const username=rawUsername?.trim().replace(/^@/,'');
   const database = /^https:\/\/[a-z\d-]+\.supabase\.co\/?$/i.test(databaseUrl||'') && Boolean(databaseKey);
-  const credentials = botTokenPattern.test(token||'') && webhookSecretPattern.test(secret||'');
+  const botTokenValid=botTokenPattern.test(token||'');
+  const secretValid=webhookSecretPattern.test(secret||'');
   return {
     databaseUrl: databaseUrl?.replace(/\/$/,''),
     databaseKey,
     token,
     username,
     secret,
-    credentials,
-    available: credentials && database && botNamePattern.test(username||'') && enabled==='true'
+    database,
+    botTokenValid,
+    secretValid,
+    available: botTokenValid && secretValid && database && botNamePattern.test(username||'') && enabled==='true'
   };
 }
 
