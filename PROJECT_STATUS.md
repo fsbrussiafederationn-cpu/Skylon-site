@@ -4,7 +4,7 @@
 
 Production web deployment restores access for Android WebView and redirects the retired maintenance URL to the homepage. The application loads the production site over HTTPS. On the current site the WebView uses the website's navigation, games, music, store and notifications. The native PIN, biometric lock, offline retry and push registration remain in the shell.
 
-Android 2.0.1 uses versionCode 12 and preserves the package and release certificate. CI verifies the signed upgrade from 2.0.0 and runs the lock and live WebView checks on Android 14.
+Android 2.0.1 uses versionCode 12 and preserves the package and release certificate. On Android 14, the signed build installed over 2.0.0, kept its configured PIN, and opened the production website after unlock. The separate debug instrumentation run stopped when its test process crashed. The signed upgrade and release check passed. [Release verification](https://github.com/fsbrussiafederationn-cpu/Skylon-site/actions/runs/46812322661) · [Published APK](https://github.com/fsbrussiafederationn-cpu/Skylon-site/releases/tag/v2.0.1)
 
 Working branch: `staging/competition-check`. Version 1.2.1 is an intermediate Android build. Production release is pending.
 
