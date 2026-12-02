@@ -1,3 +1,5 @@
+import { setupMusicLyrics } from './music-lyrics.js';
+
 const featured = [
   ['Lil Peep','Save That Shit','save-that-shit'],
   ['WhiteG','ROUTINE','routine'],
@@ -23,7 +25,7 @@ const featured = [
   ['ТРОЕТОЧИЕ','ЧТО ТАКОЕ ЛЮБОВЬ','troetochie-chto-takoe-lyubov'],
   ['Big Baby Tape','TOPBOY','big-baby-tape-topboy']
 ].map(([artist,title,slug,source,license],i)=>({
-  artist,title,url:'/web/music/'+slug+'.mp3',tone:i%6,winter:slug==='last-christmas',source,license
+  artist,title,slug,url:'/web/music/'+slug+'.mp3',tone:i%6,winter:slug==='last-christmas',source,license
 }));
 
 const icons = {
@@ -93,6 +95,8 @@ function link(url,label) {
 export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setWinter}) {
   const find=name=>root.querySelector('[data-music="'+name+'"]');
   const controls=Object.fromEntries(['title','artist','status','cover','time','duration','seek','volume','mute','shuffle','repeat','up-next','query','list','count','form','name','url','credits'].map(name=>[name,find(name)]));
+  const lyrics=setupMusicLyrics(root,controls.cover);
+  const consolePanel=controls.cover.closest('.music-console');
   const toggles=[...document.querySelectorAll('[data-sound-toggle]'),find('play'),mini.querySelector('[data-music="play"]')];
   const nextButtons=[find('next'),mini.querySelector('[data-music="next"]')];
   const miniTitle=mini.querySelector('[data-music="title"]');
@@ -162,6 +166,7 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setWin
   function setPosition() {
     const ready=Number.isFinite(audio.duration) && audio.duration>0;
     const position=audio.currentTime;
+    lyrics.sync(position);
     controls.time.textContent=clock(position);
     controls.duration.textContent=ready?clock(audio.duration):'—:—';
     controls.seek.disabled=!ready;
@@ -180,7 +185,7 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setWin
     controls.title.textContent=miniTitle.textContent=title;
     controls.artist.textContent=miniArtist.textContent=artist;
     controls.cover.dataset.tone=current?.winter?'winter':current?.tone??0;
-    mini.dataset.tone=controls.cover.dataset.tone;
+    mini.dataset.tone=consolePanel.dataset.tone=controls.cover.dataset.tone;
     if (session && 'MediaMetadata' in window) session.metadata=current?new MediaMetadata({title,artist,album:'SKYLON Music'}):null;
     setPosition();
     updateButtons();
@@ -196,6 +201,7 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setWin
     audio.loop=repeat==='one';
     errorText='';
     if (!keepOrder) rebuildOrder();
+    lyrics.select(track);
     updateTrack();
   }
 
@@ -384,7 +390,7 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setWin
       updateButtons();
     });
     item.addEventListener('pause',()=>{ if (item===audio) updateButtons(); });
-    for (const type of ['loadedmetadata','durationchange','timeupdate','seeked','emptied']) {
+    for (const type of ['loadedmetadata','durationchange','timeupdate','seeking','seeked','emptied']) {
       item.addEventListener(type,()=>{ if (item===audio) setPosition(); });
     }
     item.addEventListener('ended',()=>{
@@ -430,7 +436,7 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setWin
   }
   nextButtons[1].innerHTML=icon('next');
   mini.querySelector('.music-mini-art').innerHTML=icon('record');
-  controls.cover.innerHTML=icon('record');
+  find('disc').innerHTML=icon('record');
 
   const licenseUrls={'CC BY 4.0':'https://creativecommons.org/licenses/by/4.0/','CC0 1.0':'https://creativecommons.org/publicdomain/zero/1.0/'};
   for (const track of featured.filter(track=>track.source)) {

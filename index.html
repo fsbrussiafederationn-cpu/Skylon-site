@@ -446,7 +446,14 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
   <header class="music-heading"><h1>SKYLON Music</h1></header>
   <div class="music-layout">
     <section class="music-console" aria-label="Сейчас играет">
-      <div class="music-cover" data-music="cover" aria-hidden="true"></div>
+      <div class="music-cover" data-music="cover" data-lyrics-state="idle">
+        <div class="music-disc" data-music="disc" aria-hidden="true"></div>
+        <div class="music-lyrics" role="region" aria-label="Текст песни" data-lyrics="viewport" hidden>
+          <ol data-lyrics="lines"></ol>
+        </div>
+        <p class="music-lyrics-status" data-lyrics="status" role="status" hidden></p>
+        <button type="button" class="music-lyrics-retry" data-lyrics="retry" hidden>Повторить загрузку</button>
+      </div>
       <div class="music-meta"><h2 data-music="title">SKYLON Music</h2><p data-music="artist"></p></div>
       <div class="music-timeline">
         <time data-music="time">0:00</time>
@@ -485,7 +492,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
         </form>
       </details>
       <ol class="music-list" data-music="list"></ol>
-      <details class="music-credits"><summary>Авторы и лицензии</summary><ul data-music="credits"></ul></details>
+      <details class="music-credits"><summary>Авторы и лицензии</summary><ul data-music="credits"><li>Тексты песен · <a href="https://lrclib.net/" target="_blank" rel="noopener">LRCLIB</a></li></ul></details>
     </section>
   </div>
 </div>
