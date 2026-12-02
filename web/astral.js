@@ -18,6 +18,7 @@ const icons = {
   search: '<circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/>',
   moon: '<path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',
+  video: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>',
   play: '<path d="m8 4 13 8-13 8z"/>',
   edit: '<path d="m15 5 4 4M4 20l5-1L20 8l-4-4L5 15l-1 5Z"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h1"/>',
@@ -122,7 +123,7 @@ export function setupShell() {
     friends: 'people', clans: 'shield', music: 'music', market: 'gift', p2p: 'cart',
     cases: 'collection', orbit: 'game', inventory: 'collection', skinmarket: 'spark',
     shop: 'cart', chat: 'chat', top: 'chart', notifications: 'bell', economy: 'wallet',
-    competition: 'trophy', mines: 'grid', 'crystal-drop': 'spark', coop: 'people', support: 'mail'
+    competition: 'trophy', 'match-review': 'video', mines: 'grid', 'crystal-drop': 'spark', coop: 'people', support: 'mail'
   };
   const links = [...list.querySelectorAll('.ni')];
   links.forEach((link, index) => {

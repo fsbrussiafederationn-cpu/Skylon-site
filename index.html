@@ -196,6 +196,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <link rel="stylesheet" href="/web/nicotine-track.css">
 <link rel="stylesheet" href="/web/bank.css">
 <link rel="stylesheet" href="/web/stars-store.css">
+<link rel="stylesheet" href="/web/match-review.css">
 <link rel="stylesheet" href="/web/competition.css">
 <link rel="stylesheet" href="/web/crystal-drop.css">
 <link rel="stylesheet" href="/web/mines.css">
@@ -261,6 +262,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <div class="sbh"><div class="next-menuhead"><button aria-label="Личный кабинет" id="next-avatar" onclick="switchPage('profile',null)">S</button><button type="button" aria-label="Банк" data-home-icon="wallet" onclick="switchPage('black',null)"></button><b>SKYLON</b></div><button type="button" class="menu-close" aria-label="Закрыть меню" data-home-icon="close" onclick="toggleSidebar()"></button></div>
 <div aria-hidden="true" class="cat-stage"><img alt="" class="menu-cat" src="/web/art/4226da3d5c354afa.png"/><span class="cat-zzz">z Z</span></div><div class="nav"><button type="button" class="ni hidden" id="admin-nav" onclick="openAdmin()"><span class="depth-nav-icon" data-home-icon="shield" aria-hidden="true"></span>Админ-панель</button><a class="ni" onclick="switchPage('identity',this)"><span aria-hidden="true" class="depth-nav-icon">🪪</span>SKYLON ID</a><a class="ni" onclick="switchPage('studio',this)"><span aria-hidden="true" class="depth-nav-icon">🎨</span>Studio</a><a class="ni" onclick="switchPage('passport',this)"><span aria-hidden="true" class="depth-nav-icon">📘</span>Passport</a><a class="ni" onclick="switchPage('universe',this)"><span aria-hidden="true" class="depth-nav-icon">🌌</span>Universe</a><a class="ni" onclick="switchPage('privacy',this)"><span aria-hidden="true" class="depth-nav-icon">🛡️</span>Privacy Center</a><a class="ni" onclick="switchPage('search',this)"><span aria-hidden="true" class="depth-nav-icon">🔎</span>Поиск</a><a class="ni" onclick="switchPage('assistant',this)"><span aria-hidden="true" class="depth-nav-icon">🤖</span>SKYLON Help</a>
 <a class="ni" onclick="switchPage('messenger',this)"><span aria-hidden="true" class="depth-nav-icon">💬</span>Messenger</a><a class="ni" onclick="switchPage('friends',this)"><span aria-hidden="true" class="depth-nav-icon">👥</span>Друзья</a><a class="ni" onclick="switchPage('clans',this)"><span aria-hidden="true" class="depth-nav-icon">⚔️</span>Кланы</a><a class="ni" onclick="switchPage('competition',this)"><span aria-hidden="true" class="depth-nav-icon">◇</span>Competition Pack</a><a class="ni active" onclick="switchPage('home',this)"><span aria-hidden="true" class="depth-nav-icon">🏠</span>Главная</a>
+<button type="button" class="ni" onclick="switchPage('match-review',this)"><span class="depth-nav-icon" data-home-icon="video" aria-hidden="true"></span>Разбор матча</button>
 <a class="ni" onclick="switchPage('music',this)"><span aria-hidden="true" class="depth-nav-icon">🎵</span>SKYLON Music</a>
 <a class="ni" onclick="switchPage('market',this)"><span aria-hidden="true" class="depth-nav-icon">💎</span>NFT Market</a>
 <a class="ni" onclick="switchPage('p2p',this)"><span aria-hidden="true" class="depth-nav-icon">🔄</span>P2P Market</a>
@@ -285,6 +287,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 </aside>
 <main class="mc" id="main-content"><div class="pg" id="page-legal"><div class="card"><h2>Политика конфиденциальности</h2><p>Проект документа. Оператор: [указать юридическое имя, адрес и контакт]. SKYLON обрабатывает email, идентификатор аккаунта, профиль, сообщения, историю операций, технические данные и сведения безопасности для авторизации, предоставления функций, защиты от злоупотреблений и поддержки. Данные хранятся в Supabase; сайт размещён на Vercel. Внешний музыкальный плеер может передавать данные своему поставщику. Сроки хранения, правовые основания, получатели и международные передачи должны быть уточнены оператором до публикации. Пользователь может запросить доступ, исправление или удаление данных через поддержку, с учётом обязательного хранения. Пароли не должны передаваться администрации.</p><h2>Публичная оферта — проект</h2><p>SKYLON предоставляет доступ к цифровым функциям и коллекциям. G и SC — разные внутренние единицы. Предлагаемый курс SC: 100 SC за 500 ₽. SC не выводятся. Оплата через ЮMoney после проверки условий продажи. Условия вывода G определяются правилами кошелька. Запрещены боты, мошенничество и злоупотребление уязвимостями. При нарушениях доступ может быть ограничен. До начала продаж оператор обязан указать реквизиты продавца, порядок оплаты, исполнения, возврата, рассмотрения претензий, применимое право и обязательные права потребителей. Этот проект не является действующей офертой.</p></div></div><div class="pg" id="page-scstore">
   <header class="rd-head"><h1>Магазин Skycoin</h1></header>
+  <button type="button" class="btn bo" id="stars-back-to-review" hidden onclick="switchPage('match-review',null)">← Вернуться к разбору</button>
   <section class="card stars-store" id="stars-store" aria-labelledby="stars-title">
     <h2 id="stars-title">Telegram Stars</h2>
     <p data-stars-status role="status">Проверяем доступность оплаты…</p>
@@ -320,6 +323,49 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
   <section class="social-directory"><h2>Рейтинг по SC</h2><div data-clans-list></div></section>
   <dialog id="clan-detail-dialog" aria-label="Карточка клана"></dialog>
 </div>
+<div class="pg" id="page-match-review">
+  <header class="match-hero">
+    <div><p class="match-game">SKYLON / STANDOFF 2</p><h1>Разбор матча</h1>
+      <p>Пришли 2–3 эпизода. Тренер разберёт решения по таймкодам и подберёт упражнение на следующую игру.</p>
+    </div>
+    <div class="match-radar" aria-hidden="true"><span></span><i></i><b></b></div>
+  </header>
+  <div class="match-grid">
+    <section class="match-panel match-sample" aria-labelledby="match-sample-title">
+      <h2 id="match-sample-title">Пример разбора</h2>
+      <details>
+        <summary><span>Как сыграть ситуацию 1 на 2</span><strong>Открыть</strong></summary>
+        <ol class="match-timeline">
+          <li><time>00:14</time><div><h3>Открылись сразу под два угла</h3><p>Сместись к краю укрытия и проверь ближний угол первым. Так второй соперник увидит тебя позже.</p></div></li>
+          <li><time>00:27</time><div><h3>Поторопились с повторным выходом</h3><p>После первого контакта смени позицию. Соперник уже держит прежний угол.</p></div></li>
+        </ol>
+        <p class="match-drill"><strong>Упражнение</strong> В следующей тренировке пять раз выйди из укрытия, проверяя по одному углу за раз.</p>
+      </details>
+    </section>
+    <section class="match-panel match-checkout" aria-labelledby="match-order-title">
+      <div class="match-checkout-head">
+        <h2 id="match-order-title">Заказать разбор</h2>
+        <span data-review-spots>Проверяем места…</span>
+      </div>
+      <p class="match-price"><strong data-review-price>1 000 SC</strong><small>Пакет 1 000 SC стоит 890 ⭐</small></p>
+      <form data-review-form>
+        <label>Ссылка на эпизод 1<input name="clip" type="url" required maxlength="500" placeholder="https://…" aria-describedby="match-link-hint"></label>
+        <label>Ссылка на эпизод 2<input name="clip" type="url" required maxlength="500" placeholder="https://…" aria-describedby="match-link-hint"></label>
+        <label>Ссылка на эпизод 3 <small>необязательно</small><input name="clip" type="url" maxlength="500" placeholder="https://…" aria-describedby="match-link-hint"></label>
+        <p id="match-link-hint">YouTube, VK Видео, Rutube или Google Drive. Проверь, что видео доступно по ссылке.</p>
+        <label>На что обратить внимание <small>необязательно</small><textarea name="focus" rows="2" maxlength="700" placeholder="Например, почему я проигрываю выходы на точку?"></textarea></label>
+        <button type="submit" class="match-primary" data-review-buy disabled>Оплатить 1 000 SC</button>
+        <button type="button" class="match-secondary" data-review-topup hidden>Пополнить Skycoin</button>
+      </form>
+      <p class="match-status" data-review-status role="status"></p>
+    </section>
+  </div>
+  <section class="match-panel match-history" aria-labelledby="match-history-title">
+    <div class="match-checkout-head"><h2 id="match-history-title">Мои разборы</h2><button class="match-secondary" type="button" data-review-refresh>Обновить</button></div>
+    <div data-review-orders></div>
+  </section>
+</div>
+
 <div class="pg" id="page-competition">
   <header class="competition-intro"><div><h1>Competition Pack</h1><p>Пять последовательных наборов с медалями и скинами.</p></div><img src="/web/skycases/medal-5.webp" alt="" decoding="async"></header>
   <p class="pack-status" id="pack-status" data-pack-status role="status"></p>
@@ -443,6 +489,10 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
   </section>
   <section class="home-updates">
     <h2>Последние обновления</h2>
+    <button class="home-update" type="button" onclick="switchPage('match-review',null)">
+      <span class="match-home-icon" data-home-icon="video" aria-hidden="true"></span>
+      <span><strong>Разбор матча</strong><small>Советы тренера по твоим эпизодам Standoff 2</small></span>
+    </button>
     <button class="home-update" type="button" onclick="switchPage('orbit',null)">
       <img src="/web/medals/helper-brilliant.webp" alt="" loading="lazy" decoding="async">
       <span><span class="home-pill">02.12.2026</span><strong>Две орбиты и медали помощника</strong><small>Мини-игра и коллекция наград в профиле</small></span>
@@ -731,6 +781,7 @@ import { setupHeaderMusic } from '/web/header-music.js';
 import { setupMusicPlayer } from '/web/music-player.js';
 import { setupDockSnow } from '/web/dock-snow.js';
 import { setupStarsStore } from '/web/stars-store.js';
+import { setupMatchReviews } from '/web/match-review.js';
 import { setupNicotine } from '/web/nicotine-track.js';
 import { setupCrystalDrop } from '/web/crystal-drop.js';
 import { setupMines } from '/web/mines.js';
@@ -1066,6 +1117,8 @@ window.authUser = async (register=false) => {
 };
 window.logout = async () => {
   starsStore.leave();
+  matchReviews.clear();
+  $('stars-back-to-review').hidden=true;
   musicPlayer.endSession();
   rewards.stop();
   nftRequest++;nftRows=[];nftView='collections';nftFilter='all';$('nft-query').value='';
@@ -1119,7 +1172,8 @@ async function initAcceptedApp(user) {
   rewards.start();
   friendDirectory.start();
   const starsEntry=new URLSearchParams(location.search).get('stars');
-  checkDaily(); switchPage(['store','paid'].includes(starsEntry)?'scstore':'home', null); checkUnread();
+  const reviewEntry=new URLSearchParams(location.search).get('review')==='match';
+  checkDaily(); switchPage(['store','paid'].includes(starsEntry)?'scstore':reviewEntry?'match-review':'home', null); checkUnread();
   const sharedProfile = new URL(location.href).searchParams.get('profile');
   if (sharedProfile && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(sharedProfile)) openProfile(sharedProfile);
 }
@@ -1141,6 +1195,14 @@ const starsStore=setupStarsStore($('stars-store'),{
   },
   refreshBalance:refreshProfile
 });
+const matchReviews=setupMatchReviews($('page-match-review'),supabase,{
+  user:()=>me,refreshBalance:refreshProfile,
+  topup:()=>{
+    $('stars-back-to-review').hidden=false;
+    switchPage('scstore',null);
+    $('stars-store').scrollIntoView({block:'nearest'});
+  }
+});
 window.toggleSidebar = setupShell();
 setupDockSnow(document.querySelector('.dock-snow'), document.querySelector('.astral-dock'), $('app-screen'));
 window.switchPage = (id, el) => {
@@ -1156,6 +1218,7 @@ window.switchPage = (id, el) => {
   document.querySelectorAll('.pg').forEach(p => p.classList.remove('active'));
   $('page-' + id).classList.add('active');
   syncNavigation(id);
+  if(id==='match-review')void matchReviews.load();
   if(id==='skinmarket')skinMarket.enter();
   if(id==='bank' && me) void bank.enter();
   if (chatTimer) { clearInterval(chatTimer); chatTimer = null; }
@@ -1525,7 +1588,7 @@ async function v10Gift(code,serial,action){let target=null,price=null;if(action=
 async function v10Market(){const el=$('v10-market');el.textContent='Загрузка…';try{const rows=await v10Rpc('v10_market');el.replaceChildren();if(!rows?.length){el.textContent='Пока нет подарков на продаже. Выставь первый!';return;}for(const g of rows){const b=document.createElement('button');b.className='btn';b.textContent=`${g.gift_code} #${g.serial} · ${g.sale_price} G · ${g.seller||''}`;b.onclick=async()=>{if(!confirm('Купить за '+g.sale_price+' G?'))return;try{await v10Rpc('v10_trade',{p_code:g.gift_code,p_serial:g.serial,p_action:'buy',p_price:g.sale_price});await refreshProfile();v10Market();}catch{}};const card=document.createElement('div');card.className='giftcard';const art=document.createElement('div');art.innerHTML=giftArt(g.gift_code);card.append(art,b);el.append(card);}}catch{el.textContent='Не удалось загрузить объявления';}}
 
 
-const v11sections=[["identity", "SKYLON ID", "Цифровая карта"], ["studio", "Studio", "Темы и оформление"], ["museum", "Museum", "Каталог коллекций"], ["passport", "Passport", "История профиля"], ["universe", "Universe", "Карта разделов"], ["privacy", "Privacy Center", "Безопасность"], ["search", "Поиск", "Разделы платформы"], ["assistant", "SKYLON Help", "Помощник по сайту"], ["home", "Главная", ""], ["market", "Маркет", "Подарки"], ["p2p", "P2P", "Продажа"], ["economy", "Кошелёк", "G SC"], ["chat", "Чат", ""], ["profile", "Профиль", ""], ["cases", "Кейсы", ""], ["music", "Музыка", ""], ["top", "Рейтинг", ""]];
+const v11sections=[["identity", "SKYLON ID", "Цифровая карта"], ["studio", "Studio", "Темы и оформление"], ["museum", "Museum", "Каталог коллекций"], ["passport", "Passport", "История профиля"], ["universe", "Universe", "Карта разделов"], ["privacy", "Privacy Center", "Безопасность"], ["search", "Поиск", "Разделы платформы"], ["assistant", "SKYLON Help", "Помощник по сайту"], ["home", "Главная", ""], ["market", "Маркет", "Подарки"], ["p2p", "P2P", "Продажа"], ["economy", "Кошелёк", "G SC"], ["chat", "Чат", ""], ["profile", "Профиль", ""], ["cases", "Кейсы", ""], ["music", "Музыка", ""], ["match-review", "Разбор матча", "Клипы и тренировки Standoff 2"], ["top", "Рейтинг", ""]];
 window.v11theme=(t)=>{if(!['aurora','ocean','gold'].includes(t))return;document.body.classList.remove('v11theme-ocean','v11theme-gold');if(t!=='aurora')document.body.classList.add('v11theme-'+t);localStorage.setItem('v11theme',t)};
 window.v11motion=(v)=>{document.body.classList.toggle('v11reduce',v);localStorage.setItem('v11motion',v?'1':'0')};
 window.v11share=async()=>{if(!prof)return;const text='SKYLON ID · '+(prof.nickname||'Member')+' · #'+(prof.custom_id||prof.display_id||'—');try{if(navigator.share)await navigator.share({text});else await navigator.clipboard.writeText(text)}catch(e){alert('Не удалось поделиться ID')}};
