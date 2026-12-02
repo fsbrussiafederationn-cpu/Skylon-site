@@ -1,5 +1,5 @@
 import { uiIcon } from '/web/astral.js';
-import { TEAM_RGG, TEAM_RGG_DURATION, playTeamRggFanfare, teamRggForge } from '/web/achievement-team-rgg.js';
+import { TEAM_RGG, TEAM_RGG_DURATION, loadTeamRggSound, playTeamRggSound, teamRggForge } from '/web/achievement-team-rgg.js';
 
 export const rarityLabels = {
   common:'Обычная', uncommon:'Необычная', rare:'Редкая', epic:'Эпическая',
@@ -202,7 +202,7 @@ export function setupAchievements({client,root,detail,ceremony,user,appActive,na
     const clanMedal = medal.id===TEAM_RGG;
     const assemble = clanMedal && !minimal;
     const audioSupported = !!(window.AudioContext || window.webkitAudioContext);
-    const waitForSound = assemble && sound.checked && audioSupported && audio?.state!=='running';
+    const waitForSound = assemble && sound.checked && audioSupported;
     ceremony.dataset.scene = clanMedal?'team-rgg':'standard';
     ceremony.dataset.rarity = id;
     ceremony.dataset.light = String(light.checked || minimal);
@@ -243,14 +243,26 @@ export function setupAchievements({client,root,detail,ceremony,user,appActive,na
     const gate = ceremony.querySelector('.team-rgg-sound-gate');
     const current = ()=>ceremony.open && ceremony.contains(scene);
     let soundOn = sound.checked;
-    let startedAt;
+    let startedAt, track;
     const labelSound = ()=>{ soundButton.textContent = soundOn?'Выключить звук':'Включить звук'; };
+
+    async function prepareSound() {
+      const context = await initAudio();
+      if (!context || !assemble) return context;
+      try {
+        track = await loadTeamRggSound(context);
+        return context.state==='running' ? context : null;
+      } catch {
+        return null;
+      }
+    }
 
     function startSound(context) {
       if (context?.state!=='running') return;
       stopCeremonyAudio();
       if (assemble) {
-        const cancel = playTeamRggFanfare(context,performance.now()-startedAt);
+        const cancel = playTeamRggSound(context,track,performance.now()-startedAt);
+        if (!cancel) return;
         onTeamRggAudio(true);
         stopAudio = ()=>{ cancel(); onTeamRggAudio(false); };
       } else {
@@ -296,7 +308,7 @@ export function setupAchievements({client,root,detail,ceremony,user,appActive,na
       labelSound();
       if (!soundOn) stopCeremonyAudio();
       else {
-        const context = await initAudio();
+        const context = await prepareSound();
         if (assemble && soundOn && current() && ceremony.dataset.stage==='run') {
           if (context) startSound(context);
           else { soundOn = false; labelSound(); }
@@ -310,7 +322,7 @@ export function setupAchievements({client,root,detail,ceremony,user,appActive,na
       const startWithSound = async ()=>{
         start.disabled = true;
         note.textContent = 'Запускаем звук…';
-        const context = await initAudio();
+        const context = await prepareSound();
         if (!current() || ceremony.dataset.stage!=='ready') return;
         start.disabled = false;
         if (context) begin(context);
@@ -318,7 +330,7 @@ export function setupAchievements({client,root,detail,ceremony,user,appActive,na
       };
       gate.querySelector('[data-team-rgg-silent]').onclick = ()=>begin(null,false);
       start.onclick = startWithSound;
-      if (replay) void startWithSound();
+      if (replay || audio?.state==='running') void startWithSound();
     } else begin(audio,sound.checked && (!assemble || audio?.state==='running'));
   }
 
