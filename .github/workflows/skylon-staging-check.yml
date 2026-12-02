@@ -52,7 +52,10 @@ jobs:
           settings.pop("STAGING_URI", None)
           settings.pop("STAGING_PASSWORD", None)
           settings.update(PGHOST=host, PGPORT="5432", PGDATABASE="postgres",
-                          PGUSER=username, PGSSLMODE="require", PGCONNECT_TIMEOUT="15")
+                          PGUSER=username, PGSSLMODE="verify-full",
+                          PGSSLROOTCERT="/etc/ssl/certs/ca-certificates.crt",
+                          PGOPTIONS="-c default_transaction_read_only=on -c statement_timeout=10000",
+                          PGCONNECT_TIMEOUT="15")
           sql = """
           begin read only;
           select 'profiles=' || (to_regclass('public.profiles') is not null)::text;
@@ -61,6 +64,20 @@ jobs:
           select 'evolution=' || (to_regprocedure('public.evolution_is_developer()') is not null)::text;
           select 'competition=' || (to_regprocedure('public.competition_collection()') is not null)::text;
           select 'competition_cases=' || (to_regprocedure('public.competition_cases()') is not null)::text;
+          with expected(routine) as (values
+            ('is_admin'), ('get_public_profile'), ('send_chat'), ('skylon_next'),
+            ('v10_credit'), ('v10_request'), ('v10_trade'), ('v10_decide'), ('v113_action'),
+            ('skylon_require_mfa'), ('skylon_stars_purchase'), ('skylon_skyid_verify')
+          )
+          select 'missing_rpc=' || coalesce(string_agg(routine,',' order by routine),'none')
+          from expected e
+          where not exists(select from pg_proc p where p.pronamespace='public'::regnamespace and p.proname=e.routine);
+          with expected(relation) as (values
+            ('public.messages'), ('public.admin_logs'), ('public.skylon_owned_gifts'),
+            ('public.global_chat'), ('skylon_achievements.players'), ('skylon_friend_inbox.requests')
+          )
+          select 'missing_relation=' || coalesce(string_agg(relation,',' order by relation),'none')
+          from expected where to_regclass(relation) is null;
           rollback;
           """
           for password in passwords:
