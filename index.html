@@ -2,18 +2,6 @@
 
 <html lang="ru">
 <head>
-<script id="skylon-android-maintenance">
-(function () {
-  var agent = navigator.userAgent;
-  var androidWebView = /Android/i.test(agent) && /; wv\)|Version\/4\.0/i.test(agent);
-  var capacitor = window.Capacitor;
-  if (androidWebView || (capacitor && typeof capacitor.getPlatform === 'function' && capacitor.getPlatform() === 'android')) {
-    document.documentElement.hidden = true;
-    window.location.replace('/maintenance.html');
-  }
-})();
-</script>
-
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" name="viewport"/>
 <title>SKYLON | Lumoplatform</title>

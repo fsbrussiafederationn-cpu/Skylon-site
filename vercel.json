@@ -8,17 +8,7 @@
       ]
     }
   ],
-  "rewrites": [
-    {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*Android.*; wv\\).*"
-        }
-      ],
-      "destination": "/maintenance.html"
-    }
+  "redirects": [
+    { "source": "/maintenance.html", "destination": "/", "permanent": false }
   ]
 }
