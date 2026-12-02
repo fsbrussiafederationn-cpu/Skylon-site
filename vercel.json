@@ -1,10 +1,15 @@
 {
+  "buildCommand": "node scripts/build-public.mjs",
+  "outputDirectory": "dist",
   "headers": [
     {
       "source": "/:path*",
       "headers": [
         { "key": "Vary", "value": "User-Agent" },
-        { "key": "Cache-Control", "value": "no-store, max-age=0" }
+        { "key": "Cache-Control", "value": "no-store, max-age=0" },
+        { "key": "Strict-Transport-Security", "value": "max-age=31536000" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
       ]
     }
   ],
