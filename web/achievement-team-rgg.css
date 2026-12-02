@@ -5,6 +5,9 @@ dialog.achievement-ceremony[data-scene="team-rgg"] {
   width:100vw;
   height:100vh;
   height:100dvh;
+  max-width:none;
+  max-height:none;
+  background:transparent;
 }
 .achievement-ceremony[data-scene="team-rgg"] .achievement-cosmos::before {
   background:radial-gradient(ellipse at 50% 34%,#542b10 0%,#1a0d09 33%,#080607 68%);
