@@ -193,6 +193,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <link rel="stylesheet" href="/web/header-music.css">
 <link rel="stylesheet" href="/web/bank.css">
 <link rel="stylesheet" href="/web/competition.css">
+<link rel="stylesheet" href="/web/crystal-drop.css">
 </head>
 <body>
 <div class="gradbg"></div>
@@ -232,7 +233,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <div class="bgv" id="bg-video" aria-hidden="true"></div>
 <nav class="v11nav astral-dock" aria-label="Основная навигация">
 <button type="button" data-nav="home" data-home-icon="home" onclick="switchPage('home',null)">Главная</button>
-<button type="button" data-nav="orbit" data-home-icon="game" onclick="switchPage('orbit',null)">Игры</button>
+<button type="button" data-nav="games" data-home-icon="game" onclick="switchPage('games',null)">Игры</button>
 <button type="button" class="dock-wallet" data-nav="economy" aria-label="Кошелёк" onclick="switchPage('economy',null)"><span class="home-crystal" aria-hidden="true"></span></button>
 <button type="button" data-nav="market" data-home-icon="cart" onclick="switchPage('market',null)">Маркет</button>
 <button type="button" data-nav="profile" data-home-icon="person" onclick="switchPage('profile',null)">Профиль</button>
@@ -259,6 +260,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <a class="ni" onclick="switchPage('cases',this)"><span aria-hidden="true" class="depth-nav-icon">🎁</span>Кейсы</a>
 <a class="ni" onclick="switchPage('inventory',this)"><span aria-hidden="true" class="depth-nav-icon">◇</span>Инвентарь</a>
 <a class="ni" onclick="switchPage('skinmarket',this)"><span aria-hidden="true" class="depth-nav-icon">◇</span>Рынок скинов</a>
+<a class="ni" onclick="switchPage('crystal-drop',this)"><span aria-hidden="true" class="depth-nav-icon">◇</span>Кристальный разлом</a>
 <a class="ni" onclick="switchPage('orbit',this)"><span aria-hidden="true" class="depth-nav-icon">◈</span>Две орбиты</a>
 <a class="ni" onclick="switchPage('shop',this)"><span aria-hidden="true" class="depth-nav-icon">🛒</span>Магазин</a>
 <a class="ni" onclick="switchPage('chat',this)"><span aria-hidden="true" class="depth-nav-icon">🌐</span>Глобальный чат</a>
@@ -367,7 +369,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
   </section>
   <nav class="home-shortcuts" aria-label="Быстрый доступ">
     <button type="button" data-home-icon="gift" onclick="switchPage('market',null)">Market</button>
-    <button type="button" data-home-icon="game" onclick="switchPage('orbit',null)">Игры</button>
+    <button type="button" data-home-icon="game" onclick="switchPage('games',null)">Игры</button>
     <button type="button" data-home-icon="trophy" onclick="switchPage('competition',null)">Competition</button>
     <button type="button" data-home-icon="people" onclick="switchPage('friends',null)">Друзья</button>
     <button type="button" data-home-icon="tasks" onclick="openDailyReward()">Задания</button>
@@ -481,6 +483,43 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <label>Аватар профиля<input accept="image/jpeg,image/png,image/webp" onchange="nxRun(()=&gt;nxUpload(this.files[0],'avatar'))" type="file"/></label></div>
 <div class="card"><h2>Ежедневный бонус</h2><p>Заходи каждый день и забирай 15G!</p><button class="btn bw" id="daily-btn" onclick="claimDaily()">Забрать бонус</button><p class="daily-status" id="daily-status" role="status"></p></div>
 </div>
+<div class="pg astral-landscape" id="page-games">
+  <header class="section-planet rd-head"><h1>Игры</h1><p>Мини-игры SKYLON</p></header>
+  <div class="game-catalog">
+    <button class="game-tile" type="button" onclick="switchPage('crystal-drop',null)">
+      <span class="game-emblem game-emblem-crystal" aria-hidden="true"></span>
+      <span><strong>Кристальный разлом</strong><small>Четыре импульса. Коэффициенты находок складываются.</small></span><i aria-hidden="true">›</i>
+    </button>
+    <button class="game-tile" type="button" onclick="switchPage('orbit',null)">
+      <span class="game-emblem game-emblem-orbit" aria-hidden="true">✦</span>
+      <span><strong>Две орбиты</strong><small>Угадайте, где остановится звезда.</small></span><i aria-hidden="true">›</i>
+    </button>
+  </div>
+  <button type="button" class="btn bo scene-home" onclick="switchPage('home',null)">← На главную</button>
+</div>
+<div class="pg" id="page-crystal-drop">
+  <header class="drop-title"><h1>Кристальный разлом</h1><p>Четыре импульса вскрывают породу. Находки складываются в общий коэффициент.</p></header>
+  <section class="drop-console" aria-label="Шахта">
+    <div class="drop-stage" aria-hidden="true"><div class="drop-shafts"><div class="drop-shaft"><span class="drop-cell"></span><span class="drop-cell"></span><span class="drop-cell"></span><span class="drop-cell"></span></div><div class="drop-shaft"><span class="drop-cell"></span><span class="drop-cell"></span><span class="drop-cell"></span><span class="drop-cell"></span></div><div class="drop-shaft"><span class="drop-cell"></span><span class="drop-cell"></span><span class="drop-cell"></span><span class="drop-cell"></span></div><div class="drop-shaft"><span class="drop-cell"></span><span class="drop-cell"></span><span class="drop-cell"></span><span class="drop-cell"></span></div></div></div>
+    <div class="drop-ledger" aria-label="Коэффициенты четырёх импульсов"><span>—</span><span>—</span><span>—</span><span>—</span></div>
+    <dl class="drop-summary">
+      <div><dt>Коэффициент</dt><dd data-drop-rate>0×</dd></div>
+      <div><dt>Выплата</dt><dd data-drop-payout>0 G</dd></div>
+    </dl>
+  </section>
+  <div class="drop-controls">
+    <label>Ставка<select data-drop-stake disabled></select></label>
+    <button class="btn drop-play" type="button" data-drop-play disabled>Запустить</button>
+  </div>
+  <p class="drop-wallet">Доступно для ставки <strong data-drop-balance>—</strong></p>
+  <p class="drop-notice" data-drop-notice role="status"></p>
+  <p class="drop-status" data-drop-status role="status"></p>
+  <details class="drop-rules"><summary>Коэффициенты и шансы</summary>
+    <p>Шанс указан на один импульс. Выплата равна ставке, умноженной на сумму четырёх коэффициентов.</p>
+    <table><thead><tr><th scope="col">Находка</th><th scope="col">Шанс</th><th scope="col">Коэфф.</th></tr></thead><tbody class="drop-odds"></tbody></table>
+  </details>
+  <button type="button" class="btn bo drop-back" onclick="switchPage('games',null)">← К играм</button>
+</div>
 <div class="pg astral-orbit astral-landscape" id="page-orbit">
   <header class="section-planet rd-head"><small class="orbit-type" data-home-icon="game">Мини-игра</small><h1>Две орбиты</h1><p>Выберите, на какой орбите остановится звезда. Шанс угадать — 50%.</p></header>
   <section class="orbit-game" id="orbit-game">
@@ -533,6 +572,7 @@ import { progressView, parseProgress, frameArtwork, frameControl, progressChanne
 import { setupBank } from '/web/bank.js';
 import { setupHeaderMusic } from '/web/header-music.js';
 import { setupDockSnow } from '/web/dock-snow.js';
+import { setupCrystalDrop } from '/web/crystal-drop.js';
 import { setupBrandWalk } from '/web/brand-walk.js';
 import { setupCompetition } from '/web/competition.js';
 import { setupPlayerRewards, helperArt } from '/web/reward-features.js';
@@ -564,6 +604,7 @@ const skyCases = setupSkyCases($('sky-cases'),$('page-inventory').querySelector(
 const competition = setupCompetition($('page-competition'),$('pack-award'),$('competition-owned'),supabase,{
   user:()=>me,updateBalance:balance=>{if(prof && Number.isSafeInteger(balance)){prof.skycoin=balance;setGold(prof.gold);}}
 });
+const crystalDrop = setupCrystalDrop($('page-crystal-drop'),supabase,{user:()=>me,updateBalance:setGold});
 const bank = setupBank($('bank-root'),supabase,{
   user:()=>me,cardArt:kind=>{const selected=bpKinds.find(card=>card[0]===kind);return selected?bpArt(selected,true):'';},
   updateBalance:()=>{void refreshProfile();}
@@ -860,6 +901,7 @@ window.logout = async () => {
   nftRequest++;nftRows=[];nftView='collections';nftFilter='all';$('nft-query').value='';
   bank.leave();
   skyCases.clear();
+  crystalDrop.clear();
   competition.clear();
   skinMarket.clear();
   $('music-audio').pause(); $('music-audio').removeAttribute('src'); $('music-audio').load(); trackIndex=-1; $('now-playing').textContent='SKYLON Music';
@@ -923,6 +965,7 @@ setupDockSnow(document.querySelector('.dock-snow'), document.querySelector('.ast
 window.switchPage = (id, el) => {
  if (!$('page-'+id)) { console.warn('Unknown page',id); return; }
  if(id==='cases'){void loadAstralArchive();void skyCases.load();}
+ if(id==='crystal-drop')void crystalDrop.load();
  if(id==='inventory')void skyCases.load();
  if(id==='competition'||id==='collection')void competition.load();
  if(id!=='bank' && $('page-bank').classList.contains('active')) bank.leave();
