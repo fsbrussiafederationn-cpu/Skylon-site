@@ -1,0 +1,32 @@
+body .stars-store { margin-bottom:14px; }
+.stars-store h2 { margin:0 0 5px; }
+.stars-store [data-stars-status] { margin:6px 0 11px; }
+.stars-packs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+body .stars-pack {
+  display:grid;
+  justify-items:center;
+  gap:4px;
+  min-height:62px;
+  padding:8px 4px;
+  border:1px solid #ffdc875e!important;
+  border-radius:14px;
+  color:#fff5da;
+  font-size:clamp(.8rem,3.8vw,1.04rem);
+  background:linear-gradient(150deg,#594232,#29203b 68%)!important;
+}
+.stars-pack span { color:#ffda8b; }
+.stars-pack:disabled { opacity:.58; }
+.stars-orders { list-style:none; padding:0; margin:12px 0 0; display:grid; gap:6px; }
+.stars-orders li {
+  display:grid;
+  gap:3px;
+  padding:9px;
+  background:#ad91f312;
+  border:1px solid #c5aaed30;
+  border-radius:12px;
+  overflow-wrap:anywhere;
+  font-size:.8rem;
+}
+.stars-orders .stars-order-return { border-color:#ffdc878f; }
+.stars-orders small { color:#adabbc; }
+.stars-orders a { color:#e4caff; }

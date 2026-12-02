@@ -195,6 +195,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <link rel="stylesheet" href="/web/winter-track.css">
 <link rel="stylesheet" href="/web/nicotine-track.css">
 <link rel="stylesheet" href="/web/bank.css">
+<link rel="stylesheet" href="/web/stars-store.css">
 <link rel="stylesheet" href="/web/competition.css">
 <link rel="stylesheet" href="/web/crystal-drop.css">
 <link rel="stylesheet" href="/web/mines.css">
@@ -282,7 +283,18 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <button type="button" class="logout" onclick="logout()">Выйти</button>
 </div>
 </aside>
-<main class="mc" id="main-content"><div class="pg" id="page-legal"><div class="card"><h2>Политика конфиденциальности</h2><p>Проект документа. Оператор: [указать юридическое имя, адрес и контакт]. SKYLON обрабатывает email, идентификатор аккаунта, профиль, сообщения, историю операций, технические данные и сведения безопасности для авторизации, предоставления функций, защиты от злоупотреблений и поддержки. Данные хранятся в Supabase; сайт размещён на Vercel. Внешний музыкальный плеер может передавать данные своему поставщику. Сроки хранения, правовые основания, получатели и международные передачи должны быть уточнены оператором до публикации. Пользователь может запросить доступ, исправление или удаление данных через поддержку, с учётом обязательного хранения. Пароли не должны передаваться администрации.</p><h2>Публичная оферта — проект</h2><p>SKYLON предоставляет доступ к цифровым функциям и коллекциям. G и SC — разные внутренние единицы. Предлагаемый курс SC: 100 SC за 500 ₽. SC не выводятся. Оплата через ЮMoney после проверки условий продажи. Условия вывода G определяются правилами кошелька. Запрещены боты, мошенничество и злоупотребление уязвимостями. При нарушениях доступ может быть ограничен. До начала продаж оператор обязан указать реквизиты продавца, порядок оплаты, исполнения, возврата, рассмотрения претензий, применимое право и обязательные права потребителей. Этот проект не является действующей офертой.</p></div></div><div class="pg" id="page-scstore"><div class="card"><small>SKYLON / PAY</small><h2>SkyCoin Store</h2><p>100 SC = 500 ₽</p><div class="v13pack"><label for="pay-sc">Количество SkyCoin</label><input id="pay-sc" max="10000" min="100" oninput="payQuote()" step="100" type="number" value="100"/><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn bo" onclick="payPick(100)">100 SC</button><button class="btn bo" onclick="payPick(500)">500 SC</button><button class="btn bo" onclick="payPick(1000)">1000 SC</button></div><h2 id="pay-total">500 ₽</h2><label for="pay-method">Способ оплаты</label><select id="pay-method"><option value="AC">Банковская карта</option><option value="PC">Кошелёк ЮMoney</option></select><button class="btn" id="pay-create" onclick="payCreate()">Перейти к оплате</button><p>Оплата через ЮMoney. SC начисляются после подтверждения перевода.</p><p id="pay-status" role="status"></p></div></div><div class="card"><h3>История заказов</h3><button class="btn bo" onclick="payHistory()">Обновить</button><div id="pay-history"></div></div></div><div class="pg" id="page-messenger"><div class="reborn-hero"><span class="reborn-kicker">SKYLON / CONNECT</span><h2>Messenger</h2><p>Личные сообщения</p></div><div class="card"><div class="reborn-list" id="w-messenger-result"></div><input id="w-messenger-a" inputmode="numeric" placeholder="ID собеседника"/><input id="w-messenger-b" maxlength="1000" placeholder="Написать сообщение"/><div class="reborn-grid"><button class="btn" onclick="winterAction('messenger','send')">Отправить</button><button class="btn bo" onclick="v12Load('messenger')">Обновить</button></div></div></div>
+<main class="mc" id="main-content"><div class="pg" id="page-legal"><div class="card"><h2>Политика конфиденциальности</h2><p>Проект документа. Оператор: [указать юридическое имя, адрес и контакт]. SKYLON обрабатывает email, идентификатор аккаунта, профиль, сообщения, историю операций, технические данные и сведения безопасности для авторизации, предоставления функций, защиты от злоупотреблений и поддержки. Данные хранятся в Supabase; сайт размещён на Vercel. Внешний музыкальный плеер может передавать данные своему поставщику. Сроки хранения, правовые основания, получатели и международные передачи должны быть уточнены оператором до публикации. Пользователь может запросить доступ, исправление или удаление данных через поддержку, с учётом обязательного хранения. Пароли не должны передаваться администрации.</p><h2>Публичная оферта — проект</h2><p>SKYLON предоставляет доступ к цифровым функциям и коллекциям. G и SC — разные внутренние единицы. Предлагаемый курс SC: 100 SC за 500 ₽. SC не выводятся. Оплата через ЮMoney после проверки условий продажи. Условия вывода G определяются правилами кошелька. Запрещены боты, мошенничество и злоупотребление уязвимостями. При нарушениях доступ может быть ограничен. До начала продаж оператор обязан указать реквизиты продавца, порядок оплаты, исполнения, возврата, рассмотрения претензий, применимое право и обязательные права потребителей. Этот проект не является действующей офертой.</p></div></div><div class="pg" id="page-scstore">
+  <header class="rd-head"><h1>Магазин Skycoin</h1></header>
+  <section class="card stars-store" id="stars-store" aria-labelledby="stars-title">
+    <h2 id="stars-title">Telegram Stars</h2>
+    <p data-stars-status role="status">Проверяем доступность оплаты…</p>
+    <div class="stars-packs" data-stars-packs></div>
+    <a class="btn bo" data-stars-link hidden rel="noopener noreferrer">Открыть счёт в Telegram</a>
+    <ul class="stars-orders" data-stars-orders aria-label="Заказы в Telegram Stars" hidden></ul>
+  </section>
+  <div class="card"><h2>ЮMoney</h2><p>100 SC = 500 ₽</p><div class="v13pack"><label for="pay-sc">Количество SkyCoin</label><input id="pay-sc" max="10000" min="100" oninput="payQuote()" step="100" type="number" value="100"/><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn bo" onclick="payPick(100)">100 SC</button><button class="btn bo" onclick="payPick(500)">500 SC</button><button class="btn bo" onclick="payPick(1000)">1000 SC</button></div><h2 id="pay-total">500 ₽</h2><label for="pay-method">Способ оплаты</label><select id="pay-method"><option value="AC">Банковская карта</option><option value="PC">Кошелёк ЮMoney</option></select><button class="btn" id="pay-create" onclick="payCreate()">Перейти к оплате</button><p>Оплата через ЮMoney. SC начисляются после подтверждения перевода.</p><p id="pay-status" role="status"></p></div></div><div class="card"><h3>История заказов</h3><button class="btn bo" onclick="payHistory()">Обновить</button><div id="pay-history"></div></div>
+</div>
+<div class="pg" id="page-messenger"><div class="reborn-hero"><span class="reborn-kicker">SKYLON / CONNECT</span><h2>Messenger</h2><p>Личные сообщения</p></div><div class="card"><div class="reborn-list" id="w-messenger-result"></div><input id="w-messenger-a" inputmode="numeric" placeholder="ID собеседника"/><input id="w-messenger-b" maxlength="1000" placeholder="Написать сообщение"/><div class="reborn-grid"><button class="btn" onclick="winterAction('messenger','send')">Отправить</button><button class="btn bo" onclick="v12Load('messenger')">Обновить</button></div></div></div>
 <div class="pg" id="page-friends">
   <header class="rd-head"><h1>Друзья</h1></header>
   <div class="card social-panel">
@@ -718,6 +730,7 @@ import { setupBank } from '/web/bank.js';
 import { setupHeaderMusic } from '/web/header-music.js';
 import { setupMusicPlayer } from '/web/music-player.js';
 import { setupDockSnow } from '/web/dock-snow.js';
+import { setupStarsStore } from '/web/stars-store.js';
 import { setupNicotine } from '/web/nicotine-track.js';
 import { setupCrystalDrop } from '/web/crystal-drop.js';
 import { setupMines } from '/web/mines.js';
@@ -1052,6 +1065,7 @@ window.authUser = async (register=false) => {
 
 };
 window.logout = async () => {
+  starsStore.leave();
   musicPlayer.endSession();
   rewards.stop();
   nftRequest++;nftRows=[];nftView='collections';nftFilter='all';$('nft-query').value='';
@@ -1104,7 +1118,8 @@ async function initAcceptedApp(user) {
   if (data?.task_done) { const b = $('claim-btn'); b.innerText = 'Задание выполнено'; b.disabled = true; }
   rewards.start();
   friendDirectory.start();
-  checkDaily(); switchPage('home', null); checkUnread();
+  const starsEntry=new URLSearchParams(location.search).get('stars');
+  checkDaily(); switchPage(['store','paid'].includes(starsEntry)?'scstore':'home', null); checkUnread();
   const sharedProfile = new URL(location.href).searchParams.get('profile');
   if (sharedProfile && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(sharedProfile)) openProfile(sharedProfile);
 }
@@ -1119,6 +1134,13 @@ window.copyId = () => {
   const id = prof?.custom_id || prof?.display_id;
   if (id) copyText(String(id));
 };
+const starsStore=setupStarsStore($('stars-store'),{
+  getAccessToken:async()=>{
+    const {data}=await supabase.auth.getSession();
+    return data?.session?.user?.id===me?.id ? data?.session?.access_token : null;
+  },
+  refreshBalance:refreshProfile
+});
 window.toggleSidebar = setupShell();
 setupDockSnow(document.querySelector('.dock-snow'), document.querySelector('.astral-dock'), $('app-screen'));
 window.switchPage = (id, el) => {
@@ -1143,7 +1165,8 @@ window.switchPage = (id, el) => {
    if (id === 'market') loadMarket();
  if (id === 'p2p') v10Market();
  if(id==='economy') v10Wallet();
- if(id==='scstore') {payQuote();payHistory();}
+ if(id==='scstore') {payQuote();payHistory();void starsStore.load();}
+ else starsStore.leave();
  if(id==='earn'||id==='wheel') {window.switchPage('economy',null);return;}
    if (id === 'collection') showCollection('medals');
   if (id === 'profile') refreshProfile();
