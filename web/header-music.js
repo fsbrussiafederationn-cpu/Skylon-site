@@ -1,7 +1,42 @@
 const playlist=[
   {name:'Lil Peep — Save That Shit',url:'/web/music/save-that-shit.mp3'},
-  {name:'WhiteG — ROUTINE',url:'/web/music/routine.mp3'}
+  {name:'WhiteG — ROUTINE',url:'/web/music/routine.mp3'},
+  {name:'madk1d — так похуй',url:'/web/music/madk1d-tak-pohuy.mp3'},
+  {name:'ICEGERGERT — Мать императрица',url:'/web/music/icegergert-mat-imperatritsa.mp3'},
+  {name:'madk1d, тёмный принц — ты че обиделась',url:'/web/music/madk1d-temnyi-prints-ty-che-obidelas.mp3'},
+  {name:'SEREBRO — Сломана',url:'/web/music/serebro-slomana.mp3'},
+  {name:'Megazvers, Don Tobol, Edgars Bukovskis — Bulletproof',url:'/web/music/bulletproof.mp3'},
+  {name:'fortexe, qwzbtw0 — Mania x Hardtekk',url:'/web/music/mania-x-hardtekk.mp3'},
+  {name:'xxxmanera — Скажи мне кто ты',url:'/web/music/xxxmanera-skazhi.mp3'},
+  {name:'главный герой — КАРТА В БЛОКЕ',url:'/web/music/karta-v-bloke.mp3'},
+  {name:'shadowave — Flayday Chinatown',url:'/web/music/flayday-chinatown.mp3'},
+  {name:'Toxi$ — HURTZ',url:'/web/music/toxics-hurtz.mp3'},
+  {name:'Hanumankind feat. Kalmi — Big Dawgs',url:'/web/music/big-dawgs.mp3'},
+  {
+    name:'JMHBM — Conceited',url:'/web/music/jmhbm-conceited.mp3',
+    source:'https://freemusicarchive.org/music/beat-mekanik/single/conceited/',license:'CC BY 4.0'
+  },
+  {
+    name:'Alex Morgan — Trap Beat',url:'/web/music/alex-morgan-trap-beat.mp3',
+    source:'https://freemusicarchive.org/music/alex-morgan/hip-hop-phonk-trap-beats/trap-beat/',license:'CC BY 4.0'
+  },
+  {
+    name:'Alex Morgan — Neon Synthwave Phonk for Cyberpunk Visuals',url:'/web/music/alex-morgan-neon-synthwave-phonk.mp3',
+    source:'https://freemusicarchive.org/music/alex-morgan/phonk-drift/neon-synthwave-phonk-for-cyberpunk-visuals/',license:'CC BY 4.0'
+  },
+  {
+    name:'HoliznaCC0 — Pantheon',url:'/web/music/holizna-pantheon.mp3',
+    source:'https://freemusicarchive.org/music/holiznacc0/phonk-aura-farming/pantheon/',license:'CC0 1.0'
+  },
+  {
+    name:'Kevin MacLeod — Lewis and Dekalb',url:'/web/music/kevin-macleod-lewis-and-dekalb.mp3',
+    source:'https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600027',license:'CC BY 4.0'
+  }
 ];
+const licenseUrls={
+  'CC BY 4.0':'https://creativecommons.org/licenses/by/4.0/',
+  'CC0 1.0':'https://creativecommons.org/publicdomain/zero/1.0/'
+};
 const preference='skylon.background-music';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const motionOff=()=>reduced.matches || document.body.classList.contains('v11reduce');
@@ -11,7 +46,7 @@ const titleIcons={
 };
 const soundIcon=key=>`<svg viewBox="0 0 24 24" aria-hidden="true">${titleIcons[key]}</svg>`;
 
-export function setupHeaderMusic({header,brand,radio,external,buttons,tracksRoot,nowPlaying,canvas}) {
+export function setupHeaderMusic({header,brand,radio,external,buttons,tracksRoot,creditsRoot,nowPlaying,canvas}) {
   const drawing=canvas.getContext('2d');
   let index=0, context, analyser, frequencies, frame=0, activation, enabled=true, bass=0, displayBass=0;
   let playingRequest=0;
@@ -178,6 +213,19 @@ export function setupHeaderMusic({header,brand,radio,external,buttons,tracksRoot
       void start(true);
     });
     tracksRoot.append(button);
+    if(track.source) {
+      const item=document.createElement('li');
+      const source=document.createElement('a');
+      const license=document.createElement('a');
+      source.href=track.source;
+      source.textContent=track.name;
+      license.href=licenseUrls[track.license];
+      license.textContent=track.license;
+      source.target=license.target='_blank';
+      source.rel=license.rel='noopener';
+      item.append(source,' · ',license);
+      creditsRoot.append(item);
+    }
   });
   updateButtons();
   setupLetters(header,brand);

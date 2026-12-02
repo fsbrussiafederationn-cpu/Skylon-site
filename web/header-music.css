@@ -89,3 +89,8 @@ body .astral-dock button.brand-walk-press { transform:scale(.88); color:#f4e3ff;
 @keyframes walk-rejoin { to { opacity:0; } }
 body.v11reduce .brand-walk { display:none; }
 @media(prefers-reduced-motion:reduce) { .brand-walk { display:none; } }
+
+.music-credits { margin:0 0 14px; color:#c8bfdc; font-size:.8rem; }
+.music-credits summary { cursor:pointer; padding:5px 0; }
+.music-credits a { color:#d5b9ff; }
+.music-credits li { margin:4px 0; }

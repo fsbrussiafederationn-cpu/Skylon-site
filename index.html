@@ -402,7 +402,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
     <a href="https://t.me/Angel_zaykaa" target="_blank" rel="noopener noreferrer">Angelina</a></div>
   </details>
 </div>
-<div class="pg" id="page-music"><div class="card"><h2>SKYLON Music</h2><p>Добавляй прямые HTTPS-ссылки на аудиофайлы. Плейлист хранится в этом браузере.</p><input id="music-name" maxlength="100" placeholder="Название трека"/><input id="music-url" placeholder="https://.../track.mp3" type="url"/><button class="btn bw" onclick="addTrack()">Добавить трек</button><h3>Музыка SKYLON</h3><div id="featured-tracks" class="featured-tracks"></div><div id="music-list"></div><div id="now-playing">SKYLON Music</div><audio controls="" id="music-audio" preload="none" style="width:100%"></audio></div></div>
+<div class="pg" id="page-music"><div class="card"><h2>SKYLON Music</h2><p>Добавляй прямые HTTPS-ссылки на аудиофайлы. Плейлист хранится в этом браузере.</p><input id="music-name" maxlength="100" placeholder="Название трека"/><input id="music-url" placeholder="https://.../track.mp3" type="url"/><button class="btn bw" onclick="addTrack()">Добавить трек</button><h3>Музыка SKYLON</h3><div id="featured-tracks" class="featured-tracks"></div><details class="music-credits"><summary>Авторы и лицензии</summary><ul id="music-credits"></ul><p>Файлы для плеера подготовлены в формате MP3.</p></details><div id="music-list"></div><div id="now-playing">SKYLON Music</div><audio controls="" id="music-audio" preload="none" style="width:100%"></audio></div></div>
 <div class="pg" id="page-economy"><header class="rd-head"><small>SKYLON PAY</small><h1>Кошелёк</h1></header><div class="rd-pass rd-wallet"><small>ДОСТУПНЫЙ БАЛАНС</small><div id="v10-balance"></div><button class="btn bo bank-entry" type="button" onclick="switchPage('bank',null)">Открыть SKYLON Bank</button><button class="btn" onclick="switchPage('scstore',null)">＋ Пополнить SC</button></div><div class="card rd-panel"><h3>Вывод G</h3><p class="rd-muted">Standoff 2 · 100–10 000 G</p><label>ID игрока<input id="v10-game" inputmode="numeric" placeholder="ID Standoff 2"/></label><label>Сумма<input id="v10-qty" max="10000" min="100" placeholder="G" type="number"/></label><button class="btn" onclick="v10Request()">Подать заявку</button><details><summary>Условия вывода</summary><p>Общий лимит 10 000 G в месяц UTC. SC не выводятся.</p></details><div id="v10-history"></div></div></div><div class="pg" id="page-bank">
 <header class="bank-heading"><div><span>SKYLON</span><h1>Bank</h1></div><button class="btn bo" type="button" onclick="switchPage('economy',null)">Кошелёк</button></header>
 <div id="bank-root"></div>
@@ -529,7 +529,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <dialog class="pack-award" id="pack-award" aria-label="Награда Competition Pack"></dialog>
 <script type="module">
 import { animateBalance, copyText, profileShare, setupShell, syncNavigation, uiIcon } from '/web/astral.js';
-import { progressView, parseProgress, frameArtwork, frameControl } from '/web/progression.js';
+import { progressView, parseProgress, frameArtwork, frameControl, progressChannelName } from '/web/progression.js';
 import { setupBank } from '/web/bank.js';
 import { setupHeaderMusic } from '/web/header-music.js';
 import { setupDockSnow } from '/web/dock-snow.js';
@@ -658,14 +658,45 @@ function renderOwn() {
   if (document.activeElement !== $('username-input')) $('username-input').value = prof.username ? '@'+prof.username : '';
   setGold(prof.gold || 0);
 }
+let progressRead = 0;
+const progressUpdates = typeof BroadcastChannel === 'function' ? new BroadcastChannel(progressChannelName) : null;
+
+async function refreshOwnProgress() {
+  const uid = me?.id;
+  if (!uid || prof?.id !== uid) return;
+  const read = ++progressRead;
+  const snapshot = await fetchWebProgress(uid);
+  if (!snapshot || read !== progressRead || me?.id !== uid || prof?.id !== uid) return;
+  if (Object.keys(snapshot).every(key=>snapshot[key]===prof.webProgress?.[key])) return;
+  prof.webProgress = snapshot;
+  renderOwn();
+}
+
+function refreshVisibleProgress() {
+  if (!document.hidden && document.querySelector('#page-home.active,#page-profile.active')) {
+    void refreshOwnProgress();
+  }
+}
+window.addEventListener('focus', refreshVisibleProgress);
+document.addEventListener('visibilitychange', refreshVisibleProgress);
+setInterval(refreshVisibleProgress, 20_000);
+progressUpdates?.addEventListener('message', event=>{
+  if (event.data?.userId===me?.id) void refreshOwnProgress();
+});
+
 async function refreshProfile() {
   if (!me) return;
   const uid = me.id;
+  const read = ++progressRead;
   const [{data}, pinnedGifts, webProgress] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', uid).single(),
     fetchPinned(uid), fetchWebProgress(uid)
   ]);
-  if (data && me?.id === uid) { prof = {...data,pinnedGifts,webProgress}; renderOwn(); }
+  if (data && me?.id === uid) {
+    const previous = prof?.id===uid ? prof.webProgress : null;
+    prof = {...data,pinnedGifts,webProgress:read===progressRead ? webProgress ?? previous : previous};
+    renderOwn();
+  }
 }
 async function fetchWebProgress(id) {
   const {data,error} = await supabase.rpc('skylon_web_level',{p_user:id});
@@ -686,6 +717,7 @@ $('profile-view').addEventListener('click', async event => {
       alert('Не удалось изменить рамку. Обновите профиль и попробуйте снова.');
       return;
     }
+    progressRead++;
     prof.webProgress = data;
     renderOwn();
     $('profile-view').querySelector('[data-frame]')?.focus({preventScroll:true});
@@ -1030,7 +1062,7 @@ const headerMusic=setupHeaderMusic({
   header:document.querySelector('.top'),brand:document.querySelector('.top-brand'),
   radio:$('background-radio'),external:$('music-audio'),canvas:$('brand-spectrum'),
   buttons:[...document.querySelectorAll('[data-sound-toggle]')],
-  tracksRoot:$('featured-tracks'),nowPlaying:$('now-playing')
+  tracksRoot:$('featured-tracks'),creditsRoot:$('music-credits'),nowPlaying:$('now-playing')
 });
 void headerMusic.start();
 setupBrandWalk({

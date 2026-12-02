@@ -75,6 +75,7 @@ setTimeout(function () {
 
 <script type="module">
 import { setupHelperAdmin } from '/web/reward-features.js';
+import { MAX_LEVEL, parseProgress, progressChannelName } from '/web/progression.js';
 import { setupBankAdmin } from '/web/bank.js';
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 window.__adminLoaded = true;
@@ -87,7 +88,8 @@ const color = c => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : '#ffffff';
 const showErr = (where, e) => { $(where).innerHTML = '<div class="err">Ошибка: ' + esc(e?.message || e) + '</div>'; };
 setupHelperAdmin($('helper-grant'),$('helper-admin-dialog'),supabase);
 const bankAdmin = setupBankAdmin($('bank-admin'),supabase);
-let adminNickname = 'Admin', isMaintMode = false, U = {}, reachingUsers = 0, legacyProgress = false;
+let adminNickname = 'Admin', isMaintMode = false, U = {}, reachingUsers = 0;
+const progressUpdates = typeof BroadcastChannel === 'function' ? new BroadcastChannel(progressChannelName) : null;
 const panel = document.querySelector('.header');
 const userList = $('users-list');
 const usersSearch = $('users-search');
@@ -149,16 +151,14 @@ async function loadUsers() {
       await supabase.rpc('skylon_admin_web_levels',{p_users:data.map(u=>u.id)}) : {data:{}};
     if (request!==reachingUsers) return;
     U = Object.fromEntries(data.map(u=>[u.id,u]));
-    legacyProgress = progressError?.code==='PGRST202';
     $('progress-error').hidden = !progressError;
-    $('progress-error').textContent = legacyProgress
-      ? 'Пока доступна прежняя прогрессия до 50. Уровни до 3000 появятся после обновления Supabase.'
-      : 'Не удалось загрузить прогрессию. Обновите страницу для повторной попытки.';
+    $('progress-error').textContent = progressError?.code==='PGRST202'
+      ? 'Сервер пока не поддерживает изменение веб-уровней. Требуется миграция Supabase.'
+      : 'Не удалось загрузить веб-прогрессию. Обновите страницу для повторной попытки.';
     const expanded = new Set([...userList.querySelectorAll('details[open]')].map(card=>card.dataset.user));
     userList.innerHTML = data.map(u => {
-      const progress = levels?.[u.id];
-      const disabled = progress || legacyProgress ? '' : 'disabled';
-      const limit = progress ? 3000 : 50;
+      const progress = parseProgress(levels?.[u.id]);
+      const disabled = progress ? '' : 'disabled';
       const level = progress?.level ?? u.level ?? 1;
       const xp = progress?.xp ?? u.xp ?? 0;
       return `<details class="user-card admin-player" data-user="${u.id}" ${expanded.has(u.id)?'open':''}>
@@ -166,13 +166,13 @@ async function loadUsers() {
         <span><strong style="color:${color(u.name_color)}">${esc(u.nickname || 'Без ника')}</strong>
           <small>${esc(u.email || '')}</small></span>
         <span class="player-tags"><span>ID ${esc(u.custom_id || u.display_id || '—')}</span>
-          <span>Уровень ${esc(level)}</span>${u.is_banned?'<span class="blocked">Блокировка</span>':''}</span>
+          <span>${progress ? `Уровень ${esc(level)}` : 'Веб-прогресс недоступен'}</span>${u.is_banned?'<span class="blocked">Блокировка</span>':''}</span>
       </summary>
       <div class="player-tools">
         <section class="controls"><h3>Уровень и награды</h3>
-          <p>Уровень ${esc(level)} из ${limit} · XP ${esc(xp)} · Медали ${esc(u.prestige || 0)} / 5</p>
+          <p>${progress ? `Уровень ${esc(level)} из ${MAX_LEVEL} · ${progress.required_xp ? `XP ${esc(xp)} / ${esc(progress.required_xp)}` : 'Максимальный уровень'}` : 'Веб-прогресс недоступен'} · Медали ${esc(u.prestige || 0)} / 5</p>
           <label for="level-${u.id}">Новый уровень</label>
-          <div class="row"><input type="number" min="1" max="${limit}" id="level-${u.id}" value="${esc(level)}" ${disabled}><button type="button" onclick="changeLevel('${u.id}')" ${disabled}>Установить уровень</button></div>
+          <div class="row"><input type="number" min="1" max="${MAX_LEVEL}" id="level-${u.id}" value="${esc(level)}" ${disabled}><button type="button" onclick="changeLevel('${u.id}')" ${disabled}>Установить уровень</button></div>
           <label for="xp-${u.id}">Изменить опыт</label>
           <div class="row"><input type="number" id="xp-${u.id}" placeholder="XP (+/−)" ${disabled}><button type="button" onclick="changeXP('${u.id}')" ${disabled}>Сохранить XP</button></div>
           <label for="medal-${u.id}">Медаль престижа</label>
@@ -245,21 +245,25 @@ window.showBans = async () => {
   $('log-modal').style.display = 'flex';
 };
 
-async function saveProgress(id, values) {
+async function saveProgress(id, {p_level=null,p_delta=null}) {
   const status = $('progress-'+id);
   const controls = status.closest('.controls');
   if (controls.getAttribute('aria-busy')==='true') return;
   controls.setAttribute('aria-busy','true');
   status.textContent = 'Сохраняем изменения…';
   try {
-    const {data,error} = await supabase.rpc('skylon_admin_web_progress',{p_user:id,...values});
-    if (error || !data) {
-      status.textContent = error?.code==='PGRST202' ? 'Требуется обновление сервера.' : 'Не удалось сохранить уровень и XP.';
+    const {data,error} = await supabase.rpc('skylon_admin_web_progress',{p_user:id,p_level,p_delta});
+    if (error || !parseProgress(data)) {
+      status.textContent = error?.code==='PGRST202' ? 'Требуется обновление сервера.' :
+        error ? 'Сервер отклонил изменение: '+error.message : 'Сервер не вернул сохранённый прогресс.';
       return;
     }
+    progressUpdates?.postMessage({userId:id});
     await loadUsers();
     const result = $('progress-'+id);
     if (result) result.textContent = `Сохранено. Уровень ${data.level}, XP ${data.xp}.`;
+  } catch {
+    status.textContent = 'Не удалось получить ответ сервера. Сначала обновите страницу и проверьте прогресс.';
   } finally { controls.removeAttribute('aria-busy'); }
 }
 window.changeXP = id => {
@@ -268,26 +272,14 @@ window.changeXP = id => {
     $('progress-'+id).textContent = 'Введите целое изменение XP от −1 000 000 до 1 000 000.';
     return;
   }
-  if (legacyProgress) {
-    let level=Number(U[id].level||1), xp=Math.max(0,Number(U[id].xp||0)+delta), prestige=Number(U[id].prestige||0);
-    while(prestige<5 && xp>=50+10*(level-1)){
-      xp-=50+10*(level-1);
-      if(level<50) level++;
-      else { prestige++; level=prestige===5?50:1; }
-    }
-    void update(id,{xp:prestige===5?0:xp,level,prestige},'xp',String(delta));
-    return;
-  }
   void saveProgress(id,{p_delta:delta});
 };
 window.changeLevel = id => {
   const level = Number($('level-'+id).value);
-  const limit = legacyProgress ? 50 : 3000;
-  if (!Number.isInteger(level) || level<1 || level>limit) {
-    $('progress-'+id).textContent = `Укажите уровень от 1 до ${limit}.`;
+  if (!Number.isInteger(level) || level<1 || level>MAX_LEVEL) {
+    $('progress-'+id).textContent = `Укажите уровень от 1 до ${MAX_LEVEL}.`;
     return;
   }
-  if (legacyProgress) { void update(id,{level,xp:0},'level',String(level)); return; }
   void saveProgress(id,{p_level:level});
 };
 window.changeMedal = id => {const prestige=Number($('medal-'+id).value); if(!Number.isInteger(prestige)||prestige<0||prestige>5)return; update(id,{prestige},'medal',String(prestige));};

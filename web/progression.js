@@ -1,5 +1,6 @@
 export const MAX_LEVEL = 3000;
 export const FRAME_STEP = 20;
+export const progressChannelName = 'skylon-web-progress';
 const number = new Intl.NumberFormat('ru-RU');
 
 export function parseProgress(data) {
