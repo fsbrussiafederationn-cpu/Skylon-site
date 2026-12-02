@@ -46,7 +46,7 @@ const titleIcons={
 };
 const soundIcon=key=>`<svg viewBox="0 0 24 24" aria-hidden="true">${titleIcons[key]}</svg>`;
 
-export function setupHeaderMusic({header,brand,radio,external,buttons,tracksRoot,creditsRoot,nowPlaying,canvas}) {
+export function setupHeaderMusic({header,brand,radio,external,buttons,tracksRoot,creditsRoot,nowPlaying,canvas,protest}) {
   const drawing=canvas.getContext('2d');
   let index=0, context, analyser, frequencies, frame=0, activation, enabled=true, bass=0, displayBass=0;
   let playingRequest=0;
@@ -228,15 +228,16 @@ export function setupHeaderMusic({header,brand,radio,external,buttons,tracksRoot
     }
   });
   updateButtons();
-  setupLetters(header,brand);
+  setupLetters(header,brand,protest);
   return {start,pause};
 }
 
-function setupLetters(header,brand) {
+function setupLetters(header,brand,protest) {
   const button=brand.querySelector('.brand-word');
   const letters=[...button.querySelectorAll('.brand-letter')];
   const layer=header.querySelector('.brand-escapes');
-  let active=false, generation=0, revealTimer;
+  const normalDuration=3450, turn=.65, turnTime=normalDuration*turn;
+  let active=false, generation=0, revealTimer, scares=0;
 
   function reset() {
     generation++;
@@ -258,6 +259,10 @@ function setupLetters(header,brand) {
     const targets=[...header.querySelectorAll('[data-brand-hide]')]
       .filter(el=>el.getClientRects().length && el.offsetWidth>=25);
     if(!targets.length){revealTimer=setTimeout(reset,550);return;}
+    const attempt=++scares;
+    const sitOut=attempt===5;
+    const duration=sitOut?turnTime:normalDuration+(attempt-1)*650;
+    if(sitOut)scares=0;
     header.classList.add('brand-playing');
     revealTimer=setTimeout(async()=>{
       if(token!==generation || motionOff()){reset();return;}
@@ -282,7 +287,7 @@ function setupLetters(header,brand) {
         const right=target.left<area.left+area.width*.48?1:-1;
         const peek=x+right*(target.width/2+start.width*.31);
         const move=(dx,dy,scale=1,angle=0)=>`translate(${dx}px,${dy}px) rotate(${angle}deg) scale(${scale})`;
-        const trip=actor.animate([
+        const frames=[
           {transform:move(0,0),offset:0,easing:'ease-in-out'},
           {transform:move(-right*5,-3,1.05,-right*8),offset:.09,easing:'ease-in'},
           {transform:move(x*.48,-7+i%3*8,.86,right*12),offset:.24,easing:'ease-out'},
@@ -293,11 +298,18 @@ function setupLetters(header,brand) {
           {transform:move(x,y,.49),offset:.65,easing:'ease-in'},
           {transform:move(x*.46,3,.83,-right*6),offset:.81,easing:'ease-out'},
           {transform:move(0,0),offset:1}
-        ],{duration:3450,delay:i*58,fill:'both'});
+        ];
+        const trip=actor.animate(frames.filter(frame=>!sitOut || frame.offset<=turn).map(frame=>{
+          const time=frame.offset<=turn?frame.offset*normalDuration:
+            turnTime+(duration-turnTime)*(frame.offset-turn)/(1-turn);
+          return {...frame,offset:time/duration};
+        }),{duration,delay:i*58,fill:'both'});
         return trip.finished.catch(()=>{});
       });
       await Promise.all(journeys);
-      if(token===generation)reset();
+      if(token!==generation)return;
+      if(sitOut)void protest([...layer.children].map(actor=>actor.getBoundingClientRect()));
+      reset();
     },330);
   });
 }

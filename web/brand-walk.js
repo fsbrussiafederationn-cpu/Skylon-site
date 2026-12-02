@@ -16,7 +16,7 @@ function wait(ms,signal) {
   });
 }
 
-export function setupBrandWalk({app,header,layer,profileButton,profileView,openProfile,giftArt}) {
+export function setupBrandWalk({app,header,layer,dock,profileButton,profileView,openProfile,giftArt}) {
   const sources=[...header.querySelectorAll('.brand-word .brand-letter')];
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let lastActivity=performance.now(), idleTimer=0, walk;
@@ -36,6 +36,7 @@ export function setupBrandWalk({app,header,layer,profileButton,profileView,openP
     if (idleTimer || walk || !enabled()) return;
     idleTimer=setTimeout(()=>{
       idleTimer=0;
+      if (walk) return;
       if (performance.now()-lastActivity<idleTime) { schedule(); return; }
       if (!canWalk() || header.classList.contains('brand-eyes')) { activity(); return; }
       void start();
@@ -81,7 +82,7 @@ export function setupBrandWalk({app,header,layer,profileButton,profileView,openP
   function activity() {
     lastActivity=performance.now();
     const current=walk;
-    if (current && !current.returning) {
+    if (current && !current.protest && !current.returning) {
       current.returning=true;
       current.controller.abort();
       profileButton.classList.remove('brand-walk-press');
@@ -101,7 +102,8 @@ export function setupBrandWalk({app,header,layer,profileButton,profileView,openP
     if (!enabled()) {
       clearTimeout(idleTimer);
       idleTimer=0;
-      cleanUp();
+      if (!walk?.protest || !app.classList.contains('active') || reduced.matches ||
+        document.body.classList.contains('v11reduce')) cleanUp();
       lastActivity=performance.now();
       return;
     }
@@ -109,10 +111,9 @@ export function setupBrandWalk({app,header,layer,profileButton,profileView,openP
     schedule();
   }
 
-  async function start() {
+  function showWalk(scene, origins=[], protest=false) {
     const controller=new AbortController();
-    const {signal}=controller;
-    const actors=sources.map(letter=>{
+    const actors=sources.map((letter,i)=>{
       const actor=document.createElement('span');
       actor.className='brand-walker';
       const bounds=letter.getBoundingClientRect(), style=getComputedStyle(letter);
@@ -120,18 +121,68 @@ export function setupBrandWalk({app,header,layer,profileButton,profileView,openP
       actor.style.height=`${bounds.height}px`;
       actor.style.font=style.font;
       actor.style.letterSpacing=style.letterSpacing;
-      actor.style.transform=translate(point(bounds,0,0));
+      const origin=point(origins[i]??bounds);
+      actor.style.transform=translate({x:origin.x-bounds.width/2,y:origin.y-bounds.height/2});
       actor.innerHTML='<span class="walk-body"><span class="walk-glyph"></span><span class="walk-face"></span><i class="walk-arm"></i><i class="walk-arm"></i><i class="walk-leg"></i><i class="walk-leg"></i><span class="walk-gift"></span></span>';
       actor.querySelector('.walk-glyph').textContent=letter.textContent;
       return actor;
     });
-    const state=walk={controller,actors,returning:false};
-    const proceed=()=>!signal.aborted && canWalk();
+    const state=walk={controller,actors,returning:false,protest};
     layer.hidden=false;
-    layer.dataset.scene='walk';
+    layer.dataset.scene=scene;
     layer.replaceChildren(...actors);
     header.classList.add('brand-walking');
+    return state;
+  }
 
+  function seats(state) {
+    const edge=dock.getBoundingClientRect();
+    const wallet=dock.querySelector('.dock-wallet').getBoundingClientRect();
+    return state.actors.map((actor,i)=>{
+      const left=i<3;
+      const from=left?edge.left+25:wallet.right+23;
+      const to=left?wallet.left-23:edge.right-25;
+      const x=from+(to-from)*(i%3)/2;
+      return {x:x-actor.offsetWidth/2,y:edge.top-actor.offsetHeight-2};
+    });
+  }
+
+  function sit(state) {
+    seats(state).forEach((seat,i)=>{
+      state.actors[i].style.transform=translate(seat);
+      state.actors[i].dataset.moving='false';
+    });
+  }
+
+  async function protest(origins) {
+    if (walk || !enabled() || !dock.getClientRects().length) return;
+    clearTimeout(idleTimer);
+    idleTimer=0;
+    const state=showWalk('march',origins,true);
+    const {signal}=state.controller;
+    state.actors.forEach(actor=>actor.insertAdjacentHTML('beforeend',
+      '<span class="walk-sign">STOP<br>BULLING</span><span class="walk-sleep-mark">z</span>'));
+    await moveGroup(state,seats(state),4700,60);
+    if (signal.aborted) return;
+    sit(state);
+    layer.dataset.scene='signs';
+    await wait(10_000,signal);
+    if (signal.aborted) return;
+    layer.dataset.scene='sleep';
+    await wait(30_000,signal);
+    if (signal.aborted) return;
+    layer.dataset.scene='return';
+    await moveGroup(state,homePositions(),4200,70);
+    if (signal.aborted) return;
+    cleanUp();
+    lastActivity=performance.now();
+    schedule();
+  }
+
+  async function start() {
+    const state=showWalk('walk');
+    const {actors}=state, {signal}=state.controller;
+    const proceed=()=>!signal.aborted && canWalk();
     const button=profileButton.getBoundingClientRect();
     const anchor=point(button,.5,0);
     await moveGroup(state,actors.map((_,i)=>near(anchor,-i*34-3,-35-(i%2)*18)),5500);
@@ -188,11 +239,19 @@ export function setupBrandWalk({app,header,layer,profileButton,profileView,openP
   for (const event of ['pointermove','pointerdown','touchstart','keydown','input','wheel','click']) {
     document.addEventListener(event,activity,{capture:true,passive:true});
   }
-  window.addEventListener('resize',()=>{ cleanUp(); activity(); },{passive:true});
+  window.addEventListener('resize',()=>{
+    if (walk?.protest) {
+      if (['signs','sleep'].includes(layer.dataset.scene)) sit(walk);
+      return;
+    }
+    cleanUp();
+    activity();
+  },{passive:true});
   reduced.addEventListener('change',sync);
   document.addEventListener('visibilitychange',sync);
   const observer=new MutationObserver(sync);
   observer.observe(app,{attributes:true,attributeFilter:['class']});
   observer.observe(document.body,{attributes:true,attributeFilter:['class']});
   sync();
+  return {protest};
 }

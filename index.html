@@ -1196,20 +1196,22 @@ window.spinWheel = async () => {
   setTimeout(() => w.style.transition = 'transform 3s cubic-bezier(.2,.8,.3,1)', 50);
 };
 
-// ---- Музыка ----
-const headerMusic=setupHeaderMusic({
-  header:document.querySelector('.top'),brand:document.querySelector('.top-brand'),
-  radio:$('background-radio'),external:$('music-audio'),canvas:$('brand-spectrum'),
-  buttons:[...document.querySelectorAll('[data-sound-toggle]')],
-  tracksRoot:$('featured-tracks'),creditsRoot:$('music-credits'),nowPlaying:$('now-playing')
-});
-void headerMusic.start();
-setupBrandWalk({
+// ---- Музыка и анимация логотипа ----
+const brandWalk=setupBrandWalk({
   app:$('app-screen'),header:document.querySelector('.top'),layer:$('brand-walk'),
+  dock:document.querySelector('.astral-dock'),
   profileButton:document.querySelector('.astral-dock [data-nav=profile]'),
   profileView:$('profile-view'),openProfile:()=>window.switchPage('profile',null),
   giftArt:code=>giftArt(code)
 });
+const headerMusic=setupHeaderMusic({
+  header:document.querySelector('.top'),brand:document.querySelector('.top-brand'),
+  radio:$('background-radio'),external:$('music-audio'),canvas:$('brand-spectrum'),
+  buttons:[...document.querySelectorAll('[data-sound-toggle]')],
+  tracksRoot:$('featured-tracks'),creditsRoot:$('music-credits'),nowPlaying:$('now-playing'),
+  protest:brandWalk.protest
+});
+void headerMusic.start();
 let trackIndex=-1;
 const musicKey=()=> 'skylon_music_'+(me?.id||'guest');
 function tracks(){try{return JSON.parse(localStorage.getItem(musicKey())||'[]');}catch{return [];}}
