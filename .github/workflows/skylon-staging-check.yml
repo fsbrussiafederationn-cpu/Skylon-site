@@ -54,10 +54,10 @@ jobs:
           settings.update(PGHOST=host, PGPORT="5432", PGDATABASE="postgres",
                           PGUSER=username, PGSSLMODE="verify-full",
                           PGSSLROOTCERT="/etc/ssl/certs/ca-certificates.crt",
-                          PGOPTIONS="-c default_transaction_read_only=on -c statement_timeout=10000",
                           PGCONNECT_TIMEOUT="15")
           sql = """
           begin read only;
+          set local statement_timeout = '10s';
           select 'profiles=' || (to_regclass('public.profiles') is not null)::text;
           select 'historical_payments=' || (to_regclass('public.skylon_payments') is not null)::text;
           select 'historical_withdrawals=' || (to_regclass('public.v10_withdrawals') is not null)::text;
@@ -89,7 +89,14 @@ jobs:
                   raise SystemExit("PostgreSQL client unavailable or connection timed out.") from None
               if result.returncode == 0:
                   break
-              if "password authentication failed" not in result.stderr.lower():
+              diagnostic = result.stderr.lower()
+              if "password authentication failed" not in diagnostic:
+                  if "certificate" in diagnostic or "ssl" in diagnostic:
+                      raise SystemExit("Staging TLS verification failed.")
+                  if "timeout" in diagnostic:
+                      raise SystemExit("Staging connection or statement timed out.")
+                  if "does not exist" in diagnostic or "syntax error" in diagnostic:
+                      raise SystemExit("The staging metadata query did not match the database.")
                   raise SystemExit("Staging PostgreSQL connection or metadata query failed.")
           else:
               raise SystemExit("Staging database rejected the password.")
