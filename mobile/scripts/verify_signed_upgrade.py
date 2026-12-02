@@ -1,5 +1,6 @@
 """Install and exercise a signed upgrade on the disposable CI emulator."""
 import re
+import struct
 import subprocess
 import sys
 import time
@@ -21,8 +22,12 @@ def launch():
         raise RuntimeError(result)
 
 
+def bounds(node):
+    return tuple(int(value) for value in re.findall(r'\d+', node.attrib['bounds']))
+
+
 def tap(node):
-    x1, y1, x2, y2 = (int(value) for value in re.findall(r'\d+', node.attrib['bounds']))
+    x1, y1, x2, y2 = bounds(node)
     adb('shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
 
 
@@ -56,6 +61,25 @@ def pin_field(hint):
                     and node.get('text') == hint, hint)
 
 
+def verify_screenshot(heading):
+    frame = subprocess.check_output(['adb', 'exec-out', 'screencap'], timeout=20)
+    width, height, pixel_format = struct.unpack_from('<III', frame)
+    frame_size = width * height * 4
+    if pixel_format not in (1, 2, 5) or len(frame) - frame_size not in (12, 16):
+        raise RuntimeError(f'Unexpected Android capture format {pixel_format}')
+    pixels = memoryview(frame)[-frame_size:]
+    left, top, right, bottom = bounds(heading)
+    if not (0 <= left < right <= width and 0 <= top < bottom <= height):
+        raise RuntimeError('The website heading is outside the capture bounds.')
+    for y in range(top, bottom):
+        for x in range(left, right):
+            offset = 4 * (y * width + x)
+            if min(pixels[offset:offset + 3]) >= 160:
+                print('Screen capture includes the visible SKYLON sign-in heading.')
+                return
+    raise RuntimeError('The screen capture does not show the website heading.')
+
+
 def main():
     old_apk, new_apk, version = sys.argv[1:]
     print(adb('install', old_apk).strip(), flush=True)
@@ -79,7 +103,7 @@ def main():
     for digit in PIN:
         tap(text(digit))
     tap(text('Разблокировать'))
-    text('Вход в SKYLON')
+    verify_screenshot(text('Вход в SKYLON'))
     print(f'Signed Android {version} retained the previous PIN and opened the live SKYLON site.')
 
 
