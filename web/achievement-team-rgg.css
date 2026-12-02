@@ -55,7 +55,7 @@ dialog.achievement-ceremony[data-scene="team-rgg"] {
 .team-rgg-halo {
   opacity:0;
   background:radial-gradient(circle,#ffe1ab80 0%,#e1831c2a 40%,transparent 68%);
-  animation:team-rgg-halo 5.22s .22s ease-out both;
+  animation:team-rgg-halo 4.72s .22s ease-out both;
 }
 .team-rgg-camera .team-rgg-rim {
   inset:7%;
@@ -85,11 +85,11 @@ dialog.achievement-ceremony[data-scene="team-rgg"] {
 }
 .team-rgg-crests i:first-child {
   clip-path:polygon(50% 0,61% 13%,50% 21%,39% 13%);
-  animation:team-rgg-upper-crest .55s var(--crest-start) ease-out both;
+  animation:team-rgg-upper-crest .31s var(--crest-start) ease-out both;
 }
 .team-rgg-crests i:last-child {
   clip-path:polygon(50% 72%,60% 83%,50% 99%,40% 83%);
-  animation:team-rgg-lower-crest .48s calc(var(--crest-start) + 390ms) ease-out both;
+  animation:team-rgg-lower-crest .35s calc(var(--crest-start) + 390ms) ease-out both;
 }
 .team-rgg-stems { animation:team-rgg-rim .48s .96s ease-out both; }
 .team-rgg-stems i {
@@ -115,7 +115,7 @@ dialog.achievement-ceremony[data-scene="team-rgg"] {
   background:linear-gradient(158deg,#542712 7%,#db9037 26%,#fff5b9 42%,#9e5724 52%,#f6b756 72%,#522e16 92%);
   box-shadow:0 2px 4px #12070b,0 0 10px #faab43a9;
   opacity:0;
-  animation:team-rgg-attach .43s var(--delay) cubic-bezier(.17,.61,.34,1) both;
+  animation:team-rgg-attach .32s var(--delay) cubic-bezier(.17,.61,.34,1) both;
 }
 .team-rgg-leaf::before,.team-rgg-leaf::after { content:''; position:absolute; }
 .team-rgg-leaf::before {
@@ -132,7 +132,7 @@ dialog.achievement-ceremony[data-scene="team-rgg"] {
   border-radius:50%;
   background:#fff1b3;
   box-shadow:0 0 12px 3px #ffc772;
-  animation:team-rgg-spark .54s calc(var(--delay) + 165ms) ease-out both;
+  animation:team-rgg-spark .46s calc(var(--delay) + 140ms) ease-out both;
 }
 .team-rgg-stamp {
   transform-origin:50% 42%;
@@ -202,7 +202,7 @@ dialog.achievement-ceremony[data-scene="team-rgg"] {
   animation:team-rgg-sweep .83s var(--flare-start) ease-in-out both;
 }
 .achievement-ceremony[data-scene="team-rgg"] .team-rgg-forge + .achievement-ceremony-result {
-  animation-delay:5.49s;
+  animation-delay:4.08s;
 }
 .achievement-ceremony[data-scene="team-rgg"] .achievement-ceremony-result h2 {
   color:#ffe09f;
