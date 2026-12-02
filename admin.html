@@ -97,6 +97,20 @@
     <details><summary>Журнал действий</summary><ol data-achievement-audit></ol></details>
   </section>
   <dialog class="reward-dialog" id="helper-admin-dialog" aria-label="Выдача медали помощника"></dialog>
+  <dialog class="user-card admin-ruler-dialog" id="admin-ruler-dialog" aria-labelledby="admin-ruler-title">
+    <h2 id="admin-ruler-title">Начислить Rulercoin</h2>
+    <p data-ruler-target></p>
+    <form>
+      <fieldset aria-label="Данные начисления">
+        <label>Сумма RC<input name="amount" type="number" min="1" max="2147483647" step="1" inputmode="numeric" required></label>
+        <label>Причина<textarea name="reason" minlength="3" maxlength="300" rows="3" required></textarea></label>
+        <label>Номер заказа Telegram Stars, если есть<input name="order" type="text" maxlength="36" autocomplete="off" spellcheck="false" aria-describedby="admin-ruler-order-help"></label>
+        <small id="admin-ruler-order-help">Для компенсации по заказу укажите его номер из SKYLON и полную сумму RC.</small>
+      </fieldset>
+      <p class="admin-ruler-status" role="status"></p>
+      <div class="admin-ruler-actions"><button type="submit">Начислить RC</button><button type="button" data-close-ruler-credit>Закрыть</button></div>
+    </form>
+  </dialog>
 </main>
 
 <div id="log-modal" class="modal"><div class="modal-content">
@@ -124,6 +138,7 @@ import { setupBankAdmin } from '/web/bank.js';
 import { setupPromoAdmin } from '/web/promo-store.js';
 import { setupAchievementAdmin } from '/web/achievement-admin.js';
 import { setupMfaGate } from '/web/account-mfa.js';
+import { setupRulerCredit } from '/web/admin-rulercoin.js';
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 window.__adminLoaded = true;
 
@@ -136,10 +151,16 @@ const color = c => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : '#ffffff';
 const showErr = (where, e) => { $(where).innerHTML = '<div class="err">Ошибка: ' + esc(e?.message || e) + '</div>'; };
 setupHelperAdmin($('helper-grant'),$('helper-admin-dialog'),supabase);
 const bankAdmin = setupBankAdmin($('bank-admin'),supabase);
-let adminNickname = 'Admin', isMaintMode = false, U = {}, reachingUsers = 0;
+let adminNickname = 'Admin', adminUserId = null, isMaintMode = false, U = {}, reachingUsers = 0;
 const progressUpdates = typeof BroadcastChannel === 'function' ? new BroadcastChannel(progressChannelName) : null;
 const panel = document.querySelector('.header');
 const userList = $('users-list');
+const rulerCredit = setupRulerCredit($('admin-ruler-dialog'),supabase);
+userList.addEventListener('click', event => {
+  const button = event.target.closest('button[data-credit-ruler]');
+  const user = button && U[button.dataset.creditRuler];
+  if (user) rulerCredit.open(adminUserId,user);
+});
 const usersSearch = $('users-search');
 const finance = $('admin-finance');
 const promos = $('promo-admin');
@@ -193,6 +214,7 @@ async function loadUsers() {
       $('login-error').textContent = roleError ? 'Ошибка проверки прав: ' + roleError.message : 'Нет прав администратора в Supabase.';
       return;
     }
+    adminUserId = user.id;
     panel.hidden = false;
     $('users-tools').hidden = false;
     const { data: m, error: me } = await supabase.rpc('get_maintenance');
@@ -249,6 +271,7 @@ async function loadUsers() {
           <p>${esc(u.gold ?? 0)} G · ${esc(u.skycoin ?? 0)} SC</p>
           <div class="row"><input type="number" aria-label="Изменение Gold" id="gold-${u.id}" placeholder="Gold (+/−)"><button onclick="giveGold('${u.id}')">Изменить Gold</button></div>
           <button onclick="v10Credit('${u.id}')">Начислить Skycoin</button>
+          <button type="button" data-credit-ruler="${u.id}">Начислить Rulercoin</button>
           <div class="row"><input type="text" aria-label="Сообщение" id="msg-${u.id}" placeholder="Сообщение"><button class="btn-msg" onclick="sendMessage('${u.id}')">Отправить</button></div>
         </section>
         <section class="controls admin-moderation"><h3>Модерация</h3>
@@ -293,7 +316,7 @@ async function update(id, patch, logType, details) {
 
 window.showHistory = async () => {
   const { data, error } = await supabase.from('admin_logs').select('*').order('created_at', { ascending: false }).limit(50);
-  const L = { gold: 'Голда', verify: 'Верификация', premium: 'Премиум', nick: 'Ник', id: 'ID', ban: 'Бан', unban: 'Разбан', level: 'Уровень', xp: 'Опыт', medal: 'Медаль' };
+  const L = { rc_credit: 'Начисление Rulercoin', gold: 'Голда', verify: 'Верификация', premium: 'Премиум', nick: 'Ник', id: 'ID', ban: 'Бан', unban: 'Разбан', level: 'Уровень', xp: 'Опыт', medal: 'Медаль' };
   $('history-list').innerHTML = error ? '<div class="err">' + esc(error.message) + '</div>' : !data?.length ? '<p>Пусто.</p>' : data.map(l => `<div style="background:#0a0a0a;padding:10px;border-radius:8px;margin-bottom:10px;border-left:3px solid #1DA1F2"><b>${esc(l.admin_nickname)}</b> -> <b>${esc(l.target_nickname)}</b><br><span style="color:#888;font-size:.85rem">${L[l.action_type] || esc(l.action_type)} (${esc(l.details)})</span><br><span style="color:#555;font-size:.75rem">${new Date(l.created_at).toLocaleString()}</span></div>`).join('');
   $('history-modal').style.display = 'flex';
 };
@@ -362,6 +385,7 @@ window.banUser = id => {
 window.unbanUser = id => update(id, { is_banned: false, ban_reason: null, ban_until: null, banned_by: null }, 'unban', 'Разбанен');
 
 function showAdminLogin() {
+  adminUserId = null;
   if($('helper-admin-dialog').open)$('helper-admin-dialog').close();
   bankAdmin.hide();
   panel.hidden = true;
