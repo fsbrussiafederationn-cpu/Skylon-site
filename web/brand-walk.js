@@ -18,8 +18,13 @@ function wait(ms,signal) {
 
 export function setupBrandWalk({app,header,layer,dock,profileButton,profileView,openProfile,giftArt}) {
   const sources=[...header.querySelectorAll('.brand-word .brand-letter')];
+  const winterTargets=[
+    header.querySelector('.burger'),header.querySelector('.sound-toggle'),
+    ...dock.querySelectorAll('button:not(.dock-wallet)')
+  ];
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let lastActivity=performance.now(), idleTimer=0, walk;
+  let winter=false, winterPending=false;
 
   function enabled() {
     return app.classList.contains('active') && !document.hidden &&
@@ -33,7 +38,15 @@ export function setupBrandWalk({app,header,layer,dock,profileButton,profileView,
   }
 
   function schedule() {
-    if (idleTimer || walk || !enabled()) return;
+    if (walk || !enabled()) return;
+    if (winterPending && canWalk() && !header.classList.contains('brand-eyes')) {
+      clearTimeout(idleTimer);
+      idleTimer=0;
+      winterPending=false;
+      void decorate();
+      return;
+    }
+    if (idleTimer) return;
     idleTimer=setTimeout(()=>{
       idleTimer=0;
       if (walk) return;
@@ -79,21 +92,26 @@ export function setupBrandWalk({app,header,layer,dock,profileButton,profileView,
     delete layer.dataset.scene;
   }
 
+  async function returnHome(current) {
+    current.returning=true;
+    current.controller.abort();
+    profileButton.classList.remove('brand-walk-press');
+    layer.dataset.scene='return';
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+    if (walk!==current) return;
+    await moveGroup(current,homePositions(),4200,70);
+    if (walk!==current) return;
+    cleanUp();
+    schedule();
+  }
+
   function activity() {
     lastActivity=performance.now();
-    const current=walk;
-    if (current && !current.protest && !current.returning) {
-      current.returning=true;
-      current.controller.abort();
-      profileButton.classList.remove('brand-walk-press');
-      layer.dataset.scene='return';
-      requestAnimationFrame(async()=>{
-        if (walk!==current) return;
-        await moveGroup(current,homePositions(),4200,70);
-        if (walk!==current) return;
-        cleanUp();
-        schedule();
-      });
+    if (walk && walk.kind==='idle' && !walk.returning) void returnHome(walk);
+    if (winterPending && idleTimer) {
+      clearTimeout(idleTimer);
+      idleTimer=0;
+      if (winter && walk?.kind==='winter' && layer.dataset.scene==='decorate') winterPending=true;
     }
     schedule();
   }
@@ -102,8 +120,12 @@ export function setupBrandWalk({app,header,layer,dock,profileButton,profileView,
     if (!enabled()) {
       clearTimeout(idleTimer);
       idleTimer=0;
-      if (!walk?.protest || !app.classList.contains('active') || reduced.matches ||
+      if (walk?.kind!=='protest' || !app.classList.contains('active') || reduced.matches ||
         document.body.classList.contains('v11reduce')) cleanUp();
+      if (winter && app.classList.contains('active') && (reduced.matches || document.body.classList.contains('v11reduce'))) {
+        winterPending=false;
+        winterTargets.forEach(hangTrim);
+      }
       lastActivity=performance.now();
       return;
     }
@@ -111,7 +133,7 @@ export function setupBrandWalk({app,header,layer,dock,profileButton,profileView,
     schedule();
   }
 
-  function showWalk(scene, origins=[], protest=false) {
+  function showWalk(scene, origins=[], kind='idle') {
     const controller=new AbortController();
     const actors=sources.map((letter,i)=>{
       const actor=document.createElement('span');
@@ -127,7 +149,7 @@ export function setupBrandWalk({app,header,layer,dock,profileButton,profileView,
       actor.querySelector('.walk-glyph').textContent=letter.textContent;
       return actor;
     });
-    const state=walk={controller,actors,returning:false,protest};
+    const state=walk={controller,actors,returning:false,kind};
     layer.hidden=false;
     layer.dataset.scene=scene;
     layer.replaceChildren(...actors);
@@ -158,7 +180,7 @@ export function setupBrandWalk({app,header,layer,dock,profileButton,profileView,
     if (walk || !enabled() || !dock.getClientRects().length) return;
     clearTimeout(idleTimer);
     idleTimer=0;
-    const state=showWalk('march',origins,true);
+    const state=showWalk('march',origins,'protest');
     const {signal}=state.controller;
     state.actors.forEach(actor=>actor.insertAdjacentHTML('beforeend',
       '<span class="walk-sign">STOP<br>BULLING</span><span class="walk-sleep-mark">z</span>'));
@@ -177,6 +199,57 @@ export function setupBrandWalk({app,header,layer,dock,profileButton,profileView,
     cleanUp();
     lastActivity=performance.now();
     schedule();
+  }
+
+  function ornament(index) {
+    const trim=document.createElement('span');
+    trim.className='winter-trim';
+    trim.dataset.color=String(index%3);
+    trim.setAttribute('aria-hidden','true');
+    return trim;
+  }
+
+  function hangTrim(target,index) {
+    if (!target.querySelector('.winter-trim')) target.append(ornament(index));
+  }
+
+  async function decorate() {
+    const state=showWalk('decorate',[],'winter');
+    const {signal}=state.controller;
+    const stops=winterTargets.map((target,i)=>{
+      const box=target.getBoundingClientRect();
+      const actor=state.actors[i];
+      const top=i<2;
+      actor.querySelector('.walk-gift').append(ornament(i));
+      actor.dataset.carry='true';
+      return near(point(box,i%2===0?.68:.32,top?1:0),-actor.offsetWidth/2,top?7:-actor.offsetHeight-11);
+    });
+    await moveGroup(state,stops,2850,140);
+    if (signal.aborted) return;
+    state.actors.forEach((actor,i)=>{
+      actor.dataset.moving='false';
+      delete actor.dataset.carry;
+      actor.querySelector('.walk-gift').replaceChildren();
+      hangTrim(winterTargets[i],i);
+    });
+    layer.dataset.scene='hang';
+    await wait(650,signal);
+    if (!signal.aborted) void returnHome(state);
+  }
+
+  function setWinter(active) {
+    if (winter===active) return;
+    winter=winterPending=active;
+    document.body.classList.toggle('winter-track',active);
+    if (active) {
+      activity();
+      return;
+    }
+    winterTargets.forEach(target=>target.querySelector('.winter-trim')?.remove());
+    if (walk?.kind==='winter' && !walk.returning) {
+      walk.actors.forEach(actor=>actor.querySelector('.walk-gift').replaceChildren());
+      void returnHome(walk);
+    }
   }
 
   async function start() {
@@ -240,9 +313,13 @@ export function setupBrandWalk({app,header,layer,dock,profileButton,profileView,
     document.addEventListener(event,activity,{capture:true,passive:true});
   }
   window.addEventListener('resize',()=>{
-    if (walk?.protest) {
+    if (walk?.kind==='protest') {
       if (['signs','sleep'].includes(layer.dataset.scene)) sit(walk);
       return;
+    }
+    if (walk?.kind==='winter') {
+      if (winter) winterTargets.forEach(hangTrim);
+      winterPending=false;
     }
     cleanUp();
     activity();
@@ -251,7 +328,8 @@ export function setupBrandWalk({app,header,layer,dock,profileButton,profileView,
   document.addEventListener('visibilitychange',sync);
   const observer=new MutationObserver(sync);
   observer.observe(app,{attributes:true,attributeFilter:['class']});
+  observer.observe(header,{attributes:true,attributeFilter:['class']});
   observer.observe(document.body,{attributes:true,attributeFilter:['class']});
   sync();
-  return {protest};
+  return {protest,setWinter};
 }

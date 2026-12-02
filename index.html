@@ -191,6 +191,8 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <link rel="stylesheet" href="/web/astral-home.css">
 <link rel="stylesheet" href="/web/astral-scenes.css">
 <link rel="stylesheet" href="/web/header-music.css">
+<link rel="stylesheet" href="/web/music-player.css">
+<link rel="stylesheet" href="/web/winter-track.css">
 <link rel="stylesheet" href="/web/bank.css">
 <link rel="stylesheet" href="/web/competition.css">
 <link rel="stylesheet" href="/web/crystal-drop.css">
@@ -257,7 +259,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <div class="sbh"><div class="next-menuhead"><button aria-label="Личный кабинет" id="next-avatar" onclick="switchPage('profile',null)">S</button><button type="button" aria-label="Банк" data-home-icon="wallet" onclick="switchPage('black',null)"></button><b>SKYLON</b></div><button type="button" class="menu-close" aria-label="Закрыть меню" data-home-icon="close" onclick="toggleSidebar()"></button></div>
 <div aria-hidden="true" class="cat-stage"><img alt="" class="menu-cat" src="/web/art/4226da3d5c354afa.png"/><span class="cat-zzz">z Z</span></div><div class="nav"><button type="button" class="ni hidden" id="admin-nav" onclick="openAdmin()"><span class="depth-nav-icon" data-home-icon="shield" aria-hidden="true"></span>Админ-панель</button><a class="ni" onclick="switchPage('identity',this)"><span aria-hidden="true" class="depth-nav-icon">🪪</span>SKYLON ID</a><a class="ni" onclick="switchPage('studio',this)"><span aria-hidden="true" class="depth-nav-icon">🎨</span>Studio</a><a class="ni" onclick="switchPage('passport',this)"><span aria-hidden="true" class="depth-nav-icon">📘</span>Passport</a><a class="ni" onclick="switchPage('universe',this)"><span aria-hidden="true" class="depth-nav-icon">🌌</span>Universe</a><a class="ni" onclick="switchPage('privacy',this)"><span aria-hidden="true" class="depth-nav-icon">🛡️</span>Privacy Center</a><a class="ni" onclick="switchPage('search',this)"><span aria-hidden="true" class="depth-nav-icon">🔎</span>Поиск</a><a class="ni" onclick="switchPage('assistant',this)"><span aria-hidden="true" class="depth-nav-icon">🤖</span>SKYLON Help</a>
 <a class="ni" onclick="switchPage('messenger',this)"><span aria-hidden="true" class="depth-nav-icon">💬</span>Messenger</a><a class="ni" onclick="switchPage('friends',this)"><span aria-hidden="true" class="depth-nav-icon">👥</span>Друзья</a><a class="ni" onclick="switchPage('clans',this)"><span aria-hidden="true" class="depth-nav-icon">⚔️</span>Кланы</a><a class="ni" onclick="switchPage('competition',this)"><span aria-hidden="true" class="depth-nav-icon">◇</span>Competition Pack</a><a class="ni active" onclick="switchPage('home',this)"><span aria-hidden="true" class="depth-nav-icon">🏠</span>Главная</a>
-<a class="ni" onclick="switchPage('music',this)"><span aria-hidden="true" class="depth-nav-icon">🎵</span>Плейлист ♫</a>
+<a class="ni" onclick="switchPage('music',this)"><span aria-hidden="true" class="depth-nav-icon">🎵</span>SKYLON Music</a>
 <a class="ni" onclick="switchPage('market',this)"><span aria-hidden="true" class="depth-nav-icon">💎</span>NFT Market</a>
 <a class="ni" onclick="switchPage('p2p',this)"><span aria-hidden="true" class="depth-nav-icon">🔄</span>P2P Market</a>
 <a class="ni" onclick="switchPage('cases',this)"><span aria-hidden="true" class="depth-nav-icon">🎁</span>Кейсы</a>
@@ -403,6 +405,14 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
     <button type="button" data-home-icon="tasks" onclick="openDailyReward()">Задания</button>
     <button type="button" data-home-icon="grid" onclick="switchPage('universe',null)">Ещё</button>
   </nav>
+  <section class="music-mini" id="music-mini" aria-label="Мини-плеер SKYLON">
+    <button class="music-mini-link" type="button" aria-label="Открыть SKYLON Music" onclick="switchPage('music',null)">
+      <span class="music-mini-art" aria-hidden="true"></span>
+      <span class="music-mini-text"><strong data-music="title">SKYLON Music</strong><small data-music="artist"></small></span>
+    </button>
+    <button type="button" class="music-mini-control" data-music="play" aria-label="Включить музыку"></button>
+    <button type="button" class="music-mini-control" data-music="next" aria-label="Следующий трек"></button>
+  </section>
   <section class="home-destinations" aria-label="Разделы SKYLON">
     <article class="home-route home-route-cases">
       <div><h2>Кейсы</h2><p>Скины и фрагменты в инвентарь</p></div>
@@ -432,7 +442,53 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
     <a href="https://t.me/Angel_zaykaa" target="_blank" rel="noopener noreferrer">Angelina</a></div>
   </details>
 </div>
-<div class="pg" id="page-music"><div class="card"><h2>SKYLON Music</h2><p>Добавляй прямые HTTPS-ссылки на аудиофайлы. Плейлист хранится в этом браузере.</p><input id="music-name" maxlength="100" placeholder="Название трека"/><input id="music-url" placeholder="https://.../track.mp3" type="url"/><button class="btn bw" onclick="addTrack()">Добавить трек</button><h3>Музыка SKYLON</h3><div id="featured-tracks" class="featured-tracks"></div><details class="music-credits"><summary>Авторы и лицензии</summary><ul id="music-credits"></ul><p>Файлы для плеера подготовлены в формате MP3.</p></details><div id="music-list"></div><div id="now-playing">SKYLON Music</div><audio controls="" id="music-audio" preload="none" style="width:100%"></audio></div></div>
+<div class="pg" id="page-music">
+  <header class="music-heading"><h1>SKYLON Music</h1></header>
+  <div class="music-layout">
+    <section class="music-console" aria-label="Сейчас играет">
+      <div class="music-cover" data-music="cover" aria-hidden="true"></div>
+      <div class="music-meta"><h2 data-music="title">SKYLON Music</h2><p data-music="artist"></p></div>
+      <div class="music-timeline">
+        <time data-music="time">0:00</time>
+        <input type="range" min="0" max="1" value="0" step="any" data-music="seek" aria-label="Позиция в треке" disabled>
+        <time data-music="duration">—:—</time>
+      </div>
+      <div class="music-transport">
+        <button type="button" data-music="shuffle" data-music-icon="shuffle" title="Перемешать" aria-label="Перемешать" aria-pressed="false"></button>
+        <button type="button" data-music="previous" data-music-icon="previous" title="Предыдущий трек" aria-label="Предыдущий трек"></button>
+        <button type="button" class="music-play" data-music="play" aria-label="Включить музыку"></button>
+        <button type="button" data-music="next" data-music-icon="next" title="Следующий трек" aria-label="Следующий трек"></button>
+        <button type="button" data-music="repeat" aria-label="Повтор очереди" aria-pressed="true"></button>
+      </div>
+      <div class="music-volume">
+        <button type="button" data-music="mute" aria-label="Выключить звук"></button>
+        <input type="range" min="0" max="1" value=".45" step=".01" data-music="volume" aria-label="Громкость">
+      </div>
+      <p class="music-status" data-music="status" role="status"></p>
+      <p class="music-up-next" data-music="up-next"></p>
+    </section>
+    <section class="music-library" aria-label="Треки">
+      <div class="music-library-head">
+        <div class="music-switcher" role="group" aria-label="Коллекция треков">
+          <button type="button" data-music-group="featured" aria-pressed="true">Музыка SKYLON</button>
+          <button type="button" data-music-group="personal" aria-pressed="false">Мои треки</button>
+        </div>
+        <span class="music-count" data-music="count" aria-label="Количество треков"></span>
+      </div>
+      <label class="music-search"><span data-music-icon="search" aria-hidden="true"></span><input type="search" data-music="query" aria-label="Поиск по треку или исполнителю" placeholder="Трек или исполнитель"></label>
+      <details class="music-add" hidden>
+        <summary><span data-music-icon="add" aria-hidden="true"></span>Добавить по ссылке</summary>
+        <form data-music="form">
+          <label>Название<input data-music="name" maxlength="100" placeholder="Название трека"></label>
+          <label>Ссылка на аудио<input data-music="url" type="url" placeholder="https://…/track.mp3" required></label>
+          <button type="submit" class="btn bw">Добавить трек</button>
+        </form>
+      </details>
+      <ol class="music-list" data-music="list"></ol>
+      <details class="music-credits"><summary>Авторы и лицензии</summary><ul data-music="credits"></ul></details>
+    </section>
+  </div>
+</div>
 <div class="pg" id="page-economy"><header class="rd-head"><small>SKYLON PAY</small><h1>Кошелёк</h1></header><div class="rd-pass rd-wallet"><small>ДОСТУПНЫЙ БАЛАНС</small><div id="v10-balance"></div><button class="btn bo bank-entry" type="button" onclick="switchPage('bank',null)">Открыть SKYLON Bank</button><button class="btn" onclick="switchPage('scstore',null)">＋ Пополнить SC</button></div><div class="card rd-panel"><h3>Вывод G</h3><p class="rd-muted">Standoff 2 · 100–10 000 G</p><label>ID игрока<input id="v10-game" inputmode="numeric" placeholder="ID Standoff 2"/></label><label>Сумма<input id="v10-qty" max="10000" min="100" placeholder="G" type="number"/></label><button class="btn" onclick="v10Request()">Подать заявку</button><details><summary>Условия вывода</summary><p>Общий лимит 10 000 G в месяц UTC. SC не выводятся.</p></details><div id="v10-history"></div></div></div><div class="pg" id="page-bank">
 <header class="bank-heading"><div><span>SKYLON</span><h1>Bank</h1></div><button class="btn bo" type="button" onclick="switchPage('economy',null)">Кошелёк</button></header>
 <div id="bank-root"></div>
@@ -645,12 +701,14 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <dialog aria-label="Открытие кейса" id="case-dialog"></dialog>
 <dialog aria-label="Коллекционный подарок" id="gift-dialog"></dialog>
 <audio id="background-radio" preload="none" hidden></audio>
+<audio id="music-audio" preload="none" hidden></audio>
 <dialog class="pack-award" id="pack-award" aria-label="Награда Competition Pack"></dialog>
 <script type="module">
 import { animateBalance, copyText, profileShare, setupShell, syncNavigation, uiIcon } from '/web/astral.js';
 import { progressView, parseProgress, frameArtwork, frameControl, progressChannelName } from '/web/progression.js';
 import { setupBank } from '/web/bank.js';
 import { setupHeaderMusic } from '/web/header-music.js';
+import { setupMusicPlayer } from '/web/music-player.js';
 import { setupDockSnow } from '/web/dock-snow.js';
 import { setupCrystalDrop } from '/web/crystal-drop.js';
 import { setupMines } from '/web/mines.js';
@@ -985,7 +1043,7 @@ window.authUser = async (register=false) => {
 
 };
 window.logout = async () => {
-  headerMusic.pause();
+  musicPlayer.endSession();
   rewards.stop();
   nftRequest++;nftRows=[];nftView='collections';nftFilter='all';$('nft-query').value='';
   bank.leave();
@@ -996,7 +1054,6 @@ window.logout = async () => {
   clanDirectory.clear();
   competition.clear();
   skinMarket.clear();
-  $('music-audio').pause(); $('music-audio').removeAttribute('src'); $('music-audio').load(); trackIndex=-1; $('now-playing').textContent='SKYLON Music';
   await supabase.auth.signOut();
   syncAdminButton(null); me = null; prof = null;
   $('astral-archive').hidden = true;
@@ -1024,7 +1081,7 @@ async function initAcceptedApp(user) {
     prof = {...data,pinnedGifts,webProgress};
   } else prof = data;
   if (data?.is_banned && (!data.ban_until || new Date(data.ban_until) > new Date())) {
-    headerMusic.pause();
+    musicPlayer.endSession();
     $('auth-screen').classList.add('hidden'); $('app-screen').classList.remove('active'); $('ban-screen').classList.remove('hidden');
     $('ban-reason-text').innerText = 'Причина: ' + (data.ban_reason === '4001' ? '4001 - Нарушение безопасности' : '1001 - Злоупотребление');
     const forever = !data.ban_until || new Date(data.ban_until).getFullYear() >= 2099;
@@ -1034,7 +1091,7 @@ async function initAcceptedApp(user) {
   }
   $('auth-screen').classList.add('hidden'); $('app-screen').classList.add('active');
   renderOwn();
-  void headerMusic.start();
+  musicPlayer.beginSession(user.id);
   if (data?.task_done) { const b = $('claim-btn'); b.innerText = 'Задание выполнено'; b.disabled = true; }
   rewards.start();
   friendDirectory.start();
@@ -1080,7 +1137,6 @@ window.switchPage = (id, el) => {
  if(id==='scstore') {payQuote();payHistory();}
  if(id==='earn'||id==='wheel') {window.switchPage('economy',null);return;}
    if (id === 'collection') showCollection('medals');
-   if (id === 'music') renderTracks();
   if (id === 'profile') refreshProfile();
   $('home-btn').classList.toggle('show', id !== 'home');
   $('bg-video').classList.toggle('active', id === 'home');
@@ -1204,23 +1260,15 @@ const brandWalk=setupBrandWalk({
   profileView:$('profile-view'),openProfile:()=>window.switchPage('profile',null),
   giftArt:code=>giftArt(code)
 });
-const headerMusic=setupHeaderMusic({
+const enableSpectrum=setupHeaderMusic({
   header:document.querySelector('.top'),brand:document.querySelector('.top-brand'),
-  radio:$('background-radio'),external:$('music-audio'),canvas:$('brand-spectrum'),
-  buttons:[...document.querySelectorAll('[data-sound-toggle]')],
-  tracksRoot:$('featured-tracks'),creditsRoot:$('music-credits'),nowPlaying:$('now-playing'),
-  protest:brandWalk.protest
+  radio:$('background-radio'),canvas:$('brand-spectrum'),protest:brandWalk.protest
 });
-void headerMusic.start();
-let trackIndex=-1;
-const musicKey=()=> 'skylon_music_'+(me?.id||'guest');
-function tracks(){try{return JSON.parse(localStorage.getItem(musicKey())||'[]');}catch{return [];}}
-function saveTracks(t){try{localStorage.setItem(musicKey(),JSON.stringify(t));return true;}catch{alert('Не удалось сохранить плейлист');return false;}}
-function renderTracks(){const el=$('music-list');el.replaceChildren();tracks().forEach((t,i)=>{const row=document.createElement('div');row.className='music-row';const name=document.createElement('span');name.textContent=t.name;const play=document.createElement('button');play.className='btn bo';play.textContent='▶';play.onclick=()=>playTrack(i);const del=document.createElement('button');del.className='btn bo';del.textContent='×';del.onclick=()=>{const list=tracks();list.splice(i,1);if(saveTracks(list)){trackIndex=-1;renderTracks();}};row.append(name,play,del);el.append(row);});}
-window.addTrack=()=>{const name=$('music-name').value.trim();let url;try{url=new URL($('music-url').value.trim());if(url.protocol!=='https:')throw Error();}catch{return alert('Нужна прямая HTTPS-ссылка на аудио');}const list=tracks();if(list.length>=100)return alert('Максимум 100 треков');list.push({name:name||url.pathname.split('/').pop()||'Трек',url:url.href});if(saveTracks(list)){renderTracks();$('music-name').value='';$('music-url').value='';}};
-function playTrack(i){const t=tracks()[i];if(!t)return;trackIndex=i;$('now-playing').textContent=t.name;const audio=$('music-audio');audio.src=t.url;audio.play().catch(()=>alert('Не удалось воспроизвести. Проверь прямую ссылку на аудио.'));switchPage('home',null);}
-window.nextTrack=random=>{const list=tracks();if(!list.length)return alert('Добавь музыку в разделе Плейлист');playTrack(random?Math.floor(Math.random()*list.length):(trackIndex+1)%list.length);};
-$('music-audio').addEventListener('ended',()=>{if(tracks().length)nextTrack(false);});
+const musicPlayer=setupMusicPlayer({
+  root:$('page-music'),mini:$('music-mini'),radio:$('background-radio'),external:$('music-audio'),
+  enableSpectrum,setWinter:brandWalk.setWinter
+});
+void musicPlayer.start();
 
 const astralArt={"shadow_dragon": "/web/art/ccc71398ed0008b0.webp", "astral_crown": "/web/art/2f85ee646aaf0473.webp", "lunar_fox": "/web/art/2cbad980d9406af1.webp", "void_chest": "/web/art/31da9e4651feee26.webp", "emerald_dragon": "/web/art/2bfc6cfc6b5c486c.webp", "solar_fox": "/web/art/d1ef4238f3dff588.webp"};
 let giftArtCounter=0;

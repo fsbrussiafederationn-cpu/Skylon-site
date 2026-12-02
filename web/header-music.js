@@ -1,87 +1,9 @@
-const playlist=[
-  {name:'Lil Peep — Save That Shit',url:'/web/music/save-that-shit.mp3'},
-  {name:'WhiteG — ROUTINE',url:'/web/music/routine.mp3'},
-  {name:'madk1d — так похуй',url:'/web/music/madk1d-tak-pohuy.mp3'},
-  {name:'ICEGERGERT — Мать императрица',url:'/web/music/icegergert-mat-imperatritsa.mp3'},
-  {name:'madk1d, тёмный принц — ты че обиделась',url:'/web/music/madk1d-temnyi-prints-ty-che-obidelas.mp3'},
-  {name:'SEREBRO — Сломана',url:'/web/music/serebro-slomana.mp3'},
-  {name:'Megazvers, Don Tobol, Edgars Bukovskis — Bulletproof',url:'/web/music/bulletproof.mp3'},
-  {name:'fortexe, qwzbtw0 — Mania x Hardtekk',url:'/web/music/mania-x-hardtekk.mp3'},
-  {name:'xxxmanera — Скажи мне кто ты',url:'/web/music/xxxmanera-skazhi.mp3'},
-  {name:'главный герой — КАРТА В БЛОКЕ',url:'/web/music/karta-v-bloke.mp3'},
-  {name:'shadowave — Flayday Chinatown',url:'/web/music/flayday-chinatown.mp3'},
-  {name:'Toxi$ — HURTZ',url:'/web/music/toxics-hurtz.mp3'},
-  {name:'Hanumankind feat. Kalmi — Big Dawgs',url:'/web/music/big-dawgs.mp3'},
-  {
-    name:'JMHBM — Conceited',url:'/web/music/jmhbm-conceited.mp3',
-    source:'https://freemusicarchive.org/music/beat-mekanik/single/conceited/',license:'CC BY 4.0'
-  },
-  {
-    name:'Alex Morgan — Trap Beat',url:'/web/music/alex-morgan-trap-beat.mp3',
-    source:'https://freemusicarchive.org/music/alex-morgan/hip-hop-phonk-trap-beats/trap-beat/',license:'CC BY 4.0'
-  },
-  {
-    name:'Alex Morgan — Neon Synthwave Phonk for Cyberpunk Visuals',url:'/web/music/alex-morgan-neon-synthwave-phonk.mp3',
-    source:'https://freemusicarchive.org/music/alex-morgan/phonk-drift/neon-synthwave-phonk-for-cyberpunk-visuals/',license:'CC BY 4.0'
-  },
-  {
-    name:'HoliznaCC0 — Pantheon',url:'/web/music/holizna-pantheon.mp3',
-    source:'https://freemusicarchive.org/music/holiznacc0/phonk-aura-farming/pantheon/',license:'CC0 1.0'
-  },
-  {
-    name:'Kevin MacLeod — Lewis and Dekalb',url:'/web/music/kevin-macleod-lewis-and-dekalb.mp3',
-    source:'https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600027',license:'CC BY 4.0'
-  }
-];
-const licenseUrls={
-  'CC BY 4.0':'https://creativecommons.org/licenses/by/4.0/',
-  'CC0 1.0':'https://creativecommons.org/publicdomain/zero/1.0/'
-};
-const preference='skylon.background-music';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const motionOff=()=>reduced.matches || document.body.classList.contains('v11reduce');
-const titleIcons={
-  play:'<path d="M8 5v14l11-7z"/>',
-  pause:'<path d="M9 5v14m6-14v14"/>'
-};
-const soundIcon=key=>`<svg viewBox="0 0 24 24" aria-hidden="true">${titleIcons[key]}</svg>`;
 
-export function setupHeaderMusic({header,brand,radio,external,buttons,tracksRoot,creditsRoot,nowPlaying,canvas,protest}) {
+export function setupHeaderMusic({header,brand,radio,canvas,protest}) {
   const drawing=canvas.getContext('2d');
-  let index=0, context, analyser, frequencies, frame=0, activation, enabled=true, bass=0, displayBass=0;
-  let playingRequest=0;
-  try { enabled=localStorage.getItem(preference)!=='off'; } catch {}
-  radio.volume=.45;
-  radio.preload='none';
-
-  function updateButtons() {
-    const playing=!radio.paused || !external.paused;
-    buttons.forEach(button=>{
-      button.setAttribute('aria-label',playing?'Приостановить музыку':'Включить музыку');
-      button.setAttribute('aria-pressed',String(playing));
-      button.innerHTML=soundIcon(playing?'pause':'play');
-    });
-    [...tracksRoot.querySelectorAll('button')].forEach((button,i)=>{
-      button.setAttribute('aria-pressed',String(!radio.paused && index===i));
-    });
-  }
-
-  function disarm() {
-    if(!activation)return;
-    for(const event of ['pointerdown','keydown','click'])document.removeEventListener(event,activation,true);
-    activation=null;
-  }
-
-  function arm() {
-    if(activation || !enabled)return;
-    activation=event=>{
-      if(!event.isTrusted || event.altKey || event.ctrlKey || event.metaKey)return;
-      if(event.target instanceof Element && event.target.closest('[data-sound-toggle]'))return;
-      disarm();
-      void start(true);
-    };
-    for(const event of ['pointerdown','keydown','click'])document.addEventListener(event,activation,true);
-  }
+  let context, analyser, frequencies, frame=0, bass=0, displayBass=0;
 
   function resize() {
     if(!drawing)return;
@@ -156,80 +78,13 @@ export function setupHeaderMusic({header,brand,radio,external,buttons,tracksRoot
     } catch {}
   }
 
-  function select(next) {
-    index=next;
-    radio.src=playlist[index].url;
-    nowPlaying.textContent=playlist[index].name;
-    updateButtons();
-  }
-
-  async function start(gesture=false) {
-    if(!enabled)return;
-    const request=++playingRequest;
-    if(!radio.getAttribute('src'))select(index);
-    external.pause();
-    nowPlaying.textContent=playlist[index].name;
-    if(gesture || navigator.userActivation?.hasBeenActive)enableAnalysis();
-    try {
-      await radio.play();
-      if(request!==playingRequest)return;
-      if(!enabled){radio.pause();return;}
-      if(analyser)disarm();
-      else arm();
-    } catch (error) {
-      if(request===playingRequest && error.name==='NotAllowedError')arm();
-    }
-  }
-
-  function pause() {
-    playingRequest++;
-    disarm();
-    radio.pause();
-    stopBars();
-    updateButtons();
-  }
-
-  buttons.forEach(button=>button.addEventListener('click',()=>{
-    enabled=radio.paused && external.paused;
-    try{localStorage.setItem(preference,enabled?'on':'off');}catch{}
-    if(enabled)void start(true);
-    else{pause();external.pause();}
-  }));
-  external.addEventListener('play',pause);
-  external.addEventListener('pause',updateButtons);
-  radio.addEventListener('play',()=>{external.pause();nowPlaying.textContent=playlist[index].name;updateButtons();kickBars();});
-  radio.addEventListener('pause',()=>{stopBars();updateButtons();});
-  radio.addEventListener('ended',()=>{if(enabled){select((index+1)%playlist.length);void start();}});
+  radio.addEventListener('play',kickBars);
+  radio.addEventListener('pause',stopBars);
   document.addEventListener('visibilitychange',()=>document.hidden?stopBars():kickBars());
-  reduced.addEventListener?.('change',()=>motionOff()?stopBars():enableAnalysis());
+  reduced.addEventListener('change',()=>motionOff()?stopBars():enableAnalysis());
   new MutationObserver(()=>motionOff()?stopBars():kickBars()).observe(document.body,{attributes:true,attributeFilter:['class']});
-  playlist.forEach((track,i)=>{
-    const button=document.createElement('button');
-    button.type='button';button.className='btn bo';button.textContent=track.name;
-    button.addEventListener('click',()=>{
-      enabled=true;
-      try{localStorage.setItem(preference,'on');}catch{}
-      if(i!==index || !radio.getAttribute('src'))select(i);
-      void start(true);
-    });
-    tracksRoot.append(button);
-    if(track.source) {
-      const item=document.createElement('li');
-      const source=document.createElement('a');
-      const license=document.createElement('a');
-      source.href=track.source;
-      source.textContent=track.name;
-      license.href=licenseUrls[track.license];
-      license.textContent=track.license;
-      source.target=license.target='_blank';
-      source.rel=license.rel='noopener';
-      item.append(source,' · ',license);
-      creditsRoot.append(item);
-    }
-  });
-  updateButtons();
   setupLetters(header,brand,protest);
-  return {start,pause};
+  return enableAnalysis;
 }
 
 function setupLetters(header,brand,protest) {

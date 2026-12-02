@@ -71,6 +71,7 @@ export function setupDockSnow(canvas, dock, app) {
   let bins = [], flakes = [], powder = [];
   let frame = 0, previous = 0, elapsed = 0, emission = 0;
   let sweeper = null;
+  let winter = false;
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
@@ -104,7 +105,7 @@ export function setupDockSnow(canvas, dock, app) {
 
   function snowflake(y) {
     return {x:random(0,width),y,speed:Math.max(1,height/720)*random(91,154),
-      phase:random(0,7),size:random(.6,2.4),crystal:Math.random()<.14};
+      phase:random(0,7),size:random(.6,winter ? 2.8 : 2.4),crystal:Math.random()<(winter ? .36 : .14)};
   }
 
   function tick(now) {
@@ -113,7 +114,7 @@ export function setupDockSnow(canvas, dock, app) {
     elapsed += dt;
     if (!sweeper && elapsed >= collectionTime) sweeper = {x: left - 25, time: 0};
 
-    emission += dt * Math.min(37, 10 + width / 28);
+    emission += dt * Math.min(37, 10 + width / 28) * (winter ? 1.45 : 1);
     while (emission >= 1) {
       emission--;
       flakes.push(snowflake(-7));
@@ -195,6 +196,7 @@ export function setupDockSnow(canvas, dock, app) {
   }
 
   function sync() {
+    winter = document.body.classList.contains('winter-track');
     const running = width && height && app.classList.contains('active') && !document.hidden &&
       !reduced.matches && !document.body.classList.contains('v11reduce') &&
       !document.body.classList.contains('astral-menu-open');

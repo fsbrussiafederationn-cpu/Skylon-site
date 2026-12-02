@@ -1,0 +1,117 @@
+body.winter-track,body.winter-track:has(#page-home.active,.astral-auth:not(.hidden)) {
+  --astral-bg:#071018;
+  --astral-surface:#132533;
+  --astral-accent:#a1edf8;
+  --astral-coin:#a6e2fc;
+  --astral-line:#b5eff338;
+  --astral-glass:linear-gradient(145deg,#b4ecff17,#76c6ea06 64%,#9fb5f114),#10212c;
+  --astral-muted:#a1b6c7;
+  --next-accent:#a3e6fa;
+  --next-edge:#4d8195;
+  --scene-line:#a2e3f540;
+  --scene-muted:#a8c1d1;
+  --scene-glass:linear-gradient(145deg,#203d4d,#13232f 76%);
+  background:
+    radial-gradient(ellipse at 85% -20%,#447b9859,transparent 58%),
+    radial-gradient(ellipse at 2% 55%,#1f675e43,transparent 58%),
+    linear-gradient(160deg,#102334,#0a1720 60%,#071018) fixed!important;
+}
+html[data-nx-theme] body.winter-track { --accent:#a9ebfb!important; --nx-edge:#5b8caa; }
+body.winter-track #page-home { --home-surface:#132530; --home-line:#95ddea42; --home-muted:#adced7; }
+body.winter-track :is(.top,.sb,.astral-dock) {
+  background:linear-gradient(152deg,#254a59,#142632 48%,#101b25)!important;
+  border-color:#9fd9e55e!important;
+}
+body.winter-track .top { box-shadow:0 6px 24px #06151d86,inset 0 -2px #c3f5ff24; }
+body.winter-track .astral-auth { background:var(--scene-glass)!important; border-color:var(--scene-line)!important; }
+body.winter-track :is(.astral-auth .main-btn,.astral-orbit .orbit-submit) {
+  color:#11252f!important;
+  background:linear-gradient(145deg,#e1faff,#88d0e7)!important;
+  border-color:#c5f3ff!important;
+  box-shadow:0 3px 14px #76ced04c!important;
+}
+body.winter-track :is(.orbit-board,.orbit-stakes) { background:var(--scene-glass); }
+body.winter-track :is(.home-shortcuts button,.home-route,.home-update,.home-wallet,.rd-universe button,.sb .ni,.home-community button) {
+  background:linear-gradient(145deg,#203f4c,#152631 78%)!important;
+  border-color:#9fd9e530!important;
+}
+body.winter-track .home-feature {
+  background:radial-gradient(ellipse at 80% 75%,#5693b277,transparent 67%),linear-gradient(130deg,#142632,#172a3d);
+}
+body.winter-track .home-feature::after { background:linear-gradient(90deg,#0d1d25,#132732d9 35%,transparent 86%); }
+body.winter-track .home-identity progress::-webkit-progress-value { background:linear-gradient(90deg,#4178a8,#c5f8ff); }
+body.winter-track :is(.home-action,.top-brand .sound-toggle) { background:linear-gradient(145deg,#326075,#183645)!important; border-color:#a6d9e883!important; color:#e4faff; }
+body.winter-track .astral-dock .dock-wallet {
+  background:radial-gradient(circle at 50% 30%,#477797,#152e47 64%,#285d76)!important;
+  border-color:#cfecff!important;
+  box-shadow:0 0 15px #8fccff4d,inset 0 0 10px #bee6fa55!important;
+}
+body.winter-track .home-crystal { background:conic-gradient(from 25deg,#81c9fa,#427aab,#c3efff,#547cbf,#fff,#81c9fa); }
+body.winter-track :is(.music-console,.music-library,.music-mini) {
+  --music-line:#a8e8f550;
+  --music-muted:#b8d2d9;
+  --music-accent:#b9f1fb;
+  background:linear-gradient(150deg,#244653,#142831 65%,#10202c);
+}
+body.winter-track .music-transport .music-play {
+  color:#11252f;
+  border-color:#ddfbff!important;
+  background:linear-gradient(145deg,#e1faff,#88d0e7)!important;
+  box-shadow:0 4px 18px #76ced04c;
+}
+body.winter-track .brand-spectrum { filter:hue-rotate(302deg); }
+body.winter-track :is(.top .burger,.astral-dock button) { position:relative; overflow:visible; }
+
+.winter-trim {
+  --bulb:#ff819a;
+  position:absolute;
+  right:4px;
+  top:-5px;
+  width:24px;
+  height:14px;
+  display:block;
+  padding:0;
+  border:0;
+  pointer-events:none;
+  z-index:2;
+  transform:rotate(12deg);
+  filter:drop-shadow(0 1px 3px #041e24b0);
+  animation:winter-trim-in .55s ease-out both;
+}
+.winter-trim[data-color="1"] { --bulb:#ffdb8d; transform:rotate(-13deg); }
+.winter-trim[data-color="2"] { --bulb:#a3caff; }
+.winter-trim::before {
+  content:'';
+  position:absolute;
+  top:2px;
+  inset-inline:0;
+  height:6px;
+  border-radius:50%;
+  border-bottom:2px solid #8ce2b3;
+  box-shadow:inset 0 -2px #297955,0 1px 0 #174c36;
+  background:
+    radial-gradient(circle at 20% 75%,#fff0af 0 1px,transparent 2px),
+    radial-gradient(circle at 50% 82%,#ffb4bd 0 1px,transparent 2px),
+    radial-gradient(circle at 78% 68%,#d1fff6 0 1px,transparent 2px);
+}
+.winter-trim::after {
+  content:'';
+  position:absolute;
+  top:7px;
+  left:12px;
+  width:7px;
+  height:8px;
+  border-radius:50%;
+  background:radial-gradient(circle at 30% 26%,#fff 0 8%,var(--bulb) 32%,#263947 100%);
+  box-shadow:0 -2px 0 -1px #fff1be,0 0 5px var(--bulb);
+}
+body .top-brand button .winter-trim { border:0; padding:0; }
+.brand-walk[data-scene=decorate] .walk-gift { width:20px; height:18px; top:-9px; }
+.walk-gift .winter-trim { left:0; top:0; animation:none; }
+.brand-walk[data-scene=hang] .walk-arm:nth-of-type(2) { transform:rotate(-145deg); }
+@keyframes winter-trim-in {
+  from { opacity:0; scale:.6; }
+  to { opacity:1; scale:1; }
+}
+body.v11reduce .winter-trim { animation:none; }
+@media(prefers-reduced-motion:reduce) { .winter-trim { animation:none; } }

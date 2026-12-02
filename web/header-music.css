@@ -12,8 +12,6 @@ body .top.brand-playing :is(.burger,.home-header-actions button,.sound-toggle) {
 body :is(.top-brand,.astral-auth) .sound-toggle { display:grid; place-items:center; flex:0 0 32px; width:32px; height:32px; min-width:32px; color:#d5bbff; border:1px solid #ad8bff5e!important; border-radius:9px!important; padding:5px; background:#28203c!important; box-shadow:none; }
 .sound-toggle svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 body .astral-auth .auth-sound { position:absolute; top:10px; right:10px; }
-.featured-tracks { display:grid; gap:6px; margin:7px 0 12px; }
-.featured-tracks button[aria-pressed=true] { border-color:#c49bff!important; }
 @media(max-width:520px) {
   body:not(:has(#page-home.active)) .top-brand .brand-subtitle { display:none; }
   body .top .top-brand { gap:3px; }
@@ -150,8 +148,3 @@ body .astral-dock button.brand-walk-press { transform:scale(.88); color:#f4e3ff;
 }
 body.v11reduce .brand-walk { display:none; }
 @media(prefers-reduced-motion:reduce) { .brand-walk { display:none; } }
-
-.music-credits { margin:0 0 14px; color:#c8bfdc; font-size:.8rem; }
-.music-credits summary { cursor:pointer; padding:5px 0; }
-.music-credits a { color:#d5b9ff; }
-.music-credits li { margin:4px 0; }
