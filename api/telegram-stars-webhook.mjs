@@ -1,4 +1,5 @@
 import { timingSafeEqual } from 'node:crypto';
+import { handleSkyIdBot } from '../server/skyid.mjs';
 import { database, json, orderPattern, promoOrderPattern, rulerOrderPattern, readSettings, registerBot, site, telegram } from '../server/telegram-stars.mjs';
 
 const storeUrl=site+'/?stars=store';
@@ -168,6 +169,7 @@ async function onMessage(settings,message) {
         button('Условия SKYLON',site+'/legal/documents/offer.txt'));
       break;
     case '/start': {
+      if (await handleSkyIdBot(settings,payload,payer,send)) break;
       const order=parseOrder(payload);
       const {url:target,label}=order?.store||stores.sc;
       if (!settings.available) {
