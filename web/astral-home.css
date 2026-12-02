@@ -67,7 +67,7 @@ body .astral-dock .dock-wallet { justify-self:center; width:clamp(46px,13vw,68px
 .dock-snow {
   position:fixed;
   inset:0;
-  z-index:149;
+  z-index:1;
   width:100%;
   height:100dvh;
   pointer-events:none;

@@ -97,7 +97,7 @@ export function setupDockSnow(canvas, dock, app) {
     snowColor = ctx.createLinearGradient(0, ledge - 9, 0, ledge + 2);
     snowColor.addColorStop(0, '#f4f4ffc9');
     snowColor.addColorStop(1, '#a18de5b5');
-    flakes = Array.from({length: 24},()=>snowflake(random(0,Math.max(0,ledge-6))));
+    flakes = Array.from({length: 15},()=>snowflake(random(0,Math.max(0,ledge-6))));
     powder = [];
     sweeper = null;
     elapsed = emission = 0;
@@ -105,7 +105,7 @@ export function setupDockSnow(canvas, dock, app) {
 
   function snowflake(y) {
     return {x:random(0,width),y,speed:Math.max(1,height/720)*random(91,154),
-      phase:random(0,7),size:random(.6,winter ? 2.8 : 2.4),crystal:Math.random()<(winter ? .36 : .14)};
+      phase:random(0,7),size:random(.55,winter ? 2.1 : 1.8),crystal:Math.random()<(winter ? .21 : .12)};
   }
 
   function tick(now) {
@@ -114,14 +114,14 @@ export function setupDockSnow(canvas, dock, app) {
     elapsed += dt;
     if (!sweeper && elapsed >= collectionTime) sweeper = {x: left - 25, time: 0};
 
-    emission += dt * Math.min(37, 10 + width / 28) * (winter ? 1.45 : 1);
+    emission += dt * Math.min(24, 7 + width / 42) * (winter ? 1.2 : 1);
     while (emission >= 1) {
       emission--;
       flakes.push(snowflake(-7));
     }
 
     ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = '#f3edff';
+    ctx.fillStyle = winter ? '#d2ebff' : '#e5dcff';
     flakes = flakes.filter(flake => {
       flake.y += flake.speed * dt;
       flake.x += Math.sin(elapsed * 2 + flake.phase) * 13 * dt;
@@ -130,18 +130,18 @@ export function setupDockSnow(canvas, dock, app) {
         if (bin?.capacity && !sweeper) bin.depth = Math.min(bin.capacity, bin.depth + flake.size * 1.1);
         return false;
       }
-      ctx.globalAlpha = Math.min(.9, .18 + flake.size * .4);
+      ctx.globalAlpha = .15 + flake.size * .17;
       ctx.beginPath();
       if (flake.crystal) {
-        const radius = flake.size + 2.2;
+        const radius = flake.size + 1.7;
         for (let arm=0; arm<3; arm++) {
           const angle = flake.phase + now*.00035 + arm*Math.PI/3;
           const dx = Math.cos(angle)*radius, dy = Math.sin(angle)*radius;
           ctx.moveTo(flake.x-dx,flake.y-dy);
           ctx.lineTo(flake.x+dx,flake.y+dy);
         }
-        ctx.lineWidth = .85;
-        ctx.strokeStyle = '#ede7ff';
+        ctx.lineWidth = .75;
+        ctx.strokeStyle = ctx.fillStyle;
         ctx.stroke();
       } else {
         ctx.arc(flake.x, flake.y, flake.size*.72, 0, Math.PI * 2);

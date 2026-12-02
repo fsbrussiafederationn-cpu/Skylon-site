@@ -22,7 +22,10 @@ body.winter-track :is(.top,.sb,.astral-dock) {
   background:linear-gradient(152deg,#254a59,#142632 48%,#101b25)!important;
   border-color:#9fd9e55e!important;
 }
-body.winter-track .top { box-shadow:0 6px 24px #06151d86,inset 0 -2px #c3f5ff24; }
+body.winter-track .top {
+  padding-top:calc(max(8px,env(safe-area-inset-top)) + 23px);
+  box-shadow:0 6px 24px #06151d86,inset 0 -2px #c3f5ff24;
+}
 body.winter-track .astral-auth { background:var(--scene-glass)!important; border-color:var(--scene-line)!important; }
 body.winter-track :is(.astral-auth .main-btn,.astral-orbit .orbit-submit) {
   color:#11252f!important;
@@ -61,6 +64,52 @@ body.winter-track .music-transport .music-play {
 }
 body.winter-track .brand-spectrum { filter:hue-rotate(302deg); }
 body.winter-track :is(.top .burger,.astral-dock button) { position:relative; overflow:visible; }
+
+.winter-garland {
+  position:absolute;
+  top:max(5px,env(safe-area-inset-top));
+  inset-inline:clamp(14px,4vw,48px);
+  z-index:4;
+  display:flex;
+  height:14px;
+  pointer-events:none;
+}
+.winter-cord { position:relative; flex:1; }
+.winter-cord::before {
+  position:absolute;
+  inset:0;
+  content:'';
+  border-bottom:2px solid #8ccaa8;
+  border-radius:0 0 50% 50% / 0 0 100% 100%;
+  box-shadow:0 1px #16372c;
+}
+.winter-garland::before,.winter-cord::after {
+  position:absolute;
+  content:'';
+  top:0;
+  width:5px;
+  height:5px;
+  border-radius:1px;
+  transform:rotate(45deg);
+  background:#eace98;
+  box-shadow:0 0 6px #ffcfac70;
+}
+.winter-garland::before { left:-2px; }
+.winter-cord::after { right:-2px; }
+.winter-cord i {
+  --light:#ffd883;
+  position:absolute;
+  width:6px;
+  height:8px;
+  translate:-50% -1px;
+  border-radius:40% 40% 55% 55%;
+  background:radial-gradient(circle at 34% 24%,#fff7dd,var(--light) 44%,color-mix(in srgb,var(--light),#0e2030 45%));
+  box-shadow:0 0 6px var(--light);
+}
+.winter-cord i:nth-child(4n+2) { --light:#ff91ad; rotate:14deg; }
+.winter-cord i:nth-child(4n+3) { --light:#9bdcff; }
+.winter-cord i:nth-child(4n) { --light:#a6f2c5; rotate:-14deg; }
+.winter-cord:nth-child(2) i:nth-child(2n) { --light:#aeacff; }
 
 .winter-trim {
   --bulb:#ff819a;
@@ -109,6 +158,8 @@ body .top-brand button .winter-trim { border:0; padding:0; }
 .brand-walk[data-scene=decorate] .walk-gift { width:20px; height:18px; top:-9px; }
 .walk-gift .winter-trim { left:0; top:0; animation:none; }
 .brand-walk[data-scene=hang] .walk-arm:nth-of-type(2) { transform:rotate(-145deg); }
+.brand-walk[data-scene=stretch] .walk-arm { height:10px; transform:rotate(145deg); animation:none; }
+.brand-walk[data-scene=stretch] .walk-arm:nth-of-type(2) { transform:rotate(-145deg); animation:none; }
 @keyframes winter-trim-in {
   from { opacity:0; scale:.6; }
   to { opacity:1; scale:1; }
