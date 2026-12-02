@@ -87,7 +87,7 @@ function rewardChime(context) {
   return ()=>tones.forEach(tone=>tone.stop(context.currentTime));
 }
 
-export function setupAchievements({client,root,detail,ceremony,user,appActive,navigate,openProfile,onProfile,onProgress}) {
+export function setupAchievements({client,root,detail,ceremony,user,appActive,navigate,openProfile,onProfile,onProgress,onTeamRggAudio=()=>{}}) {
   const cards = root.querySelector('[data-achievement-grid]');
   const status = root.querySelector('[data-achievement-status]');
   const stateFilter = root.querySelector('[data-state-filter]');
@@ -170,18 +170,26 @@ export function setupAchievements({client,root,detail,ceremony,user,appActive,na
     } finally { if (session===active) pulsing = false; }
   }
 
-  function initAudio() {
-    if (!sound.checked || audio?.state==='running') return;
+  async function initAudio() {
+    if (!sound.checked) return null;
     try {
       const Audio = window.AudioContext || window.webkitAudioContext;
-      if (!Audio) return;
+      if (!Audio) return null;
       audio ||= new Audio();
-      void audio.resume().catch(()=>{});
-    } catch { /* Audio availability depends on the browser. */ }
+      if (audio.state!=='running') await audio.resume();
+      return audio.state==='running' ? audio : null;
+    } catch { return null; }
+  }
+
+  function stopCeremonyAudio() {
+    const stop = stopAudio;
+    stopAudio = null;
+    stop?.();
   }
 
   function finishAnimation() {
     clearTimeout(revealTimer);
+    stopCeremonyAudio();
     ceremony.dataset.stage = 'result';
     ceremony.querySelector('[data-ceremony-result]').removeAttribute('aria-hidden');
     ceremony.querySelector('[data-continue]').hidden = false;
@@ -192,14 +200,16 @@ export function setupAchievements({client,root,detail,ceremony,user,appActive,na
     const minimal = reduced.matches || document.body.classList.contains('v11reduce');
     const id = rarity(medal);
     const clanMedal = medal.id===TEAM_RGG;
-    const assemble = clanMedal && !light.checked && !minimal;
+    const assemble = clanMedal && !minimal;
+    const audioSupported = !!(window.AudioContext || window.webkitAudioContext);
+    const waitForSound = assemble && sound.checked && audioSupported && audio?.state!=='running';
     ceremony.dataset.scene = clanMedal?'team-rgg':'standard';
     ceremony.dataset.rarity = id;
     ceremony.dataset.light = String(light.checked || minimal);
-    ceremony.dataset.stage = 'run';
+    ceremony.dataset.stage = 'ready';
     const particles = light.checked || minimal ? 0 : assemble ? 22 : id==='immortal' ? 28 : 16;
     const art = medalArt(medal,'eager');
-    ceremony.innerHTML = `<div class="achievement-cosmos" aria-hidden="true">
+    ceremony.innerHTML = `<div class="achievement-cosmos" aria-hidden="true" ${waitForSound?'hidden':''}>
       ${assemble?'':'<div class="achievement-portal"></div><div class="achievement-wave"></div>'}
       ${Array.from({length:particles},(_,index)=>{
         const angle = index*2.399963, distance = 90+index*7;
@@ -207,46 +217,109 @@ export function setupAchievements({client,root,detail,ceremony,user,appActive,na
           --h:${index*37%360};--particle-delay:${index%5*60}ms"></i>`;
       }).join('')}
       </div>
-      <div class="achievement-ceremony-body">${assemble?teamRggForge(art):art}
+      ${waitForSound?`<section class="team-rgg-sound-gate">
+        ${art}<h2>${escapeText(medal.title)}</h2>
+        <p>Коснись кнопки, чтобы запустить церемонию со звуком.</p>
+        <button type="button" class="btn bw" data-team-rgg-start autofocus>Запустить со звуком</button>
+        <button type="button" class="achievement-link" data-team-rgg-silent>Смотреть без звука</button>
+        <p role="status" data-team-rgg-status></p>
+      </section>`:''}
+      <div class="achievement-ceremony-body" ${waitForSound?'hidden':''}>${assemble?teamRggForge(art):art}
         <div class="achievement-ceremony-result" data-ceremony-result aria-hidden="true">
           <p>ДОСТИЖЕНИЕ РАЗБЛОКИРОВАНО</p><h2>${escapeText(medal.title)}</h2>
           <strong>${rarityLabels[id]}</strong><p>${rewardText(medal)}</p>
         </div>
         <div class="achievement-ceremony-actions">
-          <button type="button" class="btn bo" data-skip autofocus>Пропустить</button>
+          <button type="button" class="btn bo" data-skip ${waitForSound?'':'autofocus'}>Пропустить</button>
           <button type="button" class="btn bw" data-continue hidden>Продолжить</button>
           <button type="button" class="achievement-link" data-toggle-sound>${sound.checked?'Выключить звук':'Включить звук'}</button>
         </div>
       </div>`;
     ceremony.setAttribute('aria-label',replay?'Повтор анимации достижения':'Новое достижение');
-    ceremony.showModal();
-    const revealArt = ceremony.querySelector('.achievement-art');
-    if (!assemble && !minimal && !light.checked && revealArt?.animate) {
-      revealArt.animate([
-        {opacity:0,transform:'perspective(650px) rotateY(-80deg) scale(.3)',offset:0},
-        {opacity:1,transform:'perspective(650px) rotateY(18deg) scale(1.13)',offset:.64},
-        {opacity:1,transform:'perspective(650px) rotateY(0deg) scale(1)',offset:1}
-      ],{delay:1500,duration:1350,fill:'both',easing:'cubic-bezier(.15,.55,.3,1)'});
+    const scene = ceremony.querySelector('.achievement-ceremony-body');
+    const cosmos = ceremony.querySelector('.achievement-cosmos');
+    const skip = scene.querySelector('[data-skip]');
+    const soundButton = scene.querySelector('[data-toggle-sound]');
+    const gate = ceremony.querySelector('.team-rgg-sound-gate');
+    const current = ()=>ceremony.open && ceremony.contains(scene);
+    let soundOn = sound.checked;
+    let startedAt;
+    const labelSound = ()=>{ soundButton.textContent = soundOn?'Выключить звук':'Включить звук'; };
+
+    function startSound(context) {
+      if (context?.state!=='running') return;
+      stopCeremonyAudio();
+      if (assemble) {
+        const cancel = playTeamRggFanfare(context,performance.now()-startedAt);
+        onTeamRggAudio(true);
+        stopAudio = ()=>{ cancel(); onTeamRggAudio(false); };
+      } else {
+        stopAudio = rewardChime(context);
+      }
     }
-    ceremony.querySelector('[data-skip]').onclick = ()=>{
-      stopAudio?.();
+
+    function begin(context,withSound=sound.checked) {
+      if (!current() || ceremony.dataset.stage!=='ready') return;
+      soundOn = withSound;
+      labelSound();
+      if (gate) gate.hidden = true;
+      cosmos.hidden = false;
+      scene.hidden = false;
+      ceremony.dataset.stage = 'run';
+      startedAt = performance.now();
+      const revealArt = scene.querySelector('.achievement-art');
+      if (!assemble && !minimal && !light.checked && revealArt?.animate) {
+        revealArt.animate([
+          {opacity:0,transform:'perspective(650px) rotateY(-80deg) scale(.3)',offset:0},
+          {opacity:1,transform:'perspective(650px) rotateY(18deg) scale(1.13)',offset:.64},
+          {opacity:1,transform:'perspective(650px) rotateY(0deg) scale(1)',offset:1}
+        ],{delay:1500,duration:1350,fill:'both',easing:'cubic-bezier(.15,.55,.3,1)'});
+      }
+      if (minimal) finishAnimation();
+      else {
+        if (gate) skip.focus({preventScroll:true});
+        revealTimer = setTimeout(finishAnimation,assemble?TEAM_RGG_DURATION:5000);
+        if (soundOn) startSound(context);
+      }
+    }
+
+    skip.onclick = ()=>{
       ceremony.getAnimations({subtree:true}).forEach(animation=>animation.cancel());
       finishAnimation();
-      ceremony.querySelector('[data-continue]').focus();
+      scene.querySelector('[data-continue]').focus();
     };
-    ceremony.querySelector('[data-continue]').onclick = ()=>ceremony.close();
-    ceremony.querySelector('[data-toggle-sound]').onclick = event=>{
-      sound.checked = !sound.checked;
+    scene.querySelector('[data-continue]').onclick = ()=>ceremony.close();
+    soundButton.onclick = async ()=>{
+      soundOn = !soundOn;
+      sound.checked = soundOn;
       sound.onchange();
-      event.currentTarget.textContent = sound.checked ? 'Выключить звук' : 'Включить звук';
-      if (sound.checked) initAudio();
-      else stopAudio?.();
+      labelSound();
+      if (!soundOn) stopCeremonyAudio();
+      else {
+        const context = await initAudio();
+        if (assemble && soundOn && current() && ceremony.dataset.stage==='run') {
+          if (context) startSound(context);
+          else { soundOn = false; labelSound(); }
+        }
+      }
     };
-    if (minimal) finishAnimation();
-    else {
-      revealTimer = setTimeout(finishAnimation,assemble?TEAM_RGG_DURATION:5000);
-      if (sound.checked) stopAudio = assemble ? playTeamRggFanfare(audio) : rewardChime(audio);
-    }
+    ceremony.showModal();
+    if (gate) {
+      const start = gate.querySelector('[data-team-rgg-start]');
+      const note = gate.querySelector('[data-team-rgg-status]');
+      const startWithSound = async ()=>{
+        start.disabled = true;
+        note.textContent = 'Запускаем звук…';
+        const context = await initAudio();
+        if (!current() || ceremony.dataset.stage!=='ready') return;
+        start.disabled = false;
+        if (context) begin(context);
+        else note.textContent = 'Звук недоступен. Можно попробовать ещё раз или продолжить без звука.';
+      };
+      gate.querySelector('[data-team-rgg-silent]').onclick = ()=>begin(null,false);
+      start.onclick = startWithSound;
+      if (replay) void startWithSound();
+    } else begin(audio,sound.checked && (!assemble || audio?.state==='running'));
   }
 
   const canReveal = ()=>session && appActive() && !document.hidden && document.hasFocus() &&
@@ -310,7 +383,6 @@ export function setupAchievements({client,root,detail,ceremony,user,appActive,na
     if (button.hasAttribute('data-close-detail')) detail.close();
     if (button.hasAttribute('data-replay')) {
       detail.close();
-      initAudio();
       showCeremony(medal,true);
     }
     if (button.hasAttribute('data-pin-medal')) {
@@ -368,13 +440,13 @@ export function setupAchievements({client,root,detail,ceremony,user,appActive,na
   rarityFilter.onchange = render;
   document.addEventListener('pointerdown',initAudio,{passive:true});
   document.addEventListener('keydown',initAudio);
+  document.addEventListener('click',initAudio,{capture:true});
   window.addEventListener('focus',resume);
   document.addEventListener('visibilitychange',()=>{ if (!document.hidden) { void pulse(); resume(); } });
   document.addEventListener('close',()=>setTimeout(resume,0),true);
   ceremony.addEventListener('close',()=>{
     clearTimeout(revealTimer);
-    stopAudio?.();
-    stopAudio = null;
+    stopCeremonyAudio();
   });
 
   function stop() {

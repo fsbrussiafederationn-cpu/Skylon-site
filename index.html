@@ -842,7 +842,8 @@ const achievementUI = setupAchievements({
   onProfile:data=>{
     if (prof?.id===me?.id && prof) { prof.achievements = data; renderOwn(); }
   },
-  onProgress:()=>refreshOwnProgress()
+  onProgress:()=>refreshOwnProgress(),
+  onTeamRggAudio:active=>musicPlayer.setAwardAudioActive(active)
 });
 const CHECK = `<svg class="vi" viewBox="0 0 24 24"><path d="M12 2L15 5H19V9L22 12L19 15V19H15L12 22L9 19H5V15L2 12L5 9V5H9L12 2Z" fill="#0088cc"/><path d="M8 12L11 15L16 9" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
 const DEV_AVATAR = 'https://i.postimg.cc/mcLKPxQs/9463c396450159c96a61c614f00eb9f4.jpg';
