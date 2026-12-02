@@ -116,6 +116,7 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
   const storedVolume=read(volumeKey,.45);
   let volume=Number.isFinite(storedVolume)?Math.min(1,Math.max(0,storedVolume)):.45;
   let unmuted=volume||.45;
+  let awardAudioActive=false;
   let audio=radio, current, previous, account, personal=[], order=[], query='', group='featured';
   let openingTrack=opener();
   let request=0, activation, theme, errorText='';
@@ -280,11 +281,20 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
     playTrack(track,true);
   }
 
+  function applyPlaybackVolume() {
+    radio.volume=external.volume=volume*(awardAudioActive ? .28 : 1);
+    radio.muted=external.muted=volume===0;
+  }
+
+  function setAwardAudioActive(active) {
+    awardAudioActive=active;
+    applyPlaybackVolume();
+  }
+
   function setVolume(value) {
     volume=value;
     if (value>0) unmuted=value;
-    radio.volume=external.volume=value;
-    radio.muted=external.muted=value===0;
+    applyPlaybackVolume();
     controls.volume.value=value;
     controls.mute.innerHTML=icon(value===0?'mute':'volume');
     controls.mute.setAttribute('aria-label',value===0?'Включить звук':'Выключить звук');
@@ -504,5 +514,5 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
   setVolume(volume);
   select(openingTrack);
   renderLibrary();
-  return {start,beginSession,endSession};
+  return {start,beginSession,endSession,setAwardAudioActive};
 }
