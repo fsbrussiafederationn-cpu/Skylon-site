@@ -1,11 +1,17 @@
-.holiday-eggs, .holiday-bauble, .holiday-profile-decor { display: none; }
+.holiday-eggs, .holiday-bauble, .holiday-profile-decor, .holiday-avatar-trim { display: none; }
 .holiday-bauble, .holiday-rabbit { -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 html.holiday-season {
   --holiday-art: url('/web/art/holiday-night-small.webp');
   --holiday-forest: url('/web/art/holiday/forest-small.webp');
   --holiday-ice: url('/web/art/holiday/icicles.webp');
+  --holiday-drift: url('/web/art/holiday/snowdrift.webp');
   --holiday-pine: url('/web/art/holiday/pine.webp');
+  --holiday-hat: url('/web/art/holiday/hat.webp');
+  --holiday-holly: url('/web/art/holiday/holly.webp');
+  --holiday-gift: url('/web/art/holiday/gift-drift.webp');
+  --holiday-dock-lift: clamp(48px,16vw,72px);
+  --holiday-dock-bottom: calc(var(--holiday-dock-lift) + env(safe-area-inset-bottom,0px));
 }
 @media (min-width: 680px) {
   html.holiday-season {
@@ -13,14 +19,19 @@ html.holiday-season {
     --holiday-forest: url('/web/art/holiday/forest.webp');
   }
 }
+@media (max-height: 540px) {
+  html.holiday-season { --holiday-dock-lift: 12px; }
+}
 
 html.holiday-season body:not(.nicotine-track),
 html.holiday-season body:not(.nicotine-track):has(:where(#app-screen.active) #page-home.active) {
-  --holiday-glass: linear-gradient(152deg,#18294e,#101e3a 49%,#0b1329);
-  --holiday-shine: inset 0 1px 5px #96ceff38,0 8px 26px #02081780;
-  --holiday-line: #9acedc57;
-  --astral-bg: #070e20;
-  --astral-surface: #13223d;
+  --holiday-glass: radial-gradient(ellipse at 50% 0%,#3a68a334,transparent 58%),linear-gradient(152deg,#162955,#0b1536 62%,#111b41);
+  --holiday-shine: inset 0 0 10px #7fbcff42,0 0 9px #499dff2d,0 8px 25px #02081780;
+  --holiday-line: #94ceff80;
+  --glass-panel: var(--holiday-glass);
+  --glass-panel-line: var(--holiday-line);
+  --astral-bg: #060c22;
+  --astral-surface: #121f44;
   --astral-accent: #a7e6ff;
   --astral-line: var(--holiday-line);
   --astral-muted: #c1cde3;
@@ -31,9 +42,9 @@ html.holiday-season body:not(.nicotine-track):has(:where(#app-screen.active) #pa
   --scene-glass: var(--holiday-glass);
   --accent: var(--astral-accent) !important;
   background:
-    radial-gradient(ellipse at 56% -5%,#23437a88,transparent 72%),
-    radial-gradient(circle,#a9ddff6b 0 .7px,transparent 1.5px) 9px 13px / 113px 139px,
-    radial-gradient(circle,#c9e6ff38 0 .55px,transparent 1.2px) 24px 41px / 81px 97px,
+    radial-gradient(ellipse at 50% -11%,#1b3d959a,transparent 76%),
+    radial-gradient(circle,#b8deffbc 0 .7px,#82b9ff36 1.3px,transparent 3.6px) 9px 13px / 113px 139px,
+    radial-gradient(circle,#c9e6ff59 0 .55px,transparent 1.6px) 24px 41px / 81px 97px,
     var(--astral-bg) !important;
 }
 
@@ -50,33 +61,54 @@ html.holiday-season body:not(.nicotine-track):is(.astral-admin,:has(#app-screen.
   mask-image: linear-gradient(transparent,#000 58%);
   pointer-events: none;
 }
+@media (min-height: 541px) {
+  html.holiday-season body:not(.nicotine-track):has(#app-screen.active)::after {
+    content: '';
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 149;
+    height: var(--holiday-dock-bottom);
+    background:
+      var(--holiday-gift) left max(5px,calc(50% - 309px)) bottom 0 / clamp(70px,23vw,120px) auto no-repeat,
+      var(--holiday-gift) right max(5px,calc(50% - 309px)) bottom 0 / clamp(70px,23vw,120px) auto no-repeat,
+      var(--holiday-forest) center bottom / max(100%,440px) auto no-repeat;
+    mask-image: linear-gradient(transparent,#000 13px);
+    pointer-events: none;
+  }
+}
+html.holiday-season body:not(.nicotine-track) .mc {
+  padding-bottom: calc(105px + var(--holiday-dock-bottom));
+}
 
 html.holiday-season body:not(.nicotine-track) :is(.top,.sb,.astral-dock,.astral-auth) {
   border-color: var(--holiday-line) !important;
   background: var(--holiday-glass) !important;
 }
 html.holiday-season body:not(.nicotine-track) .top {
-  padding-top: calc(max(8px,env(safe-area-inset-top)) + 30px);
-  box-shadow: inset 0 -1px #96d9ff57,0 6px 24px #030c237d;
-  background: linear-gradient(#09162af0,#122448f5) !important;
+  padding-top: calc(max(8px,env(safe-area-inset-top)) + 32px);
+  box-shadow: inset 0 -1px #b1dbff8c,0 4px 21px #3a85ff46;
+  background: linear-gradient(#09142a,#101c44 51%,#0c1530) !important;
 }
 html.holiday-season body:not(.nicotine-track) .top::before {
   content: '';
   display: block !important;
   position: absolute;
-  inset: calc(max(8px,env(safe-area-inset-top)) + 22px) 0 auto;
-  height: 19px;
-  background: var(--holiday-ice) center top / max(100%,640px) 100% repeat-x;
+  inset: auto 0 -18px;
+  height: 28px;
+  background: var(--holiday-ice) center top / 100% 100% no-repeat;
+  filter: drop-shadow(0 2px 6px #428fff9b);
   pointer-events: none;
 }
 html.holiday-season body:not(.nicotine-track) .top::after {
   content: '';
   position: absolute;
   top: 0;
-  left: 0;
-  width: clamp(36px,14vw,114px);
-  height: clamp(24px,6vw,50px);
-  background: var(--holiday-pine) left top / contain no-repeat;
+  inset-inline: 0;
+  height: clamp(34px,10vw,62px);
+  background:
+    var(--holiday-pine) left top / clamp(64px,18vw,140px) auto no-repeat,
+    var(--holiday-holly) right -5px top -14px / clamp(70px,19vw,145px) auto no-repeat;
+  filter: drop-shadow(0 2px 6px #0e2458b0);
   pointer-events: none;
 }
 html.holiday-season body:not(.nicotine-track) .brand-word::after {
@@ -84,47 +116,84 @@ html.holiday-season body:not(.nicotine-track) .brand-word::after {
   position: absolute;
   top: -12px;
   right: -9px;
-  width: 35px;
-  height: 25px;
-  transform: rotate(7deg);
-  background: url('/web/art/holiday/hat.webp') center / contain no-repeat;
+  width: 40px;
+  height: 30px;
+  transform: rotate(6deg);
+  background: var(--holiday-hat) center / contain no-repeat;
+  filter: drop-shadow(0 2px 4px #0b133c88);
   pointer-events: none;
 }
-html.holiday-season body:not(.nicotine-track) .top :is(.burger,.sound-toggle,.v13balances button) {
-  background: radial-gradient(ellipse at 52% 0%,#6aaeff56,transparent 76%),#14254b !important;
-  border-color: #9ed5ff8a !important;
-  box-shadow: inset 0 0 7px #9fd9ff5e,0 3px 12px #4976ef38 !important;
+html.holiday-season body:not(.nicotine-track) .top :is(.burger,.brand-word,.sound-toggle,.v13balances button) {
+  position: relative;
+  background: radial-gradient(ellipse at 52% 0%,#7099ff7d,transparent 76%),#131d4b !important;
+  border: 1px solid #a8c4ffac !important;
+  box-shadow: inset 0 0 9px #9fb6ff74,0 0 10px #3769efa0 !important;
+}
+html.holiday-season body:not(.nicotine-track) .top .brand-word {
+  padding-inline: clamp(3px,1vw,8px);
+}
+html.holiday-season body:not(.nicotine-track) .top :is(.burger,.brand-word,.v13balances button)::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: -5px -2px auto;
+  height: 12px;
+  background: var(--holiday-drift) center / 100% 100% no-repeat;
+  pointer-events: none;
 }
 html.holiday-season body:not(.nicotine-track) .top .v13balances button {
   color: #080f2b !important;
   background: linear-gradient(158deg,#b392fd,#8bceff 72%,#ccf6ff) !important;
 }
-html.holiday-season .winter-cord i { box-shadow: 0 0 5px var(--light),0 0 12px var(--light); }
+html.holiday-season body:not(.nicotine-track) .top .v13balances span {
+  font-size: clamp(.65rem,3.2vw,.92rem) !important;
+}
+html.holiday-season .winter-cord::before { border-bottom-color: #e8d8ff; }
+html.holiday-season .winter-cord i {
+  box-shadow: 0 0 6px var(--light),0 0 14px var(--light),0 2px 23px var(--light);
+}
 body.nicotine-track :is(.winter-garland,.winter-trim) { display: none; }
 
 html.holiday-season body:not(.nicotine-track) .astral-dock {
-  border-color: #9bcfff87 !important;
-  box-shadow: inset 0 0 10px #9bccff5c,0 8px 31px #030623d4,0 0 19px #4e97f556 !important;
+  --glass-panel: linear-gradient(160deg,#18295cfa,#0a1435 60%,#151542);
+  --glass-panel-line: #a7d6ffc4;
+  bottom: var(--holiday-dock-bottom);
+  box-shadow: inset 0 0 13px #8ac4ff8a,0 8px 31px #030623d4,0 0 22px #4e97f56f !important;
 }
 html.holiday-season body:not(.nicotine-track) .astral-dock::after {
   content: '';
   position: absolute;
   z-index: 1;
-  top: -12px;
-  inset-inline: -1px;
-  height: 24px;
-  background: var(--holiday-ice) center top / 100% 100% no-repeat;
+  top: -19px;
+  inset-inline: -3px;
+  height: 37px;
+  background: var(--holiday-drift) center top / 100% 100% no-repeat;
+  filter: drop-shadow(0 4px 7px #76adff70);
   pointer-events: none;
 }
 html.holiday-season body:not(.nicotine-track) .astral-dock.has-current::before {
-  background: radial-gradient(ellipse at 50% 80%,#905aff60,transparent 90%),#1d2046;
-  box-shadow: inset 0 0 8px #d7adff76,0 0 11px #7f39ff60;
+  background: radial-gradient(ellipse at 50% 80%,#a05afd9e,transparent 90%),#271554;
+  box-shadow: inset 0 0 12px #ebafffd0,0 0 15px #8a35ffb0;
 }
 html.holiday-season body:not(.nicotine-track) .astral-dock .dock-wallet {
   z-index: 2;
-  background: radial-gradient(circle at 50% 30%,#397cc9,#102c6b 67%,#267ad0) !important;
-  border-color: #a7efff !important;
-  box-shadow: 0 0 14px #4bbdffde,inset 0 0 12px #a4efffad !important;
+  overflow: visible;
+  background: radial-gradient(circle at 50% 28%,#8053b8,#301d7a 65%,#7335bc) !important;
+  border-color: #f1c8ff !important;
+  box-shadow: 0 0 18px #9a5cf8,inset 0 0 12px #dfb4ffba !important;
+}
+html.holiday-season body:not(.nicotine-track) .dock-wallet::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -18px -24px auto;
+  height: 26px;
+  background: var(--holiday-holly) center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+html.holiday-season body:not(.nicotine-track) .dock-wallet .home-crystal {
+  background: conic-gradient(from 25deg,#f3d9ff,#9d3fef,#eed0ff,#713ebb,#fff4ff,#f3d9ff);
+  filter: drop-shadow(0 0 6px #fbc0ff);
 }
 html.holiday-season body:not(.nicotine-track) .home-crystal {
   background: conic-gradient(from 25deg,#b6f4ff,#347bc9,#b5e7ff,#4b76bf,#f6fcff,#b6f4ff);
@@ -252,93 +321,179 @@ html.holiday-season body:not(.nicotine-track) :is(
 html.holiday-season body:not(.nicotine-track) .season-hero::after {
   content: '';
   position: absolute;
-  inset: -2px 0 auto;
+  inset: -5px 0 auto;
   z-index: 1;
-  height: clamp(9px,3vw,17px);
+  height: clamp(15px,4.6vw,23px);
   background: var(--holiday-ice) center top / 100% 100% no-repeat;
+  filter: drop-shadow(0 2px 4px #6aaaff70);
   pointer-events: none;
 }
 
 html.holiday-season body:not(.nicotine-track) .pc.profile-redesign {
-  --profile-portrait-height: clamp(178px,50vw,280px);
+  --profile-portrait-height: clamp(185px,51vw,290px);
   --profile-portrait-inset: clamp(9px,2.4vw,16px);
+  --profile-avatar-size: clamp(107px,28vw,142px);
+  --profile-frame-size: clamp(140px,37vw,181px);
   --profile-silver: #c1cde7;
-  --profile-line: #9dccff81;
-  background:
-    radial-gradient(circle,#d5ebff4a 0 .65px,transparent 1.4px) 7px 17px / 89px 107px,
-    linear-gradient(147deg,#131e3b,#0c1731 63%,#152348) !important;
-  box-shadow: inset 0 0 14px #4e97f52f,0 0 23px #5398ff31,0 17px 38px #03071d9c !important;
+  --profile-line: #a7d7ff9f;
+  --glass-panel-line: var(--profile-line);
+  --glass-panel:
+    radial-gradient(circle,#d5ebffa5 0 .58px,#6ba6ff42 1.35px,transparent 3px) 7px 17px / 89px 107px,
+    linear-gradient(147deg,#142650,#080f2b 61%,#142753);
+  box-shadow: inset 0 0 15px #60a6ff64,0 0 24px #488cff5e,0 17px 38px #03071d9c !important;
 }
 html.holiday-season body:not(.nicotine-track) .pc.profile-redesign .ban {
   inset: var(--profile-portrait-inset) var(--profile-portrait-inset) auto;
   height: var(--profile-portrait-height);
   overflow: hidden;
-  border: 1px solid #c0e8ff9a;
+  border: 1px solid #d3edffbb;
   border-radius: 20px;
   mask-image: none;
-  box-shadow: 0 0 17px #68b7ff66;
+  box-shadow: 0 0 17px #68b7ffab;
 }
 html.holiday-season body:not(.nicotine-track) .pc.profile-redesign .ban::after {
-  background: radial-gradient(ellipse at 50% 45%,transparent 23%,#09122b60 100%);
+  background:
+    radial-gradient(ellipse at 53% 45%,transparent 25%,#09122b65 100%),
+    linear-gradient(163deg,#9ca1ff54,transparent 41%,transparent 74%,#22388f6d);
 }
 html.holiday-season body:not(.nicotine-track) .profile-hero::before,
 html.holiday-season body:not(.nicotine-track) .profile-hero::after {
   content: '';
   position: absolute;
-  inset: calc(var(--profile-portrait-inset) - 5px) 2px auto;
-  z-index: 1;
-  height: clamp(20px,6vw,34px);
-  background: var(--holiday-ice) center top / 100% 100% no-repeat;
+  inset: calc(var(--profile-portrait-inset) - 8px) 1px auto;
+  z-index: 2;
+  height: clamp(26px,8vw,41px);
+  background: var(--holiday-drift) center top / 100% 100% no-repeat;
+  filter: drop-shadow(0 4px 6px #589dfa9e);
   pointer-events: none;
 }
 html.holiday-season body:not(.nicotine-track) .profile-hero::after {
-  top: calc(var(--profile-portrait-inset) + var(--profile-portrait-height) - 9px);
+  top: calc(var(--profile-portrait-inset) + var(--profile-portrait-height) - 12px);
 }
 html.holiday-season body:not(.nicotine-track) .holiday-profile-decor {
   position: absolute;
   display: block;
   inset: var(--profile-portrait-inset) 1px auto;
+  z-index: 1;
   height: var(--profile-portrait-height);
   background:
-    url('/web/art/holiday/snowman.webp') left bottom / clamp(70px,23%,132px) auto no-repeat,
-    url('/web/art/holiday/lantern.webp') right bottom / clamp(71px,25%,152px) auto no-repeat;
+    url('/web/art/holiday/snowman.webp') left -3px bottom / clamp(95px,30%,179px) auto no-repeat,
+    url('/web/art/holiday/lantern.webp') right -4px bottom / clamp(95px,30%,179px) auto no-repeat;
+  filter: drop-shadow(0 5px 8px #08132c9e);
   pointer-events: none;
 }
 html.holiday-season body:not(.nicotine-track) .pc.profile-redesign .ph {
   padding-top: var(--profile-portrait-inset);
-  gap: 20px;
+  gap: 23px;
 }
 html.holiday-season body:not(.nicotine-track) .pc.profile-redesign .avatar-stage {
   height: var(--profile-portrait-height);
 }
-html.holiday-season body:not(.nicotine-track) .pc.profile-redesign .avatar-stage::before {
+html.holiday-season body:not(.nicotine-track) .pc.profile-redesign .avatar-stage .av {
+  width: var(--profile-avatar-size);
+  height: var(--profile-avatar-size);
+}
+html.holiday-season body:not(.nicotine-track) .pc.profile-redesign .avatar-stage .earned-frame {
+  width: var(--profile-frame-size);
+  height: var(--profile-frame-size);
+}
+html.holiday-season body:not(.nicotine-track) .pc.profile-redesign.premium .avatar-stage::after {
+  width: calc(var(--profile-avatar-size) + 10px);
+}
+html.holiday-season body:not(.nicotine-track) .profile-presence {
+  left: calc(50% + var(--profile-avatar-size) * .34);
+  top: calc(50% + var(--profile-avatar-size) * .34);
+}
+html.holiday-season body:not(.nicotine-track) .holiday-avatar-trim {
+  position: absolute;
+  display: block;
+  top: 50%;
+  left: 50%;
+  z-index: 51;
+  width: var(--profile-frame-size);
+  aspect-ratio: 1;
+  transform: translate(-50%,-50%);
+  background: var(--holiday-ice) center top / 94% 21px no-repeat;
+  pointer-events: none;
+}
+html.holiday-season body:not(.nicotine-track) .holiday-avatar-trim::before {
   content: '';
   position: absolute;
-  top: calc(50% - 65px);
-  z-index: 51;
-  width: 113px;
-  height: 20px;
-  background: var(--holiday-ice) center top / 100% 100% no-repeat;
-  pointer-events: none;
+  z-index: 1;
+  inset: -16% -13% auto auto;
+  width: 72%;
+  aspect-ratio: 1.52;
+  background: var(--holiday-hat) center / contain no-repeat;
+  transform: rotate(9deg);
+  filter: drop-shadow(0 3px 4px #11102fb8);
+}
+html.holiday-season body:not(.nicotine-track) .holiday-avatar-trim::after {
+  content: '';
+  position: absolute;
+  inset: 3%;
+  background:
+    radial-gradient(circle at 12% 31%,#fff 0 .9px,#86ccff 1.4px,transparent 6px),
+    radial-gradient(circle at 6% 52%,#fff 0 .8px,#ffa7ba 1.4px,transparent 5.5px),
+    radial-gradient(circle at 20% 77%,#fff 0 .9px,#81ffe7 1.4px,transparent 6px),
+    radial-gradient(circle at 72% 86%,#fff 0 .9px,#ffbe7b 1.5px,transparent 6.5px),
+    radial-gradient(circle at 88% 73%,#fff 0 .9px,#ff8ec0 1.4px,transparent 6px),
+    radial-gradient(circle at 92% 45%,#fff 0 .8px,#8abaff 1.4px,transparent 5.5px);
+  filter: drop-shadow(0 0 3px #aee4ff);
 }
 html.holiday-season body:not(.nicotine-track) .pc.profile-redesign .profile-edit {
   top: calc(var(--profile-portrait-inset) + 10px);
   right: calc(var(--profile-portrait-inset) + 8px);
-  background: #101b39e6 !important;
-  box-shadow: var(--holiday-shine) !important;
+  background: radial-gradient(ellipse at 50% 0%,#8ca3ed74,transparent 74%),#101a3c !important;
+  box-shadow: inset 0 0 9px #a8cfff8a,0 0 12px #498bff63 !important;
+}
+html.holiday-season body:not(.nicotine-track) :is(.profile-premium,.profile-level-title span) {
+  border-color: #ffce75c7;
+  background: linear-gradient(148deg,#7f441e,#3b211e 72%,#673a1b);
+  box-shadow: inset 0 1px 3px #ffdbb0a0,0 0 11px #d98a314a;
+  color: #ffe198;
 }
 html.holiday-season body:not(.nicotine-track) .profile-social-stats > div {
-  border-color: #b7dfff8f;
-  background: var(--holiday-ice) center -1px / 100% 10px no-repeat,var(--holiday-glass);
-  box-shadow: inset 0 0 10px #78b9fa58,0 0 13px #81b8fb33;
+  border-color: #c1e3ffc7;
+  background: var(--holiday-drift) center -2px / 100% 17px no-repeat,var(--holiday-glass);
+  box-shadow: inset 0 0 13px #80b8ff85,0 0 15px #5599ff68;
+}
+html.holiday-season body:not(.nicotine-track) .profile-social-stats svg {
+  color: #ead0ff;
+  filter: drop-shadow(0 0 5px #b15dff);
 }
 html.holiday-season body:not(.nicotine-track) :is(.profile-achievements,.profile-about,.profile-content .st) {
   background: var(--holiday-glass) !important;
   border-color: var(--profile-line) !important;
 }
 html.holiday-season body:not(.nicotine-track) .pc.profile-redesign .bar {
-  border-color: #b485ffab;
-  box-shadow: 0 0 10px #a37aff7d;
+  border-color: #e5b7ffd4;
+  background: #1c1845;
+  box-shadow: 0 0 13px #b35dffb3;
+}
+html.holiday-season body:not(.nicotine-track) .pc.profile-redesign .bar i {
+  background: linear-gradient(90deg,#7932fb,#b24bfa 62%,#eed0ff 93%,#fff7ff);
+  box-shadow: inset 0 1px 2px #f4caffd8,0 0 11px #bd6bffb7;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.holiday-season body:not(.nicotine-track,.v11reduce) .holiday-avatar-trim::after {
+    animation: holiday-portrait-lights 6s ease-in-out infinite alternate;
+  }
+}
+@keyframes holiday-portrait-lights {
+  from { opacity: .67; }
+  to { opacity: 1; }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html.holiday-season body:not(.nicotine-track,.v11reduce) .pc.profile-redesign .ban {
+    transform: perspective(860px) rotateY(var(--portrait-roll,0deg)) rotateX(var(--portrait-tilt,0deg));
+    transition: transform .2s ease-out;
+  }
+  html.holiday-season body:not(.nicotine-track,.v11reduce) .holiday-profile-decor {
+    transform: translate3d(var(--portrait-shift-x,0px),var(--portrait-shift-y,0px),0);
+    transition: transform .2s ease-out;
+  }
 }
 
 html.holiday-season body:not(.nicotine-track) .holiday-bauble {
@@ -389,7 +544,7 @@ html.holiday-season body:not(.nicotine-track,.astral-menu-open) .holiday-eggs {
   position: fixed;
   z-index: 151;
   width: min(calc(100% - 22px),620px);
-  bottom: max(10px,env(safe-area-inset-bottom));
+  bottom: var(--holiday-dock-bottom);
   inset-inline: 0;
   margin-inline: auto;
   pointer-events: none;
@@ -397,10 +552,18 @@ html.holiday-season body:not(.nicotine-track,.astral-menu-open) .holiday-eggs {
 body:has(dialog[open],.pm.show,#maintenance-screen:not(.hidden),#ban-screen:not(.hidden)) .holiday-eggs {
   visibility: hidden;
 }
+@media (max-height: 540px) and (pointer: coarse) {
+  html.holiday-season body:has(#app-screen :is(input,textarea):focus) :is(.astral-dock,.holiday-eggs) {
+    visibility: hidden;
+  }
+  html.holiday-season body:has(#app-screen :is(input,textarea):focus)::after {
+    visibility: hidden;
+  }
+}
 body .holiday-rabbit {
   position: absolute;
   right: 8px;
-  bottom: clamp(52px,15vw,66px);
+  bottom: clamp(62px,17vw,80px);
   display: grid;
   place-items: end center;
   width: 44px;
