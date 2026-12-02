@@ -195,8 +195,32 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <link rel="stylesheet" href="/web/ruler-season.css">
 <link rel="stylesheet" href="/web/ruler-wheel.css">
 <link rel="stylesheet" href="/web/achievement-team-rgg.css">
+<link rel="stylesheet" href="/web/skylon-entry.css">
+<script defer src="/web/skylon-entry.js"></script>
 </head>
 <body>
+<dialog id="skylon-entry" aria-label="Вход на сайт SKYLON">
+  <div class="entry-layout">
+    <div class="entry-scene" aria-hidden="true">
+      <div class="entry-horizon"></div>
+      <div class="entry-flare"></div>
+      <div class="entry-emblem">
+        <div class="entry-orbit"></div>
+        <div class="entry-plate" aria-hidden="true"><span>S</span><span>K</span></div>
+      </div>
+    </div>
+    <div class="entry-controls">
+      <p class="entry-wordmark">SKYLON</p>
+      <div class="entry-slider">
+        <span class="entry-instruction" aria-hidden="true">Сдвиньте вправо</span>
+        <div class="entry-lane">
+          <div class="entry-fill" aria-hidden="true"></div>
+          <button type="button" class="entry-knob" aria-label="Открыть SKYLON" autofocus></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>
 <div class="gradbg"></div>
 <div class="ov hidden" id="maintenance-screen">
 <div class="mi">⚙️</div><h1>Технические работы</h1>
@@ -1232,7 +1256,8 @@ $('recover-btn').onclick = async () => {
     $('message').textContent = 'Не удалось отправить письмо. Повторите попытку.';
   } finally { button.disabled = false; }
 };
-supabase.auth.getSession().then(({ data: { session } }) => {
+supabase.auth.getSession().then(async ({ data: { session } }) => {
+  await window.skylonEntryReady;
   if (recoveryMode) {
     if (session) showRecovery();
     else {
