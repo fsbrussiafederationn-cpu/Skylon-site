@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="/web/admin.css">
 <link rel="stylesheet" href="/web/promo-store.css">
 <link rel="stylesheet" href="/web/achievements.css">
+<link rel="stylesheet" href="/web/account-mfa.css">
 </head>
 <body class="astral-admin">
 <main class="container">
@@ -122,10 +123,12 @@ import { MAX_LEVEL, parseProgress, progressChannelName } from '/web/progression.
 import { setupBankAdmin } from '/web/bank.js';
 import { setupPromoAdmin } from '/web/promo-store.js';
 import { setupAchievementAdmin } from '/web/achievement-admin.js';
+import { setupMfaGate } from '/web/account-mfa.js';
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 window.__adminLoaded = true;
 
 const supabase = createClient('https://tecqxmhcahupuwxqphqg.supabase.co', 'sb_publishable_6I_vruE3TLMGPddEdCs1Ww_hjsGfrcS');
+const ensureMfa = setupMfaGate(supabase);
 const ADMIN_EMAILS = new Set(['skylon.verified@gmail.com', 'angelinaskylona@gmail.com']);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -182,6 +185,8 @@ async function loadUsers() {
       return;
     }
 
+    if (!await ensureMfa()) { showAdminLogin(); return; }
+    if (request!==reachingUsers) return;
     const { data: allowed, error: roleError } = await supabase.rpc('is_admin');
     if (roleError || allowed !== true) {
       showAdminLogin();

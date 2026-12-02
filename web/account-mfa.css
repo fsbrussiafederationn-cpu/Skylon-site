@@ -1,0 +1,10 @@
+.account-mfa-dialog { color-scheme: dark; color: #f3edff; background: #1a1424; border: 1px solid #8e71ae; border-radius: 22px; box-shadow: 0 16px 70px #080510; padding: 22px; width: min(94vw, 430px); max-height: 90dvh; overflow-y: auto; }
+.account-mfa-dialog::backdrop { background: #0c0814de; }
+.account-mfa-dialog h2 { margin: 0 0 .65rem; font-size: 1.35rem; }
+.account-mfa-dialog p { margin: .55rem 0; color: #d6cbe2; }
+.account-mfa-dialog img { display: block; margin: .7rem auto; border-radius: 10px; padding: 8px; background: #fff; max-width: 100%; height: auto; }
+.account-mfa-dialog input, .account-mfa-dialog select { display: block; width: 100%; min-height: 44px; margin: 10px 0; padding: 8px 12px; color: inherit; background: #100d18; border: 1px solid #a68bc1; border-radius: 9px; font-size: 16px; }
+.account-mfa-dialog code { display: block; overflow-wrap: anywhere; user-select: all; }
+.account-mfa-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin: .6rem 0; }
+.account-mfa-actions > button { flex: 1 1 10rem; margin: 0; }
+.account-mfa-settings { margin: 1.2rem 0; padding: 1rem 0; border-top: 1px solid #ffffff24; }

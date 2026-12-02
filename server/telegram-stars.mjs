@@ -4,6 +4,7 @@ export const botTokenPattern = /^\d+:[a-z0-9_-]+$/i;
 export const webhookSecretPattern = /^[a-z0-9_-]{1,256}$/i;
 export const orderPattern = /^sc_([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})$/i;
 export const promoOrderPattern = /^pc_([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})$/i;
+export const rulerOrderPattern = /^rc_([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})$/i;
 
 export function readSettings() {
   const {
@@ -81,7 +82,15 @@ export async function viewer(request, settings) {
   if (response.status===401 || response.status===403) return null;
   if (!response.ok) throw new Error('Supabase authentication failed');
   const user=await response.json();
-  return user?.id||null;
+  if (!user?.id) return null;
+  // GoTrue has already validated this access token and returned the account's factors.
+  if (user.factors?.some(factor => factor.status==='verified')) {
+    try {
+      const claims=JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8'));
+      if (claims.aal!=='aal2') return null;
+    } catch { return null; }
+  }
+  return user.id;
 }
 
 export async function database(settings, method, args={}) {
