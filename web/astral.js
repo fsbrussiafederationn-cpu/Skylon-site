@@ -160,7 +160,41 @@ export function setupShell() {
   function scheduleRows() {
     if (!motionOff() && !scrollFrame) scrollFrame = requestAnimationFrame(shiftRows);
   }
-  list.addEventListener('scroll',scheduleRows,{passive:true});
+
+  const scrollStep = 42, tickInterval = .11, tickLength = .038;
+  let audio, previousTop = 0, distance = 0, lastTick = -Infinity;
+  function prepareScrollSound() {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return;
+    try {
+      audio ??= new Audio();
+      if (audio.state !== 'running') void audio.resume().catch(()=>{});
+    } catch {}
+  }
+  function onScroll() {
+    scheduleRows();
+    if (!drawer.classList.contains('open')) return;
+    // Safari can report positions outside the list during rubber-band scrolling.
+    const top = Math.max(0, Math.min(list.scrollTop, list.scrollHeight-list.clientHeight));
+    distance += top-previousTop;
+    previousTop = top;
+    if (Math.abs(distance)<scrollStep || audio?.state!=='running' || document.hidden) return;
+    const time = audio.currentTime;
+    if (time-lastTick<tickInterval) return;
+    const down = distance>0;
+    distance = 0;
+    lastTick = time;
+    const tone = audio.createOscillator(), gain = audio.createGain();
+    tone.frequency.setValueAtTime(down?660:780,time);
+    tone.frequency.exponentialRampToValueAtTime(down?430:520,time+tickLength);
+    gain.gain.setValueAtTime(.001,time);
+    gain.gain.exponentialRampToValueAtTime(.042,time+.004);
+    gain.gain.exponentialRampToValueAtTime(.001,time+tickLength);
+    tone.connect(gain).connect(audio.destination);
+    tone.start(time);
+    tone.stop(time+tickLength);
+  }
+  list.addEventListener('scroll',onScroll,{passive:true});
   new ResizeObserver(scheduleRows).observe(list);
 
   function toggle() {
@@ -171,7 +205,15 @@ export function setupShell() {
     drawer.inert = !open;
     outside.forEach(element => { element.inert = open; });
     document.body.classList.toggle('astral-menu-open', open);
-    if (open) scheduleRows();
+    if (open) {
+      previousTop = list.scrollTop;
+      distance = 0;
+      lastTick = -Infinity;
+      prepareScrollSound();
+      scheduleRows();
+    } else if (audio?.state==='running') {
+      void audio.suspend().catch(()=>{});
+    }
     (open ? close : trigger).focus({ preventScroll: true });
   }
   document.addEventListener('keydown', event => {
