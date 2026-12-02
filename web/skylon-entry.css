@@ -14,7 +14,9 @@ body:has(#skylon-entry[open]) { overflow: hidden; }
   border: 0;
   color: #f5f2ff;
   color-scheme: dark;
-  background: #080713;
+  --entry-emblem-start: 3.65s;
+  --entry-controls-start: 4.65s;
+  background: #05040a;
   opacity: 1;
   transition: opacity .32s ease .075s;
 }
@@ -28,32 +30,32 @@ body:has(#skylon-entry[open]) { overflow: hidden; }
   pointer-events: none;
   background: radial-gradient(ellipse at 50% 44%, #40266560, transparent 53%),
     radial-gradient(ellipse at 80% 8%, #20234c50, transparent 58%);
-  animation: entry-atmosphere 1.65s both;
+  animation: entry-atmosphere 1.55s 2.9s both;
 }
 .entry-layout { position: relative; width: min(100%, 520px); text-align: center; }
 .entry-scene { position: relative; display: grid; place-items: center; height: clamp(190px, 42vh, 323px); }
+.entry-sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .entry-horizon {
   position: absolute;
-  top: 46%;
+  top: 42%;
   left: 50%;
-  width: min(78%, 425px);
-  height: 43%;
-  border-top: 2px solid #d6c9ff;
+  width: min(104%, 760px);
+  height: clamp(82px, 21vh, 164px);
+  border-top: 1.5px solid #ede1ff;
   border-radius: 50%;
-  background: linear-gradient(180deg, #ae8eec59, transparent 64%);
-  box-shadow: 0 -12px 24px -11px #a683ffb5;
-  transform-origin: 50% 14%;
-  animation: entry-horizon 1.45s cubic-bezier(.15,.55,.3,1) both;
+  background: radial-gradient(ellipse at 50% 0%, #af8bd464 0%, #31204872 32%, transparent 65%);
+  mask-image: linear-gradient(#000 7%, #000a 42%, transparent 90%);
+  box-shadow: 0 -13px 29px -17px #dbbdffdf;
+  animation: entry-horizon 4.65s both;
 }
 .entry-flare {
   position: absolute;
-  top: 46%;
+  top: 42%;
   left: 50%;
-  width: min(76%, 395px);
-  height: 52px;
-  background: radial-gradient(ellipse, #fff 0%, #cbedffac 6%, #ac8fff58 25%, transparent 67%);
-  animation: entry-flare 1.3s .22s both;
-  pointer-events: none;
+  width: min(96%, 670px);
+  height: clamp(78px, 17vh, 166px);
+  background: radial-gradient(ellipse, #fff4 0%, #d2afff3a 13%, #956bff25 31%, transparent 70%);
+  animation: entry-flare 1.5s 3.12s both;
 }
 .entry-emblem {
   --entry-shape: polygon(20% 5%, 77% 2%, 98% 24%, 98% 72%, 78% 96%, 23% 98%, 2% 76%, 2% 27%);
@@ -63,7 +65,7 @@ body:has(#skylon-entry[open]) { overflow: hidden; }
   width: clamp(127px, 42vw, 215px);
   aspect-ratio: 1.04;
   filter: drop-shadow(0 13px 36px #552cb684);
-  animation: entry-emblem 1.16s .42s cubic-bezier(.16,.78,.28,1) both;
+  animation: entry-emblem 1.05s var(--entry-emblem-start) cubic-bezier(.19,.62,.3,1) both;
 }
 .entry-orbit {
   position: absolute;
@@ -110,14 +112,14 @@ body:has(#skylon-entry[open]) { overflow: hidden; }
   line-height: .96;
   letter-spacing: -.08em;
   text-shadow: 1px 5px 13px #160c35a1, 0 0 25px #bb9cff7d;
-  animation: entry-letter .79s .69s cubic-bezier(.2,.8,.25,1) both;
+  animation: entry-letter .7s calc(var(--entry-emblem-start) + .21s) cubic-bezier(.2,.8,.25,1) both;
 }
 .entry-plate span:first-child { --entry-letter-shift: -.32em; }
-.entry-plate span:last-child { --entry-letter-shift: .34em; animation-delay: .78s; }
+.entry-plate span:last-child { --entry-letter-shift: .34em; animation-delay: calc(var(--entry-emblem-start) + .32s); }
 .entry-controls {
   width: min(100%, 344px);
   margin: 0 auto;
-  animation: entry-controls .55s 1.03s cubic-bezier(.18,.7,.25,1) both;
+  animation: entry-controls .55s var(--entry-controls-start) cubic-bezier(.18,.7,.25,1) both;
 }
 .entry-wordmark { margin: 0 0 26px; padding-left: .27em; font-size: clamp(.85rem, 3.2vw, 1.04rem); font-weight: 800; letter-spacing: .27em; }
 .entry-slider {
@@ -183,24 +185,29 @@ body:has(#skylon-entry[open]) { overflow: hidden; }
 #skylon-entry.entry-entering { opacity: 0; }
 #skylon-entry.entry-entering .entry-knob { box-shadow: 0 0 34px #e4bbffab !important; }
 .entry-entering .entry-plate { animation: entry-depart .39s ease-in both; }
-@keyframes entry-atmosphere { from { opacity: .1; } to { opacity: 1; } }
+@keyframes entry-atmosphere { from { opacity: 0; } to { opacity: 1; } }
 @keyframes entry-horizon {
-  0% { opacity: 0; transform: translateX(-50%) rotate(-12deg) scale(.38,.34); }
-  48% { opacity: .95; }
-  100% { opacity: .22; transform: translateX(-50%) rotate(-12deg) scale(1.13,1.34); }
+  0% { opacity: 0; transform: translate(-50%,38vh) scaleX(.49); }
+  12% { opacity: .13; }
+  39% { opacity: .62; transform: translate(-50%,30vh) scaleX(.73); }
+  70% { opacity: .94; transform: translate(-50%,5vh) scaleX(.98); }
+  80% { opacity: 1; transform: translate(-50%,0) scaleX(1.05); }
+  100% { opacity: 0; transform: translate(-50%,-3vh) scaleX(1.12); }
 }
 @keyframes entry-flare {
-  0%,100% { opacity: 0; transform: translate(-50%,-50%) scale(.6,.4); }
-  39% { opacity: .95; transform: translate(-50%,-50%) scale(1,1.2); }
+  0% { opacity: 0; transform: translate(-50%,0) scale(.65,.6); }
+  44% { opacity: 1; transform: translate(-50%,-35%) scale(1,1.14); }
+  100% { opacity: 0; transform: translate(-50%,-55%) scale(1.1,1.26); }
 }
 @keyframes entry-emblem {
-  0% { opacity: 0; transform: translateY(28px) scale(.72) rotate(-17deg); }
+  0% { opacity: 0; transform: translateY(36px) scale(.78,.59) rotate(-13deg); }
   100% { opacity: 1; transform: none; }
 }
 @keyframes entry-letter { from { opacity: 0; transform: translateX(var(--entry-letter-shift)); } to { opacity: 1; transform: none; } }
 @keyframes entry-controls { from { opacity: 0; transform: translateY(13px); } to { opacity: 1; transform: none; } }
 @keyframes entry-depart { from { transform: rotate(-7deg); } to { transform: translateY(-18px) scale(1.13) rotate(-11deg); } }
 @media (max-height: 480px) and (orientation: landscape) {
+  .entry-sky { right: 50%; }
   .entry-layout { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); align-items: center; gap: 18px; width: min(100%, 710px); }
   .entry-scene { height: min(62vh, 240px); }
   .entry-emblem { width: min(44vh, 184px); }

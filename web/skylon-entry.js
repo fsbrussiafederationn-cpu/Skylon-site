@@ -7,7 +7,7 @@
   if (['recovery', 'code', 'error', 'stars', 'promo', 'ruler', 'profile'].some(key => query.has(key)) ||
       ['access_token', 'type', 'error', 'error_code'].some(key => fragment.has(key))) return;
 
-  const storageKey = 'skylon.entry.seen';
+  const storageKey = 'skylon.entry.seen.v2';
   let reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   try {
     if (sessionStorage.getItem(storageKey) === '1') return;
