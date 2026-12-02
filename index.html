@@ -194,6 +194,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <link rel="stylesheet" href="/web/bank.css">
 <link rel="stylesheet" href="/web/competition.css">
 <link rel="stylesheet" href="/web/crystal-drop.css">
+<link rel="stylesheet" href="/web/mines.css">
 </head>
 <body>
 <div class="gradbg"></div>
@@ -260,6 +261,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <a class="ni" onclick="switchPage('cases',this)"><span aria-hidden="true" class="depth-nav-icon">🎁</span>Кейсы</a>
 <a class="ni" onclick="switchPage('inventory',this)"><span aria-hidden="true" class="depth-nav-icon">◇</span>Инвентарь</a>
 <a class="ni" onclick="switchPage('skinmarket',this)"><span aria-hidden="true" class="depth-nav-icon">◇</span>Рынок скинов</a>
+<a class="ni" onclick="switchPage('mines',this)"><span aria-hidden="true" class="depth-nav-icon">◇</span>Сапёр</a>
 <a class="ni" onclick="switchPage('crystal-drop',this)"><span aria-hidden="true" class="depth-nav-icon">◇</span>Кристальный разлом</a>
 <a class="ni" onclick="switchPage('orbit',this)"><span aria-hidden="true" class="depth-nav-icon">◈</span>Две орбиты</a>
 <a class="ni" onclick="switchPage('shop',this)"><span aria-hidden="true" class="depth-nav-icon">🛒</span>Магазин</a>
@@ -486,16 +488,68 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <div class="pg astral-landscape" id="page-games">
   <header class="section-planet rd-head"><h1>Игры</h1><p>Мини-игры SKYLON</p></header>
   <div class="game-catalog">
+    <button class="game-tile game-tile-mines" type="button" onclick="switchPage('mines',null)">
+      <span class="game-emblem game-emblem-mines" aria-hidden="true"></span>
+      <span><strong>Сапёр</strong><small>Девять клеток, до восьми бомб и растущий коэффициент.</small></span><i aria-hidden="true">›</i>
+    </button>
     <button class="game-tile" type="button" onclick="switchPage('crystal-drop',null)">
       <span class="game-emblem game-emblem-crystal" aria-hidden="true"></span>
       <span><strong>Кристальный разлом</strong><small>Четыре импульса. Коэффициенты находок складываются.</small></span><i aria-hidden="true">›</i>
     </button>
-    <button class="game-tile" type="button" onclick="switchPage('orbit',null)">
+    <button class="game-tile game-tile-orbit" type="button" onclick="switchPage('orbit',null)">
       <span class="game-emblem game-emblem-orbit" aria-hidden="true">✦</span>
       <span><strong>Две орбиты</strong><small>Угадайте, где остановится звезда.</small></span><i aria-hidden="true">›</i>
     </button>
   </div>
   <button type="button" class="btn bo scene-home" onclick="switchPage('home',null)">← На главную</button>
+</div>
+<div class="pg" id="page-mines">
+  <header class="mines-header">
+    <div><h1>Сапёр</h1><p>Открывайте клетки и решайте, когда забрать выигрыш.</p></div>
+    <button type="button" class="btn bo mines-sound" data-mines-sound aria-pressed="true">Звук вкл.</button>
+  </header>
+  <div class="mines-console">
+    <div class="mines-board" role="group" aria-label="Минное поле">
+      <button type="button" data-mines-cell="0" aria-label="Клетка 1" disabled><span aria-hidden="true"></span></button>
+      <button type="button" data-mines-cell="1" aria-label="Клетка 2" disabled><span aria-hidden="true"></span></button>
+      <button type="button" data-mines-cell="2" aria-label="Клетка 3" disabled><span aria-hidden="true"></span></button>
+      <button type="button" data-mines-cell="3" aria-label="Клетка 4" disabled><span aria-hidden="true"></span></button>
+      <button type="button" data-mines-cell="4" aria-label="Клетка 5" disabled><span aria-hidden="true"></span></button>
+      <button type="button" data-mines-cell="5" aria-label="Клетка 6" disabled><span aria-hidden="true"></span></button>
+      <button type="button" data-mines-cell="6" aria-label="Клетка 7" disabled><span aria-hidden="true"></span></button>
+      <button type="button" data-mines-cell="7" aria-label="Клетка 8" disabled><span aria-hidden="true"></span></button>
+      <button type="button" data-mines-cell="8" aria-label="Клетка 9" disabled><span aria-hidden="true"></span></button>
+    </div>
+    <dl class="mines-stats">
+      <div><dt data-mines-rate-title>Первая клетка</dt><dd data-mines-rate>×1,1</dd></div>
+      <div><dt>Выплата</dt><dd data-mines-payout>0 G</dd></div>
+      <div><dt>Безопасных клеток</dt><dd data-mines-safe>8</dd></div>
+    </dl>
+  </div>
+  <section class="mines-settings" aria-label="Настройки и ставка">
+    <div class="mines-config">
+      <div><p id="mines-count-label">Количество бомб</p><div class="mines-count" role="group" aria-labelledby="mines-count-label">
+        <button type="button" data-mines-count="1" aria-pressed="false">1</button>
+        <button type="button" data-mines-count="2" aria-pressed="false">2</button>
+        <button type="button" data-mines-count="3" aria-pressed="false">3</button>
+        <button type="button" data-mines-count="4" aria-pressed="false">4</button>
+        <button type="button" data-mines-count="5" aria-pressed="false">5</button>
+        <button type="button" data-mines-count="6" aria-pressed="false">6</button>
+        <button type="button" data-mines-count="7" aria-pressed="false">7</button>
+        <button type="button" data-mines-count="8" aria-pressed="false">8</button>
+      </div></div>
+      <label>Ставка, G <input type="number" data-mines-stake min="10" max="1000" value="20" inputmode="numeric"></label>
+    </div>
+    <p class="mines-wallet">Доступно для ставки <strong data-mines-wallet>—</strong></p>
+    <button type="button" class="btn mines-primary" data-mines-start disabled>Начать раунд</button>
+    <button type="button" class="btn mines-primary" data-mines-cash hidden>Забрать</button>
+    <p class="mines-notice" data-mines-notice role="status"></p>
+    <p class="mines-status" data-mines-status role="status"></p>
+  </section>
+  <details class="mines-rules"><summary>Коэффициенты за открытые клетки</summary><div class="mines-ladder"></div>
+    <p>Выплата равна ставке, умноженной на коэффициент, с округлением вниз до целых Gold.</p>
+  </details>
+  <button type="button" class="btn bo mines-back" onclick="switchPage('games',null)">← К играм</button>
 </div>
 <div class="pg" id="page-crystal-drop">
   <header class="drop-title"><h1>Кристальный разлом</h1><p>Четыре импульса вскрывают породу. Находки складываются в общий коэффициент.</p></header>
@@ -573,6 +627,7 @@ import { setupBank } from '/web/bank.js';
 import { setupHeaderMusic } from '/web/header-music.js';
 import { setupDockSnow } from '/web/dock-snow.js';
 import { setupCrystalDrop } from '/web/crystal-drop.js';
+import { setupMines } from '/web/mines.js';
 import { setupBrandWalk } from '/web/brand-walk.js';
 import { setupCompetition } from '/web/competition.js';
 import { setupPlayerRewards, helperArt } from '/web/reward-features.js';
@@ -605,6 +660,7 @@ const competition = setupCompetition($('page-competition'),$('pack-award'),$('co
   user:()=>me,updateBalance:balance=>{if(prof && Number.isSafeInteger(balance)){prof.skycoin=balance;setGold(prof.gold);}}
 });
 const crystalDrop = setupCrystalDrop($('page-crystal-drop'),supabase,{user:()=>me,updateBalance:setGold});
+const mines = setupMines($('page-mines'),supabase,{user:()=>me,updateBalance:setGold});
 const bank = setupBank($('bank-root'),supabase,{
   user:()=>me,cardArt:kind=>{const selected=bpKinds.find(card=>card[0]===kind);return selected?bpArt(selected,true):'';},
   updateBalance:()=>{void refreshProfile();}
@@ -902,6 +958,7 @@ window.logout = async () => {
   bank.leave();
   skyCases.clear();
   crystalDrop.clear();
+  mines.clear();
   competition.clear();
   skinMarket.clear();
   $('music-audio').pause(); $('music-audio').removeAttribute('src'); $('music-audio').load(); trackIndex=-1; $('now-playing').textContent='SKYLON Music';
@@ -966,6 +1023,7 @@ window.switchPage = (id, el) => {
  if (!$('page-'+id)) { console.warn('Unknown page',id); return; }
  if(id==='cases'){void loadAstralArchive();void skyCases.load();}
  if(id==='crystal-drop')void crystalDrop.load();
+ if(id==='mines')void mines.load();
  if(id==='inventory')void skyCases.load();
  if(id==='competition'||id==='collection')void competition.load();
  if(id!=='bank' && $('page-bank').classList.contains('active')) bank.leave();

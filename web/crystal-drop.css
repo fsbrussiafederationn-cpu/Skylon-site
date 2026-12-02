@@ -13,7 +13,7 @@ body .game-tile {
   border:1px solid #6bd8dc47 !important;
   border-radius:15px !important;
 }
-body .game-tile:nth-child(2) { background:linear-gradient(115deg,#261a3d,#151924 70%) !important; border-color:#a88dda51 !important; }
+body .game-tile.game-tile-orbit { background:linear-gradient(115deg,#261a3d,#151924 70%) !important; border-color:#a88dda51 !important; }
 .game-tile strong,.game-tile small { display:block; }
 .game-tile strong { font-size:clamp(.94rem,4vw,1.22rem); }
 .game-tile small { color:#b5c5d0; margin-top:3px; }
