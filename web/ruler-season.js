@@ -290,7 +290,9 @@ export function setupRulerSeason({ pass, wheel, inventory, dialog, client, user,
     if (dialog.open) dialog.close();
     sound.stop();
     for (const shop of [passControl, control]) {
-      shop('payment-link').hidden = true;
+      const link = shop('payment-link');
+      link.hidden = true;
+      link.removeAttribute('href');
       shop('payment-status').textContent = '';
     }
     control('balance').textContent = '— RC';
@@ -301,6 +303,7 @@ export function setupRulerSeason({ pass, wheel, inventory, dialog, client, user,
     passControl('date').textContent = passControl('xp').textContent = '';
     passControl('level').textContent = 'Загрузка прогресса…';
     passControl('progress').value = 0;
+    passControl('buy').textContent = 'Battle Pass+';
     inventory.hidden = true;
     inventory.querySelector('ul').replaceChildren();
     updateButtons();

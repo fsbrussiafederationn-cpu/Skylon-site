@@ -108,7 +108,7 @@ export function setupMfaGate(client) {
         if (error) throw error;
         if (data.currentLevel === 'aal2' || data.nextLevel !== 'aal2') return true;
         const available = await factors(client.auth.mfa);
-        if (!available.length) continue;
+        if (!available.length) throw new Error('No TOTP factor available');
         return await verify(client.auth.mfa, available, {
           title: 'Двухфакторная аутентификация', intro: 'Введите шестизначный код из приложения-аутентификатора.',
           onCancel: async () => {
