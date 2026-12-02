@@ -231,6 +231,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <button type="button" class="sound-toggle auth-sound" data-sound-toggle aria-label="Включить музыку"></button>
 </main>
 <div class="app" id="app-screen">
+<aside class="friend-toast" id="friend-request-toast" aria-label="Запрос дружбы" hidden></aside>
 <div class="brand-walk" id="brand-walk" aria-hidden="true" hidden></div>
 <div class="bgv" id="bg-video" aria-hidden="true"></div>
 <nav class="v11nav astral-dock" aria-label="Основная навигация">
@@ -677,7 +678,9 @@ const isAdminEmail = user => ADMIN_EMAILS.has((user?.email || '').toLowerCase())
 function syncAdminButton(user){ for(const id of ['admin-nav','admin-home']) $(id).classList.toggle('hidden', !isAdminEmail(user)); }
 window.openAdmin = async () => { const {data:{user},error} = await supabase.auth.getUser(); if(error || !isAdminEmail(user)) return alert('Доступ запрещён'); const role = await supabase.rpc('is_admin'); if(role.error || role.data !== true) return alert('Supabase: '+(role.error?.message || 'Нет прав администратора')); location.href = './admin.html'; };
 const $ = id => document.getElementById(id);
-const friendDirectory = setupFriends($('page-friends'),supabase,{user:()=>me,legacy:v12Call});
+const friendDirectory = setupFriends($('page-friends'),$('friend-request-toast'),supabase,{
+  user:()=>me,profile:()=>prof,legacy:v12Call,icon:uiIcon
+});
 const clanDirectory = setupClans($('page-clans'),$('clan-detail-dialog'),supabase,{
   user:()=>me,next:nx,legacy:v12Call,giftArt:code=>giftArt(code),refreshProfile:()=>refreshProfile()
 });
@@ -1034,6 +1037,7 @@ async function initAcceptedApp(user) {
   void headerMusic.start();
   if (data?.task_done) { const b = $('claim-btn'); b.innerText = 'Задание выполнено'; b.disabled = true; }
   rewards.start();
+  friendDirectory.start();
   checkDaily(); switchPage('home', null); checkUnread();
   const sharedProfile = new URL(location.href).searchParams.get('profile');
   if (sharedProfile && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(sharedProfile)) openProfile(sharedProfile);

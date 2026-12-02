@@ -4,6 +4,10 @@ const messages = {
   social_username:'Введите username из 5–32 латинских букв, цифр или знаков подчёркивания.',
   social_missing:'Пользователь с таким username не найден.',
   social_self:'Это ваш username.',
+  social_friend:'Этот игрок уже у вас в друзьях.',
+  social_incoming:'Этот игрок уже отправил вам запрос. Его можно принять в списке ниже.',
+  social_request_gone:'Этот запрос уже недоступен.',
+  social_send_failed:'Не удалось отправить запрос.',
   social_forbidden:'Войдите в аккаунт.',
   clan_missing:'Этот клан недоступен.',
   clan_role:'У вас нет прав на это изменение роли.',
@@ -24,53 +28,152 @@ const avatar = item => avatars.test(item?.avatar_url || '')
   ? `<span class="social-avatar"><img src="${item.avatar_url}" alt="" decoding="async"></span>`
   : `<span class="social-avatar" aria-hidden="true">${esc(String(item?.nickname||item?.name||'S').slice(0,1).toUpperCase())}</span>`;
 
-export function setupFriends(root,client,{user,legacy}) {
+export function setupFriends(root,toast,client,{user,profile,legacy,icon}) {
   const form=root.querySelector('form');
   const input=form.elements.username;
   const status=root.querySelector('[data-friend-status]');
   const result=root.querySelector('[data-friend-result]');
   const list=root.querySelector('[data-friend-list]');
-  let target, current=0, busy=false;
+  let target, current=0, busy=false, deciding=false, polling=false, timer, enhanced=true, shown, lastList='';
+  let rows=new Map(), queue=[];
+  const seen=new Set(), acceptedLegacy=new Set();
 
-  async function call(action, name) {
+  function label(person) {
+    return person.nickname || person.username || (person.legacy_id ? `Игрок #${person.legacy_id}` : 'Игрок');
+  }
+  function actions(person) {
+    return `<div class="social-actions">
+      <button type="button" class="btn friend-accept" data-friend-decision="accept" data-request-key="${esc(person.key)}">Принять</button>
+      ${person.legacy_id?'':`<button type="button" class="btn bo" data-friend-decision="reject" data-request-key="${esc(person.key)}">Отклонить</button>`}</div>`;
+  }
+  function render() {
+    const view=[...rows.values()].map(person=>`<li class="friend-row">
+      ${avatar({...person,nickname:label(person)})}<div class="friend-person"><strong>${esc(label(person))}</strong>
+      ${person.username?`<small>@${esc(person.username)}</small>`:''}
+      <small>${({accepted:'В друзьях',incoming:'Входящий запрос',outgoing:'Исходящий запрос'})[person.state]}</small></div>
+      ${person.state==='incoming'?actions(person):''}</li>`).join('') || '<li>Список пока пуст.</li>';
+    if (view!==lastList) {
+      list.innerHTML=view;
+      lastList=view;
+    }
+    queue=queue.filter(key=>rows.get(key)?.state==='incoming');
+    for (const [key,person] of rows) {
+      if (person.state!=='incoming' || seen.has(key)) continue;
+      seen.add(key);
+      queue.push(key);
+    }
+    const next=queue[0];
+    if (shown===next) return;
+    shown=next;
+    const person=rows.get(next);
+    toast.hidden=!person;
+    toast.innerHTML=person?`<article class="friend-toast-card">
+      <header><span>${icon('people')} Новая заявка в друзья</span>
+      <button type="button" data-friend-dismiss aria-label="Скрыть уведомление">×</button></header>
+      <div class="friend-toast-body">${avatar({...person,nickname:label(person)})}
+      <div class="friend-person" role="status"><strong>${esc(label(person))}</strong>
+      ${person.username?`<small>@${esc(person.username)}</small>`:''}
+      <p>Хочет добавить вас в друзья</p>
+      ${Date.now()-Date.parse(person.created_at)<60_000?'<small>Только что</small>':''}</div></div>
+      <p data-friend-toast-error class="social-status" role="status"></p>${actions(person)}
+    </article>`:'';
+  }
+
+  function normalize(data) {
+    const self=asId(profile()?.display_id);
+    const result=new Map();
+    for (const row of legacyRows(data)) {
+      if (!row || typeof row!=='object') continue;
+      if (row.id && row.request_id && ['accepted','incoming','outgoing'].includes(row.state)) {
+        const key=String(row.request_id);
+        result.set(key,{...row,key});
+        continue;
+      }
+      const sender=asId(row.sender), recipient=asId(row.recipient);
+      const oldState=String(row.state||row.status||'').toLowerCase();
+      if (['rejected','declined'].includes(oldState)) continue;
+      if (self && sender && recipient && (self===sender || self===recipient)) {
+        const other=self===sender?recipient:sender;
+        const key='legacy-'+other;
+        const previous=result.get(key);
+        const direction=self===recipient?'incoming':'outgoing';
+        const state=oldState==='accepted'||row.accepted===true||acceptedLegacy.has(key)||(previous && previous.state!==direction)
+          ?'accepted':direction;
+        result.set(key,{key,state,legacy_id:other,username:row.username||row.friend_username,nickname:row.nickname});
+      } else if (oldState==='accepted' && (row.username||row.friend_username)) {
+        const username=row.username||row.friend_username;
+        result.set(username,{username,state:'accepted'});
+      }
+    }
+    return result;
+  }
+
+  async function call(action,name) {
     const {data,error}=await client.rpc('skylon_friends_web',{p_action:action,p_username:name||null});
-    if (error?.code==='PGRST202' && action==='list') return legacy('friends');
     if (error) throw error;
-    if (data?.ok===false) throw Error(data.error||data.message||'Запрос не выполнен.');
+    if (data===false || data?.ok===false) throw Error(data.error||data.message||'Запрос не выполнен.');
     return data;
   }
 
-  async function load() {
+  async function load(silent=false) {
     const viewer=user()?.id, token=++current;
-    if (!viewer) return;
+    if (!viewer || deciding) return;
     try {
-      const rows=legacyRows(await call('list'));
+      let data;
+      if (enhanced) {
+        const response=await client.rpc('skylon_friend_requests',{p_action:'inbox'});
+        if (response.error?.code==='PGRST202') enhanced=false;
+        else if (response.error) throw response.error;
+        else data=response.data;
+      }
+      if (!enhanced) data=await legacy('friends');
       if (token!==current || user()?.id!==viewer) return;
-      list.innerHTML=rows.filter(row=>row && typeof row==='object').map(row=>{
-        const name=row.username||row.friend_username||row.nickname||row.name||row.friend;
-        const state=row.status||row.state;
-        const label={accepted:'Друг',pending:'Запрос ожидает ответа',incoming:'Входящий запрос',outgoing:'Исходящий запрос'}[state]||state;
-        if (typeof name!=='string' || name==='') {
-          return `<li>${esc(Object.entries(row||{}).filter(([,value])=>['number','string'].includes(typeof value))
-            .map(([key,value])=>key+' · '+value).join(' · '))}</li>`;
-        }
-        return `<li><strong>${esc(/^@/.test(name)||!(row.username||row.friend_username)?name:'@'+name)}</strong>
-          ${label?`<small>${esc(label)}</small>`:''}</li>`;
-      }).join('') || '<li>Список пока пуст.</li>';
+      rows=normalize(data);
+      render();
     } catch (error) {
-      if (token===current) list.textContent=message(error);
+      if (token===current && !silent && !rows.size) { list.textContent=message(error); lastList=''; }
     }
   }
+
+  async function respond(event) {
+    const button=event.target.closest('[data-friend-decision]');
+    if (!button || deciding) return;
+    const person=rows.get(button.dataset.requestKey), id=user()?.id;
+    if (person?.state!=='incoming' || !id) return;
+    const action=button.dataset.friendDecision;
+    deciding=button.disabled=true;
+    current++;
+    const note=button.closest('.friend-toast-card')?.querySelector('[data-friend-toast-error]')||status;
+    try {
+      if (person.legacy_id && action==='accept') {
+        const data=await legacy('accept',String(person.legacy_id));
+        if (data===false || data?.ok===false) throw Error(data.error||data.message||'Запрос уже недоступен.');
+        acceptedLegacy.add(person.key);
+      } else {
+        const {error}=await client.rpc('skylon_friend_requests',{p_action:action,p_user:person.id,p_request:person.key});
+        if (error) throw error;
+      }
+      if (user()?.id!==id) return;
+      if (action==='accept') rows.set(person.key,{...person,state:'accepted'});
+      else rows.delete(person.key);
+      status.textContent=action==='accept'?'Запрос принят.':'Запрос отклонён.';
+      render();
+    } catch (error) {
+      if (user()?.id===id) note.textContent=message(error);
+    } finally { deciding=button.disabled=false; if (user()?.id===id) void load(true); }
+  }
+  list.addEventListener('click',event=>void respond(event));
+  toast.addEventListener('click',event=>{
+    if (event.target.closest('[data-friend-dismiss]')) { queue.shift(); render(); }
+    else void respond(event);
+  });
 
   function showResult(person) {
     target=person;
     result.hidden=!person;
-    result.innerHTML=person?`<strong>${esc(person.nickname||person.username)}</strong><small>@${esc(person.username)}</small>
-      <div class="social-actions">
-      <button type="button" class="btn" data-friend-action="send">Добавить в друзья</button>
-      <button type="button" class="btn bo" data-friend-action="accept">Принять запрос</button></div>`:'';
+    result.innerHTML=person?`<strong>${esc(label(person))}</strong><small>@${esc(person.username)}</small>
+      <div class="social-actions"><button type="button" class="btn" data-friend-send>Добавить в друзья</button></div>`:'';
   }
-
   input.addEventListener('input',()=>{
     if (!busy) { showResult(null); status.textContent=''; }
   });
@@ -95,28 +198,49 @@ export function setupFriends(root,client,{user,legacy}) {
     } finally { busy=false; search.disabled=input.disabled=false; }
   });
   result.addEventListener('click',async event=>{
-    const button=event.target.closest('[data-friend-action]');
+    const button=event.target.closest('[data-friend-send]');
     const id=user()?.id;
     if (!button || !target || !id || busy) return;
     busy=button.disabled=true;
-    const action=button.dataset.friendAction;
     try {
-      await call(action,target.username);
+      await call('send',target.username);
       if (user()?.id!==id) return;
-      status.textContent=action==='send'?'Запрос отправлен.':'Запрос принят.';
+      status.textContent='Запрос отправлен.';
       void load();
     } catch (error) {
-      if (user()?.id===id) status.textContent=message(error);
+      if (user()?.id===id) { status.textContent=message(error); if(error?.message==='social_incoming')void load(); }
     } finally { busy=button.disabled=false; }
   });
+
+  function poll() {
+    if (!timer || document.hidden || polling) return;
+    polling=true;
+    void load(true).finally(()=>{polling=false;});
+  }
+  function start() {
+    if (timer) return;
+    timer=setInterval(poll,5000);
+    poll();
+  }
+  document.addEventListener('visibilitychange',poll);
+  window.addEventListener('focus',poll);
   function clear() {
+    clearInterval(timer);
+    timer=null;
     current++;
     input.value='';
     status.textContent='';
     list.replaceChildren();
+    lastList='';
+    rows.clear();
+    queue=[];
+    seen.clear();
+    acceptedLegacy.clear();
+    enhanced=true;
     showResult(null);
+    render();
   }
-  return {load,clear};
+  return {load,start,clear};
 }
 
 const photoTypes = { 'image/jpeg':'jpg','image/png':'png','image/webp':'webp' };

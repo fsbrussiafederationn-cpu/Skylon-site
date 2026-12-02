@@ -122,3 +122,70 @@ body .clan-role-control select { width:auto; margin:0; padding:4px; font-size:.7
 body .clan-member .clan-tag { grid-column:4; grid-row:1; width:auto; min-width:38px; margin:0; padding:3px 6px; font-size:.74rem; }
 body .clan-detail .clan-leave { margin:11px 0 2px; color:#ffc0ce; }
 body .social-found[hidden],body .social-form[hidden] { display:none !important; }
+
+.friend-row {
+  display:grid;
+  grid-template-columns:44px minmax(0,1fr);
+  column-gap:9px;
+  align-items:center;
+}
+.friend-row .social-avatar { width:42px; }
+.friend-row .social-actions { grid-column:1/-1; margin-top:5px; }
+.friend-person { min-width:0; overflow-wrap:anywhere; }
+.friend-person strong,.friend-person small { display:block; }
+.friend-person small { color:#bdb2d0; }
+
+.friend-toast {
+  position:fixed;
+  z-index:199;
+  top:calc(68px + env(safe-area-inset-top));
+  right:max(11px,env(safe-area-inset-right));
+  width:min(386px,calc(100vw - 22px));
+}
+.friend-toast[hidden] { display:none !important; }
+body.astral-menu-open .friend-toast { visibility:hidden; }
+.friend-toast-card {
+  padding:10px 12px 12px;
+  background:radial-gradient(ellipse at 0 0,#452362 0,transparent 58%),linear-gradient(145deg,#21162f,#100e1d 68%);
+  border:1px solid #d5a5ff;
+  border-radius:17px;
+  box-shadow:inset 0 0 14px #b470f74d,0 0 20px #a559db74,0 14px 28px #080510a0;
+  animation:friend-toast-enter .24s cubic-bezier(.16,.76,.26,1) both;
+}
+.friend-toast-card header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:5px;
+  min-height:31px;
+  padding-bottom:6px;
+  border-bottom:1px solid #ca97f63a;
+}
+.friend-toast-card header span { display:flex; align-items:center; gap:7px; color:#d5a9ff; font-size:.78rem; font-weight:800; }
+.friend-toast-card header svg { width:19px; height:19px; }
+body .friend-toast-card header button {
+  display:grid;
+  place-items:center;
+  width:29px;
+  height:29px;
+  padding:0;
+  border:1px solid #bc9de040 !important;
+  border-radius:50% !important;
+  background:#262036 !important;
+  color:#e7dafa;
+  font-size:1.04rem;
+}
+.friend-toast-body { display:grid; grid-template-columns:49px minmax(0,1fr); align-items:center; gap:10px; padding:9px 0 4px; }
+.friend-toast-body .social-avatar { width:49px; box-shadow:0 0 11px #b770f17d; }
+.friend-toast-body strong { color:#faf0ff; font-size:1.08rem; }
+.friend-toast-body p { margin:2px 0; color:#f1e7fa; font-size:.83rem; }
+.friend-toast-card .social-actions { gap:8px; }
+body .friend-toast-card .social-actions .btn { flex:1 1 100px; min-height:38px; margin:4px 0 0; padding:5px 8px; font-size:.82rem; }
+body .social-actions .friend-accept {
+  background:linear-gradient(135deg,#d9a1f7,#b17fe7) !important;
+  color:#211231 !important;
+  border-color:#e4c2fb !important;
+}
+@keyframes friend-toast-enter { from { opacity:0; transform:translateX(12px); } }
+@media(prefers-reduced-motion:reduce) { .friend-toast-card { animation:none; } }
+body.v11reduce .friend-toast-card { animation:none; }
