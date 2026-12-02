@@ -228,6 +228,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <button type="button" class="sound-toggle auth-sound" data-sound-toggle aria-label="Включить музыку"></button>
 </main>
 <div class="app" id="app-screen">
+<div class="brand-walk" id="brand-walk" aria-hidden="true" hidden></div>
 <div class="bgv" id="bg-video" aria-hidden="true"></div>
 <nav class="v11nav astral-dock" aria-label="Основная навигация">
 <button type="button" data-nav="home" data-home-icon="home" onclick="switchPage('home',null)">Главная</button>
@@ -532,6 +533,7 @@ import { progressView, parseProgress, frameArtwork, frameControl } from '/web/pr
 import { setupBank } from '/web/bank.js';
 import { setupHeaderMusic } from '/web/header-music.js';
 import { setupDockSnow } from '/web/dock-snow.js';
+import { setupBrandWalk } from '/web/brand-walk.js';
 import { setupCompetition } from '/web/competition.js';
 import { setupPlayerRewards, helperArt } from '/web/reward-features.js';
 import { setupSkinMarket } from '/web/skin-market.js';
@@ -1031,6 +1033,12 @@ const headerMusic=setupHeaderMusic({
   tracksRoot:$('featured-tracks'),nowPlaying:$('now-playing')
 });
 void headerMusic.start();
+setupBrandWalk({
+  app:$('app-screen'),header:document.querySelector('.top'),layer:$('brand-walk'),
+  profileButton:document.querySelector('.astral-dock [data-nav=profile]'),
+  profileView:$('profile-view'),openProfile:()=>window.switchPage('profile',null),
+  giftArt:code=>giftArt(code)
+});
 let trackIndex=-1;
 const musicKey=()=> 'skylon_music_'+(me?.id||'guest');
 function tracks(){try{return JSON.parse(localStorage.getItem(musicKey())||'[]');}catch{return [];}}

@@ -202,7 +202,7 @@ function setupLetters(header,brand) {
   window.addEventListener('resize',()=>{if(active)reset();},{passive:true});
   reduced.addEventListener?.('change',()=>{if(motionOff())reset();});
   button.addEventListener('click',()=>{
-    if(active)return;
+    if(active || header.classList.contains('brand-walking'))return;
     const token=++generation;
     active=true;
     header.classList.add('brand-eyes');
