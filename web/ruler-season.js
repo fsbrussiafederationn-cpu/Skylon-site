@@ -1,5 +1,6 @@
 import { catalog, rarity } from './ruler-catalog.js';
 import { rouletteSound } from './ruler-audio.js';
+import { setupRulerWheel } from './ruler-wheel.js';
 
 const number = new Intl.NumberFormat('ru-RU');
 const percent = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
@@ -29,7 +30,6 @@ const spinErrors = {
 const storageSound = 'skylon-ruler-sound';
 const telegramLink = /^https:\/\/t\.me\/[a-z][a-z0-9_]{1,28}bot\?start=rc_[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
-const noMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('v11reduce');
 
 function itemCard(code, kind, badge = '', loading = 'lazy') {
   const item = catalog.get(code);
@@ -41,13 +41,15 @@ export function setupRulerSeason({ pass, wheel, inventory, dialog, client, user,
   const passControl = key => pass.querySelector(`[data-pass="${key}"]`);
   const soundToggle = control('sound');
   try { soundToggle.checked = localStorage.getItem(storageSound) !== '0'; } catch { soundToggle.checked = true; }
-  const sound = rouletteSound(() => soundToggle.checked);
+  const isWheelVisible = () => wheel.classList.contains('active') && !document.hidden;
+  const sound = rouletteSound(() => soundToggle.checked && isWheelVisible());
+  const machine = setupRulerWheel(control('machine'), sound);
   soundToggle.onchange = () => {
     try { localStorage.setItem(storageSound, soundToggle.checked ? '1' : '0'); } catch {}
     if (!soundToggle.checked) sound.stop();
   };
-  let state, signature, request = 0, session = 0, spinBusy = false, buying = false, motion;
-  let pendingMemory, paymentTimer, recentOrder;
+  let state, signature, request = 0, session = 0, spinBusy = false, buying = false;
+  let pendingMemory, paymentTimer, recentOrder, awarded;
 
   function spinKey() { return `skylon.ruler.spin.${user()?.id}`; }
   function pendingSpin() {
@@ -81,6 +83,11 @@ export function setupRulerSeason({ pass, wheel, inventory, dialog, client, user,
   }
 
   function render() {
+    machine.render(state.items);
+    if (!awarded) {
+      const featured = state.items['m9-frozen'] ? 'm9-frozen' : [...catalog.keys()].find(code => Object.hasOwn(rarity, state.items[code]));
+      if (featured) showFeature(featured, state.items[featured], 'Предмет коллекции');
+    }
     control('balance').textContent = `${number.format(state.balance)} RC`;
     const groups = Object.entries(rarity).map(([kind, tier]) => {
       const items = [...catalog.keys()].filter(code => state.items[code] === kind);
@@ -197,26 +204,26 @@ export function setupRulerSeason({ pass, wheel, inventory, dialog, client, user,
     }
   }
 
-  const reel = dialog.querySelector('.case-reel');
-  const viewport = reel.parentElement;
-  const skip = dialog.querySelector('[data-ruler-skip]');
+  const feature = control('feature');
+  const skip = control('skip');
+  const showResults = control('result');
   const result = dialog.querySelector('.ruler-results');
-  const status = dialog.querySelector('[role=status]');
-  async function playReel(prize, classifications) {
-    if (noMotion() || !reel.animate) return;
-    const codes = [...catalog.keys()].filter(code => rarity[classifications[code]]);
-    const stop = 27;
-    reel.innerHTML = Array.from({ length: stop + 4 }, (_, i) => {
-      const code = i === stop ? prize : codes[Math.floor(Math.random() * codes.length)];
-      return itemCard(code, classifications[code], '', 'eager');
-    }).join('');
-    viewport.hidden = skip.hidden = false;
-    const center = i => viewport.clientWidth / 2 - reel.children[i].offsetLeft - reel.children[i].offsetWidth / 2;
-    motion = reel.animate([{ transform: `translateX(${center(2)}px)` }, { transform: `translateX(${center(stop)}px)` }],
-      { duration: 3300, easing: 'cubic-bezier(.11,.7,.25,1)', fill: 'forwards' });
-    sound.start(3300);
-    try { await motion.finished; } catch {}
+  const status = control('spin-status');
+
+  function showFeature(code, kind, label) {
+    const item = catalog.get(code);
+    feature.dataset.rarity = rarity[kind].tone;
+    feature.querySelector('img').src = item.image;
+    feature.querySelector('[data-ruler-feature-label]').textContent = label;
+    feature.querySelector('strong').textContent = item.name;
+    feature.querySelector('small').textContent = rarity[kind].title;
+    feature.hidden = false;
   }
+
+  function reveal() {
+    if (awarded && isWheelVisible() && !dialog.open) dialog.showModal();
+  }
+
   async function spin(count) {
     if (spinBusy || !state?.items) return;
     const pending = pendingSpin() || { id: crypto.randomUUID(), count };
@@ -224,13 +231,14 @@ export function setupRulerSeason({ pass, wheel, inventory, dialog, client, user,
     const current = session;
     const classifications = state.items;
     spinBusy = true;
+    awarded = false;
     updateButtons();
     rememberSpin(pending);
+    sound.stop();
     sound.ready();
     result.replaceChildren();
-    viewport.hidden = skip.hidden = true;
+    skip.hidden = showResults.hidden = true;
     status.textContent = 'Получаем результат…';
-    dialog.showModal();
     try {
       const { data, error } = await client.rpc('skylon_ruler_spin', { p_operation: pending.id, p_count: count });
       if (current !== session) return;
@@ -240,32 +248,50 @@ export function setupRulerSeason({ pass, wheel, inventory, dialog, client, user,
         return;
       }
       if (error) throw error;
-      if (data?.items?.length !== count || !data.items.every(code => catalog.has(code) && rarity[classifications[code]])) {
+      if (data?.items?.length !== count || !data.items.every(code => catalog.has(code) && Object.hasOwn(rarity, classifications[code]))) {
         throw new Error('Unexpected roulette result');
       }
       rememberSpin(null);
-      void load();
-      if (!dialog.open) return;
+      if (Number.isSafeInteger(data.balance)) {
+        state.balance = data.balance;
+        control('balance').textContent = `${number.format(data.balance)} RC`;
+      }
       const tiers = Object.keys(rarity);
       const prize = data.items.reduce((best, code) => tiers.indexOf(classifications[best]) < tiers.indexOf(classifications[code]) ? code : best);
-      status.textContent = 'Рулетка вращается…';
-      await playReel(prize, classifications);
-      if (current !== session || !dialog.open) return;
-      sound.finish(classifications[prize]);
-      viewport.hidden = skip.hidden = true;
-      status.textContent = count === 1 ? 'Предмет добавлен в инвентарь SKYLON.' : 'Все 10 предметов добавлены в инвентарь SKYLON.';
+      status.textContent = 'Колесо вращается…';
+      skip.hidden = false;
+      await machine.spinTo(prize);
+      if (current !== session) return;
+      awarded = true;
+      showFeature(prize, classifications[prize], count === 1 ? 'Выпавший предмет' : 'Лучший предмет из 10');
+      dialog.querySelector('h2').textContent = count === 1 ? 'Награда получена' : 'Получено 10 предметов';
+      dialog.querySelector('[data-ruler-award-status]').textContent = count === 1
+        ? 'Предмет уже в инвентаре SKYLON.' : 'Все предметы уже в инвентаре SKYLON.';
       result.classList.toggle('ruler-results-single', count === 1);
       result.innerHTML = data.items.map(code => itemCard(code, classifications[code], rarity[classifications[code]].title, 'eager')).join('');
+      status.textContent = count === 1 ? `${catalog.get(prize).name} добавлен в инвентарь.` : 'Все 10 предметов добавлены в инвентарь.';
+      if (isWheelVisible()) sound.finish(classifications[prize]);
+      reveal();
     } catch {
-      if (current === session) status.textContent = 'Связь прервалась. Закройте окно и нажмите «Проверить спин», чтобы получить тот же результат.';
+      if (current === session) status.textContent = 'Связь прервалась. Нажмите «Проверить спин», чтобы снова получить результат.';
     } finally {
-      if (current === session) { spinBusy = false; updateButtons(); }
+      if (current === session) {
+        spinBusy = false;
+        skip.hidden = true;
+        showResults.hidden = !awarded;
+        updateButtons();
+        if (awarded) void load();
+      }
     }
   }
 
-  dialog.querySelector('[data-ruler-close]').onclick = () => dialog.close();
-  skip.onclick = () => motion?.finish();
-  dialog.addEventListener('close', () => { motion?.cancel(); motion = null; sound.stop(); });
+  dialog.querySelector('[data-ruler-close]').onclick = dialog.querySelector('[data-ruler-done]').onclick = () => dialog.close();
+  skip.onclick = machine.finish;
+  showResults.onclick = reveal;
+  dialog.addEventListener('close', () => {
+    sound.stop();
+    if (awarded && isWheelVisible()) showResults.focus({ preventScroll: true });
+  });
   wheel.addEventListener('click', event => {
     const spinButton = event.target.closest('button[data-spin-count]');
     const pack = event.target.closest('button[data-rc-pack]');
@@ -286,7 +312,11 @@ export function setupRulerSeason({ pass, wheel, inventory, dialog, client, user,
     request++;
     state = signature = pendingMemory = recentOrder = null;
     clearInterval(paymentTimer);
-    spinBusy = buying = false;
+    spinBusy = buying = awarded = false;
+    machine.reset();
+    feature.hidden = skip.hidden = showResults.hidden = true;
+    status.textContent = '';
+    result.replaceChildren();
     if (dialog.open) dialog.close();
     sound.stop();
     for (const shop of [passControl, control]) {

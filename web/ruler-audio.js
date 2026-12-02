@@ -1,6 +1,5 @@
 export function rouletteSound(enabled) {
   let context;
-  let ticks = 0;
   let notes = 0;
   function ready() {
     if (!enabled()) return;
@@ -26,20 +25,10 @@ export function rouletteSound(enabled) {
     oscillator.start(time);
     oscillator.stop(time + duration);
   }
-  function start(duration) {
-    if (!enabled() || context?.state !== 'running') return;
-    const startTime = performance.now();
-    function tick() {
-      const elapsed = performance.now() - startTime;
-      if (elapsed >= duration || !enabled()) return;
-      const progress = elapsed / duration;
-      tone(810 - progress * 300, 0, .037, .033, 'triangle');
-      ticks = setTimeout(tick, 52 + 290 * progress ** 3);
-    }
-    tick();
+  function click(progress) {
+    tone(810 - progress * 300, 0, .037, .033, 'triangle');
   }
   function finish(rarity) {
-    clearTimeout(ticks);
     const chord = rarity === 'arcane' ? [293.66, 369.99, 440, 587.33] : [329.63, 440, 554.37];
     let next = 0;
     function chime() {
@@ -49,6 +38,6 @@ export function rouletteSound(enabled) {
     }
     chime();
   }
-  function stop() { clearTimeout(ticks); clearTimeout(notes); }
-  return { ready, start, finish, stop };
+  function stop() { clearTimeout(notes); }
+  return { ready, click, finish, stop };
 }
