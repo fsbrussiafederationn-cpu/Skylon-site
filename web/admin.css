@@ -37,3 +37,14 @@ body.astral-admin .admin-moderation { border-color:#d2839c46; }
 .astral-admin .modal-content { box-sizing:border-box; width:min(600px,calc(100vw - 24px)); overflow:auto; padding:16px; border-radius:14px; }
 .astral-admin .modal-header { display:flex; gap:12px; align-items:center; justify-content:space-between; margin-bottom:10px; }
 .astral-admin [hidden] { display:none!important; }
+
+#admin-ruler-dialog { box-sizing:border-box; width:min(440px,calc(100vw - 24px)); max-height:90dvh; margin:auto; padding:16px; overflow:auto; color:#f2effa; }
+#admin-ruler-dialog:not([open]) { display:none; }
+#admin-ruler-dialog::backdrop { background:#0a0814cf; }
+#admin-ruler-dialog h2, #admin-ruler-dialog p { margin:0; overflow-wrap:anywhere; }
+#admin-ruler-dialog fieldset { display:grid; gap:9px; margin:4px 0; padding:0; border:0; min-width:0; }
+#admin-ruler-dialog label { display:grid; gap:4px; }
+#admin-ruler-dialog textarea { box-sizing:border-box; width:100%; min-height:64px; resize:vertical; font:inherit; }
+#admin-ruler-dialog small { color:#c1b8d5; }
+.admin-ruler-status:not(:empty) { padding:8px 0; color:#e4d6fd; }
+.admin-ruler-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
