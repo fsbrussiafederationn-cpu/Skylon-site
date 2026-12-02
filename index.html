@@ -6,13 +6,7 @@
 <meta name="skylon-android-ui" content="web">
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" name="viewport"/>
 <title>SKYLON | Lumoplatform</title>
-<script>
-{
-  const today = new Date();
-  document.documentElement.classList.toggle('holiday-season',
-    today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 14));
-}
-</script>
+<script src="/web/holiday-season.js"></script>
 <style>
 :root{--accent:#ff6a00}
 *{box-sizing:border-box;font-family:'Inter',sans-serif;margin:0;padding:0}
@@ -1054,6 +1048,7 @@ function profileHTML(p, own) {
   return `<article class="pc profile-redesign ${p.is_premium ? 'premium' : ''}">
     <div class="profile-hero">
       <div class="ban ${bankCover && !customCover ? 'card-banner' : ''}"><img src="${esc(cover)}" alt="" decoding="async"></div>
+      <div class="holiday-profile-decor" aria-hidden="true"></div>
       <div class="ph">
         <div class="avatar-stage ${p.pinnedGifts?.length ? 'has-gifts' : ''} ${progress.frame_level ? 'has-level-frame' : ''} ${progress.frame_on ? 'has-earned-frame' : ''}">
           <div class="av">${av}</div>${progress.frame_on ? frameArtwork(progress.frame_level) : ''}

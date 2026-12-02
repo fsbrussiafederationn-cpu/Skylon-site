@@ -1,27 +1,54 @@
-.holiday-eggs, .holiday-bauble { display: none; }
+.holiday-eggs, .holiday-bauble, .holiday-profile-decor { display: none; }
 .holiday-bauble, .holiday-rabbit { -webkit-backdrop-filter: none; backdrop-filter: none; }
 
-html.holiday-season { --holiday-art: url('/web/art/holiday-night-small.webp'); }
+html.holiday-season {
+  --holiday-art: url('/web/art/holiday-night-small.webp');
+  --holiday-forest: url('/web/art/holiday/forest-small.webp');
+  --holiday-ice: url('/web/art/holiday/icicles.webp');
+  --holiday-pine: url('/web/art/holiday/pine.webp');
+}
 @media (min-width: 680px) {
-  html.holiday-season { --holiday-art: url('/web/art/holiday-night.webp'); }
+  html.holiday-season {
+    --holiday-art: url('/web/art/holiday-night.webp');
+    --holiday-forest: url('/web/art/holiday/forest.webp');
+  }
 }
 
 html.holiday-season body:not(.nicotine-track),
 html.holiday-season body:not(.nicotine-track):has(:where(#app-screen.active) #page-home.active) {
-  --holiday-glass: linear-gradient(150deg,#1d343b,#15252c 54%,#121d26);
-  --holiday-line: #b6e4e63d;
-  --astral-bg: #0a161c;
-  --astral-surface: #14262d;
-  --astral-accent: #bbf2e8;
+  --holiday-glass: linear-gradient(152deg,#18294e,#101e3a 49%,#0b1329);
+  --holiday-shine: inset 0 1px 5px #96ceff38,0 8px 26px #02081780;
+  --holiday-line: #9acedc57;
+  --astral-bg: #070e20;
+  --astral-surface: #13223d;
+  --astral-accent: #a7e6ff;
   --astral-line: var(--holiday-line);
-  --astral-muted: #b2c7d0;
+  --astral-muted: #c1cde3;
   --astral-glass: var(--holiday-glass);
+  --astral-shadow: var(--holiday-shine);
+  --scene-line: var(--holiday-line);
+  --scene-muted: var(--astral-muted);
+  --scene-glass: var(--holiday-glass);
   --accent: var(--astral-accent) !important;
   background:
-    radial-gradient(ellipse at 84% 0%,#1d53507a,transparent 58%),
-    radial-gradient(ellipse at 3% 35%,#18304c8f,transparent 55%),
-    radial-gradient(circle,#d9faff50 0 .7px,transparent 1.4px) 7px 31px / 157px 193px,
-    #0a141c !important;
+    radial-gradient(ellipse at 56% -5%,#23437a88,transparent 72%),
+    radial-gradient(circle,#a9ddff6b 0 .7px,transparent 1.5px) 9px 13px / 113px 139px,
+    radial-gradient(circle,#c9e6ff38 0 .55px,transparent 1.2px) 24px 41px / 81px 97px,
+    var(--astral-bg) !important;
+}
+
+html.holiday-season body:not(.nicotine-track):is(.astral-admin,:has(#app-screen.active)) {
+  isolation: isolate;
+}
+html.holiday-season body:not(.nicotine-track):is(.astral-admin,:has(#app-screen.active))::before {
+  content: '';
+  position: fixed;
+  inset: auto 0 0;
+  z-index: -1;
+  height: min(63vh,600px);
+  background: var(--holiday-forest) center bottom / max(100%,440px) auto no-repeat;
+  mask-image: linear-gradient(transparent,#000 58%);
+  pointer-events: none;
 }
 
 html.holiday-season body:not(.nicotine-track) :is(.top,.sb,.astral-dock,.astral-auth) {
@@ -29,25 +56,81 @@ html.holiday-season body:not(.nicotine-track) :is(.top,.sb,.astral-dock,.astral-
   background: var(--holiday-glass) !important;
 }
 html.holiday-season body:not(.nicotine-track) .top {
-  padding-top: calc(max(8px,env(safe-area-inset-top)) + 23px);
-  box-shadow: inset 0 -1px #d5fff023,0 6px 24px #05111670;
+  padding-top: calc(max(8px,env(safe-area-inset-top)) + 30px);
+  box-shadow: inset 0 -1px #96d9ff57,0 6px 24px #030c237d;
+  background: linear-gradient(#09162af0,#122448f5) !important;
+}
+html.holiday-season body:not(.nicotine-track) .top::before {
+  content: '';
+  display: block !important;
+  position: absolute;
+  inset: calc(max(8px,env(safe-area-inset-top)) + 22px) 0 auto;
+  height: 19px;
+  background: var(--holiday-ice) center top / max(100%,640px) 100% repeat-x;
+  pointer-events: none;
+}
+html.holiday-season body:not(.nicotine-track) .top::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(36px,14vw,114px);
+  height: clamp(24px,6vw,50px);
+  background: var(--holiday-pine) left top / contain no-repeat;
+  pointer-events: none;
+}
+html.holiday-season body:not(.nicotine-track) .brand-word::after {
+  content: '';
+  position: absolute;
+  top: -12px;
+  right: -9px;
+  width: 35px;
+  height: 25px;
+  transform: rotate(7deg);
+  background: url('/web/art/holiday/hat.webp') center / contain no-repeat;
+  pointer-events: none;
+}
+html.holiday-season body:not(.nicotine-track) .top :is(.burger,.sound-toggle,.v13balances button) {
+  background: radial-gradient(ellipse at 52% 0%,#6aaeff56,transparent 76%),#14254b !important;
+  border-color: #9ed5ff8a !important;
+  box-shadow: inset 0 0 7px #9fd9ff5e,0 3px 12px #4976ef38 !important;
+}
+html.holiday-season body:not(.nicotine-track) .top .v13balances button {
+  color: #080f2b !important;
+  background: linear-gradient(158deg,#b392fd,#8bceff 72%,#ccf6ff) !important;
 }
 html.holiday-season .winter-cord i { box-shadow: 0 0 5px var(--light),0 0 12px var(--light); }
 body.nicotine-track :is(.winter-garland,.winter-trim) { display: none; }
 
 html.holiday-season body:not(.nicotine-track) .astral-dock {
-  box-shadow: inset 0 2px #dbffff30,0 10px 24px #020d13a8 !important;
+  border-color: #9bcfff87 !important;
+  box-shadow: inset 0 0 10px #9bccff5c,0 8px 31px #030623d4,0 0 19px #4e97f556 !important;
+}
+html.holiday-season body:not(.nicotine-track) .astral-dock::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -12px;
+  inset-inline: -1px;
+  height: 24px;
+  background: var(--holiday-ice) center top / 100% 100% no-repeat;
+  pointer-events: none;
+}
+html.holiday-season body:not(.nicotine-track) .astral-dock.has-current::before {
+  background: radial-gradient(ellipse at 50% 80%,#905aff60,transparent 90%),#1d2046;
+  box-shadow: inset 0 0 8px #d7adff76,0 0 11px #7f39ff60;
 }
 html.holiday-season body:not(.nicotine-track) .astral-dock .dock-wallet {
-  background: radial-gradient(circle at 50% 30%,#3d716d,#1b3d42 66%,#366360) !important;
-  border-color: #bceadd !important;
-  box-shadow: 0 0 14px #9ee8d352,inset 0 0 10px #d1ffdf50 !important;
+  z-index: 2;
+  background: radial-gradient(circle at 50% 30%,#397cc9,#102c6b 67%,#267ad0) !important;
+  border-color: #a7efff !important;
+  box-shadow: 0 0 14px #4bbdffde,inset 0 0 12px #a4efffad !important;
 }
 html.holiday-season body:not(.nicotine-track) .home-crystal {
-  background: conic-gradient(from 25deg,#b7f4e3,#357f86,#bceafa,#5883a4,#f8fff8,#b7f4e3);
+  background: conic-gradient(from 25deg,#b6f4ff,#347bc9,#b5e7ff,#4b76bf,#f6fcff,#b6f4ff);
 }
 html.holiday-season body:not(.nicotine-track) #page-home {
-  --home-surface: #13262c;
+  --home-surface: var(--astral-surface);
   --home-line: var(--holiday-line);
   --home-muted: #c3d6dc;
 }
@@ -56,16 +139,16 @@ html.holiday-season body:not(.nicotine-track) :is(.home-shortcuts button,.home-r
   border-color: var(--holiday-line) !important;
 }
 html.holiday-season body:not(.nicotine-track) :is(.home-shortcuts button,.home-route,.home-update,.home-season-links button,.sb .ni,.rd-universe button):hover {
-  border-color: #b6e4e68c !important;
+  border-color: #b3e1ff99 !important;
 }
 html.holiday-season body:not(.nicotine-track) :is(.home-shortcuts .astral-icon,.home-route span[data-home-icon] svg,.home-season-links b) {
-  color: #b9eee0;
+  color: #b7dfff;
 }
 html.holiday-season body:not(.nicotine-track) :is(.music-console,.music-library,.music-mini) {
-  --music-line: #a7e4dc4d;
-  --music-muted: #bfdbdf;
-  --music-accent: #c5f6e8;
-  --music-glass: #142a33d4;
+  --music-line: var(--holiday-line);
+  --music-muted: var(--astral-muted);
+  --music-accent: #bce6ff;
+  --music-glass: #111f3dd9;
 }
 html.holiday-season body:not(.nicotine-track) .home-feature {
   background: #102a36 var(--holiday-art) 80% center / cover no-repeat;
@@ -95,6 +178,167 @@ html.holiday-season #skylon-entry {
 html.holiday-season #skylon-entry::before {
   background: radial-gradient(ellipse at 50% 44%,#467d6770,transparent 57%),
     radial-gradient(ellipse at 80% 8%,#47769654,transparent 58%);
+}
+
+/* Shared surfaces for every section. Keep artwork and state colors inside games and collections. */
+html.holiday-season body:not(.nicotine-track) :is(
+  .game-tile,.orbit-board,.orbit-stakes,.mines-console,.mines-settings,.mines-rules,
+  .drop-console,.drop-rules,.season-panel,.pass-track:not(.pass-track-plus),.roulette-stage,
+  .nft-gift,.gift-view-tabs,.social-found,.clan-card,.reborn-msg:not(.mine),.nx-row,.next-pass,
+  .promo-panel,.promo-message,.bankpro,.bank-access,.bank-dashboard section,.bank-balance,
+  .achievement-collection,.admin-heading,.astral-admin .header
+) {
+  background: var(--holiday-glass) !important;
+  border-color: var(--holiday-line) !important;
+  box-shadow: var(--holiday-shine) !important;
+}
+html.holiday-season body:not(.nicotine-track) :is(.promo-hero,.season-hero,.rd-wallet,.reborn-hero,.market-banner,.market-collection-banner) {
+  background:
+    linear-gradient(90deg,#0c1830 8%,#112445db 53%,#12264b36),
+    var(--holiday-forest) center 72% / cover !important;
+  border-color: var(--holiday-line) !important;
+  box-shadow: var(--holiday-shine) !important;
+}
+html.holiday-season body:not(.nicotine-track) :is(.section-planet,.rd-head,.music-heading,.mines-header,.drop-title,.bank-heading) {
+  border-bottom: 1px solid #8bc7fd60;
+  padding-bottom: 10px;
+  box-shadow: 0 7px 9px -9px #5cabffba;
+}
+html.holiday-season body:not(.nicotine-track) :is(.section-planet,.rd-head,.music-heading,.mines-header,.drop-title,.bank-heading) h1 {
+  color: #f3f8ff;
+  text-shadow: 0 0 20px #599cfb60;
+}
+html.holiday-season body:not(.nicotine-track) .astral-landscape { --scene-planet: var(--holiday-forest); }
+html.holiday-season body:not(.nicotine-track) #page-promo-store {
+  --promo-line: var(--holiday-line);
+  --promo-muted: var(--astral-muted);
+}
+html.holiday-season body:not(.nicotine-track) .ruler-season {
+  --season-line: var(--holiday-line);
+  --season-muted: var(--astral-muted);
+}
+html.holiday-season body:not(.nicotine-track) :is(.msgc.my,.reborn-msg.mine) {
+  background: linear-gradient(145deg,#283a64,#21254d) !important;
+}
+html.holiday-season body:not(.nicotine-track) :is(.gift-search,.mines-stats div) {
+  background-color: #0c1932;
+  border-color: var(--holiday-line);
+}
+html.holiday-season body:not(.nicotine-track) :is(.legal-center,.friend-toast) {
+  background: var(--holiday-glass) !important;
+  border-color: var(--holiday-line) !important;
+}
+html.holiday-season body:not(.nicotine-track) .sb .ni.active {
+  border-color: #9ed5ff8a !important;
+  background: linear-gradient(145deg,#223d6c,#1b2849) !important;
+}
+html.holiday-season body.astral-admin .admin-heading {
+  border: 1px solid var(--holiday-line);
+  border-radius: 18px;
+  padding: clamp(12px,3vw,20px);
+}
+
+/* Snow is painted along the rim, outside the regular text and click targets. */
+html.holiday-season body:not(.nicotine-track) :is(
+  .home-feature,.music-library,.mines-console,.drop-console,.season-hero,.roulette-stage,.promo-hero,
+  .rd-wallet,.market-banner,.achievement-collection,.profile-achievements,.pg > :is(.card,.chat):first-child
+) {
+  position: relative;
+}
+html.holiday-season body:not(.nicotine-track) :is(
+  .home-feature,.music-library,.mines-console,.drop-console,.roulette-stage,.promo-hero,
+  .rd-wallet,.market-banner,.achievement-collection,.profile-achievements,.pg > :is(.card,.chat):first-child
+)::before,
+html.holiday-season body:not(.nicotine-track) .season-hero::after {
+  content: '';
+  position: absolute;
+  inset: -2px 0 auto;
+  z-index: 1;
+  height: clamp(9px,3vw,17px);
+  background: var(--holiday-ice) center top / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+html.holiday-season body:not(.nicotine-track) .pc.profile-redesign {
+  --profile-portrait-height: clamp(178px,50vw,280px);
+  --profile-portrait-inset: clamp(9px,2.4vw,16px);
+  --profile-silver: #c1cde7;
+  --profile-line: #9dccff81;
+  background:
+    radial-gradient(circle,#d5ebff4a 0 .65px,transparent 1.4px) 7px 17px / 89px 107px,
+    linear-gradient(147deg,#131e3b,#0c1731 63%,#152348) !important;
+  box-shadow: inset 0 0 14px #4e97f52f,0 0 23px #5398ff31,0 17px 38px #03071d9c !important;
+}
+html.holiday-season body:not(.nicotine-track) .pc.profile-redesign .ban {
+  inset: var(--profile-portrait-inset) var(--profile-portrait-inset) auto;
+  height: var(--profile-portrait-height);
+  overflow: hidden;
+  border: 1px solid #c0e8ff9a;
+  border-radius: 20px;
+  mask-image: none;
+  box-shadow: 0 0 17px #68b7ff66;
+}
+html.holiday-season body:not(.nicotine-track) .pc.profile-redesign .ban::after {
+  background: radial-gradient(ellipse at 50% 45%,transparent 23%,#09122b60 100%);
+}
+html.holiday-season body:not(.nicotine-track) .profile-hero::before,
+html.holiday-season body:not(.nicotine-track) .profile-hero::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--profile-portrait-inset) - 5px) 2px auto;
+  z-index: 1;
+  height: clamp(20px,6vw,34px);
+  background: var(--holiday-ice) center top / 100% 100% no-repeat;
+  pointer-events: none;
+}
+html.holiday-season body:not(.nicotine-track) .profile-hero::after {
+  top: calc(var(--profile-portrait-inset) + var(--profile-portrait-height) - 9px);
+}
+html.holiday-season body:not(.nicotine-track) .holiday-profile-decor {
+  position: absolute;
+  display: block;
+  inset: var(--profile-portrait-inset) 1px auto;
+  height: var(--profile-portrait-height);
+  background:
+    url('/web/art/holiday/snowman.webp') left bottom / clamp(70px,23%,132px) auto no-repeat,
+    url('/web/art/holiday/lantern.webp') right bottom / clamp(71px,25%,152px) auto no-repeat;
+  pointer-events: none;
+}
+html.holiday-season body:not(.nicotine-track) .pc.profile-redesign .ph {
+  padding-top: var(--profile-portrait-inset);
+  gap: 20px;
+}
+html.holiday-season body:not(.nicotine-track) .pc.profile-redesign .avatar-stage {
+  height: var(--profile-portrait-height);
+}
+html.holiday-season body:not(.nicotine-track) .pc.profile-redesign .avatar-stage::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 65px);
+  z-index: 51;
+  width: 113px;
+  height: 20px;
+  background: var(--holiday-ice) center top / 100% 100% no-repeat;
+  pointer-events: none;
+}
+html.holiday-season body:not(.nicotine-track) .pc.profile-redesign .profile-edit {
+  top: calc(var(--profile-portrait-inset) + 10px);
+  right: calc(var(--profile-portrait-inset) + 8px);
+  background: #101b39e6 !important;
+  box-shadow: var(--holiday-shine) !important;
+}
+html.holiday-season body:not(.nicotine-track) .profile-social-stats > div {
+  border-color: #b7dfff8f;
+  background: var(--holiday-ice) center -1px / 100% 10px no-repeat,var(--holiday-glass);
+  box-shadow: inset 0 0 10px #78b9fa58,0 0 13px #81b8fb33;
+}
+html.holiday-season body:not(.nicotine-track) :is(.profile-achievements,.profile-about,.profile-content .st) {
+  background: var(--holiday-glass) !important;
+  border-color: var(--profile-line) !important;
+}
+html.holiday-season body:not(.nicotine-track) .pc.profile-redesign .bar {
+  border-color: #b485ffab;
+  box-shadow: 0 0 10px #a37aff7d;
 }
 
 html.holiday-season body:not(.nicotine-track) .holiday-bauble {
