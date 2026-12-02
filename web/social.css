@@ -1,0 +1,124 @@
+body :is(#page-friends,#page-clans) { max-width:680px; gap:9px; }
+body :is(#page-friends,#page-clans) .rd-head { margin:0 0 4px; }
+.social-form { display:grid; gap:6px; align-items:end; }
+.social-form label { grid-column:1/-1; color:#d5c9e8; font-size:.86rem; }
+body .social-form input,body .social-form button { margin:0; min-height:42px; }
+@media(min-width:380px) {
+  .social-form { grid-template-columns:minmax(0,1fr) auto; }
+}
+.social-status { color:#dacafa; margin:4px 0 0; font-size:.84rem; }
+.social-status:empty { display:none; }
+.social-found { margin-top:10px; padding:9px; border:1px solid #aa8bea4b; border-radius:11px; background:#1b1729; }
+.social-found small,.social-friends small { display:block; color:#bdb2d0; }
+.social-actions { display:flex; flex-wrap:wrap; gap:6px; }
+body .social-actions .btn { flex:1 1 124px; }
+.social-friends,.clan-members { list-style:none; margin:0; padding:0; }
+.social-friends li { padding:7px; border-bottom:1px solid #bca5e525; overflow-wrap:anywhere; }
+.social-own h2,.social-directory h2 { margin:0 0 5px; font-size:1.04rem; }
+.social-own p,.social-directory p { margin:5px 0; color:#c0b7d0; }
+body .clan-card {
+  display:grid;
+  grid-template-columns:52px minmax(0,1fr) auto;
+  align-items:center;
+  gap:10px;
+  width:100%;
+  min-height:70px;
+  padding:7px 10px;
+  margin:0 0 5px;
+  text-align:left;
+  color:#f1e8ff;
+  background:linear-gradient(115deg,#342641,#191a29 75%) !important;
+  border:1px solid #bba2ed4d !important;
+  border-radius:13px !important;
+}
+.clan-card strong,.clan-card small { display:block; overflow-wrap:anywhere; }
+.clan-card small { color:#c7bad6; }
+.clan-card-meta { display:flex; align-items:center; gap:7px; color:#d5c7ee; font-size:.8rem; }
+.clan-card i { font-style:normal; font-size:1.5rem; color:#cbb6ed; }
+.social-avatar {
+  display:grid;
+  place-items:center;
+  width:48px;
+  aspect-ratio:1;
+  overflow:hidden;
+  border:1px solid #baa4e985;
+  border-radius:50%;
+  color:#efe5ff;
+  background:radial-gradient(circle at 30% 20%,#745399,#2c2544);
+  font-weight:800;
+}
+.social-avatar img { width:100%; height:100%; object-fit:cover; }
+body #clan-detail-dialog {
+  box-sizing:border-box;
+  position:fixed;
+  inset:0;
+  margin:auto;
+  width:min(calc(100vw - 22px),620px);
+  height:fit-content;
+  max-width:none;
+  max-height:calc(100dvh - 26px);
+  padding:10px;
+  border:1px solid #b49bdf66;
+  border-radius:16px;
+  background:#171525;
+}
+.clan-header {
+  display:grid;
+  grid-template-columns:56px minmax(0,1fr) 40px;
+  gap:8px;
+  align-items:center;
+  padding:8px;
+  border-radius:12px;
+  background:linear-gradient(130deg,#382940,#232134);
+}
+.clan-header h2,.clan-header p { margin:0; overflow-wrap:anywhere; }
+.clan-header p { font-size:.8rem; color:#c8bdd5; }
+body .clan-header .clan-close { min-height:38px; margin:0; padding:5px; }
+.clan-avatar-picker { position:relative; cursor:pointer; padding:0; }
+.clan-avatar-picker input { position:absolute; inset:0; width:100%; height:100%; padding:0; margin:0; opacity:0; cursor:pointer; }
+.clan-avatar-picker:focus-within .social-avatar { outline:2px solid #f1dfff; outline-offset:2px; }
+.clan-avatar-picker > span:last-child {
+  position:absolute;
+  z-index:1;
+  pointer-events:none;
+  right:2px;
+  bottom:0;
+  display:grid;
+  place-items:center;
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  background:#bea3ef;
+  color:#211034;
+}
+.clan-banner { margin-top:8px; overflow:hidden; border-radius:11px; background:radial-gradient(ellipse at 68% 0,#452d66,#221d35); }
+.clan-banner:empty { display:none; }
+.clan-banner-media { display:block; width:100%; max-height:235px; aspect-ratio:16/7; object-fit:cover; }
+.clan-edit { display:flex; flex-wrap:wrap; align-items:center; gap:7px; }
+body .clan-edit button { width:auto; padding-inline:10px; }
+.clan-file { position:relative; display:grid; flex:1 1 225px; gap:3px; margin:7px 0; padding:7px 10px; font-size:.82rem; cursor:pointer; border:1px solid #ba9de555; border-radius:9px; background:#282138; }
+.clan-file small { color:#afa6c1; }
+.clan-file:focus-within { outline:2px solid #f1dfff; }
+body .clan-file input { position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0; opacity:0; cursor:pointer; }
+.clan-detail h3 { margin:10px 0 5px; font-size:1rem; }
+.clan-member {
+  display:grid;
+  grid-template-columns:33px minmax(0,1fr) auto auto;
+  align-items:center;
+  gap:7px;
+  flex-wrap:wrap;
+  padding:6px 5px;
+  border-bottom:1px solid #bba8da20;
+}
+.clan-member .social-avatar { width:33px; flex:none; }
+.clan-member-name { min-width:0; overflow-wrap:anywhere; }
+.clan-member-name small { display:block; color:#c2b5d3; font-size:.72rem; }
+.clan-role { padding:3px 6px; border-radius:6px; color:#c7c0e0; background:#29263e; font-size:.76rem; }
+.clan-role[data-role=leader] { color:#ffe4a8; background:#58412f; }
+.clan-role[data-role=co-leader] { color:#ecd3ff; background:#513968; }
+.clan-role[data-role=elder] { color:#b2f3dd; background:#254846; }
+.clan-role-control { grid-column:2/-1; grid-row:2; display:flex; align-items:center; gap:5px; font-size:.69rem; color:#beb2d1; }
+body .clan-role-control select { width:auto; margin:0; padding:4px; font-size:.78rem; }
+body .clan-member .clan-tag { grid-column:4; grid-row:1; width:auto; min-width:38px; margin:0; padding:3px 6px; font-size:.74rem; }
+body .clan-detail .clan-leave { margin:11px 0 2px; color:#ffc0ce; }
+body .social-found[hidden],body .social-form[hidden] { display:none !important; }

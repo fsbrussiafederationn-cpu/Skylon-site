@@ -195,6 +195,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <link rel="stylesheet" href="/web/competition.css">
 <link rel="stylesheet" href="/web/crystal-drop.css">
 <link rel="stylesheet" href="/web/mines.css">
+<link rel="stylesheet" href="/web/social.css">
 </head>
 <body>
 <div class="gradbg"></div>
@@ -278,7 +279,31 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 </div>
 </aside>
 <main class="mc" id="main-content"><div class="pg" id="page-legal"><div class="card"><h2>Политика конфиденциальности</h2><p>Проект документа. Оператор: [указать юридическое имя, адрес и контакт]. SKYLON обрабатывает email, идентификатор аккаунта, профиль, сообщения, историю операций, технические данные и сведения безопасности для авторизации, предоставления функций, защиты от злоупотреблений и поддержки. Данные хранятся в Supabase; сайт размещён на Vercel. Внешний музыкальный плеер может передавать данные своему поставщику. Сроки хранения, правовые основания, получатели и международные передачи должны быть уточнены оператором до публикации. Пользователь может запросить доступ, исправление или удаление данных через поддержку, с учётом обязательного хранения. Пароли не должны передаваться администрации.</p><h2>Публичная оферта — проект</h2><p>SKYLON предоставляет доступ к цифровым функциям и коллекциям. G и SC — разные внутренние единицы. Предлагаемый курс SC: 100 SC за 500 ₽. SC не выводятся. Оплата через ЮMoney после проверки условий продажи. Условия вывода G определяются правилами кошелька. Запрещены боты, мошенничество и злоупотребление уязвимостями. При нарушениях доступ может быть ограничен. До начала продаж оператор обязан указать реквизиты продавца, порядок оплаты, исполнения, возврата, рассмотрения претензий, применимое право и обязательные права потребителей. Этот проект не является действующей офертой.</p></div></div><div class="pg" id="page-scstore"><div class="card"><small>SKYLON / PAY</small><h2>SkyCoin Store</h2><p>100 SC = 500 ₽</p><div class="v13pack"><label for="pay-sc">Количество SkyCoin</label><input id="pay-sc" max="10000" min="100" oninput="payQuote()" step="100" type="number" value="100"/><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn bo" onclick="payPick(100)">100 SC</button><button class="btn bo" onclick="payPick(500)">500 SC</button><button class="btn bo" onclick="payPick(1000)">1000 SC</button></div><h2 id="pay-total">500 ₽</h2><label for="pay-method">Способ оплаты</label><select id="pay-method"><option value="AC">Банковская карта</option><option value="PC">Кошелёк ЮMoney</option></select><button class="btn" id="pay-create" onclick="payCreate()">Перейти к оплате</button><p>Оплата через ЮMoney. SC начисляются после подтверждения перевода.</p><p id="pay-status" role="status"></p></div></div><div class="card"><h3>История заказов</h3><button class="btn bo" onclick="payHistory()">Обновить</button><div id="pay-history"></div></div></div><div class="pg" id="page-messenger"><div class="reborn-hero"><span class="reborn-kicker">SKYLON / CONNECT</span><h2>Messenger</h2><p>Личные сообщения</p></div><div class="card"><div class="reborn-list" id="w-messenger-result"></div><input id="w-messenger-a" inputmode="numeric" placeholder="ID собеседника"/><input id="w-messenger-b" maxlength="1000" placeholder="Написать сообщение"/><div class="reborn-grid"><button class="btn" onclick="winterAction('messenger','send')">Отправить</button><button class="btn bo" onclick="v12Load('messenger')">Обновить</button></div></div></div>
-<div class="pg" id="page-friends"><div class="card"><h2>Друзья</h2><input id="w-friends-a" placeholder="ID пользователя"/><button class="btn bo" onclick="winterAction('friends','friend')">Запрос</button><button class="btn bo" onclick="winterAction('friends','accept')">Принять</button><button class="btn bo" onclick="winterAction('friends','friends')">Обновить</button><div id="w-friends-result" style="white-space:pre-wrap;overflow-wrap:anywhere"></div></div></div><div class="pg" id="page-clans"><header class="rd-head"><small>SKYLON / ALLIANCES</small><h1>Кланы</h1></header><div class="card"><input id="w-clans-a" placeholder="Название клана"/><button class="btn" onclick="nxRun(async()=&gt;{if(confirm('Создать клан за 500 G?')){await nx('create',{name:$('w-clans-a').value});await refreshProfile();await nxClans()}})">Создать · 500 G</button><button class="btn bo" onclick="nxRun(async()=&gt;{await v12Call('leave_clan');await nxClans()})">Покинуть клан</button></div><h3>Рейтинг по SC</h3><div id="w-clans-result"></div><dialog id="nx-clan-dialog"></dialog></div>
+<div class="pg" id="page-friends">
+  <header class="rd-head"><h1>Друзья</h1></header>
+  <div class="card social-panel">
+    <form class="social-form">
+      <label for="friend-username">Юзернейм друга</label>
+      <input id="friend-username" name="username" placeholder="@username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="33" required>
+      <button type="submit" class="btn">Найти</button>
+    </form>
+    <p class="social-status" data-friend-status role="status"></p>
+    <div class="social-found" data-friend-result hidden></div>
+  </div>
+  <div class="card social-panel"><h2>Друзья и запросы</h2><ul class="social-friends" data-friend-list></ul></div>
+</div>
+<div class="pg" id="page-clans">
+  <header class="rd-head"><h1>Кланы</h1></header>
+  <section class="social-own"><h2>Мой клан</h2><div data-my-clan></div></section>
+  <form class="card social-panel social-form">
+    <label for="clan-name">Название клана</label>
+    <input id="clan-name" name="name" placeholder="Название клана" required>
+    <button class="btn" type="submit">Создать · 500 G</button>
+  </form>
+  <p class="social-status" data-clans-status role="status"></p>
+  <section class="social-directory"><h2>Рейтинг по SC</h2><div data-clans-list></div></section>
+  <dialog id="clan-detail-dialog" aria-label="Карточка клана"></dialog>
+</div>
 <div class="pg" id="page-competition">
   <header class="competition-intro"><div><h1>Competition Pack</h1><p>Пять последовательных наборов с медалями и скинами.</p></div><img src="/web/skycases/medal-5.webp" alt="" decoding="async"></header>
   <p class="pack-status" id="pack-status" data-pack-status role="status"></p>
@@ -628,6 +653,7 @@ import { setupHeaderMusic } from '/web/header-music.js';
 import { setupDockSnow } from '/web/dock-snow.js';
 import { setupCrystalDrop } from '/web/crystal-drop.js';
 import { setupMines } from '/web/mines.js';
+import { setupFriends, setupClans } from '/web/social.js';
 import { setupBrandWalk } from '/web/brand-walk.js';
 import { setupCompetition } from '/web/competition.js';
 import { setupPlayerRewards, helperArt } from '/web/reward-features.js';
@@ -651,6 +677,10 @@ const isAdminEmail = user => ADMIN_EMAILS.has((user?.email || '').toLowerCase())
 function syncAdminButton(user){ for(const id of ['admin-nav','admin-home']) $(id).classList.toggle('hidden', !isAdminEmail(user)); }
 window.openAdmin = async () => { const {data:{user},error} = await supabase.auth.getUser(); if(error || !isAdminEmail(user)) return alert('Доступ запрещён'); const role = await supabase.rpc('is_admin'); if(role.error || role.data !== true) return alert('Supabase: '+(role.error?.message || 'Нет прав администратора')); location.href = './admin.html'; };
 const $ = id => document.getElementById(id);
+const friendDirectory = setupFriends($('page-friends'),supabase,{user:()=>me,legacy:v12Call});
+const clanDirectory = setupClans($('page-clans'),$('clan-detail-dialog'),supabase,{
+  user:()=>me,next:nx,legacy:v12Call,giftArt:code=>giftArt(code),refreshProfile:()=>refreshProfile()
+});
 const skinMarket = setupSkinMarket($('page-skinmarket'),$('skin-market-dialog'),supabase,{
   user:()=>me,navigate:()=>switchPage('skinmarket',null),
   onTrade:balance=>{setGold(balance);void skyCases.load();}
@@ -959,6 +989,8 @@ window.logout = async () => {
   skyCases.clear();
   crystalDrop.clear();
   mines.clear();
+  friendDirectory.clear();
+  clanDirectory.clear();
   competition.clear();
   skinMarket.clear();
   $('music-audio').pause(); $('music-audio').removeAttribute('src'); $('music-audio').load(); trackIndex=-1; $('now-playing').textContent='SKYLON Music';
@@ -1024,6 +1056,8 @@ window.switchPage = (id, el) => {
  if(id==='cases'){void loadAstralArchive();void skyCases.load();}
  if(id==='crystal-drop')void crystalDrop.load();
  if(id==='mines')void mines.load();
+ if(id==='friends')void friendDirectory.load();
+ if(id==='clans')void clanDirectory.load();
  if(id==='inventory')void skyCases.load();
  if(id==='competition'||id==='collection')void competition.load();
  if(id!=='bank' && $('page-bank').classList.contains('active')) bank.leave();
@@ -1412,9 +1446,9 @@ window.winterAction=async(k,action)=>{const el=$('w-'+k+'-result');el.textConten
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=13').catch(console.warn);
 
 async function v12Call(action,target='',body=''){const {data,error}=await supabase.rpc('v113_action',{action,target,body});if(error)throw error;return data;}
-async function v12Load(k){const el=$('w-'+k+'-result');if(!el)return;try{if(k==='clans'){const [rows,mine]=await Promise.all([v12Call('clans'),v12Call('my_clan')]);$('v12-my-clan').innerHTML=mine.id?`<div class="reborn-tile"><span class="reborn-emblem">⬡</span> <b>${esc(mine.name)}</b>${mine.members.map(m=>`<small>${esc(m.name||'Member')} · #${esc(m.id)} · ${esc(m.role)}</small>`).join('')}</div>`:'<p>Ты пока не в клане.</p>';el.innerHTML=rows.map(c=>`<div class="reborn-tile"><b>⬡ ${esc(c.name)}</b><small>${esc(c.members)} участников · #${esc(c.id)}</small><button class="btn bo" data-clan="${esc(c.id)}">Вступить</button></div>`).join('')||'Кланов пока нет';el.querySelectorAll('[data-clan]').forEach(b=>b.onclick=async()=>{try{await v12Call('join_clan',b.dataset.clan);await v12Load(k)}catch(e){alert(e.message)}})}else if(k==='black'){const d=await v12Call('black');$('v12-black-number').textContent=d.active?'#'+d.number:'•••• ••••';$('v12-black-name').textContent=d.active?d.name||'MEMBER':'PREVIEW';el.textContent=d.active?'Членство активно':'Карта не активирована'}else if(k==='messenger'){const rows=await v12Call('messages');el.innerHTML=rows.reverse().map(m=>`<div class="reborn-msg ${String(m.sender)===String(prof?.display_id)?'mine':''}"><small>#${esc(m.sender)} → #${esc(m.recipient)} · ${esc(new Date(m.created_at).toLocaleString('ru'))}</small>${esc(m.body)}</div>`).join('')||'Сообщений пока нет';}}catch(e){el.textContent='Ошибка: '+e.message;}}
-const v12OldAction=window.winterAction;window.winterAction=async(k,a)=>{if(!['clans','black','messenger'].includes(k))return v12OldAction(k,a);try{await v12Call(a,$('w-'+k+'-a')?.value.trim()||'',$('w-'+k+'-b')?.value.trim()||'');if(k==='messenger')$('w-messenger-b').value='';await v12Load(k)}catch(e){$('w-'+k+'-result').textContent='Ошибка: '+e.message;}};
-const v12Switch=window.switchPage;window.switchPage=(id,el)=>{v12Switch(id,el);if(['clans','black','messenger'].includes(id))v12Load(id)};
+async function v12Load(k){const el=$('w-'+k+'-result');if(!el)return;try{if(k==='black'){const d=await v12Call('black');$('v12-black-number').textContent=d.active?'#'+d.number:'•••• ••••';$('v12-black-name').textContent=d.active?d.name||'MEMBER':'PREVIEW';el.textContent=d.active?'Членство активно':'Карта не активирована'}else if(k==='messenger'){const rows=await v12Call('messages');el.innerHTML=rows.reverse().map(m=>`<div class="reborn-msg ${String(m.sender)===String(prof?.display_id)?'mine':''}"><small>#${esc(m.sender)} → #${esc(m.recipient)} · ${esc(new Date(m.created_at).toLocaleString('ru'))}</small>${esc(m.body)}</div>`).join('')||'Сообщений пока нет';}}catch(e){el.textContent='Ошибка: '+e.message;}}
+const v12OldAction=window.winterAction;window.winterAction=async(k,a)=>{if(!['black','messenger'].includes(k))return v12OldAction(k,a);try{await v12Call(a,$('w-'+k+'-a')?.value.trim()||'',$('w-'+k+'-b')?.value.trim()||'');if(k==='messenger')$('w-messenger-b').value='';await v12Load(k)}catch(e){$('w-'+k+'-result').textContent='Ошибка: '+e.message;}};
+const v12Switch=window.switchPage;window.switchPage=(id,el)=>{v12Switch(id,el);if(['black','messenger'].includes(id))v12Load(id)};
 
 window.payPick = n => { $('pay-sc').value=n; window.payQuote(); };
 window.payQuote = () => { const n=Number($('pay-sc').value); const ok=Number.isSafeInteger(n)&&n>=100&&n<=10000&&n%100===0; $('pay-total').textContent=ok?(n*5).toLocaleString('ru-RU')+' ₽':'Укажите 100–10000 SC, кратно 100'; $('pay-create').disabled=!ok; };
@@ -1453,11 +1487,9 @@ const nextSwitch=window.switchPage;window.switchPage=(id,el)=>{nextSwitch(id,el)
 async function nx(a,v={}){const {data,error}=await supabase.rpc('skylon_next',{a,v});if(error)throw Error(error.message);return data}
 async function nxRun(f){try{await f()}catch(e){alert(e.message)}}
 function nxImage(p){return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p?.avatar_url||'')?`<img class="nx-av" src="${p.avatar_url}" alt="">`: `<span class="nx-av">${esc((p?.nickname||p?.name||'S')[0])}</span>`}
-async function nxUpload(file,action){if(!file)return; if(!/^image\/(jpeg|png|webp)$/.test(file.type))throw Error('Выбери JPG, PNG или WebP');const bitmap=await createImageBitmap(file);const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const n=Math.min(bitmap.width,bitmap.height);canvas.getContext('2d').drawImage(bitmap,(bitmap.width-n)/2,(bitmap.height-n)/2,n,n,0,0,256,256);bitmap.close();await nx(action,{image:canvas.toDataURL('image/jpeg',.8)});await refreshProfile();if(action==='clan_avatar')await nxClans()}
-async function nxClans(){const rows=await nx('clans');$('w-clans-result').innerHTML=rows.map(c=>`<button class="nx-row" onclick="nxRun(()=>nxClan(${Number(c.id)}))">${nxImage(c)}<span><b>${esc(c.name)}</b><small>${c.members} участников</small></span><strong>${esc(c.sc)} SC</strong></button>`).join('')||'Кланов пока нет'}
-async function nxClan(id){const c=await nx('clan',{id});if(!c)return;const d=$('nx-clan-dialog');d.innerHTML=`<button class="btn bo" onclick="this.closest('dialog').close()">Закрыть</button><div class="nx-row">${nxImage(c)}<h2>${esc(c.name)}</h2></div>${c.own?`<input id="nx-clan-name" value="${esc(c.name)}"><button class="btn" onclick="nxRun(async()=>{await nx('rename',{name:$('nx-clan-name').value});await nxClan(${id});await nxClans()})">Переименовать</button><label>Аватар клана<input type="file" accept="image/jpeg,image/png,image/webp" onchange="nxRun(async()=>{await nxUpload(this.files[0],'clan_avatar');await nxClan(${id})})"></label>`:!c.joined?`<button class="btn" onclick="nxRun(async()=>{await v12Call('join_clan','${id}');await nxClan(${id});await nxClans()})">Вступить</button>`:''}<h3>Участники</h3>${c.members.map(m=>`<div class="nx-row">${nxImage(m)}<span><b>${esc(m.nickname||'Member')}</b><small>@${esc(m.username||'—')}</small></span><b style="color:${/^#[0-9a-f]{6}$/i.test(m.color||'')?m.color:'#aaa'}">${esc(m.tag||'')}</b>${c.own?`<button onclick="nxRun(async()=>{const tag=prompt('Тег (до 12 символов)');if(tag===null)return;const color=prompt('Цвет HEX','#b9a7ff');if(color===null)return;await nx('tag',{user:'${m.id}',tag,color});await nxClan(${id})})">✎</button>`:''}</div>`).join('')}<h3>Коллекция участников</h3><div class="nx-gifts">${c.gifts.map(g=>`<div>${giftArt(g.code)}<small>#${esc(g.serial)}</small></div>`).join('')||'Нет подарков'}</div>`;if(!d.open)d.showModal()}
+async function nxUpload(file,action){if(!file)return; if(!/^image\/(jpeg|png|webp)$/.test(file.type))throw Error('Выбери JPG, PNG или WebP');const bitmap=await createImageBitmap(file);const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const n=Math.min(bitmap.width,bitmap.height);canvas.getContext('2d').drawImage(bitmap,(bitmap.width-n)/2,(bitmap.height-n)/2,n,n,0,0,256,256);bitmap.close();await nx(action,{image:canvas.toDataURL('image/jpeg',.8)});await refreshProfile()}
 async function nxCards(){const owned=await nx('cards');document.querySelectorAll('[data-nx-card]').forEach(b=>{const k=b.dataset.nxCard;b.disabled=owned.includes(k)||k==='game';b.textContent=owned.includes(k)?'Оформлена':k==='game'?'Только администрация':`Оформить · ${({black:1000,premium:2500,platinum:5000})[k]} G`})}
-const nxOldLoad=v12Load;v12Load=async k=>{if(k==='clans')return nxRun(nxClans);if(k==='black')return nxRun(nxCards);return nxOldLoad(k)};
+const nxOldLoad=v12Load;v12Load=async k=>{if(k==='black')return nxRun(nxCards);return nxOldLoad(k)};
 const nxOldAvatar=nextAvatar;nextAvatar=p=>p?.avatar_url?nxImage(p):nxOldAvatar(p);
 const nxOldProfile=profileHTML;profileHTML=(p,own)=>{let h=nxOldProfile(p,own);if(p.avatar_url&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.avatar_url))h=h.replace(/(<div class="av[^" ]*"[^>]*>)[\s\S]*?(<\/div>)/,`$1${nxImage(p)}$2`);return h};
 const nxTheme=window.v11theme;window.v11theme=t=>{nxTheme(t);document.documentElement.dataset.nxTheme=t;rdTheme()};window.v11theme(localStorage.getItem('v11theme')||'aurora');
