@@ -251,10 +251,34 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
   <button class="btn bo" id="register-btn" type="button" onclick="authUser(true)">Создать аккаунт</button>
   <p class="v13hint" id="register-hint">При регистрации требуется подтверждение email.</p>
 </form>
+<button type="button" class="btn bo" id="auth-skyid">Войти или зарегистрироваться по SkyID</button>
 <button type="button" class="v13link auth-legal" onclick="openSkylonLegal()">Условия и политика конфиденциальности</button>
 <div class="msg" id="message" role="status"></div>
 <button type="button" class="sound-toggle auth-sound" data-sound-toggle aria-label="Включить музыку"></button>
 </main>
+<dialog class="account-mfa-dialog" id="skyid-dialog" aria-labelledby="skyid-dialog-title">
+  <h2 id="skyid-dialog-title">Вход по SkyID</h2>
+  <div class="account-mfa-actions" role="group" aria-label="Способ входа" data-skyid-modes>
+    <button class="btn bo" type="button" data-mode="login" aria-pressed="true">Вход</button>
+    <button class="btn bo" type="button" data-mode="register" aria-pressed="false">Регистрация</button>
+  </div>
+  <form>
+    <fieldset data-skyid-credentials>
+      <label>SkyID<input name="skyid" pattern="[A-Za-z0-9]{1,32}" maxlength="32" placeholder="SKYLON" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label>Пароль<input name="password" type="password" autocomplete="current-password" maxlength="256" required></label>
+    </fieldset>
+    <fieldset data-skyid-verify hidden disabled>
+      <a target="_blank" rel="noopener noreferrer">Открыть @Skystarmediabot</a>
+      <p>Нажми «Запустить» в боте и введи код в этой вкладке.</p>
+      <label>Код из Telegram<input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+    </fieldset>
+    <div class="account-mfa-actions">
+      <button class="btn bo" type="submit">Получить код в Telegram</button>
+      <button class="btn bo" type="button" data-skyid-back>Закрыть</button>
+    </div>
+    <p role="status"></p>
+  </form>
+</dialog>
 <div class="app" id="app-screen">
 <aside class="friend-toast" id="friend-request-toast" aria-label="Запрос дружбы" hidden></aside>
 <div class="brand-walk" id="brand-walk" aria-hidden="true" hidden></div>
@@ -423,7 +447,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 </div>
 <button type="button" class="btn bo scene-home" onclick="switchPage('home',null)">← На главную</button>
 </div>
-<div class="pg" id="page-privacy"><div class="card"><h2>Privacy Center</h2><div class="next-person" id="next-privacy-person"></div><p>Не передавай пароль и коды подтверждения. Выход завершает текущую сессию.</p><section class="account-mfa-settings" id="account-mfa-settings"><h3>Двухфакторная аутентификация</h3></section><button class="btn bo" onclick="logout()">Выйти из аккаунта</button><p>Управление другими сессиями пока недоступно.</p></div></div>
+<div class="pg" id="page-privacy"><div class="card"><h2>Privacy Center</h2><div class="next-person" id="next-privacy-person"></div><p>Не передавай пароль и коды подтверждения. Выход завершает текущую сессию.</p><section class="account-mfa-settings" id="account-mfa-settings"><h3>Двухфакторная аутентификация</h3></section><section class="account-mfa-settings"><h3>Вход по SkyID</h3><button class="btn bo" id="account-skyid-link" type="button">Привязать Telegram</button><p id="account-skyid-status" role="status"></p></section><button class="btn bo" onclick="logout()">Выйти из аккаунта</button><p>Управление другими сессиями пока недоступно.</p></div></div>
 <div class="pg" id="page-search"><div class="card"><h2>Поиск</h2><input id="v11query" oninput="v11search()" placeholder="Найти раздел"/><div id="v11results"></div></div></div>
 <div class="pg" id="page-assistant"><header class="rd-head"><small>ЦЕНТР ПОМОЩИ</small><h1>Гид по SKYLON</h1><p>Всё, что нужно для начала.</p></header><div class="rd-faq"><details><summary>Как заработать первые G?<span>+</span></summary><p>Ежедневный бонус — 15 G. Открой профиль и нажми «Забрать бонус». Повторно бонус доступен через 24 часа.</p><button class="btn bo" onclick="switchPage('profile',null)">Открыть профиль</button></details><details><summary>Как пополнить баланс?<span>+</span></summary><p>SkyCoin приобретаются в магазине: 100 SC = 500 ₽. G и SC — разные валюты.</p><button class="btn bo" onclick="switchPage('scstore',null)">Магазин SC</button></details><details><summary>Где мои подарки?<span>+</span></summary><p>Купленные подарки находятся в коллекции. Закреплённые подарки видны в профиле.</p><button class="btn bo" onclick="switchPage('collection',null)">Моя коллекция</button></details><details><summary>Как работают кейсы?<span>+</span></summary><p>За 100 G выдаётся коллекционный знак Astral. Каждые 100 открытий — знак Eclipse. Знаки не выводятся и не продаются.</p><button class="btn bo" onclick="switchPage('cases',null)">Кейсы</button></details><details><summary>Как вывести G?<span>+</span></summary><p>В кошельке укажи ID Standoff 2 и сумму от 100 G. Общий лимит — 10 000 G в месяц UTC. SC не выводятся.</p><button class="btn bo" onclick="switchPage('economy',null)">Кошелёк</button></details><details><summary>Как изменить профиль?<span>+</span></summary><p>Нажми карандаш в личном кабинете. Ник меняется раз в сутки.</p><button class="btn bo" onclick="switchPage('profile',null)">Профиль</button></details><details><summary>Как связаться с поддержкой?<span>+</span></summary><p>Если заказ не зачислен, сохрани его ID и обратись в поддержку. Не передавай пароли или коды.</p><button class="btn bo" onclick="switchPage('support',null)">Поддержка</button></details></div></div>
 <button class="hb" id="home-btn" onclick="switchPage('home',null)">← На главную</button>
@@ -433,6 +457,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
     <button class="home-avatar" type="button" aria-label="Открыть профиль" onclick="switchPage('profile',null)" id="home-avatar">S</button>
     <div class="home-identity">
       <div class="home-name" id="home-name">Мой профиль</div>
+      <p class="home-progress-meta" id="home-skyid-welcome" role="status" hidden></p>
       <div class="home-progress-meta"><span id="home-public-id"></span><span id="home-level"></span></div>
       <progress id="home-xp" value="0" max="1" aria-label="Прогресс до следующего уровня"></progress>
       <small id="home-xp-label"></small>
@@ -910,6 +935,7 @@ import { giftMotion } from '/web/gift-motion.js';
 import { achievementShowcase, encodeProfileBanner, setupAchievements } from '/web/achievements.js';
 import { setupRulerSeason } from '/web/ruler-season.js';
 import { setupMfaGate, setupMfaSettings } from '/web/account-mfa.js';
+import { setupSkyId } from '/web/skyid.js';
 import { legalCenter } from '/legal/center.js';
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const supabase = createClient('https://tecqxmhcahupuwxqphqg.supabase.co', 'sb_publishable_6I_vruE3TLMGPddEdCs1Ww_hjsGfrcS');
@@ -954,6 +980,7 @@ const bank = setupBank($('bank-root'),supabase,{
   updateBalance:()=>{void refreshProfile();}
 });
 let me = null, prof = null, spinning = false, slotsBusy = false, coinBusy = false, chatTimer = null;
+let skyIdGreeting = null;
 const achievementUI = setupAchievements({
   client:supabase,root:$('page-achievements'),detail:$('achievement-detail'),ceremony:$('achievement-ceremony'),
   user:()=>me,appActive:()=>$('app-screen').classList.contains('active'),
@@ -1236,7 +1263,7 @@ function showRecovery() {
   $('auth-screen').querySelector('h1').textContent = 'Новый пароль';
   $('auth-intro').textContent = 'Установите новый пароль для своего аккаунта.';
   if($('password').type==='text')$('auth-toggle-password').click();
-  $('email').hidden = $('register-btn').hidden = $('recover-btn').hidden = $('register-hint').hidden = true;
+  $('email').hidden = $('register-btn').hidden = $('recover-btn').hidden = $('register-hint').hidden = $('auth-skyid').hidden = true;
   $('auth-screen').querySelector('label[for=email]').hidden = true;
   $('password').autocomplete = 'new-password';
   $('password').value = '';
@@ -1320,6 +1347,10 @@ window.logout = async () => {
   $('daily-status').textContent = '';
   $('app-screen').classList.remove('active'); $('auth-screen').classList.remove('hidden'); $('ban-screen').classList.add('hidden');
   $('email').value = ''; $('password').value = ''; $('auth-btn').innerText = 'Войти';
+  $('account-skyid-status').textContent = '';
+  skyIdGreeting = null;
+  $('home-skyid-welcome').textContent = '';
+  $('home-skyid-welcome').hidden = true;
   animateBalance($('gold-display'), null, 'G'); animateBalance($('sc-display'), null, 'SC');
   animateBalance($('home-gold-value'), null, 'G'); animateBalance($('home-sc-value'), null, 'SC');
   $('home-notif-dot').classList.add('hidden');
@@ -1349,6 +1380,10 @@ async function initAcceptedApp(user) {
     $('ban-admin-name').innerText = 'Заблокировал: ' + (data.banned_by || 'Админ');
     return;
   }
+  const welcome = $('home-skyid-welcome');
+  welcome.textContent = skyIdGreeting?.owner === user.id ? `Добро пожаловать, ${skyIdGreeting.name}!` : '';
+  welcome.hidden = !welcome.textContent;
+  skyIdGreeting = null;
   $('auth-screen').classList.add('hidden'); $('app-screen').classList.add('active');
   renderOwn();
   musicPlayer.beginSession(user.id);
@@ -1380,6 +1415,15 @@ async function paymentAccessToken() {
   const {data}=await supabase.auth.getSession();
   return data?.session?.user?.id===me?.id ? data?.session?.access_token : null;
 }
+setupSkyId({
+  dialog:$('skyid-dialog'),signIn:$('auth-skyid'),link:$('account-skyid-link'),client:supabase,accessToken:paymentAccessToken,
+  onEnter:async (user,skyid)=>{
+    skyIdGreeting = { owner:user.id, name:skyid };
+    try { await initApp(user); }
+    catch { $('message').textContent = 'Не удалось открыть аккаунт. Обнови страницу.'; }
+  },
+  onLinked:()=>{ $('account-skyid-status').textContent = 'Telegram привязан. Теперь можно входить по SkyID.'; }
+});
 const starsStore=setupStarsStore($('stars-store'),{getAccessToken:paymentAccessToken,refreshBalance:refreshProfile});
 const rulerSeason=setupRulerSeason({
   pass:$('page-battle-pass'),wheel:$('page-roulette'),inventory:$('ruler-inventory'),dialog:$('ruler-dialog'),client:supabase,
