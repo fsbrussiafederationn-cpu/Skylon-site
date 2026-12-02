@@ -1,0 +1,74 @@
+.ruler-season { --season-ink: #e9f1fb; --season-muted: #aab9cf; --season-line: #88b9e32c; --season-surface: #111a2b; color: var(--season-ink); }
+.season-hero { position: relative; display: grid; align-items: center; grid-template-columns: minmax(0, 1fr) min(37%, 280px); gap: 8px; min-height: 168px; padding: clamp(18px, 4vw, 40px); overflow: hidden; isolation: isolate; border: 1px solid #90abec63; border-radius: 24px; background: radial-gradient(ellipse at 87% 90%, #576dbf75, transparent 56%), radial-gradient(ellipse at 15% 0%, #4b34896c, transparent 58%), #111426; }
+.season-hero::before { content: ''; position: absolute; z-index: -1; width: 75%; aspect-ratio: 1; right: -17%; top: -60%; border: 1px solid #cad7ff42; border-radius: 50%; box-shadow: 0 0 0 18px #98aaff15, 0 0 0 35px #98aaff0c, inset 0 0 50px #819cff36; transform: scaleY(.55) rotate(-35deg); pointer-events: none; }
+.season-hero h1 { margin: .2rem 0; font-size: clamp(2.1rem, 7vw, 4rem); line-height: .96; letter-spacing: -.055em; }
+.season-hero p { margin: .55rem 0; font-size: clamp(.85rem, 2.5vw, 1.15rem); color: #c0ccea; }
+.season-hero img { display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 24px #100f2990); }
+.ruler-hero { background: radial-gradient(ellipse at 80% 75%, #4074a079, transparent 60%), #101b2c; }
+.ruler-balance { display: inline-flex; margin-top: 12px; padding: .45rem .8rem; color: #dbf4ff; background: #d3ecff14; border: 1px solid #b8e3ff54; border-radius: 999px; font-size: 1rem; }
+.home-season-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 10px; margin-block: 14px; }
+.home-season-links button { display: grid; grid-template-columns: 58px minmax(0,1fr) auto; gap: 10px; align-items: center; border: 1px solid #9fa4ed50; color: #f0efff; background: radial-gradient(ellipse at 3% 60%, #7971bc44, transparent 50%), #181b30; border-radius: 17px; padding: 5px 13px 5px 7px; text-align: left; cursor: pointer; }
+.home-season-links img { display: block; width: 100%; height: auto; }
+.home-season-links strong, .home-season-links small { display: block; }
+.home-season-links small { margin-top: 4px; color: #c6cce3; }
+.home-season-links b { font-size: 1.4rem; color: #c3ccff; }
+.home-season-links button:hover { border-color: #b6bbffb5; }
+.season-panel { margin-top: 12px; padding: clamp(14px, 3vw, 25px); border: 1px solid var(--season-line, #88b9e32c); border-radius: 18px; background: var(--season-surface, #111a2b); }
+.season-panel h2 { margin: 0 0 12px; font-size: clamp(1.13rem, 3.5vw, 1.55rem); }
+.season-note, .season-status, .pass-progress p { color: var(--season-muted); margin: .55rem 0; font-size: .89rem; overflow-wrap: anywhere; }
+.season-status:empty { display: none; }
+.ruler-season .btn, #ruler-dialog .btn { min-height: 44px; margin: 0; }
+.ruler-season .btn.season-primary { background: linear-gradient(110deg, #c8dafe, #a4b7f7 50%, #bdb1f5) !important; color: #151631 !important; font-weight: 800; border-color: #e3e7ff !important; }
+.ruler-season .btn[disabled] { opacity: .46; cursor: default; }
+.ruler-season button:focus-visible, .home-season-links button:focus-visible, #ruler-dialog button:focus-visible { outline: 2px solid #cfe7ff; outline-offset: 3px; }
+.pass-progress progress { display: block; width: 100%; height: 12px; border: 0; border-radius: 999px; overflow: hidden; appearance: none; color: #9dc9ff; background: #263a51; }
+.pass-progress progress::-webkit-progress-bar { background: #263a51; }
+.pass-progress progress::-webkit-progress-value { background: linear-gradient(90deg, #918bea, #a4e0ff); border-radius: 999px; }
+.pass-progress progress::-moz-progress-bar { background: linear-gradient(90deg, #918bea, #a4e0ff); border-radius: 999px; }
+.pass-tasks { list-style: none; padding: 0; margin: 0; }
+.pass-tasks li { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--season-line); padding: 9px 0; }
+.pass-tasks li .btn, .ruler-section-head .btn { width: auto; flex: 0 0 auto; padding-inline: 12px; }
+.pass-tasks li span { color: #aadfcf; font-size: .85rem; }
+.pass-tasks small, .pass-track small { display: block; color: var(--season-muted); margin-top: 4px; font-size: .79rem; }
+.pass-tracks { display: grid; gap: 9px; margin: 0 0 12px; }
+.pass-track { padding: 12px; border: 1px solid #b9d1f244; border-radius: 14px; background: #192537; }
+.pass-track-plus { background: radial-gradient(ellipse at 90% 30%, #714c9438, transparent), #211c35; border-color: #ad91d45e; }
+.pass-track h3 { margin: 0 0 8px; font-size: .94rem; }
+.pass-track ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; gap: 7px; margin: 0; padding: 0; }
+.pass-track li { display: grid; grid-template-rows: auto auto 1fr; text-align: center; justify-items: center; gap: 1px; border: 1px solid #aebfe625; background: #0e162775; border-radius: 11px; padding: 5px 5px 8px; font-size: .8rem; overflow-wrap: anywhere; }
+.pass-track li.is-earned { border-color: #91e0c591; background: #223f42; }
+.pass-track .pass-medal-status { margin-top: 1px; color: #d7bcf5; }
+.pass-track .is-earned .pass-medal-status { color: #9cddc7; }
+.pass-track img { width: min(100%, 84px); height: auto; }
+.ruler-spins, .ruler-packs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 142px), 1fr)); gap: 8px; }
+.ruler-sound { display: inline-flex; align-items: center; min-height: 44px; gap: 9px; padding-top: 6px; cursor: pointer; font-size: .9rem; color: var(--season-muted); }
+.ruler-sound input { width: 17px; height: 17px; accent-color: #bcb8fd; }
+.ruler-packs button { display: grid; gap: 4px; justify-items: center; padding: 9px; }
+.ruler-packs small { font-size: .84rem; color: #dfcdf6; }
+.ruler-section-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.ruler-section-head h2 { margin: 0; }
+.ruler-tier { border-top: 1px solid var(--season-line); padding-top: 8px; margin-top: 10px; }
+.ruler-tier h3 { display: flex; gap: 8px; justify-content: space-between; color: var(--rarity); margin: 0 0 6px; font-size: .91rem; }
+.ruler-items { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 134px), 1fr)); gap: 8px; padding: 0; margin: 0; }
+.ruler-items li { display: grid; align-content: start; gap: 3px; min-width: 0; border: 1px solid #a5bcec35; border-bottom: 2px solid var(--rarity); border-radius: 11px; padding: 6px 8px 8px; background: linear-gradient(160deg, #223147, #161d30); font-size: .81rem; }
+.ruler-items img { display: block; width: 100%; aspect-ratio: 2; height: auto; object-fit: contain; }
+.ruler-items small { color: var(--rarity); }
+.ruler-source { display: inline-block; margin-top: 14px; color: #bfcbf5; font-size: .84rem; }
+.ruler-season .scene-home { margin: 12px 0; }
+.game-emblem-ruler { background: url('/web/achievements/winter-orbit-silver.webp') center / contain no-repeat; }
+#ruler-dialog { background: #121b2c; color: #f0f3ff; border: 1px solid #9daee785; border-radius: 18px; padding: 0; width: min(94vw, 650px); max-height: 86dvh; }
+#ruler-dialog::backdrop { background: #090a16d9; }
+#ruler-dialog .case-window { margin-bottom: 9px; }
+#ruler-dialog .ruler-results { margin-top: 10px; }
+.ruler-results:not(:empty) > li { animation: ruler-reveal .48s cubic-bezier(.16,.76,.32,1) both; }
+.ruler-results > li:nth-child(even) { animation-delay: .08s; }
+.ruler-results.ruler-results-single { display: block; }
+.ruler-results-single > li { justify-items: center; font-size: 1.08rem; background: radial-gradient(ellipse at 50% 70%, color-mix(in srgb, var(--rarity) 31%, #182237), #101727); }
+.ruler-results-single img { width: min(80%, 280px); }
+@keyframes ruler-reveal { from { opacity: 0; transform: perspective(600px) rotateY(-46deg) scale(.93); } to { opacity: 1; transform: none; } }
+@media (max-width: 470px) {
+  .pass-track ul { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .ruler-items { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { .ruler-results > li { animation: none; } }
+.v11reduce .ruler-results > li { animation: none; }

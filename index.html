@@ -191,6 +191,8 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <link rel="stylesheet" href="/web/mines.css">
 <link rel="stylesheet" href="/web/social.css">
 <link rel="stylesheet" href="/web/achievements.css">
+<link rel="stylesheet" href="/web/account-mfa.css">
+<link rel="stylesheet" href="/web/ruler-season.css">
 <link rel="stylesheet" href="/web/achievement-team-rgg.css">
 </head>
 <body>
@@ -258,6 +260,8 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <a class="ni" onclick="switchPage('market',this)"><span aria-hidden="true" class="depth-nav-icon">💎</span>NFT Market</a>
 <a class="ni" onclick="switchPage('p2p',this)"><span aria-hidden="true" class="depth-nav-icon">🔄</span>P2P Market</a>
 <a class="ni" onclick="switchPage('cases',this)"><span aria-hidden="true" class="depth-nav-icon">🎁</span>Кейсы</a>
+<button type="button" class="ni" onclick="switchPage('battle-pass',this)"><span aria-hidden="true" class="depth-nav-icon"></span>Battle Pass</button>
+<button type="button" class="ni" onclick="switchPage('roulette',this)"><span aria-hidden="true" class="depth-nav-icon"></span>Рулетка</button>
 <a class="ni" onclick="switchPage('inventory',this)"><span aria-hidden="true" class="depth-nav-icon">◇</span>Инвентарь</a>
 <a class="ni" onclick="switchPage('skinmarket',this)"><span aria-hidden="true" class="depth-nav-icon">◇</span>Рынок скинов</a>
 <a class="ni" onclick="switchPage('mines',this)"><span aria-hidden="true" class="depth-nav-icon">◇</span>Сапёр</a>
@@ -392,7 +396,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 </div>
 <button type="button" class="btn bo scene-home" onclick="switchPage('home',null)">← На главную</button>
 </div>
-<div class="pg" id="page-privacy"><div class="card"><h2>Privacy Center</h2><div class="next-person" id="next-privacy-person"></div><p>Не передавай пароль и коды подтверждения. Выход завершает текущую сессию.</p><button class="btn bo" onclick="logout()">Выйти из аккаунта</button><p>Управление другими сессиями пока недоступно.</p></div></div>
+<div class="pg" id="page-privacy"><div class="card"><h2>Privacy Center</h2><div class="next-person" id="next-privacy-person"></div><p>Не передавай пароль и коды подтверждения. Выход завершает текущую сессию.</p><section class="account-mfa-settings" id="account-mfa-settings"><h3>Двухфакторная аутентификация</h3></section><button class="btn bo" onclick="logout()">Выйти из аккаунта</button><p>Управление другими сессиями пока недоступно.</p></div></div>
 <div class="pg" id="page-search"><div class="card"><h2>Поиск</h2><input id="v11query" oninput="v11search()" placeholder="Найти раздел"/><div id="v11results"></div></div></div>
 <div class="pg" id="page-assistant"><header class="rd-head"><small>ЦЕНТР ПОМОЩИ</small><h1>Гид по SKYLON</h1><p>Всё, что нужно для начала.</p></header><div class="rd-faq"><details><summary>Как заработать первые G?<span>+</span></summary><p>Ежедневный бонус — 15 G. Открой профиль и нажми «Забрать бонус». Повторно бонус доступен через 24 часа.</p><button class="btn bo" onclick="switchPage('profile',null)">Открыть профиль</button></details><details><summary>Как пополнить баланс?<span>+</span></summary><p>SkyCoin приобретаются в магазине: 100 SC = 500 ₽. G и SC — разные валюты.</p><button class="btn bo" onclick="switchPage('scstore',null)">Магазин SC</button></details><details><summary>Где мои подарки?<span>+</span></summary><p>Купленные подарки находятся в коллекции. Закреплённые подарки видны в профиле.</p><button class="btn bo" onclick="switchPage('collection',null)">Моя коллекция</button></details><details><summary>Как работают кейсы?<span>+</span></summary><p>За 100 G выдаётся коллекционный знак Astral. Каждые 100 открытий — знак Eclipse. Знаки не выводятся и не продаются.</p><button class="btn bo" onclick="switchPage('cases',null)">Кейсы</button></details><details><summary>Как вывести G?<span>+</span></summary><p>В кошельке укажи ID Standoff 2 и сумму от 100 G. Общий лимит — 10 000 G в месяц UTC. SC не выводятся.</p><button class="btn bo" onclick="switchPage('economy',null)">Кошелёк</button></details><details><summary>Как изменить профиль?<span>+</span></summary><p>Нажми карандаш в личном кабинете. Ник меняется раз в сутки.</p><button class="btn bo" onclick="switchPage('profile',null)">Профиль</button></details><details><summary>Как связаться с поддержкой?<span>+</span></summary><p>Если заказ не зачислен, сохрани его ID и обратись в поддержку. Не передавай пароли или коды.</p><button class="btn bo" onclick="switchPage('support',null)">Поддержка</button></details></div></div>
 <button class="hb" id="home-btn" onclick="switchPage('home',null)">← На главную</button>
@@ -454,6 +458,10 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
       <span data-home-icon="cart">Market<small>Подарки и коллекции</small></span>
       <img src="/web/art/2cbad980d9406af1.webp" alt="" width="480" height="480" decoding="async" loading="lazy">
     </button>
+  </section>
+  <section class="home-season-links" aria-label="Сезон SKYLON">
+    <button type="button" onclick="switchPage('battle-pass',null)"><img src="/web/achievements/winter-orbit-diamond.webp" width="72" height="72" alt="" loading="lazy"><span><strong>Battle Pass</strong><small>Задания и медали «Зимней орбиты»</small></span><b aria-hidden="true">›</b></button>
+    <button type="button" onclick="switchPage('roulette',null)"><img src="/web/achievements/winter-orbit-silver.webp" width="72" height="72" alt="" loading="lazy"><span><strong>Рулетка</strong><small>Коллекция New Year 2021</small></span><b aria-hidden="true">›</b></button>
   </section>
   <section class="home-updates">
     <h2>Последние обновления</h2>
@@ -588,6 +596,52 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
   <button type="button" class="btn bo inventory-retry" hidden>Повторить</button>
   <ul class="inventory-grid"></ul>
 </section>
+<section class="season-panel" id="ruler-inventory" hidden><h2>Коллекция рулетки</h2><ul class="ruler-items"></ul></section>
+</div>
+<div class="pg ruler-season" id="page-battle-pass">
+  <header class="season-hero">
+    <div><p data-pass="date"></p><h1>Battle Pass</h1><p>Зимняя орбита</p></div>
+    <img src="/web/achievements/winter-orbit-diamond.webp" alt="" width="384" height="384" decoding="async" loading="lazy">
+  </header>
+  <section class="season-panel pass-progress">
+    <h2 data-pass="level">Загрузка прогресса…</h2>
+    <progress data-pass="progress" max="100" value="0" aria-label="Прогресс до следующего уровня"></progress>
+    <p data-pass="xp"></p>
+  </section>
+  <div data-pass="error" class="season-panel" hidden><p>Не удалось загрузить сезон.</p><button class="btn bo" data-season-retry type="button">Повторить</button></div>
+  <section class="season-panel"><h2>Задания</h2><ul class="pass-tasks" data-pass="tasks"></ul></section>
+  <section class="season-panel"><h2>Медали сезона</h2><div class="pass-tracks" data-pass="rewards"></div>
+    <button class="btn season-primary" data-pass="buy" type="button" disabled>Battle Pass+</button>
+    <p data-pass="payment-status" class="season-status" role="status"></p>
+    <a data-pass="payment-link" class="btn bo" hidden>Открыть в Telegram</a>
+  </section>
+  <button class="btn bo scene-home" type="button" onclick="switchPage('home',null)">← На главную</button>
+</div>
+<div class="pg ruler-season" id="page-roulette">
+  <header class="season-hero ruler-hero">
+    <div><p>New Year 2021</p><h1>Рулетка</h1><strong data-ruler="balance" class="ruler-balance" aria-label="Баланс Rulercoin">— RC</strong></div>
+    <img src="/web/achievements/winter-orbit-silver.webp" alt="" width="384" height="384" decoding="async" loading="lazy">
+  </header>
+  <div data-ruler="error" class="season-panel" hidden><p>Не удалось загрузить рулетку.</p><button class="btn bo" data-season-retry type="button">Повторить</button></div>
+  <section class="season-panel ruler-actions" aria-label="Открытие рулетки">
+    <div class="ruler-spins">
+      <button class="btn season-primary" data-spin-count="1" type="button" disabled>1 спин · 500 RC</button>
+      <button class="btn bo" data-spin-count="10" type="button" disabled>10 спинов · 5 000 RC</button>
+    </div>
+    <label class="ruler-sound"><input data-ruler="sound" type="checkbox" checked> Звуки рулетки</label>
+  </section>
+  <section class="season-panel">
+    <h2>Пополнить Rulercoin</h2><div class="ruler-packs" data-ruler="packs"></div>
+    <p data-ruler="payment-status" class="season-status" role="status"></p>
+    <a data-ruler="payment-link" class="btn bo" hidden>Открыть в Telegram</a>
+  </section>
+  <section class="season-panel">
+    <div class="ruler-section-head"><h2>Предметы и шансы</h2><button class="btn bo" type="button" onclick="switchPage('inventory',null)">Инвентарь</button></div>
+    <p class="season-note">Сначала выпадает редкость. Все предметы внутри неё равновероятны. Предметы попадают в инвентарь SKYLON.</p>
+    <div data-ruler="catalog"></div>
+    <a class="ruler-source" href="https://standoff-2.fandom.com/wiki/New_Year_2021_Collection" target="_blank" rel="noopener noreferrer">Коллекция и редкости · Standoff 2 Wiki</a>
+  </section>
+  <button class="btn bo scene-home" type="button" onclick="switchPage('games',null)">← К играм</button>
 </div>
 <div class="pg" id="page-collection"><div class="card"><h2>Collection</h2><div class="collection-tabs"><button class="btn bo" onclick="showCollection('medals')">Медали</button><button class="btn bo" onclick="showCollection('gifts')">Подарки</button></div><div class="giftgrid" id="collection-list"></div><section id="competition-owned" class="pack-owned" hidden><h3>Медали Competition Pack</h3><ul></ul></section></div></div>
 <div class="pg" id="page-shop"><div class="card"><h2>Магазин SKYLON</h2><div id="shop-list"></div></div></div>
@@ -643,6 +697,10 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <div class="pg astral-landscape" id="page-games">
   <header class="section-planet rd-head"><h1>Игры</h1><p>Мини-игры SKYLON</p></header>
   <div class="game-catalog">
+    <button class="game-tile game-tile-ruler" type="button" onclick="switchPage('roulette',null)">
+      <span class="game-emblem game-emblem-ruler" aria-hidden="true"></span>
+      <span><strong>Рулетка</strong><small>Коллекция New Year 2021</small></span><i aria-hidden="true">›</i>
+    </button>
     <button class="game-tile game-tile-mines" type="button" onclick="switchPage('mines',null)">
       <span class="game-emblem game-emblem-mines" aria-hidden="true"></span>
       <span><strong>Сапёр</strong><small>Девять клеток, до восьми бомб и растущий коэффициент.</small></span><i aria-hidden="true">›</i>
@@ -772,6 +830,16 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <dialog id="helper-award" aria-label="Награждение медалью"></dialog>
 <dialog aria-label="Предмет рынка" id="skin-market-dialog"></dialog>
 <dialog aria-label="Открытие кейса" id="case-dialog"></dialog>
+<dialog id="ruler-dialog" aria-label="Результат рулетки">
+  <div class="case-dialog-body">
+    <header><h2>Рулетка</h2><button type="button" class="btn bo" data-ruler-close aria-label="Закрыть">×</button></header>
+    <p role="status"></p>
+    <div class="case-window" hidden><div class="case-marker" aria-hidden="true"></div><ul class="case-reel" aria-hidden="true"></ul></div>
+    <button class="btn bo case-skip" type="button" data-ruler-skip hidden>Показать результат</button>
+    <ul class="ruler-items ruler-results" aria-label="Выпавшие предметы"></ul>
+  </div>
+</dialog>
+
 <dialog aria-label="Коллекционный подарок" id="gift-dialog"></dialog>
 <audio id="background-radio" preload="none" hidden></audio>
 <audio id="music-audio" preload="none" hidden></audio>
@@ -796,17 +864,24 @@ import { setupSkinMarket } from '/web/skin-market.js';
 import { setupSkyCases } from '/web/skycases.js';
 import { giftMotion } from '/web/gift-motion.js';
 import { achievementShowcase, encodeProfileBanner, setupAchievements } from '/web/achievements.js';
+import { setupRulerSeason } from '/web/ruler-season.js';
+import { setupMfaGate, setupMfaSettings } from '/web/account-mfa.js';
 import { legalCenter } from '/legal/center.js';
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const supabase = createClient('https://tecqxmhcahupuwxqphqg.supabase.co', 'sb_publishable_6I_vruE3TLMGPddEdCs1Ww_hjsGfrcS');
 const legal = legalCenter(supabase);
+const ensureMfa = setupMfaGate(supabase);
+const mfaSettings = setupMfaSettings(document.getElementById('account-mfa-settings'), supabase);
 const playGift = giftMotion(document.getElementById('gift-dialog'));
 document.addEventListener('click', event => {
   const button = event.target.closest('button[data-copy],button[data-share]');
   if (button?.dataset.copy) copyText(button.dataset.copy);
   if (button?.dataset.share) profileShare(button.dataset.share);
 });
-const legalAvailable = supabase.rpc('legal_status').then(({data,error}) => !error && Array.isArray(data?.documents) && data.documents.length >= 3);
+const legalAvailable = async () => {
+  const {data,error} = await supabase.rpc('legal_status');
+  return !error && Array.isArray(data?.documents) && data.documents.length >= 3;
+};
 window.openSkylonLegal = () => document.querySelector('#app-screen.active') ? legal.profile() : legal.guest();
 const ADMIN_EMAILS = new Set(['skylon.verified@gmail.com','angelinaskylona@gmail.com']);
 const isAdminEmail = user => ADMIN_EMAILS.has((user?.email || '').toLowerCase());
@@ -1123,7 +1198,9 @@ function showRecovery() {
   $('password').value = '';
   $('auth-btn').textContent = 'Сохранить пароль';
 }
-supabase.auth.onAuthStateChange(event => { if (event === 'PASSWORD_RECOVERY') showRecovery(); });
+supabase.auth.onAuthStateChange(event => {
+  if (event === 'PASSWORD_RECOVERY') { recoveryMode = true; showRecovery(); }
+});
 $('recover-btn').onclick = async () => {
   const email = $('email');
   if (!email.value.trim()) { $('message').textContent = 'Введите электронную почту.'; email.focus(); return; }
@@ -1147,7 +1224,7 @@ supabase.auth.getSession().then(({ data: { session } }) => {
     }
     return;
   }
-  if (session?.user?.email_confirmed_at) initApp(session.user); else { if(session) supabase.auth.signOut(); legalAvailable.then(available=>{if(available)legal.guest();}); } });
+  if (session?.user?.email_confirmed_at) initApp(session.user); else { if(session) supabase.auth.signOut(); legalAvailable().then(available=>{if(available)legal.guest();}); } });
 window.authUser = async (register=false) => {
   if (authBusy) return;
   const email = $('email').value.trim(), password = $('password').value, btn = $('auth-btn'), msg = $('message');
@@ -1157,6 +1234,7 @@ window.authUser = async (register=false) => {
   authBusy = btn.disabled = $('register-btn').disabled = true;
   try {
   if (recoveryMode) {
+    if (!await ensureMfa()) { location.replace(location.pathname); return; }
     const {error} = await supabase.auth.updateUser({password});
     if (error) throw error;
     await supabase.auth.signOut();
@@ -1174,6 +1252,7 @@ window.authUser = async (register=false) => {
 window.logout = async () => {
   starsStore.leave();
   promoStore.leave();
+  rulerSeason.clear();
   renderPromoInbox($('promo-inbox'),[],copyText);
   $('messages-list').replaceChildren();
   musicPlayer.endSession();
@@ -1204,7 +1283,8 @@ window.logout = async () => {
 };
 
 async function initApp(user) {
-  if (await legalAvailable) return legal.authorize(user,()=>initAcceptedApp(user));
+  if (!await ensureMfa()) { $('password').value = ''; return; }
+  if (await legalAvailable()) return legal.authorize(user,()=>initAcceptedApp(user));
   return initAcceptedApp(user);
 }
 async function initAcceptedApp(user) {
@@ -1233,8 +1313,10 @@ async function initAcceptedApp(user) {
   friendDirectory.start();
   const query=new URLSearchParams(location.search);
   const promoEntry=query.get('promo');
-  const entry=promoEntry==='store'?'promo-store':promoEntry==='paid'?'notifications':null;
+  const rulerEntry=query.get('ruler');
+  const entry=rulerEntry==='pass'?'battle-pass':rulerEntry==='store'?'roulette':promoEntry==='store'?'promo-store':promoEntry==='paid'?'notifications':null;
   checkDaily(); switchPage(entry||(['store','paid'].includes(query.get('stars'))?'scstore':'home'), null); checkUnread();
+  void rulerSeason.load(true);
   const sharedProfile = new URL(location.href).searchParams.get('profile');
   if (sharedProfile && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(sharedProfile)) openProfile(sharedProfile);
 }
@@ -1254,6 +1336,10 @@ async function paymentAccessToken() {
   return data?.session?.user?.id===me?.id ? data?.session?.access_token : null;
 }
 const starsStore=setupStarsStore($('stars-store'),{getAccessToken:paymentAccessToken,refreshBalance:refreshProfile});
+const rulerSeason=setupRulerSeason({
+  pass:$('page-battle-pass'),wheel:$('page-roulette'),inventory:$('ruler-inventory'),dialog:$('ruler-dialog'),client:supabase,
+  user:()=>me,accessToken:paymentAccessToken,navigate:page=>switchPage(page,null),onAward:()=>void achievementUI.pulse()
+});
 const promoStore=setupPromoStore($('page-promo-store'),{
   accessToken:paymentAccessToken,openInbox:()=>switchPage('notifications',null),onUpdate:checkUnread
 });
@@ -1267,6 +1353,7 @@ window.switchPage = (id, el) => {
  if(id==='friends')void friendDirectory.load();
  if(id==='clans')void clanDirectory.load();
  if(id==='inventory')void skyCases.load();
+ if(['roulette','inventory','battle-pass'].includes(id))void rulerSeason.load(id==='battle-pass');
  if(id==='competition'||id==='collection')void competition.load();
  if(id!=='bank' && $('page-bank').classList.contains('active')) bank.leave();
   document.querySelectorAll('.pg').forEach(p => p.classList.remove('active'));
@@ -1276,6 +1363,7 @@ window.switchPage = (id, el) => {
   if(id==='bank' && me) void bank.enter();
   if (chatTimer) { clearInterval(chatTimer); chatTimer = null; }
   if (id === 'notifications') loadNotifications();
+  if (id === 'privacy') void mfaSettings.load();
   if (id === 'chat') { loadChat(); chatTimer = setInterval(loadChat, 3000); }
   if (id === 'top') loadTop();
    if (id === 'market') loadMarket();
@@ -1376,7 +1464,10 @@ window.claimDaily = async () => {
       return;
     }
     await refreshProfile();
-    if (me?.id === viewer) status.textContent = 'Бонус получен: 15 G и 50 XP.';
+    if (me?.id === viewer) {
+      status.textContent = 'Бонус получен: 15 G и 50 XP.';
+      void rulerSeason.load(true);
+    }
   } finally { if (me?.id === viewer) checkDaily(); }
 };
 window.claimReward = async () => {
@@ -1690,7 +1781,7 @@ async function v10Gift(code,serial,action){let target=null,price=null;if(action=
 async function v10Market(){const el=$('v10-market');el.textContent='Загрузка…';try{const rows=await v10Rpc('v10_market');el.replaceChildren();if(!rows?.length){el.textContent='Пока нет подарков на продаже. Выставь первый!';return;}for(const g of rows){const b=document.createElement('button');b.className='btn';b.textContent=`${g.gift_code} #${g.serial} · ${g.sale_price} G · ${g.seller||''}`;b.onclick=async()=>{if(!confirm('Купить за '+g.sale_price+' G?'))return;try{await v10Rpc('v10_trade',{p_code:g.gift_code,p_serial:g.serial,p_action:'buy',p_price:g.sale_price});await refreshProfile();v10Market();}catch{}};const card=document.createElement('div');card.className='giftcard';const art=document.createElement('div');art.innerHTML=giftArt(g.gift_code);card.append(art,b);el.append(card);}}catch{el.textContent='Не удалось загрузить объявления';}}
 
 
-const v11sections=[["identity", "SKYLON ID", "Цифровая карта"], ["studio", "Studio", "Темы и оформление"], ["museum", "Museum", "Каталог коллекций"], ["passport", "Passport", "История профиля"], ["universe", "Universe", "Карта разделов"], ["privacy", "Privacy Center", "Безопасность"], ["search", "Поиск", "Разделы платформы"], ["assistant", "SKYLON Help", "Помощник по сайту"], ["home", "Главная", ""], ["market", "Маркет", "Подарки"], ["p2p", "P2P", "Продажа"], ["economy", "Кошелёк", "G SC"], ["chat", "Чат", ""], ["profile", "Профиль", ""], ["cases", "Кейсы", ""], ["music", "Музыка", ""], ["promo-store", "Магазин промокодов", "Промокоды Standoff 2"], ["top", "Рейтинг", ""]];
+const v11sections=[["battle-pass", "Battle Pass", "Задания и медали"], ["roulette", "Рулетка", "Rulercoin RC"], ["identity", "SKYLON ID", "Цифровая карта"], ["studio", "Studio", "Темы и оформление"], ["museum", "Museum", "Каталог коллекций"], ["passport", "Passport", "История профиля"], ["universe", "Universe", "Карта разделов"], ["privacy", "Privacy Center", "Безопасность"], ["search", "Поиск", "Разделы платформы"], ["assistant", "SKYLON Help", "Помощник по сайту"], ["home", "Главная", ""], ["market", "Маркет", "Подарки"], ["p2p", "P2P", "Продажа"], ["economy", "Кошелёк", "G SC"], ["chat", "Чат", ""], ["profile", "Профиль", ""], ["cases", "Кейсы", ""], ["music", "Музыка", ""], ["promo-store", "Магазин промокодов", "Промокоды Standoff 2"], ["top", "Рейтинг", ""]];
 window.v11theme=(t)=>{if(!['aurora','ocean','gold'].includes(t))return;document.body.classList.remove('v11theme-ocean','v11theme-gold');if(t!=='aurora')document.body.classList.add('v11theme-'+t);localStorage.setItem('v11theme',t)};
 window.v11motion=(v)=>{document.body.classList.toggle('v11reduce',v);localStorage.setItem('v11motion',v?'1':'0')};
 window.v11share=async()=>{if(!prof)return;const text='SKYLON ID · '+(prof.nickname||'Member')+' · #'+(prof.custom_id||prof.display_id||'—');try{if(navigator.share)await navigator.share({text});else await navigator.clipboard.writeText(text)}catch(e){alert('Не удалось поделиться ID')}};

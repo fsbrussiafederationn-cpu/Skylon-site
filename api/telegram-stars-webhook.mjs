@@ -1,8 +1,10 @@
 import { timingSafeEqual } from 'node:crypto';
-import { database, json, orderPattern, promoOrderPattern, readSettings, registerBot, site, telegram } from '../server/telegram-stars.mjs';
+import { database, json, orderPattern, promoOrderPattern, rulerOrderPattern, readSettings, registerBot, site, telegram } from '../server/telegram-stars.mjs';
 
 const storeUrl=site+'/?stars=store';
 const promoUrl=site+'/?promo=store';
+const rulerUrl=site+'/?ruler=store';
+const battlePassUrl=site+'/?ruler=pass';
 const supportUrl='https://t.me/Angelinaskylona';
 const checkoutError='Заказ недоступен. Создайте новый заказ в магазине SKYLON.';
 const formatted=value=>Number(value).toLocaleString('ru-RU');
@@ -51,17 +53,33 @@ export default {
   }
 };
 
+const stores={
+  sc:{pattern:orderPattern,rpc:'skylon_stars_purchase',url:storeUrl,label:'Магазин Skycoin'},
+  pc:{pattern:promoOrderPattern,rpc:'skylon_promo_purchase',url:promoUrl,label:'Магазин промокодов'},
+  rc:{pattern:rulerOrderPattern,rpc:'skylon_ruler_purchase',url:rulerUrl,label:'Магазин Rulercoin'}
+};
+
 function parseOrder(payload) {
-  const promo=promoOrderPattern.exec(payload||'');
-  if (promo) return {id:promo[1],promo:true};
-  const skycoin=orderPattern.exec(payload||'');
-  return skycoin?{id:skycoin[1],promo:false}:null;
+  if (typeof payload!=='string') return null;
+  const kind=payload.slice(0,2);
+  const store=Object.hasOwn(stores,kind)?stores[kind]:null;
+  const match=store?.pattern.exec(payload);
+  return match?{id:match[1],kind,store}:null;
 }
 
 function purchase(settings,action,order,payer,{amount=null,currency=null,receipt=null}={}) {
-  return database(settings,order.promo?'skylon_promo_purchase':'skylon_stars_purchase',{
+  return database(settings,order.store.rpc,{
     p_action:action,p_order:order.id,p_payer:payer,p_stars:amount,p_currency:currency,p_receipt:receipt
   });
+}
+
+function invoiceProduct(order,result) {
+  if (order.kind==='pc') return ['Промокод Standoff 2','Один промокод в уведомлениях SKYLON. Поддержка: /paysupport.'];
+  if (order.kind==='rc') return result.rc===0
+    ? ['Battle Pass+','Премиальная дорожка сезона «Зимняя орбита» в SKYLON. Поддержка: /paysupport.']
+    : [formatted(result.rc)+' Rulercoin','Пополнение баланса SKYLON на '+formatted(result.rc)+' RC. Поддержка: /paysupport.'];
+  return [formatted(result.sc)+' Skycoin',
+    'Пополнение баланса SKYLON на '+formatted(result.sc)+' SC. Условия: /terms. Поддержка: /paysupport.'];
 }
 
 async function confirmCheckout(settings, query) {
@@ -95,7 +113,7 @@ async function onMessage(settings,message) {
   const refund=message.refunded_payment;
   if (refund) {
     const order=parseOrder(refund.invoice_payload);
-    if (order?.promo) await purchase(settings,'refunded',order,payer,{receipt:refund.telegram_payment_charge_id});
+    if (order && order.kind!=='sc') await purchase(settings,'refunded',order,payer,{receipt:refund.telegram_payment_charge_id});
     return;
   }
   const charge=message.successful_payment;
@@ -105,7 +123,7 @@ async function onMessage(settings,message) {
     const result=await purchase(settings,'credit',order,payer,{
       amount:charge.total_amount,currency:charge.currency,receipt:charge.telegram_payment_charge_id
     });
-    if (order.promo && ['refund_pending','refunded'].includes(result.state)) {
+    if (order.kind!=='sc' && ['refund_pending','refunded'].includes(result.state)) {
       if (result.state==='refund_pending') {
         await telegram(settings.token,'refundStarPayment',{
           user_id:payer,telegram_payment_charge_id:charge.telegram_payment_charge_id
@@ -113,7 +131,9 @@ async function onMessage(settings,message) {
         await purchase(settings,'refunded',order,payer,{receipt:charge.telegram_payment_charge_id});
       }
       if (result.notify) {
-        await send('Промокод не удалось выдать. 99 ⭐ возвращены.',button('Магазин промокодов',promoUrl));
+        const text=order.kind==='pc'?'Промокод не удалось выдать. 99 ⭐ возвращены.':
+          'Заказ не удалось выдать. '+formatted(result.stars)+' ⭐ возвращены.';
+        await send(text,button(order.store.label,order.store.url));
         await purchase(settings,'notified',order,payer,{receipt:charge.telegram_payment_charge_id});
       }
     } else if (result.state!=='paid') {
@@ -121,9 +141,13 @@ async function onMessage(settings,message) {
       await send('Telegram подтвердил платёж. Передайте этот номер заказа в поддержку SKYLON для проверки.\n'+order.id,
         button('Поддержка SKYLON',supportUrl));
     } else if (result.notify) {
-      if (order.promo) {
+      if (order.kind==='pc') {
         await send('Оплата прошла успешно. Промокод ждёт тебя в уведомлениях SKYLON.',
           button('Открыть уведомления',site+'/?promo=paid'));
+      } else if (order.kind==='rc') {
+        await send(result.rc===0?'Оплата прошла успешно. Battle Pass+ подключён.':
+          'Оплата прошла успешно. Начислено '+formatted(result.rc)+' RC.',
+          button('Вернуться в SKYLON',result.rc===0?battlePassUrl:rulerUrl));
       } else {
         await send('Оплата прошла успешно. Начислено '+formatted(result.sc)+' SC.',
           button('Вернуться в SKYLON',site+'/?stars=paid&order='+order.id));
@@ -140,29 +164,26 @@ async function onMessage(settings,message) {
         button('Поддержка SKYLON',supportUrl));
       break;
     case '/terms':
-      await send('Skycoin используется в SKYLON. Цена пакета указана в счёте в Telegram Stars. Skycoin зачисляется на аккаунт, который создал заказ. Промокод Standoff 2 доставляется в уведомления аккаунта SKYLON после оплаты 99 ⭐. Ошибочные списания и возвраты рассматривает поддержка. Команда /paysupport.',
+      await send('Skycoin используется в SKYLON. Цена пакета указана в счёте в Telegram Stars. Skycoin зачисляется на аккаунт, который создал заказ. Промокод Standoff 2 доставляется в уведомления аккаунта SKYLON после оплаты 99 ⭐. Rulercoin и Battle Pass+ зачисляются на аккаунт SKYLON, который создал заказ. Ошибочные списания и возвраты рассматривает поддержка. Команда /paysupport.',
         button('Условия SKYLON',site+'/legal/documents/offer.txt'));
       break;
     case '/start': {
       const order=parseOrder(payload);
-      const target=order?.promo?promoUrl:storeUrl;
-      const label=order?.promo?'Магазин промокодов':'Магазин Skycoin';
+      const {url:target,label}=order?.store||stores.sc;
       if (!settings.available) {
         await send('Оплата Stars в SKYLON пока недоступна.',button(label,target));
         break;
       }
       if (!order) {
-        await send('Выберите пакет Skycoin в магазине SKYLON, чтобы получить счёт.',button(label,target));
+        await send('Выберите покупку на сайте SKYLON, чтобы получить счёт.',button(label,target));
         break;
       }
       const result=await purchase(settings,'bind',order,payer);
       if (result.state==='ready') {
-        const title=order.promo?'Промокод Standoff 2':formatted(result.sc)+' Skycoin';
-        const invoicePayload=(order.promo?'pc_':'sc_')+order.id;
+        const [title,description]=invoiceProduct(order,result);
+        const invoicePayload=order.kind+'_'+order.id;
         await telegram(settings.token,'sendInvoice',{
-          chat_id:payer,title,
-          description:order.promo?'Один промокод в уведомлениях SKYLON. Поддержка: /paysupport.':
-            'Пополнение баланса SKYLON на '+formatted(result.sc)+' SC. Условия: /terms. Поддержка: /paysupport.',
+          chat_id:payer,title,description,
           payload:invoicePayload,start_parameter:invoicePayload,provider_token:'',currency:'XTR',
           prices:[{label:title,amount:result.stars}]
         });
