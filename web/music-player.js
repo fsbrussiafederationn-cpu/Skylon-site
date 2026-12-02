@@ -23,9 +23,12 @@ const featured = [
   ['SKWLKR','Сирены','skwlkr-sireny'],
   ['Новогодние и Рождественские Песни','Last Christmas','last-christmas'],
   ['ТРОЕТОЧИЕ','ЧТО ТАКОЕ ЛЮБОВЬ','troetochie-chto-takoe-lyubov'],
-  ['Big Baby Tape','TOPBOY','big-baby-tape-topboy']
+  ['Big Baby Tape','TOPBOY','big-baby-tape-topboy'],
+  ['AYTEEN, mdkprod, RXDA','ROCKABYE X MYLANCORE','rockabye-x-mylancore'],
+  ['CUPREOUS','Nicotine','cupreous-nicotine']
 ].map(([artist,title,slug,source,license],i)=>({
-  artist,title,slug,url:'/web/music/'+slug+'.mp3',tone:i%6,winter:slug==='last-christmas',source,license
+  artist,title,slug,url:'/web/music/'+slug+'.mp3',tone:i%6,source,license,
+  theme:({'last-christmas':'winter','cupreous-nicotine':'nicotine'})[slug]
 }));
 
 const icons = {
@@ -92,7 +95,7 @@ function link(url,label) {
   return anchor;
 }
 
-export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setWinter}) {
+export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setTheme}) {
   const find=name=>root.querySelector('[data-music="'+name+'"]');
   const controls=Object.fromEntries(['title','artist','status','cover','time','duration','seek','volume','mute','shuffle','repeat','up-next','query','list','count','form','name','url','credits'].map(name=>[name,find(name)]));
   const lyrics=setupMusicLyrics(root,controls.cover);
@@ -113,17 +116,17 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setWin
   let unmuted=volume||.45;
   let audio=radio, current, previous, account, personal=[], order=[], query='', group='featured';
   let openingTrack=opener();
-  let request=0, activation, winter=false, errorText='';
+  let request=0, activation, theme, errorText='';
 
   function setEnabled(value) {
     enabled=value;
     try { localStorage.setItem(preference,value?'on':'off'); } catch {}
   }
 
-  function showWinter(value) {
-    if (winter===value) return;
-    winter=value;
-    setWinter(value);
+  function showTheme(value) {
+    if (theme===value) return;
+    theme=value;
+    setTheme(value);
   }
 
   function rebuildOrder() {
@@ -184,7 +187,7 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setWin
     const artist=current?.artist||'';
     controls.title.textContent=miniTitle.textContent=title;
     controls.artist.textContent=miniArtist.textContent=artist;
-    controls.cover.dataset.tone=current?.winter?'winter':current?.tone??0;
+    controls.cover.dataset.tone=current?.theme??current?.tone??0;
     mini.dataset.tone=consolePanel.dataset.tone=controls.cover.dataset.tone;
     if (session && 'MediaMetadata' in window) session.metadata=current?new MediaMetadata({title,artist,album:'SKYLON Music'}):null;
     setPosition();
@@ -194,7 +197,7 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setWin
   function select(track,keepOrder=false) {
     request++;
     audio.pause();
-    showWinter(false);
+    showTheme();
     current=track;
     audio=track.personal?external:radio;
     audio.src=track.url;
@@ -302,7 +305,7 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setWin
       button.className='music-track';
       const art=document.createElement('span');
       art.className='music-track-art';
-      art.dataset.tone=track.winter?'winter':track.tone;
+      art.dataset.tone=track.theme??track.tone;
       art.innerHTML=icon('record');
       const meta=document.createElement('span');
       const title=document.createElement('strong');
@@ -386,7 +389,7 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setWin
       if (item!==audio || item.paused) return;
       disarm();
       previous=current.url;
-      showWinter(current.winter===true);
+      showTheme(current.theme);
       updateButtons();
     });
     item.addEventListener('pause',()=>{ if (item===audio) updateButtons(); });
@@ -401,14 +404,14 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setWin
         else item.currentTime=0;
         void start();
       } else {
-        showWinter(false);
+        showTheme();
         updateButtons();
       }
     });
     item.addEventListener('error',()=>{
       if (item!==audio || !item.getAttribute('src')) return;
       errorText='Не удалось загрузить трек';
-      showWinter(false);
+      showTheme();
       updateButtons();
     });
   }
@@ -471,7 +474,7 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setWin
 
   function endSession() {
     pause();
-    showWinter(false);
+    showTheme();
     for (const item of [radio,external]) {
       item.removeAttribute('src');
       item.load();

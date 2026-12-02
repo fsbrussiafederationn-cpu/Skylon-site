@@ -13,8 +13,28 @@ const catalogue = {
   'polka-yasmi-omut':36898563,
   'last-christmas':7518169,
   'troetochie-chto-takoe-lyubov':24474554,
-  'big-baby-tape-topboy':31584426
+  'big-baby-tape-topboy':31584426,
+  'rockabye-x-mylancore':5618464,
+  'cupreous-nicotine':8984677
 };
+
+// Match the uploaded edit's vocal cues to the timestamps of the source recording.
+// Blank cues end a verse where the edit cuts to an instrumental section.
+const rockabyeEdit = [
+  [.92,37.53],[4.52,41.73],[6.8,43.98],[9.28,47.15],[12.58,51.65],
+  [14.54,53.87],[17.68,56.42],[20.66,60.11],[21.88,61.51],[25.02,64.74],
+  [25.86,66.26],[28.4],
+  [58.22,104.38],[59.96,106.38],[61.7,108.4],[63.8,110.73],[65.68,113.07],
+  [67.42,114.96],[68.74,116.76],[70.58,119.11],[71.86,120.74],
+  [73.1,122.42],[76.52,126.27],[78.5,128.81],[80.3],
+  [81.82,131.75],[85.88,137.23],[89,140.39],[89.9,142.35],
+  [92.64,144.86],[93.9,146.81],[97.25],
+  [116.64,173.45],[118.46,175.7],[120,177.61],[121.62,169.82],
+  [123.3,171.73],[124.72,173.45],[126.3,175.7],[127.88,177.61],
+  [129.96,122.42],[132.52,126.27],[134.54,128.81],[137.32,131.75],
+  [140.2,135.78],[141.94,137.23],[145,140.39],[145.88,142.35],
+  [148.72,144.86],[149.92,146.81],[157.6]
+];
 
 const instrumentals = new Set([
   'jmhbm-conceited',
@@ -42,6 +62,14 @@ function parseLrc(value) {
     }
   }
   return [...cues].sort(([a],[b])=>a-b).map(([time,text])=>({time,text}));
+}
+
+function adaptRockabye(source) {
+  const lines=new Map(source.map(({time,text})=>[Math.round(time*100),text]));
+  const cues=rockabyeEdit.map(([time,original])=>({
+    time,text:original===undefined?'':lines.get(Math.round(original*100))
+  }));
+  return cues.some(cue=>cue.text===undefined)?[]:cues;
 }
 
 export function setupMusicLyrics(root,cover) {
@@ -103,6 +131,7 @@ export function setupMusicLyrics(root,cover) {
   async function load() {
     const id=catalogue[selected?.slug];
     if (!id || pending || cache.has(id) || !root.classList.contains('active')) return;
+    const remix=selected.slug==='rockabye-x-mylancore';
     const controller=new AbortController();
     pending=controller;
     const timeout=setTimeout(()=>controller.abort(),8000);
@@ -112,10 +141,11 @@ export function setupMusicLyrics(root,cover) {
       if (!response.ok) throw new Error('Lyrics request failed');
       const data=await response.json();
       if (pending!==controller) return;
-      const parsed=typeof data.syncedLyrics==='string' ? parseLrc(data.syncedLyrics) : [];
+      const source=typeof data.syncedLyrics==='string' ? parseLrc(data.syncedLyrics) : [];
+      const parsed=remix ? adaptRockabye(source) : source;
       const timed=parsed.some(cue=>cue.text);
       const lines=timed ? parsed.map(cue=>cue.text) :
-        (typeof data.plainLyrics==='string' ? data.plainLyrics.trim().split(/\r?\n/).filter(Boolean) : []);
+        (!remix && typeof data.plainLyrics==='string' ? data.plainLyrics.trim().split(/\r?\n/).filter(Boolean) : []);
       const result={cues:timed?parsed:[],lines,instrumental:data.instrumental===true};
       cache.set(id,result);
       render(result);

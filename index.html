@@ -193,6 +193,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <link rel="stylesheet" href="/web/header-music.css">
 <link rel="stylesheet" href="/web/music-player.css">
 <link rel="stylesheet" href="/web/winter-track.css">
+<link rel="stylesheet" href="/web/nicotine-track.css">
 <link rel="stylesheet" href="/web/bank.css">
 <link rel="stylesheet" href="/web/competition.css">
 <link rel="stylesheet" href="/web/crystal-drop.css">
@@ -717,6 +718,7 @@ import { setupBank } from '/web/bank.js';
 import { setupHeaderMusic } from '/web/header-music.js';
 import { setupMusicPlayer } from '/web/music-player.js';
 import { setupDockSnow } from '/web/dock-snow.js';
+import { setupNicotine } from '/web/nicotine-track.js';
 import { setupCrystalDrop } from '/web/crystal-drop.js';
 import { setupMines } from '/web/mines.js';
 import { setupFriends, setupClans } from '/web/social.js';
@@ -1271,9 +1273,15 @@ const enableSpectrum=setupHeaderMusic({
   header:document.querySelector('.top'),brand:document.querySelector('.top-brand'),
   radio:$('background-radio'),canvas:$('brand-spectrum'),protest:brandWalk.protest
 });
+const nicotine=setupNicotine({
+  app:$('app-screen'),header:document.querySelector('.top'),dock:document.querySelector('.astral-dock')
+});
 const musicPlayer=setupMusicPlayer({
   root:$('page-music'),mini:$('music-mini'),radio:$('background-radio'),external:$('music-audio'),
-  enableSpectrum,setWinter:brandWalk.setWinter
+  enableSpectrum,setTheme:theme=>{
+    brandWalk.setWinter(theme==='winter');
+    nicotine(theme==='nicotine');
+  }
 });
 void musicPlayer.start();
 

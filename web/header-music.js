@@ -105,8 +105,10 @@ function setupLetters(header,brand,protest) {
 
   window.addEventListener('resize',()=>{if(active)reset();},{passive:true});
   reduced.addEventListener?.('change',()=>{if(motionOff())reset();});
+  const scenePlaying=()=>document.body.classList.contains('nicotine-track');
+  new MutationObserver(()=>{if(active && scenePlaying())reset();}).observe(document.body,{attributes:true,attributeFilter:['class']});
   button.addEventListener('click',()=>{
-    if(active || header.classList.contains('brand-walking'))return;
+    if(active || scenePlaying() || header.classList.contains('brand-walking'))return;
     const token=++generation;
     active=true;
     header.classList.add('brand-eyes');

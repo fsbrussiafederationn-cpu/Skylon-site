@@ -29,7 +29,8 @@ export function setupBrandWalk({app,header,layer,dock,profileButton,profileView,
 
   function enabled() {
     return app.classList.contains('active') && !document.hidden &&
-      !reduced.matches && !document.body.classList.contains('v11reduce');
+      !reduced.matches && !document.body.classList.contains('v11reduce') &&
+      !document.body.classList.contains('nicotine-track');
   }
 
   function canWalk() {
@@ -125,7 +126,7 @@ export function setupBrandWalk({app,header,layer,dock,profileButton,profileView,
       if (winter && active && (reducedMotion || walk?.kind==='winter')) {
         finishDecorations();
       }
-      if (walk?.kind!=='protest' || !active || reducedMotion) cleanUp();
+      if (walk?.kind!=='protest' || !active || reducedMotion || document.body.classList.contains('nicotine-track')) cleanUp();
       lastActivity=performance.now();
       return;
     }

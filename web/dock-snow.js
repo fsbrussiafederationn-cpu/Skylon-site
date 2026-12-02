@@ -2,11 +2,32 @@ const binWidth = 6;
 const collectionTime = 13;
 const random = (min, max) => min + Math.random() * (max - min);
 
-function drawSweeper(ctx, x, ledge, time) {
-  const step = Math.sin(time * 21);
+export function drawMop(ctx, x, y, angle, length = 22) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#deb486';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(length, 0);
+  ctx.stroke();
+  ctx.strokeStyle = '#f1cc85';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(length - 1, -3);
+  ctx.lineTo(length + 4, 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+export function drawSweeper(ctx, x, ledge, time, fleeing = false) {
+  const step = Math.sin(time * (fleeing ? 35 : 21));
   const stroke = Math.sin(time * 15);
   ctx.save();
   ctx.translate(x, ledge - Math.abs(step));
+  if (fleeing) ctx.scale(-1.06, 1);
 
   ctx.strokeStyle = '#30324d';
   ctx.lineWidth = 3.5;
@@ -39,24 +60,12 @@ function drawSweeper(ctx, x, ledge, time) {
   ctx.fillStyle = '#d886ae';
   ctx.fillRect(-7, -24, 13, 3);
 
-  const bristles = 20 + stroke * 3;
-  ctx.strokeStyle = '#deb486';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(9, -23);
-  ctx.lineTo(bristles, -5);
-  ctx.stroke();
-  ctx.strokeStyle = '#f1cc85';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(bristles - 1, -4);
-  ctx.lineTo(bristles + 5, -2);
-  ctx.stroke();
+  if (!fleeing) drawMop(ctx, 9, -23, 1-stroke*.12);
   ctx.strokeStyle = '#b9fff0';
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(6, -19);
-  ctx.lineTo(12, -16 + stroke);
+  ctx.lineTo(12, -16 + stroke * (fleeing ? 4 : 1));
   ctx.stroke();
   ctx.restore();
 }
@@ -199,7 +208,7 @@ export function setupDockSnow(canvas, dock, app) {
     winter = document.body.classList.contains('winter-track');
     const running = width && height && app.classList.contains('active') && !document.hidden &&
       !reduced.matches && !document.body.classList.contains('v11reduce') &&
-      !document.body.classList.contains('astral-menu-open');
+      !document.body.classList.contains('astral-menu-open') && !document.body.classList.contains('nicotine-track');
     if (running && !frame) frame = requestAnimationFrame(tick);
     if (!running && frame) {
       cancelAnimationFrame(frame);

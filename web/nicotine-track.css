@@ -1,0 +1,84 @@
+[data-tone="nicotine"] {
+  --cover-light:#e95a76;
+  --cover-floor:#841028;
+}
+body.nicotine-track,body.nicotine-track:has(#page-home.active,.astral-auth:not(.hidden)) {
+  --astral-bg:#09060a;
+  --astral-surface:#211015;
+  --astral-accent:#ffa9b8;
+  --astral-coin:#ffabc1;
+  --astral-line:#e959734a;
+  --astral-glass:linear-gradient(145deg,#ee587017,#6d192b0b 65%,#8c263a22),#190c11;
+  --astral-muted:#d7acb7;
+  --next-accent:#ffa9b8;
+  --next-edge:#8e3447;
+  --scene-line:#e76a803f;
+  --scene-muted:#d2aeba;
+  --scene-glass:linear-gradient(145deg,#361721,#160c11 78%);
+  background:
+    radial-gradient(ellipse at 68% 0%,#72152c88,transparent 58%),
+    radial-gradient(ellipse at 4% 78%,#55102255,transparent 48%),#09060a fixed!important;
+}
+html[data-nx-theme] body.nicotine-track { --accent:#ffa9b8!important; --nx-edge:#97364b; }
+body.nicotine-track :is(.top,.sb,.astral-dock,.astral-auth,dialog) {
+  border-color:#c8526a62!important;
+  background:linear-gradient(151deg,#33141e,#160b11 60%,#0e090f)!important;
+}
+body.nicotine-track .top { box-shadow:inset 0 -1px #ff708853,0 6px 26px #16030c8c; }
+body.nicotine-track #page-home {
+  --home-surface:#231118;
+  --home-line:#e2687e42;
+  --home-muted:#d7b1bc;
+}
+body.nicotine-track :is(.home-shortcuts button,.home-route,.home-update,.home-wallet,.rd-universe button,.sb .ni,.home-community button) {
+  background:linear-gradient(145deg,#3b1b25,#1a0e14 78%)!important;
+  border-color:#db68813a!important;
+}
+body.nicotine-track .home-feature {
+  background:radial-gradient(ellipse at 80% 75%,#97253b85,transparent 64%),linear-gradient(130deg,#220f17,#291217);
+}
+body.nicotine-track .home-feature::after { background:linear-gradient(90deg,#140a10,#1d0c14d9 35%,transparent 86%); }
+body.nicotine-track :is(.home-action,.top-brand .sound-toggle,.astral-auth .auth-sound) {
+  background:linear-gradient(149deg,#552333,#251019)!important;
+  border-color:#e5799077!important;
+  color:#ffe2eb;
+}
+body.nicotine-track .astral-dock .dock-wallet {
+  background:radial-gradient(circle at 50% 30%,#783047,#280c1b 65%,#5f1830)!important;
+  border-color:#ffb1c2!important;
+  box-shadow:0 0 16px #fc436063,inset 0 0 10px #ff9aaf58!important;
+}
+body.nicotine-track .home-crystal {
+  background:conic-gradient(from 25deg,#f36c84,#851a3b,#ffd2db,#ae3151,#fff0f2,#f36c84);
+}
+body.nicotine-track :is(.music-console,.music-library,.music-mini) {
+  --music-line:#ed789253;
+  --music-muted:#dfb7c3;
+  --music-accent:#ffacbf;
+  --music-glass:#190c13c8;
+}
+body.nicotine-track .music-transport .music-play {
+  color:#2c0917;
+  background:radial-gradient(ellipse at 30% 12%,#ffe4ed,#fbaabe 46%,#d95d7a 80%,#ffc0cd)!important;
+  border-color:#ffc4d2!important;
+  box-shadow:inset 0 2px 3px #fff9,inset 0 -3px 7px #ab305488,0 5px 21px #e75a725d;
+}
+body.nicotine-track .brand-spectrum { filter:hue-rotate(86deg); }
+body.nicotine-track .dock-snow { visibility:hidden; }
+
+.nicotine-scene {
+  position:fixed;
+  inset:0;
+  z-index:100000;
+  width:100%;
+  height:100vh;
+  height:100dvh;
+  max-width:none;
+  max-height:none;
+  margin:0;
+  padding:0;
+  border:0;
+  background:transparent;
+  pointer-events:none;
+}
+.nicotine-scene::backdrop { background:transparent; pointer-events:none; }
