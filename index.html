@@ -1023,6 +1023,7 @@ function profileHTML(p, own) {
       <div class="ph">
         <div class="avatar-stage ${p.pinnedGifts?.length ? 'has-gifts' : ''} ${progress.frame_level ? 'has-level-frame' : ''} ${progress.frame_on ? 'has-earned-frame' : ''}">
           <div class="av">${av}</div>${progress.frame_on ? frameArtwork(progress.frame_level) : ''}
+          <span class="holiday-avatar-trim" aria-hidden="true"></span>
           <span class="profile-presence ${summary?.online?'is-online':''}" title="${summary?.online?'В сети':'Не в сети'}"
             role="img" aria-label="${summary?.online?'В сети':'Не в сети'}"></span>
           ${floatingGifts(p.pinnedGifts,p.nickname,own)}

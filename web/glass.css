@@ -25,8 +25,8 @@ button,input[type=submit],a.ni,[role=button],.btn-back,.competition-tier summary
 :is(button,a.ni,[role=button],.competition-tier summary):focus-visible{outline:2px solid #e6eaff;outline-offset:3px}
 button:disabled{opacity:.55;cursor:not-allowed}
 :is(.nav,.v11nav,.sidebar,#sidebar,.card,.giftcard,.pc,.legal-card,.legal-document,.auth){
-  background:linear-gradient(150deg,#ffffff12,#ffffff06),#1a1b22c7!important;
-  border-color:#ffffff20!important;
+  background:var(--glass-panel,linear-gradient(150deg,#ffffff12,#ffffff06),#1a1b22c7)!important;
+  border-color:var(--glass-panel-line,#ffffff20)!important;
   -webkit-backdrop-filter:blur(19px) saturate(145%);
   backdrop-filter:blur(19px) saturate(145%);
 }
