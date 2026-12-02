@@ -1,27 +1,58 @@
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const motionOff=()=>reduced.matches || document.body.classList.contains('v11reduce');
 
-export function setupHeaderMusic({header,brand,radio,canvas,protest}) {
+export function setupHeaderMusic({header,brand,radio,canvas,playerCanvas,protest}) {
   const drawing=canvas.getContext('2d');
-  let context, analyser, frequencies, frame=0, bass=0, displayBass=0;
+  const playerDrawing=playerCanvas.getContext('2d');
+  const playerPanel=playerCanvas.closest('.music-console');
+  let context, analyser, frequencies, frame=0, bass=0, displayBass=0, playerVisible=false;
 
-  function resize() {
-    if(!drawing)return;
-    const rect=canvas.getBoundingClientRect();
+  function resize(surface) {
+    const rect=surface.getBoundingClientRect();
     const scale=Math.min(2,window.devicePixelRatio || 1);
-    canvas.width=Math.max(1,Math.round(rect.width*scale));
-    canvas.height=Math.max(1,Math.round(rect.height*scale));
+    surface.width=Math.max(1,Math.round(rect.width*scale));
+    surface.height=Math.max(1,Math.round(rect.height*scale));
+    return rect.width>0 && rect.height>0;
   }
-  new ResizeObserver(resize).observe(brand);
-  resize();
+  new ResizeObserver(()=>resize(canvas)).observe(brand);
+  new ResizeObserver(()=>{
+    playerVisible=resize(playerCanvas);
+    if(!playerVisible) playerPanel.style.removeProperty('--music-bass-glow');
+  }).observe(playerCanvas);
+  resize(canvas);
 
   function stopBars() {
     cancelAnimationFrame(frame);frame=0;bass=displayBass=0;
     drawing?.clearRect(0,0,canvas.width,canvas.height);
+    playerDrawing?.clearRect(0,0,playerCanvas.width,playerCanvas.height);
+    playerPanel.style.removeProperty('--music-bass-glow');
   }
+
+  function draw(target,surface,hz,count,player=false) {
+    if(!target) return;
+    const {width,height}=surface;
+    const step=width/count;
+    target.clearRect(0,0,width,height);
+    if(displayBass>.03){
+      const glow=target.createRadialGradient(width*.49,height*.83,0,width*.49,height*.83,width*.53);
+      glow.addColorStop(0,`rgba(153,89,255,${displayBass*.42})`);
+      glow.addColorStop(1,'rgba(153,89,255,0)');
+      target.fillStyle=glow;
+      target.fillRect(0,0,width,height);
+    }
+    const fade=player ? .24+displayBass*.47 : .16+displayBass*.34;
+    target.fillStyle=`rgba(188,151,255,${fade})`;
+    for(let i=0;i<count;i++){
+      const bin=Math.max(1,Math.floor((45*2**(i/(count-1)*4.6))/hz));
+      const value=frequencies[bin]/255;
+      const bar=Math.max(1,height*(value**1.8)*.72);
+      target.fillRect(i*step+step*.17,height-bar,step*.65,bar);
+    }
+  }
+
   function bars() {
     frame=0;
-    if(!analyser || !drawing || radio.paused || document.hidden || motionOff())return stopBars();
+    if(!analyser || radio.paused || document.hidden || motionOff())return stopBars();
     analyser.getByteFrequencyData(frequencies);
     const hz=context.sampleRate/analyser.fftSize;
     const startBin=Math.ceil(35/hz), endBin=Math.floor(165/hz);
@@ -31,21 +62,10 @@ export function setupHeaderMusic({header,brand,radio,canvas,protest}) {
     bass+=(energy-bass)*.035;
     const intensity=Math.min(1,Math.max(0,(energy-.24)*.95+Math.max(0,energy-bass)*1.5));
     displayBass+=(intensity-displayBass)*(intensity>displayBass?.28:.12);
-    const width=canvas.width,height=canvas.height;
-    drawing.clearRect(0,0,width,height);
-    if(displayBass>.03){
-      const glow=drawing.createRadialGradient(width*.49,height*.83,0,width*.49,height*.83,width*.53);
-      glow.addColorStop(0,`rgba(153,89,255,${displayBass*.42})`);
-      glow.addColorStop(1,'rgba(153,89,255,0)');
-      drawing.fillStyle=glow;drawing.fillRect(0,0,width,height);
-    }
-    const count=Math.max(10,Math.min(26,Math.round(width/14))), step=width/count;
-    for(let i=0;i<count;i++){
-      const bin=Math.max(1,Math.floor((45*2**(i/(count-1)*4.6))/hz));
-      const value=frequencies[bin]/255;
-      const bar=Math.max(1,height*(value**1.8)*.72);
-      drawing.fillStyle=`rgba(188,151,255,${.16+displayBass*.34})`;
-      drawing.fillRect(i*step+step*.17,height-bar,step*.65,bar);
+    draw(drawing,canvas,hz,Math.max(10,Math.min(26,Math.round(canvas.width/14))));
+    if(playerVisible){
+      draw(playerDrawing,playerCanvas,hz,Math.max(20,Math.min(54,Math.round(playerCanvas.width/17))),true);
+      playerPanel.style.setProperty('--music-bass-glow',(displayBass*.72).toFixed(3));
     }
     frame=requestAnimationFrame(bars);
   }
@@ -55,8 +75,12 @@ export function setupHeaderMusic({header,brand,radio,canvas,protest}) {
   }
 
   function enableAnalysis() {
-    if(!drawing || motionOff())return;
-    if(analyser){kickBars();return;}
+    if((!drawing && !playerDrawing) || motionOff())return;
+    if(analyser){
+      if(context.state==='running')kickBars();
+      else void context.resume().then(kickBars).catch(()=>{});
+      return;
+    }
     const Audio=window.AudioContext || window.webkitAudioContext;
     if(!Audio)return;
     try {
@@ -80,6 +104,10 @@ export function setupHeaderMusic({header,brand,radio,canvas,protest}) {
 
   radio.addEventListener('play',kickBars);
   radio.addEventListener('pause',stopBars);
+  radio.addEventListener('ended',stopBars);
+  playerPanel.addEventListener('pointerdown',()=>{
+    if(!radio.paused)enableAnalysis();
+  },{once:true});
   document.addEventListener('visibilitychange',()=>document.hidden?stopBars():kickBars());
   reduced.addEventListener('change',()=>motionOff()?stopBars():enableAnalysis());
   new MutationObserver(()=>motionOff()?stopBars():kickBars()).observe(document.body,{attributes:true,attributeFilter:['class']});

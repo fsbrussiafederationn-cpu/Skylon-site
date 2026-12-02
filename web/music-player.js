@@ -1,4 +1,5 @@
 import { setupMusicLyrics } from './music-lyrics.js';
+import { setupMusicVideo } from './music-video.js';
 
 const featured = [
   ['Lil Peep','Save That Shit','save-that-shit'],
@@ -100,6 +101,7 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
   const controls=Object.fromEntries(['title','artist','status','cover','time','duration','seek','volume','mute','shuffle','repeat','up-next','query','list','count','form','name','url','credits'].map(name=>[name,find(name)]));
   const lyrics=setupMusicLyrics(root,controls.cover);
   const consolePanel=controls.cover.closest('.music-console');
+  const backgroundVideo=setupMusicVideo(root,consolePanel,find('video'));
   const toggles=[...document.querySelectorAll('[data-sound-toggle]'),find('play'),mini.querySelector('[data-music="play"]')];
   const nextButtons=[find('next'),mini.querySelector('[data-music="next"]')];
   const miniTitle=mini.querySelector('[data-music="title"]');
@@ -170,6 +172,7 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
     const ready=Number.isFinite(audio.duration) && audio.duration>0;
     const position=audio.currentTime;
     lyrics.sync(position);
+    backgroundVideo.sync();
     controls.time.textContent=clock(position);
     controls.duration.textContent=ready?clock(audio.duration):'—:—';
     controls.seek.disabled=!ready;
@@ -205,6 +208,7 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
     errorText='';
     if (!keepOrder) rebuildOrder();
     lyrics.select(track);
+    backgroundVideo.select(track,audio);
     updateTrack();
   }
 
@@ -390,9 +394,17 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
       disarm();
       previous=current.url;
       showTheme(current.theme);
+      backgroundVideo.sync();
       updateButtons();
     });
-    item.addEventListener('pause',()=>{ if (item===audio) updateButtons(); });
+    item.addEventListener('pause',()=>{
+      if (item!==audio) return;
+      backgroundVideo.sync();
+      updateButtons();
+    });
+    for (const type of ['waiting','ratechange','ended','error']) {
+      item.addEventListener(type,()=>{ if (item===audio) backgroundVideo.sync(); });
+    }
     for (const type of ['loadedmetadata','durationchange','timeupdate','seeking','seeked','emptied']) {
       item.addEventListener(type,()=>{ if (item===audio) setPosition(); });
     }
