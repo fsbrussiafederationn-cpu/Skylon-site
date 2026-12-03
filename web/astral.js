@@ -124,10 +124,12 @@ export function setupShell() {
     shop: 'cart', chat: 'chat', top: 'chart', notifications: 'bell', economy: 'wallet',
     competition: 'trophy', 'promo-store': 'gift', mines: 'grid', 'crystal-drop': 'spark', coop: 'people', support: 'mail'
   };
-  for (const link of list.querySelectorAll('.ni')) {
+  const links = [...list.querySelectorAll('.ni')];
+  for (const [index, link] of links.entries()) {
     const page = link.getAttribute('onclick')?.match(/switchPage\('([^']+)/)?.[1];
     const icon = link.querySelector('.depth-nav-icon');
     if (icon && page) icon.innerHTML = uiIcon(menuIcons[page]);
+    link.style.setProperty('--menu-delay', `${Math.min(index, 9) * 23}ms`);
     if (link.tagName !== 'A' || link.hasAttribute('href')) continue;
     link.tabIndex = 0;
     link.setAttribute('role', 'button');
@@ -138,6 +140,40 @@ export function setupShell() {
       }
     });
   }
+
+  let rows, scrollFrame = 0;
+  function shiftRows() {
+    scrollFrame = 0;
+    if (!drawer.classList.contains('open') || motionOff()) return;
+    // Measure after layout changes, then use cached bounds while the list scrolls.
+    rows ??= links.flatMap(link => {
+      const height = link.offsetHeight;
+      return height ? [{link, top: link.offsetTop, bottom: link.offsetTop + height}] : [];
+    });
+    const height = list.clientHeight;
+    const maxTop = Math.max(0, list.scrollHeight - height);
+    const top = Math.max(0, Math.min(list.scrollTop, maxTop));
+    for (const row of rows) {
+      const distance = Math.min(top > 0 ? row.top - top : Infinity,
+        top < maxTop - 1 ? top + height - row.bottom : Infinity);
+      const shift = Math.max(0, Math.min(1, 1 - distance / 22)) ** 2;
+      if (row.shift === shift) continue;
+      row.shift = shift;
+      row.link.style.setProperty('--swipe-x', `${shift * 38}px`);
+      row.link.style.setProperty('--swipe-opacity', String(1 - shift * .48));
+    }
+  }
+  function scheduleRows() {
+    if (!scrollFrame && drawer.classList.contains('open') && !motionOff()) {
+      scrollFrame = requestAnimationFrame(shiftRows);
+    }
+  }
+  const rowObserver = new ResizeObserver(() => {
+    rows = undefined;
+    scheduleRows();
+  });
+  for (const element of [list, ...links]) rowObserver.observe(element);
+  reduced.addEventListener('change',scheduleRows);
 
   const scrollStep = 42, tickInterval = .11, tickLength = .038;
   let audio, previousTop = 0, distance = 0, lastTick = -Infinity;
@@ -150,6 +186,7 @@ export function setupShell() {
     } catch {}
   }
   function onScroll() {
+    scheduleRows();
     if (!drawer.classList.contains('open') || audio?.state!=='running' || document.hidden) return;
     // Safari can report positions outside the list during rubber-band scrolling.
     const top = Math.max(0, Math.min(list.scrollTop, list.scrollHeight-list.clientHeight));
@@ -186,6 +223,7 @@ export function setupShell() {
       distance = 0;
       lastTick = -Infinity;
       prepareScrollSound();
+      scheduleRows();
     } else if (audio?.state==='running') {
       void audio.suspend().catch(()=>{});
     }
