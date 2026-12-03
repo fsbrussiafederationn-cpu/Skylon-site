@@ -512,13 +512,26 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
   </details>
 </div>
 <div class="pg" id="page-music">
-  <header class="music-heading"><h1>SKYLON Music</h1></header>
+  <header class="music-heading">
+    <span class="music-heading-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <h1>SKYLON Music</h1>
+  </header>
+  <div class="music-library-head">
+    <div class="music-switcher" role="group" aria-label="Коллекция треков">
+      <button type="button" data-music-group="featured" aria-pressed="true">Музыка SKYLON</button>
+      <button type="button" data-music-group="personal" aria-pressed="false">Мои треки</button>
+      <button type="button" data-music-group="yandex" aria-pressed="false">Яндекс Музыка</button>
+    </div>
+    <span class="music-count" data-music="count" aria-label="Количество треков"></span>
+  </div>
   <div class="music-layout">
     <section class="music-console" aria-label="Сейчас играет">
       <div class="music-backdrop" aria-hidden="true">
         <video data-music="video" muted playsinline preload="metadata" disablepictureinpicture disableremoteplayback></video>
       </div>
       <div class="music-cover" data-music="cover" data-lyrics-state="idle">
+        <div class="music-deck-glow" aria-hidden="true"></div>
+        <div class="music-tonearm" aria-hidden="true"></div>
         <div class="music-disc" data-music="disc" aria-hidden="true"></div>
         <div class="music-lyrics" role="region" aria-label="Текст песни" data-lyrics="viewport" hidden>
           <ol data-lyrics="lines"></ol>
@@ -526,7 +539,10 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
         <p class="music-lyrics-status" data-lyrics="status" role="status" hidden></p>
         <button type="button" class="music-lyrics-retry" data-lyrics="retry" hidden>Повторить загрузку</button>
       </div>
-      <div class="music-meta"><h2 data-music="title">SKYLON Music</h2><p data-music="artist"></p></div>
+      <div class="music-meta">
+        <span class="music-playback-state" data-music="playback-state"></span>
+        <h2 data-music="title">SKYLON Music</h2><p data-music="artist"></p>
+      </div>
       <canvas class="music-bass" id="music-bass" aria-hidden="true"></canvas>
       <div class="music-timeline">
         <time data-music="time">0:00</time>
@@ -545,21 +561,26 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
         <input type="range" min="0" max="1" value=".45" step=".01" data-music="volume" aria-label="Громкость">
       </div>
       <p class="music-status" data-music="status" role="status"></p>
-      <p class="music-up-next" data-music="up-next"></p>
+      <details class="music-queue" hidden>
+        <summary><span data-music="up-next"></span></summary>
+        <ol data-music="queue" aria-label="Следующие треки"></ol>
+      </details>
     </section>
     <section class="music-library" aria-label="Треки">
-      <div class="music-library-head">
-        <div class="music-switcher" role="group" aria-label="Коллекция треков">
-          <button type="button" data-music-group="featured" aria-pressed="true">Музыка SKYLON</button>
-          <button type="button" data-music-group="personal" aria-pressed="false">Мои треки</button>
+      <section class="music-yandex" data-music="yandex" aria-labelledby="music-yandex-title" hidden>
+        <div class="music-yandex-cover" aria-hidden="true"><span></span></div>
+        <div class="music-yandex-details">
+          <h2 id="music-yandex-title">Мне нравится</h2>
+          <p>Треки с присланных скриншотов. Полный плейлист открывается в Яндекс Музыке.</p>
+          <a class="music-yandex-link" href="https://music.yandex.ru/playlists/lk.3583e9e2-f7a4-4e98-b62d-999b3dc83422?utm_medium=copy_link&amp;ref_id=eb1becad-e0f1-43b2-95cd-03bc40d54d21" target="_blank" rel="noopener" data-music="yandex-link">Открыть в Яндекс Музыке <span aria-hidden="true" data-music-icon="external"></span></a>
         </div>
-        <span class="music-count" data-music="count" aria-label="Количество треков"></span>
-      </div>
+      </section>
       <label class="music-search"><span data-music-icon="search" aria-hidden="true"></span><input type="search" data-music="query" aria-label="Поиск по треку или исполнителю" placeholder="Трек или исполнитель"></label>
       <details class="music-add" hidden>
         <summary><span data-music-icon="add" aria-hidden="true"></span>Добавить по ссылке</summary>
         <form data-music="form">
           <label>Название<input data-music="name" maxlength="100" placeholder="Название трека"></label>
+          <label>Исполнитель<input data-music="artist-input" maxlength="100" placeholder="Имя исполнителя"></label>
           <label>Ссылка на аудио<input data-music="url" type="url" placeholder="https://…/track.mp3" required></label>
           <button type="submit" class="btn bw">Добавить трек</button>
         </form>
@@ -568,6 +589,14 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
       <details class="music-credits"><summary>Авторы и лицензии</summary><ul data-music="credits"><li>Тексты песен · <a href="https://lrclib.net/" target="_blank" rel="noopener">LRCLIB</a></li></ul></details>
     </section>
   </div>
+  <dialog class="music-preview" data-music="preview" aria-labelledby="music-preview-title">
+    <header>
+      <h2 id="music-preview-title" data-music="preview-title">Трек в Apple Music</h2>
+      <button type="button" data-music="preview-close" aria-label="Закрыть плеер Apple Music">×</button>
+    </header>
+    <iframe data-music="preview-frame" title="Официальный плеер Apple Music" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <a data-music="preview-link" target="_blank" rel="noopener">Открыть в Apple Music</a>
+  </dialog>
 </div>
 <div class="pg" id="page-economy"><header class="rd-head"><small>SKYLON PAY</small><h1>Кошелёк</h1></header><div class="rd-pass rd-wallet"><small>ДОСТУПНЫЙ БАЛАНС</small><div id="v10-balance"></div><button class="btn bo bank-entry" type="button" onclick="switchPage('bank',null)">Открыть SKYLON Bank</button><button class="btn" onclick="switchPage('scstore',null)">＋ Пополнить SC</button></div><div class="card rd-panel"><h3>Вывод G</h3><p class="rd-muted">Standoff 2 · 100–10 000 G</p><label>ID игрока<input id="v10-game" inputmode="numeric" placeholder="ID Standoff 2"/></label><label>Сумма<input id="v10-qty" max="10000" min="100" placeholder="G" type="number"/></label><button class="btn" onclick="v10Request()">Подать заявку</button><details><summary>Условия вывода</summary><p>Общий лимит 10 000 G в месяц UTC. SC не выводятся.</p></details><div id="v10-history"></div></div></div><div class="pg" id="page-bank">
 <header class="bank-heading"><div><span>SKYLON</span><h1>Bank</h1></div><button class="btn bo" type="button" onclick="switchPage('economy',null)">Кошелёк</button></header>
@@ -1532,10 +1561,12 @@ async function initAcceptedApp(user) {
   const promoEntry=query.get('promo');
   const rulerEntry=query.get('ruler');
   const circuitDate=query.get('circuit');
+  const musicEntry=query.get('music')==='yandex';
   pendingCircuitDay = /^\d{4}-\d{2}-\d{2}$/.test(circuitDate || '') ? circuitDate : null;
   const entry=rulerEntry==='pass'?'battle-pass':rulerEntry==='store'?'roulette':promoEntry==='store'?'promo-store':promoEntry==='paid'?'notifications':pendingCircuitDay?'light-circuit':null;
   lightCircuit.updatePreview(user.id);
-  checkDaily(); switchPage(entry||(['store','paid'].includes(query.get('stars'))?'scstore':'home'), null); checkUnread();
+  if (!entry && musicEntry) musicPlayer.openYandex();
+  checkDaily(); switchPage(entry||(musicEntry?'music':['store','paid'].includes(query.get('stars'))?'scstore':'home'), null); checkUnread();
   void rulerSeason.load(true);
   void developerWorkspace.start();
   const sharedProfile = new URL(location.href).searchParams.get('profile');
@@ -1596,6 +1627,7 @@ window.switchPage = (id, el) => {
  if(id==='competition'||id==='collection')void competition.load();
  if(id!=='bank' && $('page-bank').classList.contains('active')) bank.leave();
  if(id!=='light-circuit') lightCircuit.leave();
+ if(id!=='music') musicPlayer.closePreview();
   document.querySelectorAll('.pg').forEach(p => p.classList.remove('active'));
   $('page-' + id).classList.add('active');
   if(id==='developer') developerWorkspace.enter();

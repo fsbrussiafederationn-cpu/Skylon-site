@@ -1,6 +1,8 @@
 import { setupMusicLyrics } from './music-lyrics.js';
 import { setupMusicVideo } from './music-video.js';
+import { likedTracks } from './music-liked-tracks.js';
 
+const likedBySlug=new Map(likedTracks.map(track=>[track.slug,track]));
 const featured = [
   ['Lil Peep','Save That Shit','save-that-shit'],
   ['WhiteG','ROUTINE','routine'],
@@ -28,7 +30,7 @@ const featured = [
   ['AYTEEN, mdkprod, RXDA','ROCKABYE X MYLANCORE','rockabye-x-mylancore'],
   ['CUPREOUS','Nicotine','cupreous-nicotine']
 ].map(([artist,title,slug,source,license],i)=>({
-  artist,title,slug,url:'/web/music/'+slug+'.mp3',tone:i%6,source,license,
+  artist,title,slug,url:'/web/music/'+slug+'.mp3',tone:i%6,source,license,cover:likedBySlug.get(slug)?.cover,
   theme:({'last-christmas':'winter','cupreous-nicotine':'nicotine'})[slug]
 }));
 
@@ -45,7 +47,8 @@ const icons = {
   record:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M7 11a5 5 0 0 1 4-4m2 10a5 5 0 0 0 4-4"/>',
   search:'<circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/>',
   add:'<path d="M12 5v14M5 12h14"/>',
-  remove:'<path d="m7 7 10 10M17 7 7 17"/>'
+  remove:'<path d="m7 7 10 10M17 7 7 17"/>',
+  external:'<path d="M13 5h6v6m0-6-9 9m7-1v6H5V7h6"/>'
 };
 
 const icon = name => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name]+'</svg>';
@@ -98,7 +101,11 @@ function link(url,label) {
 
 export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setTheme}) {
   const find=name=>root.querySelector('[data-music="'+name+'"]');
-  const controls=Object.fromEntries(['title','artist','status','cover','time','duration','seek','volume','mute','shuffle','repeat','up-next','query','list','count','form','name','url','credits'].map(name=>[name,find(name)]));
+  const controls=Object.fromEntries([
+    'title','artist','status','cover','time','duration','seek','volume','mute','shuffle','repeat','up-next',
+    'queue','playback-state','query','list','count','form','name','artist-input','url','credits','yandex','yandex-link',
+    'preview','preview-close','preview-title','preview-frame','preview-link'
+  ].map(name=>[name,find(name)]));
   const lyrics=setupMusicLyrics(root,controls.cover);
   const consolePanel=controls.cover.closest('.music-console');
   const backgroundVideo=setupMusicVideo(root,consolePanel,find('video'));
@@ -106,6 +113,10 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
   const nextButtons=[find('next'),mini.querySelector('[data-music="next"]')];
   const miniTitle=mini.querySelector('[data-music="title"]');
   const miniArtist=mini.querySelector('[data-music="artist"]');
+  const miniArt=mini.querySelector('.music-mini-art');
+  const disc=find('disc');
+  const queueDisclosure=controls.queue.closest('details');
+  const credits=controls.credits.closest('details');
   const session=navigator.mediaSession;
   const rows=new Map();
   const options=read(optionsKey,{});
@@ -117,7 +128,7 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
   let volume=Number.isFinite(storedVolume)?Math.min(1,Math.max(0,storedVolume)):.45;
   let unmuted=volume||.45;
   let awardAudioActive=false, videoAudioActive=false;
-  let audio=radio, current, previous, account, personal=[], order=[], query='', group='featured';
+  let audio=radio, current, previous, account, personal=[], order=[], displayedQueue=[], query='', group='featured';
   let openingTrack=opener();
   let request=0, activation, theme, errorText='';
 
@@ -143,8 +154,45 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
     return order[wrap?(i+order.length)%order.length:i];
   }
 
+  function renderQueue() {
+    const tracks=[];
+    if (current && repeat==='one') tracks.push(current);
+    else {
+      for (let offset=1; offset<=Math.min(4,order.length); offset++) {
+        const track=adjacent(offset,repeat==='all');
+        if (!track) break;
+        tracks.push(track);
+      }
+    }
+    queueDisclosure.hidden=!tracks.length;
+    controls['up-next'].textContent=tracks.length
+      ? (repeat==='one'?'На повторе · ':'Далее · ')+tracks[0].title : '';
+    if (tracks.length===displayedQueue.length && tracks.every((track,index)=>track===displayedQueue[index])) return;
+    displayedQueue=tracks;
+    controls.queue.replaceChildren(...tracks.map(track=>{
+      const row=document.createElement('li');
+      const button=document.createElement('button');
+      const title=document.createElement('strong');
+      const artist=document.createElement('small');
+      button.type='button';
+      title.textContent=track.title;
+      artist.textContent=track.artist;
+      button.append(title,artist);
+      button.addEventListener('click',()=>{
+        queueDisclosure.open=false;
+        playTrack(track,true);
+        (queueDisclosure.hidden?find('play'):queueDisclosure.querySelector('summary')).focus();
+      });
+      row.append(button);
+      return row;
+    }));
+  }
+
   function updateButtons() {
     const playing=Boolean(current && !audio.paused && !audio.ended);
+    consolePanel.toggleAttribute('data-playing',playing);
+    mini.toggleAttribute('data-playing',playing);
+    controls['playback-state'].textContent=playing?'Сейчас играет':'На паузе';
     const pressed=String(playing);
     for (const button of toggles) {
       if (button.getAttribute('aria-pressed')===pressed) continue;
@@ -155,8 +203,7 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
     }
     const waiting=activation && enabled && !playing;
     controls.status.textContent=errorText||(waiting?'Нажми ▶, чтобы включить музыку':'');
-    const forthcoming=repeat==='one'?current:adjacent(1,repeat==='all');
-    controls['up-next'].textContent=forthcoming?(repeat==='one'?'На повторе: ':'Далее: ')+forthcoming.title:'';
+    renderQueue();
     controls.shuffle.setAttribute('aria-pressed',String(shuffle));
     controls.repeat.setAttribute('aria-pressed',String(repeat!=='off'));
     controls.repeat.innerHTML=icon(repeat==='one'?'one':'repeat');
@@ -186,6 +233,21 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
     }
   }
 
+  function showCover(element,path,size,lazy=false) {
+    if (!path) {
+      element.innerHTML=icon('record');
+      return;
+    }
+    const cover=document.createElement('img');
+    cover.alt='';
+    cover.width=cover.height=size;
+    cover.decoding='async';
+    if (lazy) cover.loading='lazy';
+    cover.addEventListener('error',()=>{ if (cover.parentElement===element) element.innerHTML=icon('record'); },{once:true});
+    cover.src=path;
+    element.replaceChildren(cover);
+  }
+
   function updateTrack() {
     const title=current?.title||'SKYLON Music';
     const artist=current?.artist||'';
@@ -193,7 +255,12 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
     controls.artist.textContent=miniArtist.textContent=artist;
     controls.cover.dataset.tone=current?.theme??current?.tone??0;
     mini.dataset.tone=consolePanel.dataset.tone=controls.cover.dataset.tone;
-    if (session && 'MediaMetadata' in window) session.metadata=current?new MediaMetadata({title,artist,album:'SKYLON Music'}):null;
+    showCover(disc,current?.cover,72);
+    showCover(miniArt,current?.cover,36);
+    if (session && 'MediaMetadata' in window) {
+      const artwork=current?.cover?[{src:current.cover,type:'image/webp'}]:[];
+      session.metadata=current?new MediaMetadata({title,artist,album:'SKYLON Music',artwork}):null;
+    }
     setPosition();
     updateButtons();
   }
@@ -308,24 +375,52 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
   }
 
   function savePersonal() {
-    return save('skylon_music_'+account,personal.map(track=>({name:track.title,url:track.url})));
+    return save('skylon_music_'+account,personal.map(track=>({name:track.title,artist:track.artist,url:track.url})));
   }
 
+  function closePreview() {
+    if (controls.preview.open) controls.preview.close();
+    controls['preview-frame'].removeAttribute('src');
+  }
+
+  function openPreview(track) {
+    pause();
+    controls['preview-title'].textContent=track.title+' · '+track.artist;
+    controls['preview-link'].href=track.source;
+    controls['preview-frame'].src=track.embed;
+    controls.preview.showModal();
+  }
+
+  const pauseForSource=()=>{ if (!audio.paused) pause(); };
+  controls['preview-close'].addEventListener('click',closePreview);
+  controls.preview.addEventListener('close',()=>{
+    if (!controls.preview.open) controls['preview-frame'].removeAttribute('src');
+  });
+
   function renderLibrary() {
-    const tracks=group==='personal'?personal:featured;
+    const yandex=group==='yandex';
+    root.dataset.collection=group;
+    controls.yandex.hidden=!yandex;
+    credits.hidden=yandex;
+    controls.form.closest('details').hidden=group!=='personal';
+    for (const button of root.querySelectorAll('[data-music-group]')) {
+      button.setAttribute('aria-pressed',String(button.dataset.musicGroup===group));
+    }
+    const tracks=yandex?likedTracks:group==='personal'?personal:featured;
     const matches=tracks.filter(track=>[track.artist,track.title].join(' ').toLocaleLowerCase().includes(query));
     rows.clear();
     controls.list.replaceChildren();
     controls.count.textContent=matches.length;
     for (const track of matches) {
       const row=document.createElement('li');
-      const button=document.createElement('button');
-      button.type='button';
+      const local=yandex?featured.find(item=>item.slug===track.slug):track;
+      const button=local || track.embed?document.createElement('button'):link(track.source,'');
+      if (button.tagName==='BUTTON') button.type='button';
       button.className='music-track';
       const art=document.createElement('span');
       art.className='music-track-art';
-      art.dataset.tone=track.theme??track.tone;
-      art.innerHTML=icon('record');
+      art.dataset.tone=track.theme??track.tone??0;
+      showCover(art,track.cover,44,true);
       const meta=document.createElement('span');
       const title=document.createElement('strong');
       const artist=document.createElement('small');
@@ -334,9 +429,35 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
       meta.append(title,artist);
       const action=document.createElement('span');
       action.className='music-row-action';
+      action.setAttribute('aria-hidden','true');
       button.append(art,meta,action);
-      button.addEventListener('click',()=>track===current?toggle():playTrack(track));
+      if (local) {
+        button.addEventListener('click',()=>local===current?toggle():playTrack(local));
+        rows.set(local,button);
+      } else if (track.embed) {
+        button.title='Открыть плеер Apple Music';
+        action.innerHTML=icon('play');
+        button.addEventListener('click',()=>openPreview(track));
+      } else {
+        action.innerHTML=icon('external');
+        button.title='Открыть в '+track.service;
+        button.addEventListener('click',pauseForSource);
+      }
       row.append(button);
+      if (yandex && track.embed) {
+        const store=link(track.source,'');
+        store.className='music-apple-link';
+        store.setAttribute('aria-label','Открыть '+track.title+' в Apple Music');
+        const badge=document.createElement('img');
+        badge.alt='';
+        badge.loading='lazy';
+        badge.width=75;
+        badge.height=24;
+        badge.src='/web/music-covers/apple-music-badge.png';
+        store.append(badge);
+        store.addEventListener('click',pauseForSource);
+        row.append(store);
+      }
       if (track.personal) {
         const remove=document.createElement('button');
         remove.type='button';
@@ -354,7 +475,6 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
         row.append(remove);
       }
       controls.list.append(row);
-      rows.set(track,button);
     }
     if (!matches.length) {
       const empty=document.createElement('li');
@@ -362,11 +482,13 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
       empty.textContent=query?'Треки не найдены':'Добавь треки по ссылке';
       controls.list.append(empty);
     }
-    for (const button of root.querySelectorAll('[data-music-group]')) {
-      button.setAttribute('aria-pressed',String(button.dataset.musicGroup===group));
-    }
-    controls.form.closest('details').hidden=group!=='personal';
     updateButtons();
+  }
+
+  function openCollection(nextGroup) {
+    group=nextGroup;
+    controls.query.value=query='';
+    renderLibrary();
   }
 
   controls.form.addEventListener('submit',event=>{
@@ -381,7 +503,8 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
       return;
     }
     const title=controls.name.value.trim()||url.pathname.split('/').pop()||'Трек';
-    personal.push({title,artist:'Мои треки',url:url.href,personal:true,tone:personal.length%6});
+    const artist=controls['artist-input'].value.trim()||'Мои треки';
+    personal.push({title,artist,url:url.href,personal:true,tone:personal.length%6});
     if (!savePersonal()) {
       personal.pop();
       controls.url.setCustomValidity('В этом браузере не удалось сохранить плейлист');
@@ -397,11 +520,8 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
     query=controls.query.value.trim().toLocaleLowerCase();
     renderLibrary();
   });
-  root.querySelectorAll('[data-music-group]').forEach(button=>button.addEventListener('click',()=>{
-    group=button.dataset.musicGroup;
-    controls.query.value=query='';
-    renderLibrary();
-  }));
+  root.querySelectorAll('[data-music-group]').forEach(button=>button.addEventListener('click',()=>openCollection(button.dataset.musicGroup)));
+  controls['yandex-link'].addEventListener('click',pauseForSource);
 
   for (const item of [radio,external]) {
     item.addEventListener('playing',()=>{
@@ -461,12 +581,10 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
     save(optionsKey,{shuffle,repeat});
     updateButtons();
   });
-  for (const name of ['previous','next','shuffle','search','add']) {
+  for (const name of ['previous','next','shuffle','search','add','external']) {
     root.querySelectorAll('[data-music-icon="'+name+'"]').forEach(item=>{ item.innerHTML=icon(name); });
   }
   nextButtons[1].innerHTML=icon('next');
-  mini.querySelector('.music-mini-art').innerHTML=icon('record');
-  find('disc').innerHTML=icon('record');
 
   const licenseUrls={'CC BY 4.0':'https://creativecommons.org/licenses/by/4.0/','CC0 1.0':'https://creativecommons.org/publicdomain/zero/1.0/'};
   for (const track of featured.filter(track=>track.source)) {
@@ -492,7 +610,8 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
       account=id;
       const saved=read('skylon_music_'+id,[]);
       personal=Array.isArray(saved)?saved.filter(item=>item?.url?.startsWith?.('https://')).map((item,i)=>({
-        title:item.name||'Трек',artist:'Мои треки',url:item.url,personal:true,tone:i%6
+        title:item.name||'Трек',artist:(typeof item.artist==='string' && item.artist.trim().slice(0,100))||'Мои треки',
+        url:item.url,personal:true,tone:i%6
       })):[];
       renderLibrary();
     }
@@ -500,6 +619,7 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
   }
 
   function endSession() {
+    closePreview();
     pause();
     showTheme();
     for (const item of [radio,external]) {
@@ -509,15 +629,14 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
     account=null;
     personal=[];
     audio=radio;
-    group='featured';
-    controls.query.value=query='';
+    queueDisclosure.open=false;
     openingTrack=opener(previous);
     select(openingTrack);
-    renderLibrary();
+    openCollection('featured');
   }
 
   setVolume(volume);
   select(openingTrack);
   renderLibrary();
-  return {start,beginSession,endSession,setAwardAudioActive,setVideoAudioActive};
+  return {start,beginSession,endSession,openYandex:()=>openCollection('yandex'),closePreview,setAwardAudioActive,setVideoAudioActive};
 }
