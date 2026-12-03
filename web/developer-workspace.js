@@ -60,8 +60,13 @@ function sendForm(kind) {
 export function setupDeveloperWorkspace({root,nav,homeEntry,toasts,client,navigate,accessToken,copyText,onAccessChange}) {
   root.innerHTML=`
     <header class="dw-header">
-      <span class="dw-logo">${icon('code')}</span><div><h1>Developer Environment</h1><p>Рабочая среда SKYLON</p></div>
-      <span class="dw-private">${icon('lock')} Только для администраторов</span>
+      <div class="dw-heading">
+        <span class="dw-logo">${icon('code')}</span><div><h1>Developer Environment</h1><p>Рабочая среда SKYLON</p></div>
+      </div>
+      <div class="dw-header-account">
+        <span class="dw-private">${icon('lock')} Только для администраторов</span>
+        <div class="dw-viewer" role="group" aria-label="Ваш профиль" hidden></div>
+      </div>
       <div class="dw-mobile-actions"><button type="button" class="dw-icon-button" data-dw="panel" data-panel="nav" aria-controls="dw-nav" aria-expanded="false">${icon('menu')} Разделы</button>
       <button type="button" class="dw-icon-button" data-dw="panel" data-panel="team" aria-controls="dw-team" aria-expanded="false">${icon('people')} Участники</button></div>
     </header>
@@ -96,11 +101,13 @@ export function setupDeveloperWorkspace({root,nav,homeEntry,toasts,client,naviga
   const feed=q('.dw-feed'), filter=q('.dw-filter'), chat=q('[data-dw-form="chat"]');
   const dialog=q('.dw-dialog'), dialogBody=q('.dw-dialog-body'), dialogStatus=q('.dw-dialog-status');
   const viewStatus=q('.dw-view-status'), navBadge=nav.querySelector('b');
+  const viewerProfile=q('.dw-viewer');
   let session=0, permitted=false, open=false, channel, timer, scheduled, scheduledRefresh=false, syncing=false, syncAgain=false;
   let section='general', home=null, cursor=null, rows=[], pinned=[], filters={}, older=false, feedKey='', request=0;
   let reply=null, mode=null, detail=null, previewUrl, typingAt=0, integrationRequest=0, integrationResult=null;
   let panel='', detailRequest=0, submitBusy=false;
   let adminCandidate=null;
+  let viewerMarkup='';
   const pendingToasts=new Map();
 
   function status(message='') { viewStatus.textContent=message; }
@@ -149,6 +156,9 @@ export function setupDeveloperWorkspace({root,nav,homeEntry,toasts,client,naviga
     rows=pinned=[]; filters={}; feedKey='';
     feed.replaceChildren();
     q('.dw-members').replaceChildren(); q('.dw-recent').replaceChildren(); q('.dw-current').replaceChildren();
+    viewerProfile.replaceChildren();
+    viewerProfile.hidden=true;
+    viewerMarkup='';
     status();
     updateUrl();
   }
@@ -203,6 +213,17 @@ export function setupDeveloperWorkspace({root,nav,homeEntry,toasts,client,naviga
     navBadge.textContent=sum>99?'99+':sum;
     navBadge.setAttribute('aria-label',`Непрочитанных: ${sum}`);
     if (!open) return;
+    const viewer=home.viewer;
+    const profile=`${avatar(viewer)}<span class="dw-viewer-info">
+      <strong>${esc(viewer.name || viewer.username || 'Участник')}</strong>
+      <span class="dw-viewer-meta">${viewer.username && viewer.name && viewer.username.toLowerCase()!==viewer.name.toLowerCase()
+        ?`<small class="dw-viewer-handle">@${esc(viewer.username)}</small>`:''}${roleBadge(viewer.role)}</span>
+    </span>`;
+    if (profile!==viewerMarkup) {
+      viewerProfile.innerHTML=profile;
+      viewerProfile.hidden=false;
+      viewerMarkup=profile;
+    }
     q('[data-dw="admins"]').hidden=section!=='security' || home.viewer.role!=='Owner';
     for (const button of q('.dw-nav').querySelectorAll('button[data-section]')) {
       const key=button.dataset.section;
