@@ -765,6 +765,9 @@ export function setupDeveloperWorkspace({root,nav,homeEntry,toasts,client,naviga
     else if (action==='clear-filter') { filters={}; renderFilters(); void loadFeed({initial:true}); }
     else if (action==='copy-code') {
       void copyText(button.closest('figure')?.querySelector('code').textContent || '');
+    } else if (action==='copy-operation') {
+      const operation=button.closest('.dw-operation-id')?.querySelector('code')?.textContent;
+      if (operation) void copyText(operation);
     } else if (action==='emoji-input') {
       const input=button.closest('form').elements.body;
       input.setRangeText(button.dataset.emoji,input.selectionStart,input.selectionEnd,'end');

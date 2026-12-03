@@ -174,10 +174,32 @@ export function statusChip(value, text) {
   return `<span class="dw-chip${['passed','published','done','fixed','resolved','READY'].includes(value)?' success':['failed','Critical','ERROR'].includes(value)?' danger':''}">${esc(text)}</span>`;
 }
 
+const releaseLabels = new Set([
+  'Исполнитель', 'Начало работы', 'Выкладка проверена', 'Длительность работы',
+  'Инструменты', 'ID операции', 'ID выкладки Vercel'
+]);
+
+function releaseInfo(entry) {
+  if (!['changelog','releases'].includes(entry.section)) return null;
+  const body=(entry.body || '').replaceAll('\r\n','\n').trimEnd();
+  const start=body.lastIndexOf('\n\n');
+  if (start<0) return null;
+  const fields=new Map();
+  for (const line of body.slice(start+2).split('\n')) {
+    const item=/^- \*\*([^*]+)\*\* (.+)$/.exec(line);
+    if (!item || !releaseLabels.has(item[1]) || fields.has(item[1])) return null;
+    fields.set(item[1],item[2].trim());
+  }
+  const id=fields.get('ID операции')?.match(/^`([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})`$/i)?.[1];
+  if (!id || !fields.get('Инструменты') || !fields.get('Длительность работы')) return null;
+  return {body:body.slice(0,start),fields,id};
+}
+
 export function renderCard(entry, compact=false, members=[]) {
   const m=entry.meta || {};
   const heading=`<button type="button" class="dw-card-title" data-dw="detail" data-id="${entry.id}">${esc(entry.title)}</button>`;
   const assignee=members.find(person=>person.id===m.assignee);
+  const summary=compact?'':(releaseInfo(entry)?.body ?? entry.body ?? '').slice(0,260);
   return `<article class="dw-card" data-entry="${entry.id}" ${entry.section==='tasks'?'draggable="true"':''}>
     <div class="dw-cards-tags">${m.category?statusChip(m.category,m.category):''}${m.version?statusChip('version',m.version):''}
       ${m.priority || m.severity?statusChip(m.priority || m.severity,m.priority || m.severity):''}
@@ -185,7 +207,7 @@ export function renderCard(entry, compact=false, members=[]) {
       ${entry.status&&entry.section!=='tasks'?statusChip(entry.status,recordStates[entry.section]?.[entry.status] || entry.status):''}
       ${m.build_status?statusChip(m.build_status,buildStates[m.build_status] || m.build_status):''}</div>
     ${heading}
-    ${compact?'':`<p class="dw-card-summary">${esc(entry.body.slice(0,260))}</p>`}
+    ${summary?`<p class="dw-card-summary">${esc(summary)}</p>`:''}
     <div class="dw-card-foot">${compact && assignee ? esc(assignee.name || assignee.username) : esc(entry.author?.name || entry.author?.username || '')}
       ${m.due?`<span>До ${esc(m.due)}</span>`:timeTag(entry.created_at)}${entry.comments?`<span>${entry.comments} комм.</span>`:''}</div>
     ${entry.section==='tasks'?`<label class="dw-move-label"><span class="dw-sr-only">Статус задачи</span><select data-dw="move" data-id="${entry.id}">${options(taskStates,entry.status)}</select></label>`:''}</article>`;
@@ -239,8 +261,14 @@ export function recordForm(section,entry,members,changes) {
 export function renderDetail(entry, members, history=false) {
   const meta=entry.meta||{};
   const rows=Object.entries(meta).filter(([key,value])=>key!=='checklist' && value);
+  const release=releaseInfo(entry);
+  const releaseDetails=release?`<section class="dw-release-info" aria-label="Данные релиза"><h3>Данные релиза</h3>
+    <dl>${[...release.fields].map(([label,value])=>label==='ID операции'
+      ? `<dt>${label}</dt><dd class="dw-operation-id"><code>${esc(release.id)}</code>
+        <button type="button" class="dw-text-button" data-dw="copy-operation" aria-label="Скопировать ID операции">Скопировать ID</button></dd>`
+      : `<dt>${esc(label)}</dt><dd>${inline(value)}</dd>`).join('')}</dl></section>`:'';
   return `<div class="dw-detail-author">${avatar(entry.author)}${authorLine(entry)}</div>
-    <div class="dw-markdown">${markdown(entry.body)}</div>
+    <div class="dw-markdown">${markdown(release?.body ?? entry.body)}</div>${releaseDetails}
     ${rows.length?`<dl class="dw-fields">${rows.map(([key,value])=>{
       let shown=esc(value);
       if (key==='assignee') {
