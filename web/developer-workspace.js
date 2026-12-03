@@ -49,7 +49,7 @@ function sendForm(kind) {
   </form>`;
 }
 
-export function setupDeveloperWorkspace({root,nav,toasts,client,navigate,accessToken,copyText}) {
+export function setupDeveloperWorkspace({root,nav,homeEntry,toasts,client,navigate,accessToken,copyText}) {
   root.innerHTML=`
     <header class="dw-header">
       <span class="dw-logo">${icon('code')}</span><div><h1>Developer Environment</h1><p>Рабочая среда SKYLON</p></div>
@@ -148,6 +148,7 @@ export function setupDeveloperWorkspace({root,nav,toasts,client,navigate,accessT
     clearTimeout(scheduled); clearInterval(timer); scheduled=timer=null; scheduledRefresh=false;
     if (channel) { void client.removeChannel(channel); channel=null; }
     nav.classList.add('hidden');
+    homeEntry.classList.add('hidden');
     navBadge.hidden=true;
     clearToasts();
     if (redirect && wasOpen) navigate('home');
@@ -255,10 +256,13 @@ export function setupDeveloperWorkspace({root,nav,toasts,client,navigate,accessT
   async function start() {
     stop();
     const epoch=session;
-    const {data,error}=await client.rpc('skylon_dev_allowed').catch(()=>({data:false,error:true}));
-    if (session!==epoch || error || data!==true) return;
+    try {
+      const {data,error}=await client.rpc('skylon_dev_allowed');
+      if (session!==epoch || error || data!==true) return;
+    } catch { return; }
     permitted=true;
     nav.classList.remove('hidden');
+    homeEntry.classList.remove('hidden');
     if (typeof client.channel==='function') {
       channel=client.channel('skylon-developer-signals').on('postgres_changes',
         {event:'INSERT',schema:'public',table:'skylon_dev_signals'},()=>scheduleSync(true)).subscribe();

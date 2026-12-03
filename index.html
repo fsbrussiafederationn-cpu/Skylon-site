@@ -434,6 +434,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <button class="hb" id="home-btn" onclick="switchPage('home',null)">← На главную</button>
 <div class="pg active" id="page-home">
   <button type="button" class="btn hidden" id="admin-home" onclick="openAdmin()">Админ-панель</button>
+  <button type="button" class="btn hidden" id="developer-home" onclick="switchPage('developer',null)">Developer Environment</button>
   <section class="home-profile" aria-label="Ваш профиль">
     <button class="home-avatar" type="button" aria-label="Открыть профиль" onclick="switchPage('profile',null)" id="home-avatar">S</button>
     <div class="home-identity">
@@ -1411,7 +1412,7 @@ const developerNav=$('developer-nav');
 developerNav.querySelector('.depth-nav-icon').innerHTML=developerIcon('code');
 developerNav.querySelector('.dw-menu-lock').innerHTML=developerIcon('lock');
 const developerWorkspace=setupDeveloperWorkspace({
-  root:$('page-developer'),nav:developerNav,toasts:$('developer-toasts'),client:supabase,
+  root:$('page-developer'),nav:developerNav,homeEntry:$('developer-home'),toasts:$('developer-toasts'),client:supabase,
   navigate:page=>switchPage(page,null),accessToken:paymentAccessToken,copyText
 });
 supabase.auth.onAuthStateChange(event=>{
