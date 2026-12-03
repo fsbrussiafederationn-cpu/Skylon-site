@@ -6,6 +6,7 @@ import { gameSoundsEnabled, onGameSoundsChange } from './game-sound.js';
 const number = new Intl.NumberFormat('ru-RU');
 const percent = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
 const date = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Moscow' });
+const compactDate = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', timeZone: 'Europe/Moscow' });
 const medals = {
   winter_orbit_bronze: ['Бронза', 'bronze'],
   winter_orbit_silver: ['Серебро', 'silver'],
@@ -43,7 +44,7 @@ function itemCard(code, kind, badge = '', loading = 'lazy') {
   return `<li data-rarity="${rarity[kind].tone}"><img src="${item.image}" width="200" height="100" alt="" loading="${loading}" decoding="async" referrerpolicy="no-referrer"><strong>${item.name}</strong>${badge ? `<small>${badge}</small>` : ''}</li>`;
 }
 
-export function setupRulerSeason({ pass, wheel, inventory, dialog, client, user, accessToken, navigate, onAward, refreshBalance }) {
+export function setupRulerSeason({ pass, wheel, inventory, dialog, catalogDate, client, user, accessToken, navigate, onAward, refreshBalance }) {
   const control = key => wheel.querySelector(`[data-ruler="${key}"]`);
   const passControl = key => pass.querySelector(`[data-pass="${key}"]`);
   const soundToggle = control('sound');
@@ -119,6 +120,25 @@ export function setupRulerSeason({ pass, wheel, inventory, dialog, client, user,
     }
   }
 
+  function renderDates() {
+    const rouletteDate = control('date'), passDate = passControl('date');
+    const endsAt = state?.season?.ends_at;
+    const end = new Date(endsAt);
+    catalogDate.hidden = !endsAt || !Number.isFinite(end.getTime());
+    if (catalogDate.hidden) {
+      for (const clock of [catalogDate, rouletteDate, passDate]) {
+        clock.textContent = '';
+        clock.removeAttribute('datetime');
+      }
+      return;
+    }
+    const formatted = `${date.format(end)} МСК`;
+    catalogDate.dateTime = rouletteDate.dateTime = passDate.dateTime = end.toISOString();
+    rouletteDate.textContent = state.season_open ? `Событие до ${formatted}` : `Событие завершилось ${formatted}`;
+    passDate.textContent = state.season_open ? `До ${formatted}` : `Сезон завершился ${formatted}`;
+    catalogDate.textContent = state.season_open ? `До ${compactDate.format(end)}` : `Сезон закрыт`;
+  }
+
   function render() {
     machine.render(state.items);
     if (!awarded) {
@@ -143,13 +163,7 @@ export function setupRulerSeason({ pass, wheel, inventory, dialog, client, user,
       ? `<button type="button" class="btn bo" data-ruler="gold-pack"><strong></strong><small>За ${number.format(offer.gold)} G</small></button>` : '';
     control('packs').innerHTML = goldPack + state.packs.filter(pack => Number.isSafeInteger(pack.rc) && Number.isSafeInteger(pack.stars) && pack.rc > 0)
       .map(pack => `<button type="button" class="btn bo" data-rc-pack="${pack.rc}"><strong>${number.format(pack.rc)} RC</strong><small>${number.format(pack.stars)} Stars</small></button>`).join('');
-    const end = new Date(state.season.ends_at);
-    if (state.season.ends_at && Number.isFinite(end.getTime())) {
-      const formatted = `${date.format(end)} МСК`;
-      control('date').dateTime = passControl('date').dateTime = end.toISOString();
-      control('date').textContent = state.season_open ? `Событие до ${formatted}` : `Событие завершилось ${formatted}`;
-      passControl('date').textContent = state.season_open ? `До ${formatted}` : `Сезон завершился ${formatted}`;
-    }
+    renderDates();
     const level = Math.min(8, 1 + Math.floor(state.xp / 100));
     const progress = level === 8 ? 100 : state.xp % 100;
     passControl('level').textContent = `Уровень ${level} из 8`;
@@ -414,10 +428,7 @@ export function setupRulerSeason({ pass, wheel, inventory, dialog, client, user,
     control('packs').replaceChildren();
     passControl('tasks').replaceChildren();
     passControl('rewards').replaceChildren();
-    for (const clock of [passControl('date'), control('date')]) {
-      clock.textContent = '';
-      clock.removeAttribute('datetime');
-    }
+    renderDates();
     passControl('xp').textContent = control('gold-status').textContent = '';
     passControl('level').textContent = 'Загрузка прогресса…';
     passControl('progress').value = 0;

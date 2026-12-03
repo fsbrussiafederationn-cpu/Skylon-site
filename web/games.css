@@ -91,6 +91,17 @@ body #page-games .game-tile:active { filter:brightness(1.22); }
 }
 .game-tile-ruler .game-tile-copy strong { font-size:clamp(1.46rem,6.4vw,2.8rem); letter-spacing:-.04em; }
 .game-tile-ruler .game-tile-copy small { color:#d4eaff; font-size:clamp(.8rem,2.1vw,1rem); }
+.game-tile-date:not([hidden]) {
+  display:inline-block;
+  margin-top:9px;
+  padding:4px 7px;
+  border:1px solid #a7d7fd61;
+  border-radius:8px;
+  color:#e7f5ff;
+  background:#080f24ad;
+  font-size:clamp(.68rem,2.3vw,.82rem);
+  line-height:1.28;
+}
 .game-tile-arrow {
   grid-area:arrow;
   display:grid;

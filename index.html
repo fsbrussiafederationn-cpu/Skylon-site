@@ -739,7 +739,10 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
   </header>
   <div class="game-catalog">
     <button class="game-tile game-tile-ruler" type="button" onclick="switchPage('roulette',null)">
-      <span class="game-tile-copy"><strong>Рулетка</strong><small>Коллекция New Year 2021</small></span>
+      <span class="game-tile-copy">
+        <strong>Рулетка</strong><small>Коллекция New Year 2021</small>
+        <time class="game-tile-date" id="game-ruler-date" hidden></time>
+      </span>
       <span class="game-emblem game-emblem-ruler" aria-hidden="true"><img src="/web/achievements/winter-orbit-silver.webp" width="384" height="384" alt="" loading="lazy" decoding="async"></span>
       <span class="game-tile-arrow" aria-hidden="true">›</span>
     </button>
@@ -1419,6 +1422,7 @@ async function paymentAccessToken() {
 const starsStore=setupStarsStore($('stars-store'),{getAccessToken:paymentAccessToken,refreshBalance:refreshProfile});
 const rulerSeason=setupRulerSeason({
   pass:$('page-battle-pass'),wheel:$('page-roulette'),inventory:$('ruler-inventory'),dialog:$('ruler-dialog'),client:supabase,
+  catalogDate:$('game-ruler-date'),
   user:()=>me,accessToken:paymentAccessToken,navigate:page=>switchPage(page,null),
   onAward:()=>void achievementUI.pulse(),refreshBalance:refreshProfile
 });
