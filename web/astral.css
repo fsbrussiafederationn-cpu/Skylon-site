@@ -207,8 +207,14 @@ body .logo, body .mlogo {
   background-size: 210% auto;
   animation: shine 12s linear infinite;
 }
-body .sbo { background: #080611ba; backdrop-filter: blur(9px); }
+body .sbo {
+  background: #080611d6;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: opacity .24s ease;
+}
 body #sidebar {
+  --drawer-duration: .26s;
   inset: 0 auto 0 0;
   width: min(335px, calc(100vw - 32px));
   height: 100%;
@@ -221,14 +227,22 @@ body #sidebar {
   border: 1px solid #b598ee3b !important;
   border-radius: 0 23px 23px 0 !important;
   box-shadow: 12px 0 48px #080611a8 !important;
-  backdrop-filter: none;
-  transform: translateX(-105%);
-  transition: transform .34s cubic-bezier(.22,.8,.25,1), visibility 0s .34s;
+  transform: translate3d(-105%,0,0);
+  transition: transform var(--drawer-duration) cubic-bezier(.22,.8,.25,1), visibility 0s var(--drawer-duration);
   visibility: hidden;
   overflow: hidden;
   overscroll-behavior: contain;
 }
-body #sidebar.open { transform: translateX(0); visibility: visible; transition-delay: 0s; }
+body #sidebar.open { transform: translate3d(0,0,0); visibility: visible; transition-delay: 0s; }
+body #sidebar,
+#sidebar :is(.nav,.sbh button,.ni,.sidebar-footer button) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+body.v11reduce :is(#sidebar,#sidebar-overlay) { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  body :is(#sidebar,#sidebar-overlay) { transition: none; }
+}
 body.astral-menu-open { overflow: hidden; }
 #sidebar .sbh { gap: 8px; margin: 0 0 8px; padding: 2px 3px 12px; border-bottom: 1px solid #c5a5ff28; }
 #sidebar .next-menuhead { min-width: 0; gap: 8px; }
@@ -260,7 +274,6 @@ body.astral-menu-open { overflow: hidden; }
   padding: 2px 3px 5px;
   background: transparent !important;
   border: 0 !important;
-  backdrop-filter: none;
   scrollbar-width: thin;
   scrollbar-color: #745a99 transparent;
 }
@@ -277,13 +290,10 @@ body.astral-menu-open { overflow: hidden; }
   border-radius: 11px !important;
   box-shadow: inset 0 1px #faf2ff0d !important;
   background: linear-gradient(115deg,#cfb2ff13,#cfb2ff05) !important;
-  backdrop-filter: none;
   font-size: .86rem;
   text-align: left;
   color: #e5dcf2 !important;
-  opacity: var(--swipe-opacity, 1);
-  transform: translateX(var(--swipe-x, 0px));
-  transition: transform .18s ease-out, opacity .18s ease-out;
+  transition: none;
 }
 #sidebar .ni::after {
   content: '';
@@ -296,7 +306,6 @@ body.astral-menu-open { overflow: hidden; }
   transform: rotate(45deg);
   opacity: .48;
 }
-#sidebar.open .ni { animation: astral-menu-entry .3s ease both; animation-delay: var(--menu-delay) !important; }
 #sidebar .ni:is(:hover,:focus-visible) { background: #c9abff23 !important; border-color: #c6a9ff55 !important; color: #fff !important; }
 #sidebar .ni.active { background: linear-gradient(110deg,#5d3d84,#35254f) !important; border-color: #c8a7ff75 !important; color: #fff !important; }
 #sidebar .ni:active { transform: scale(.99); }
@@ -314,9 +323,6 @@ body.astral-menu-open { overflow: hidden; }
   box-shadow: none;
 }
 #sidebar .depth-nav-icon svg { width: 17px; height: 17px; }
-@keyframes astral-menu-entry { from { opacity: 0; translate: 12px 0; } }
-body.v11reduce #sidebar .ni { transform:none; opacity:1; }
-@media(prefers-reduced-motion:reduce) { #sidebar .ni { transform:none; opacity:1; } }
 #sidebar .sidebar-footer { display: grid; gap: 5px; padding: 7px 3px 0; border-top: 1px solid #c5a5ff28; }
 #sidebar .v13link { color: #d5c3ed; }
 #sidebar .logout {

@@ -124,13 +124,11 @@ export function setupShell() {
     shop: 'cart', chat: 'chat', top: 'chart', notifications: 'bell', economy: 'wallet',
     competition: 'trophy', 'promo-store': 'gift', mines: 'grid', 'crystal-drop': 'spark', coop: 'people', support: 'mail'
   };
-  const links = [...list.querySelectorAll('.ni')];
-  links.forEach((link, index) => {
+  for (const link of list.querySelectorAll('.ni')) {
     const page = link.getAttribute('onclick')?.match(/switchPage\('([^']+)/)?.[1];
     const icon = link.querySelector('.depth-nav-icon');
     if (icon && page) icon.innerHTML = uiIcon(menuIcons[page]);
-    link.style.setProperty('--menu-delay', `${Math.min(index, 9) * 23}ms`);
-    if (link.tagName !== 'A' || link.hasAttribute('href')) return;
+    if (link.tagName !== 'A' || link.hasAttribute('href')) continue;
     link.tabIndex = 0;
     link.setAttribute('role', 'button');
     link.addEventListener('keydown', event => {
@@ -139,26 +137,6 @@ export function setupShell() {
         link.click();
       }
     });
-  });
-
-  let scrollFrame;
-  function shiftRows() {
-    scrollFrame = null;
-    const top = list.scrollTop, bottom = top + list.clientHeight;
-    const hasBelow = bottom < list.scrollHeight - 1;
-    const shifts = links.map(link=>{
-      if (!link.offsetHeight) return 0;
-      const distance = Math.min(top>0 ? link.offsetTop-top : Infinity,
-        hasBelow ? bottom-link.offsetTop-link.offsetHeight : Infinity);
-      return Math.max(0,Math.min(1,1-distance/22)) ** 2;
-    });
-    links.forEach((link,index)=>{
-      link.style.setProperty('--swipe-x',`${shifts[index]*38}px`);
-      link.style.setProperty('--swipe-opacity',String(1-shifts[index]*.48));
-    });
-  }
-  function scheduleRows() {
-    if (!motionOff() && !scrollFrame) scrollFrame = requestAnimationFrame(shiftRows);
   }
 
   const scrollStep = 42, tickInterval = .11, tickLength = .038;
@@ -172,13 +150,12 @@ export function setupShell() {
     } catch {}
   }
   function onScroll() {
-    scheduleRows();
-    if (!drawer.classList.contains('open')) return;
+    if (!drawer.classList.contains('open') || audio?.state!=='running' || document.hidden) return;
     // Safari can report positions outside the list during rubber-band scrolling.
     const top = Math.max(0, Math.min(list.scrollTop, list.scrollHeight-list.clientHeight));
     distance += top-previousTop;
     previousTop = top;
-    if (Math.abs(distance)<scrollStep || audio?.state!=='running' || document.hidden) return;
+    if (Math.abs(distance)<scrollStep) return;
     const time = audio.currentTime;
     if (time-lastTick<tickInterval) return;
     const down = distance>0;
@@ -195,10 +172,10 @@ export function setupShell() {
     tone.stop(time+tickLength);
   }
   list.addEventListener('scroll',onScroll,{passive:true});
-  new ResizeObserver(scheduleRows).observe(list);
 
   function toggle() {
     const open = !drawer.classList.contains('open');
+    if (open) previousTop = list.scrollTop;
     drawer.classList.toggle('open', open);
     overlay.classList.toggle('active', open);
     trigger.setAttribute('aria-expanded', String(open));
@@ -206,11 +183,9 @@ export function setupShell() {
     outside.forEach(element => { element.inert = open; });
     document.body.classList.toggle('astral-menu-open', open);
     if (open) {
-      previousTop = list.scrollTop;
       distance = 0;
       lastTick = -Infinity;
       prepareScrollSound();
-      scheduleRows();
     } else if (audio?.state==='running') {
       void audio.suspend().catch(()=>{});
     }
