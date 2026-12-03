@@ -18,6 +18,13 @@ const errors = {
   dev_linked:'Запись связана с отчётом об ошибке.',
   dev_assignee:'Выбранный участник не имеет доступа к рабочей среде.',
   dev_checklist:'Чек-лист вмещает до 25 пунктов, до 160 символов в каждом.',
+  admin_owner_required:'Назначать администраторов может только владелец.',
+  admin_username:'Введите @username из профиля SKYLON.',
+  admin_not_found:'Аккаунт с таким @username не найден.',
+  admin_ambiguous:'Найдено несколько совпадений. Проверьте @username.',
+  admin_blocked:'Этот аккаунт заблокирован.',
+  admin_unconfirmed:'Аккаунту нужно подтвердить почту.',
+  admin_target_changed:'Данные аккаунта изменились. Найдите его заново.',
   dev_invalid:'Проверьте заполненные поля.'
 };
 const noticeNames = {
@@ -26,7 +33,8 @@ const noticeNames = {
 };
 const auditLabels = {
   ...noticeNames, edit:'Изменение', delete:'Удаление', react:'Реакция', pin:'Закрепление', role:'Изменение должности',
-  check:'Отметка в чек-листе', integration_read:'Запрос к GitHub или Vercel', file_staged:'Загрузка файла', file_read:'Чтение файла'
+  check:'Отметка в чек-листе', integration_read:'Запрос к GitHub или Vercel', file_staged:'Загрузка файла', file_read:'Чтение файла',
+  admin_granted:'Выданы права администратора'
 };
 const manual = 'Ручной режим';
 const maxFile = 2 * 1024 * 1024;
@@ -49,7 +57,7 @@ function sendForm(kind) {
   </form>`;
 }
 
-export function setupDeveloperWorkspace({root,nav,homeEntry,toasts,client,navigate,accessToken,copyText}) {
+export function setupDeveloperWorkspace({root,nav,homeEntry,toasts,client,navigate,accessToken,copyText,onAccessChange}) {
   root.innerHTML=`
     <header class="dw-header">
       <span class="dw-logo">${icon('code')}</span><div><h1>Developer Environment</h1><p>Рабочая среда SKYLON</p></div>
@@ -67,6 +75,7 @@ export function setupDeveloperWorkspace({root,nav,homeEntry,toasts,client,naviga
         <header class="dw-center-header"><div><h2></h2><p></p></div><div class="dw-tools">
           <button type="button" class="dw-icon-button dw-search-button" data-dw="search" aria-label="Фильтры и поиск" aria-expanded="false">${icon('search')}</button>
           <button type="button" class="dw-icon-button" data-dw="aux" hidden></button>
+          <button type="button" class="dw-icon-button" data-dw="admins" hidden>${icon('shield')} Назначить администратора</button>
           <button type="button" class="dw-primary" data-dw="new" hidden>${icon('plus')} Создать</button>
         </div></header>
         <form class="dw-filter" data-dw-form="filter" hidden></form>
@@ -91,6 +100,7 @@ export function setupDeveloperWorkspace({root,nav,homeEntry,toasts,client,naviga
   let section='general', home=null, cursor=null, rows=[], pinned=[], filters={}, older=false, feedKey='', request=0;
   let reply=null, mode=null, detail=null, previewUrl, typingAt=0, integrationRequest=0, integrationResult=null;
   let panel='', detailRequest=0, submitBusy=false;
+  let adminCandidate=null;
   const pendingToasts=new Map();
 
   function status(message='') { viewStatus.textContent=message; }
@@ -105,6 +115,7 @@ export function setupDeveloperWorkspace({root,nav,homeEntry,toasts,client,naviga
   function clearDialog() {
     detailRequest++;
     detail=mode=null;
+    adminCandidate=null;
     dialogStatus.textContent='';
     if (dialog.open) dialog.close();
     dialogBody.replaceChildren();
@@ -149,6 +160,7 @@ export function setupDeveloperWorkspace({root,nav,homeEntry,toasts,client,naviga
     if (channel) { void client.removeChannel(channel); channel=null; }
     nav.classList.add('hidden');
     homeEntry.classList.add('hidden');
+    onAccessChange(false);
     navBadge.hidden=true;
     clearToasts();
     if (redirect && wasOpen) navigate('home');
@@ -191,6 +203,7 @@ export function setupDeveloperWorkspace({root,nav,homeEntry,toasts,client,naviga
     navBadge.textContent=sum>99?'99+':sum;
     navBadge.setAttribute('aria-label',`Непрочитанных: ${sum}`);
     if (!open) return;
+    q('[data-dw="admins"]').hidden=section!=='security' || home.viewer.role!=='Owner';
     for (const button of q('.dw-nav').querySelectorAll('button[data-section]')) {
       const key=button.dataset.section;
       if (key===section) button.setAttribute('aria-current','page');
@@ -263,6 +276,7 @@ export function setupDeveloperWorkspace({root,nav,homeEntry,toasts,client,naviga
     permitted=true;
     nav.classList.remove('hidden');
     homeEntry.classList.remove('hidden');
+    onAccessChange(true);
     if (typeof client.channel==='function') {
       channel=client.channel('skylon-developer-signals').on('postgres_changes',
         {event:'INSERT',schema:'public',table:'skylon_dev_signals'},()=>scheduleSync(true)).subscribe();
@@ -300,6 +314,7 @@ export function setupDeveloperWorkspace({root,nav,homeEntry,toasts,client,naviga
     q('.dw-chat-compose').hidden=section!=='general';
     q('[data-dw="new"]').hidden=section==='general';
     const aux=q('[data-dw="aux"]');
+    q('[data-dw="admins"]').hidden=section!=='security' || home?.viewer.role!=='Owner';
     aux.hidden=!['general','security','releases','builds'].includes(section);
     aux.textContent=section==='general'?'Закреплённые':section==='security'?'Журнал действий':'GitHub и Vercel';
     filter.hidden=true;
@@ -561,6 +576,90 @@ export function setupDeveloperWorkspace({root,nav,homeEntry,toasts,client,naviga
     }
   }
 
+  async function adminRequest(action, username, target) {
+    const epoch=session;
+    const {data,error}=await client.rpc('skylon_dev_admin_manage',{
+      p_action:action,p_username:username ?? null,p_target:target ?? null
+    });
+    if (session!==epoch) throw new Error('dev_stale');
+    if (error || data?.error) throw new Error(error?.message || data.error);
+    return data;
+  }
+
+  async function loadAdminHistory(ticket) {
+    try {
+      const {grants}=await adminRequest('history');
+      if (mode!=='admins' || ticket!==detailRequest) return;
+      q('[data-admin-history]').innerHTML=grants.length?grants.map(grant=>`<article class="dw-audit">
+        <div><strong>@${esc(grant.username)}</strong><small>${esc(grant.actor?.name || 'Владелец')} · ${esc(stamp(grant.granted_at))}</small></div>
+      </article>`).join(''):'<p class="dw-muted">Назначений пока нет.</p>';
+    } catch (error) {
+      if (mode==='admins' && ticket===detailRequest) showError(error,dialogStatus);
+    }
+  }
+
+  function openAdminManager() {
+    if (home?.viewer.role!=='Owner') return;
+    const ticket=++detailRequest;
+    adminCandidate=null;
+    showModal('Назначить администратора',`
+      <form class="dw-form" data-dw-form="admin-lookup">
+        <label class="dw-field-wide">Username<input name="username" placeholder="@username" maxlength="33" autocapitalize="none" spellcheck="false" required></label>
+        <p class="dw-form-status" role="status"></p><button class="dw-primary" type="submit">Найти аккаунт</button>
+      </form>
+      <div data-admin-candidate></div>
+      <section class="dw-history"><h3>Последние назначения</h3><div data-admin-history></div></section>`,'admins');
+    void loadAdminHistory(ticket);
+  }
+
+  async function lookupAdmin(form) {
+    const ticket=detailRequest;
+    const button=form.querySelector('button');
+    const result=form.querySelector('[role="status"]');
+    const username=form.elements.username.value.trim();
+    adminCandidate=null;
+    q('[data-admin-candidate]').replaceChildren();
+    result.textContent='';
+    button.disabled=true;
+    try {
+      const profile=await adminRequest('lookup',username);
+      if (mode!=='admins' || ticket!==detailRequest || form.elements.username.value.trim()!==username) return;
+      if (profile.platform_admin && profile.workspace_member) {
+        result.textContent=`@${profile.username} уже администратор рабочей среды.`;
+        return;
+      }
+      adminCandidate=profile;
+      q('[data-admin-candidate]').innerHTML=`<article class="dw-card">
+        <strong>${esc(profile.name || profile.username)} · @${esc(profile.username)}</strong>
+        ${profile.display_id?`<small>ID ${esc(profile.display_id)}</small>`:''}
+        <p>Права дают доступ к управлению пользователями и балансами SKYLON.</p>
+        <button type="button" class="dw-primary" data-dw="grant-admin">Выдать полные права</button>
+      </article>`;
+    } catch(error) {
+      if (mode==='admins' && ticket===detailRequest) showError(error,result);
+    } finally { button.disabled=false; }
+  }
+
+  async function grantAdmin(button) {
+    if (!adminCandidate) return;
+    const ticket=detailRequest;
+    const profile=adminCandidate;
+    const result=q('[data-dw-form="admin-lookup"] [role="status"]');
+    button.disabled=true;
+    try {
+      const outcome=await adminRequest('grant',profile.username,profile.id);
+      if (mode!=='admins' || ticket!==detailRequest) return;
+      result.textContent=outcome.status==='already_admin'
+        ? `@${profile.username} уже администратор.` : `@${profile.username} получил полные права администратора.`;
+      adminCandidate=null;
+      q('[data-admin-candidate]').replaceChildren();
+      void loadAdminHistory(ticket);
+      scheduleSync(true);
+    } catch(error) {
+      if (mode==='admins' && ticket===detailRequest) showError(error,result);
+    } finally { button.disabled=false; }
+  }
+
   root.addEventListener('click',event=>{
     const button=event.target.closest('button[data-dw]');
     if (!button || !open) return;
@@ -568,6 +667,8 @@ export function setupDeveloperWorkspace({root,nav,homeEntry,toasts,client,naviga
     if (action==='section') selectSection(button.dataset.section);
     else if (action==='panel') setPanel(button.dataset.panel);
     else if (action==='aux') void auxiliary();
+    else if (action==='admins') openAdminManager();
+    else if (action==='grant-admin') void grantAdmin(button);
     else if (action==='new') void editor();
     else if (action==='close') { clearDialog();updateUrl(); }
     else if (action==='detail') void showDetail(id);
@@ -605,7 +706,8 @@ export function setupDeveloperWorkspace({root,nav,homeEntry,toasts,client,naviga
     if (form===filter) {
       filters=Object.fromEntries([...new FormData(filter)].filter(([,value])=>value));
       void loadFeed({initial:true});
-    } else void save(form);
+    } else if (form.dataset.dwForm==='admin-lookup') void lookupAdmin(form);
+    else void save(form);
   });
   root.addEventListener('change',event=>{
     const input=event.target, id=idOf(input.dataset.id);
@@ -618,6 +720,12 @@ export function setupDeveloperWorkspace({root,nav,homeEntry,toasts,client,naviga
     }
   });
   root.addEventListener('input',event=>{
+    if (event.target.form?.dataset.dwForm==='admin-lookup') {
+      adminCandidate=null;
+      q('[data-admin-candidate]').replaceChildren();
+      event.target.form.querySelector('[role="status"]').textContent='';
+      return;
+    }
     if (event.target!==chat.elements.body || !event.target.value || Date.now()-typingAt<3500) return;
     typingAt=Date.now();
     void command('typing').catch(()=>{});

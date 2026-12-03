@@ -922,6 +922,7 @@ import { giftMotion } from '/web/gift-motion.js';
 import { achievementShowcase, encodeProfileBanner, setupAchievements } from '/web/achievements.js';
 import { setupRulerSeason } from '/web/ruler-season.js';
 import { setupDeveloperWorkspace } from '/web/developer-workspace.js';
+import { isLegacyAdmin, readAdminAccess } from '/web/admin-access.js';
 import { icon as developerIcon } from '/web/developer-views.js';
 import { setupMfaGate, setupMfaSettings } from '/web/account-mfa.js';
 import { legalCenter } from '/legal/center.js';
@@ -941,10 +942,17 @@ const legalAvailable = async () => {
   return !error && Array.isArray(data?.documents) && data.documents.length >= 3;
 };
 window.openSkylonLegal = () => document.querySelector('#app-screen.active') ? legal.profile() : legal.guest();
-const ADMIN_EMAILS = new Set(['skylon.verified@gmail.com','angelinaskylona@gmail.com']);
-const isAdminEmail = user => ADMIN_EMAILS.has((user?.email || '').toLowerCase());
-function syncAdminButton(user){ for(const id of ['admin-nav','admin-home']) $(id).classList.toggle('hidden', !isAdminEmail(user)); }
-window.openAdmin = async () => { const {data:{user},error} = await supabase.auth.getUser(); if(error || !isAdminEmail(user)) return alert('Доступ запрещён'); const role = await supabase.rpc('is_admin'); if(role.error || role.data !== true) return alert('Supabase: '+(role.error?.message || 'Нет прав администратора')); location.href = './admin.html'; };
+function syncAdminButton(user,workspaceAllowed=false) {
+  const hidden=!isLegacyAdmin(user) && !workspaceAllowed;
+  for (const id of ['admin-nav','admin-home']) $(id).classList.toggle('hidden',hidden);
+}
+window.openAdmin = async () => {
+  const {data:{user},error}=await supabase.auth.getUser();
+  if (error || !user) return alert('Доступ запрещён');
+  const role=await readAdminAccess(supabase,user);
+  if (role.error || role.data!==true) return alert('Нет прав администратора');
+  location.href='./admin.html';
+};
 const $ = id => document.getElementById(id);
 const friendDirectory = setupFriends($('page-friends'),$('friend-request-toast'),supabase,{
   user:()=>me,profile:()=>prof,legacy:v12Call,icon:uiIcon
@@ -1218,7 +1226,9 @@ async function checkMaintenance() {
   const { data, error } = await supabase.rpc('get_maintenance');
   if (error) return console.error(error);
   const { data: { session } } = await supabase.auth.getSession();
-  $('maintenance-screen').classList.toggle('hidden', !(data === true && !isAdminEmail(session?.user)));
+  const user=session?.user;
+  const admin=isLegacyAdmin(user) || (data===true && !!user && (await readAdminAccess(supabase,user)).data===true);
+  $('maintenance-screen').classList.toggle('hidden', !(data===true && !admin));
 }
 checkMaintenance(); setInterval(checkMaintenance, 20000);
 
@@ -1413,7 +1423,11 @@ developerNav.querySelector('.depth-nav-icon').innerHTML=developerIcon('code');
 developerNav.querySelector('.dw-menu-lock').innerHTML=developerIcon('lock');
 const developerWorkspace=setupDeveloperWorkspace({
   root:$('page-developer'),nav:developerNav,homeEntry:$('developer-home'),toasts:$('developer-toasts'),client:supabase,
-  navigate:page=>switchPage(page,null),accessToken:paymentAccessToken,copyText
+  navigate:page=>switchPage(page,null),accessToken:paymentAccessToken,copyText,
+  onAccessChange:allowed=>{
+    syncAdminButton(me,allowed);
+    if (allowed && !$('maintenance-screen').classList.contains('hidden')) void checkMaintenance();
+  }
 });
 supabase.auth.onAuthStateChange(event=>{
   if(event==='SIGNED_OUT') queueMicrotask(()=>developerWorkspace.stop({redirect:true}));

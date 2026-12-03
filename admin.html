@@ -141,12 +141,12 @@ import { setupPromoAdmin } from '/web/promo-store.js';
 import { setupAchievementAdmin } from '/web/achievement-admin.js';
 import { setupMfaGate } from '/web/account-mfa.js';
 import { setupRulerCredit } from '/web/admin-rulercoin.js';
+import { readAdminAccess } from '/web/admin-access.js';
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 window.__adminLoaded = true;
 
 const supabase = createClient('https://tecqxmhcahupuwxqphqg.supabase.co', 'sb_publishable_6I_vruE3TLMGPddEdCs1Ww_hjsGfrcS');
 const ensureMfa = setupMfaGate(supabase);
-const ADMIN_EMAILS = new Set(['skylon.verified@gmail.com', 'angelinaskylona@gmail.com']);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const color = c => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : '#ffffff';
@@ -203,14 +203,15 @@ async function loadUsers() {
   const request = ++reachingUsers;
   try {
     const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user || !ADMIN_EMAILS.has((user.email || '').toLowerCase())) {
+    if (authError || !user) {
       showAdminLogin();
       return;
     }
 
     if (!await ensureMfa()) { showAdminLogin(); return; }
     if (request!==reachingUsers) return;
-    const { data: allowed, error: roleError } = await supabase.rpc('is_admin');
+    const {data:allowed,error:roleError}=await readAdminAccess(supabase,user);
+    if (request!==reachingUsers) return;
     if (roleError || allowed !== true) {
       showAdminLogin();
       $('login-error').textContent = roleError ? 'Ошибка проверки прав: ' + roleError.message : 'Нет прав администратора в Supabase.';
@@ -410,7 +411,6 @@ function showAdminLogin() {
     const password = $('admin-password').value;
     const btn = $('admin-login-btn');
     const msg = $('login-error');
-    if (!ADMIN_EMAILS.has(email)) { msg.textContent = 'Доступ запрещён'; return; }
     btn.disabled = true; msg.textContent = ''; btn.textContent = 'Вход...';
     try {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
