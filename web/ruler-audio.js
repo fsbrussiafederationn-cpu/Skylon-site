@@ -1,3 +1,5 @@
+import { gameSoundOutput } from './game-sound.js';
+
 export function rouletteSound(enabled) {
   let context;
   let notes = 0;
@@ -20,7 +22,7 @@ export function rouletteSound(enabled) {
     volume.gain.setValueAtTime(.0001, time);
     volume.gain.exponentialRampToValueAtTime(level, time + .009);
     volume.gain.exponentialRampToValueAtTime(.0001, time + duration);
-    oscillator.connect(volume).connect(context.destination);
+    oscillator.connect(volume).connect(gameSoundOutput(context));
     oscillator.onended = () => { oscillator.disconnect(); volume.disconnect(); };
     oscillator.start(time);
     oscillator.stop(time + duration);

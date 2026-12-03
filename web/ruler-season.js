@@ -1,6 +1,7 @@
 import { catalog, rarity } from './ruler-catalog.js';
 import { rouletteSound } from './ruler-audio.js';
 import { setupRulerWheel } from './ruler-wheel.js';
+import { gameSoundsEnabled, onGameSoundsChange } from './game-sound.js';
 
 const number = new Intl.NumberFormat('ru-RU');
 const percent = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
@@ -48,12 +49,19 @@ export function setupRulerSeason({ pass, wheel, inventory, dialog, client, user,
   const soundToggle = control('sound');
   try { soundToggle.checked = localStorage.getItem(storageSound) !== '0'; } catch { soundToggle.checked = true; }
   const isWheelVisible = () => wheel.classList.contains('active') && !document.hidden;
-  const sound = rouletteSound(() => soundToggle.checked && isWheelVisible());
+  const sound = rouletteSound(() => gameSoundsEnabled() && soundToggle.checked && isWheelVisible());
   const machine = setupRulerWheel(control('machine'), sound);
   soundToggle.onchange = () => {
     try { localStorage.setItem(storageSound, soundToggle.checked ? '1' : '0'); } catch {}
     if (!soundToggle.checked) sound.stop();
   };
+  function syncSoundControl() {
+    soundToggle.disabled = !gameSoundsEnabled();
+    soundToggle.title = soundToggle.disabled ? 'Общий звук выключен в разделе «Игры»' : '';
+    if (soundToggle.disabled) sound.stop();
+  }
+  onGameSoundsChange(syncSoundControl);
+  syncSoundControl();
   let state, signature, request = 0, session = 0, spinBusy = false, buying = false;
   let pendingMemory, pendingGold, goldBusy = false, paymentTimer, recentOrder, awarded;
 

@@ -1,5 +1,7 @@
+import { playGameCue, startGameCue } from './game-sound.js';
+
 const outcomes = {
-  void: {name:'Пустота', mark:'⊘', halves:0, chance:70},
+  void: {name:'Пустота', mark:'⊘', halves:0, chance:70, cue:'rock'},
   quartz: {name:'Кварц', mark:'◇', halves:1, chance:23},
   amber: {name:'Янтарь', mark:'◆', halves:3, chance:6},
   nova: {name:'Нова', mark:'✦', halves:7, chance:1}
@@ -38,6 +40,8 @@ export function setupCrystalDrop(root,client,{user,updateBalance}) {
   const stage = root.querySelector('.drop-stage');
   const grid = root.querySelector('.drop-shafts');
   const ledger = root.querySelector('.drop-ledger');
+  const progress = root.querySelector('.drop-progress progress');
+  const impulseCount = root.querySelector('[data-drop-count]');
   const status = root.querySelector('[data-drop-status]');
   const notice = root.querySelector('[data-drop-notice]');
   const balance = root.querySelector('[data-drop-balance]');
@@ -69,6 +73,11 @@ export function setupCrystalDrop(root,client,{user,updateBalance}) {
     updateBalance(amount);
   }
 
+  function showProgress(count) {
+    progress.value = count;
+    impulseCount.textContent = `${count} / ${progress.max}`;
+  }
+
   function resetBoard() {
     spent = [0,0,0,0];
     halves = 0;
@@ -76,11 +85,13 @@ export function setupCrystalDrop(root,client,{user,updateBalance}) {
       delete cell.dataset.find;
       cell.textContent = '';
     }
-    for (const slot of ledger.children) {
+    for (const [i,slot] of [...ledger.children].entries()) {
       delete slot.dataset.find;
-      slot.removeAttribute('title');
-      slot.textContent = '—';
+      slot.firstElementChild.textContent = `Импульс ${i+1}`;
+      slot.lastElementChild.textContent = '—';
     }
+    showProgress(0);
+    delete status.dataset.result;
     rate.textContent = multiplier(0);
     payout.textContent = gold(0);
   }
@@ -90,9 +101,11 @@ export function setupCrystalDrop(root,client,{user,updateBalance}) {
     const cell = grid.children[drop.shaft].children[spent[drop.shaft]++];
     cell.dataset.find = drop.kind;
     cell.textContent = item.mark;
-    ledger.children[index].dataset.find = drop.kind;
-    ledger.children[index].textContent = multiplier(item.halves);
-    ledger.children[index].title = item.name;
+    const slot = ledger.children[index];
+    slot.dataset.find = drop.kind;
+    slot.firstElementChild.textContent = item.name;
+    slot.lastElementChild.textContent = multiplier(item.halves);
+    showProgress(index+1);
     return item.halves;
   }
 
@@ -101,12 +114,13 @@ export function setupCrystalDrop(root,client,{user,updateBalance}) {
     payout.textContent = gold(round.payout);
     const prefix = demo ? 'Демо. ' : '';
     const delta = round.payout-round.stake;
+    status.dataset.result = delta>0 ? 'gain' : delta<0 ? 'loss' : 'even';
     status.textContent = round.payout ? `${prefix}Ставка ${gold(round.stake)} · выплата ${gold(round.payout)} · итог ${delta>0?'+':''}${gold(delta)}.` :
       `${prefix}Пустая порода. Ставка ${gold(round.stake)} проиграна.`;
   }
 
   async function dropProbe(drop) {
-    if (reduce.matches || document.body.classList.contains('v11reduce') || !root.classList.contains('active')) return;
+    if (reduce.matches || document.body.classList.contains('v11reduce') || !root.classList.contains('active')) return false;
     const target = grid.children[drop.shaft].children[spent[drop.shaft]].getBoundingClientRect();
     const area = stage.getBoundingClientRect();
     probe = document.createElement('span');
@@ -120,8 +134,12 @@ export function setupCrystalDrop(root,client,{user,updateBalance}) {
       {transform:`translate(-50%, ${end*.42}px) rotate(15deg)`,opacity:1,offset:.46},
       {transform:`translate(-50%, ${end}px) rotate(0)`,opacity:1}
     ],{duration:570,easing:'cubic-bezier(.36,.16,.63,1)'});
-    try { await flight.finished; } catch {}
-    if (animation===flight) { probe.remove(); probe = null; animation = null; }
+    try { await flight.finished; }
+    catch { return false; }
+    finally {
+      if (animation===flight) { probe.remove(); probe = null; animation = null; }
+    }
+    return true;
   }
 
   function finish(oldRound) {
@@ -149,6 +167,7 @@ export function setupCrystalDrop(root,client,{user,updateBalance}) {
     pending = readPending(id);
     if (pending) select.value = String(stake=pending.stake);
     status.textContent = '';
+    delete status.dataset.result;
     notice.textContent = '';
     if (error?.code==='PGRST202') {
       mode = 'demo';
@@ -180,7 +199,9 @@ export function setupCrystalDrop(root,client,{user,updateBalance}) {
     busy = true;
     request++;
     renderControls();
+    delete status.dataset.result;
     status.textContent = 'Готовим спуск…';
+    startGameCue(root, 'descent');
     try {
       let round;
       if (demo) {
@@ -206,13 +227,15 @@ export function setupCrystalDrop(root,client,{user,updateBalance}) {
       resetBoard();
       status.textContent = 'Четыре импульса спускаются в шахту…';
       for (const [i,drop] of round.drops.entries()) {
-        await dropProbe(drop);
+        const animated = await dropProbe(drop);
         if (session!==token || user()?.id!==id) return;
         halves+=reveal(drop,i);
+        if (animated) playGameCue(root, outcomes[drop.kind].cue || drop.kind);
         rate.textContent = multiplier(halves);
         payout.textContent = gold(amount*halves/2);
       }
       renderOutcome(round,demo);
+      playGameCue(root, round.payout>round.stake ? 'reward' : 'settled');
     } catch {
       if (session===token) status.textContent = demo?'Не удалось запустить демо.':'Результат не получен. Проверьте этот же раунд.';
     } finally {

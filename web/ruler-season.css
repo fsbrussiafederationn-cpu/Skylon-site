@@ -53,8 +53,9 @@
 .ruler-items small { color: var(--rarity); }
 .ruler-source { display: inline-block; margin-top: 14px; color: #bfcbf5; font-size: .84rem; }
 .ruler-season .scene-home { margin: 12px 0; }
-.game-emblem-ruler { background: url('/web/achievements/winter-orbit-silver.webp') center / contain no-repeat; }
 @media (max-width: 470px) {
   .pass-track ul { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .ruler-items { grid-template-columns: repeat(2, minmax(0,1fr)); }
 }
+
+.ruler-sound:has(input:disabled) { opacity:.62; }

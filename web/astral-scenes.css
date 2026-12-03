@@ -117,6 +117,18 @@ body .astral-orbit { max-width:670px; }
 body .astral-orbit .orbit-controls .btn[aria-pressed=true] { background:linear-gradient(130deg,#d9c3ff,#ab83e7)!important; color:#191029!important; border-color:#e4ccff!important; }
 .astral-orbit .orbit-submit { gap:6px; margin:2px 0 5px; }
 .astral-orbit [role=status] { min-height:1.4em; color:#d1bee8; font-size:.83rem; }
+.orbit-game[data-outcome] [role=status] {
+  margin:2px 0 8px;
+  padding:9px 10px;
+  border:1px solid currentColor;
+  border-radius:10px;
+  background:#111827;
+  line-height:1.38;
+}
+.orbit-game[data-outcome=win] [role=status] { color:#a9f3d9; }
+.orbit-game[data-outcome=loss] [role=status] { color:#ecc8a6; }
+.astral-orbit .orbit-game[data-landed=lunar] .orbit-display i:first-child,
+.astral-orbit .orbit-game[data-landed=solar] .orbit-display i:last-of-type { border-width:2px; box-shadow:0 0 13px #d4b8ff6b; }
 .orbit-facts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-top:6px; }
 .orbit-facts span { padding:8px; border-radius:11px; background:#221d32; color:#c7bddb; font-size:.74rem; }
 .orbit-facts b { display:block; color:#f6eeff; font-size:.9rem; }

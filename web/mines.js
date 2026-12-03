@@ -1,3 +1,5 @@
+import { gameSoundOutput, gameSoundsEnabled, onGameSoundsChange } from './game-sound.js';
+
 const size = 9;
 const validBombCount = value=>Number.isInteger(value) && value>=1 && value<size;
 const validStake = value=>Number.isInteger(value) && value>=10 && value<=1000;
@@ -45,8 +47,11 @@ function setupSound(button) {
   let context, buffer, enabled = true;
   try { enabled=localStorage.getItem('skylon.mines-sound')!=='off'; } catch {}
   function update() {
-    button.setAttribute('aria-pressed',String(enabled));
-    button.textContent = enabled ? 'Звук вкл.' : 'Звук выкл.';
+    const available=gameSoundsEnabled();
+    button.disabled = !available;
+    button.title = available ? '' : 'Общий звук выключен в разделе «Игры»';
+    button.setAttribute('aria-pressed',String(available && enabled));
+    button.textContent = available && enabled ? 'Звук вкл.' : 'Звук выкл.';
   }
   function tone(audio,from,to,length,volume) {
     const start=audio.currentTime;
@@ -56,7 +61,8 @@ function setupSound(button) {
     gain.gain.setValueAtTime(.001,start);
     gain.gain.exponentialRampToValueAtTime(volume,start+.007);
     gain.gain.exponentialRampToValueAtTime(.001,start+length);
-    oscillator.connect(gain).connect(audio.destination);
+    oscillator.connect(gain).connect(gameSoundOutput(audio));
+    oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
     oscillator.start(start);
     oscillator.stop(start+length);
   }
@@ -73,17 +79,18 @@ function setupSound(button) {
     lowpass.frequency.setValueAtTime(930,audio.currentTime);
     lowpass.frequency.exponentialRampToValueAtTime(94,audio.currentTime+.36);
     gain.gain.value=.29;
-    source.connect(lowpass).connect(gain).connect(audio.destination);
+    source.connect(lowpass).connect(gain).connect(gameSoundOutput(audio));
+    source.onended = () => { source.disconnect(); lowpass.disconnect(); gain.disconnect(); };
     source.start();
   }
   function play(kind) {
-    if (!enabled) return;
+    if (!enabled || !gameSoundsEnabled() || document.hidden) return;
     const Audio = window.AudioContext || window.webkitAudioContext;
     if (!Audio) return;
     try {
       context ??= new Audio();
       void context.resume().then(()=>{
-        if (!enabled) return;
+        if (!enabled || !gameSoundsEnabled() || document.hidden) return;
         if (kind==='boom') boom(context);
         else tone(context,520,285,.065,.09);
       }).catch(()=>{});
@@ -95,6 +102,7 @@ function setupSound(button) {
     update();
     if (enabled) play('tap');
   });
+  onGameSoundsChange(update);
   update();
   return play;
 }

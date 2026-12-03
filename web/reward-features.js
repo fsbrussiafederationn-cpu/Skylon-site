@@ -1,3 +1,5 @@
+import { playGameCue, startGameCue } from './game-sound.js';
+
 const tiers = {
   bronze:{label:'Бронза',level:'«Бронза»'},
   silver:{label:'Серебро',level:'«Серебро»'},
@@ -102,6 +104,8 @@ export function setupPlayerRewards({client,user,profile,collection,award,game,on
     version++;clearInterval(timer);timer=null;
     state={medals:[],equipped:null,cents:0};
     pending=null;currentAward=null;candidate=null;status.textContent='';selectOrbit(undefined);
+    delete game.dataset.landed;
+    delete game.dataset.outcome;
     if(collection.open)collection.close();
     if(award.open)award.close();
   }
@@ -167,10 +171,13 @@ export function setupPlayerRewards({client,user,profile,collection,award,game,on
   });
 
   game.addEventListener('click',async event=>{
+    const page=game.closest('.pg');
     const orbit=event.target.closest('button[data-orbit]')?.dataset.orbit;
     if(orbit && !playing) {
       selectOrbit(orbit);
+      delete game.dataset.outcome;
       status.textContent=`Выбрана ${orbitNames[orbit].toLowerCase()}.`;
+      startGameCue(page,orbit);
       return;
     }
     if(!event.target.closest('[data-play-orbit]'))return;
@@ -190,9 +197,11 @@ export function setupPlayerRewards({client,user,profile,collection,award,game,on
     playing=true;
     choices.forEach(button=>button.disabled=true);
     if(submit)submit.disabled=true;
+    delete game.dataset.landed;
     game.dataset.spinning='true';
     const started=performance.now();
     status.textContent='Орбита выбирается…';
+    startGameCue(page,'orbit');
     try {
       const {data,error}=await client.rpc('skylon_play_orbit',{p_choice:choice,p_operation:pending.id});
       if(token!==version || user()?.id!==viewer)return;
@@ -205,10 +214,13 @@ export function setupPlayerRewards({client,user,profile,collection,award,game,on
       }
       if(token!==version || user()?.id!==viewer)return;
       finishRound();
+      const won=data.landed===choice;
       game.dataset.landed=data.landed;
+      game.dataset.outcome=won?'win':'loss';
       state.cents=data.cents;
       onChange(data.gold);
-      status.textContent=data.landed===choice
+      playGameCue(page,won?'reward':'settled');
+      status.textContent=won
         ? `${orbitNames[data.landed]} · Выплата 0,10 G, чистый выигрыш 0,05 G.`
         : `${orbitNames[data.landed]} · Списана ставка 0,05 G.`;
     }finally{playing=false;delete game.dataset.spinning;choices.forEach(button=>button.disabled=false);if(submit)submit.disabled=!selectedOrbit;}

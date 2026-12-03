@@ -1,28 +1,3 @@
-body #page-games { max-width:680px; }
-.game-catalog { display:grid; gap:9px; }
-body .game-tile {
-  display:grid;
-  grid-template-columns:58px 1fr auto;
-  align-items:center;
-  gap:12px;
-  min-height:84px;
-  padding:10px 12px;
-  text-align:left;
-  color:#e8f6ff;
-  background:linear-gradient(115deg,#183239,#151924 70%) !important;
-  border:1px solid #6bd8dc47 !important;
-  border-radius:15px !important;
-}
-body .game-tile.game-tile-orbit { background:linear-gradient(115deg,#261a3d,#151924 70%) !important; border-color:#a88dda51 !important; }
-.game-tile strong,.game-tile small { display:block; }
-.game-tile strong { font-size:clamp(.94rem,4vw,1.22rem); }
-.game-tile small { color:#b5c5d0; margin-top:3px; }
-.game-tile i { color:#adc5ca; font-size:1.55rem; font-style:normal; }
-.game-emblem { width:52px; aspect-ratio:1; display:grid; place-items:center; border-radius:12px; background:#0b1820; }
-.game-emblem-crystal::before { content:''; width:24px; height:36px; background:conic-gradient(from 25deg,#87f7db,#1b7686,#56d4c2,#b6fffa,#87f7db); clip-path:polygon(50% 0,100% 32%,81% 82%,49% 100%,0 66%,10% 27%); }
-.game-emblem-orbit { color:#d5b4ff; background:#211935; font-size:1.95rem; }
-body:has(#page-games.active,#page-crystal-drop.active) .mc > .hb { display:none; }
-
 body #page-crystal-drop { max-width:600px; gap:10px; }
 .drop-title h1 { margin:0; color:#e3fcfb; font-size:clamp(1.62rem,6.6vw,2.65rem); line-height:1.08; letter-spacing:-.04em; }
 .drop-title p { margin:6px 0 2px; color:#aabdc8; font-size:.86rem; }
@@ -92,17 +67,26 @@ body #page-crystal-drop { max-width:600px; gap:10px; }
   clip-path:polygon(50% 0,95% 30%,79% 74%,50% 100%,21% 74%,5% 30%);
   box-shadow:0 0 12px #80f4e3;
 }
-.drop-ledger { padding:2px clamp(8px,2.4vw,16px) 8px; }
-.drop-ledger span {
-  padding:5px 1px;
+.drop-discoveries { padding:4px clamp(8px,2.4vw,16px) 10px; }
+.drop-progress { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:9px; margin-bottom:8px; }
+.drop-progress span { color:#bcd3de; font-size:.78rem; }
+.drop-progress b { margin-left:3px; color:#e4fff5; font-variant-numeric:tabular-nums; }
+.drop-progress progress { display:block; width:100%; height:7px; accent-color:#76dfcc; }
+.drop-ledger { margin:0; padding:0; list-style:none; }
+.drop-ledger li {
+  display:grid;
+  gap:2px;
+  min-width:0;
+  padding:6px 2px;
   text-align:center;
-  color:var(--find,#8197a8);
-  background:#0a151e;
+  color:var(--find,#bcd3de);
+  background:color-mix(in srgb,var(--find,#0a151e) 11%,#0a151e);
   border:1px solid #5fadad31;
-  border-radius:6px;
-  font-size:.8rem;
-  font-weight:700;
+  border-radius:8px;
+  line-height:1.2;
 }
+.drop-ledger span { font-size:clamp(.65rem,2.4vw,.77rem); }
+.drop-ledger strong { font-size:.94rem; }
 .drop-summary { display:grid; grid-template-columns:1fr 1fr; margin:0; text-align:center; border-top:1px solid #5fadad35; }
 .drop-summary div { padding:7px; }
 .drop-summary div+div { border-left:1px solid #5fadad35; }
@@ -115,6 +99,17 @@ body .drop-controls .drop-play { min-height:44px; margin:0; background:linear-gr
 .drop-wallet,.drop-notice,.drop-status { margin:0; color:#bacbd6; font-size:.83rem; }
 .drop-wallet strong { color:#e7fff8; margin-left:3px; }
 .drop-notice { color:#ffd18d; }
+.drop-status[data-result] {
+  --result-color:#bcd3de;
+  padding:8px 10px;
+  border:1px solid color-mix(in srgb,var(--result-color) 45%,transparent);
+  border-radius:10px;
+  color:var(--result-color);
+  background:#0e1929;
+  line-height:1.38;
+}
+.drop-status[data-result=gain] { --result-color:#a9f3d9; }
+.drop-status[data-result=loss] { --result-color:#ecc8a6; }
 .drop-notice:empty,.drop-status:empty { display:none; }
 .drop-rules { padding:8px 10px 10px; background:#111c25; border:1px solid #5fadad32; border-radius:12px; font-size:.82rem; }
 .drop-rules summary { cursor:pointer; font-weight:700; color:#cfeee9; }
@@ -123,3 +118,7 @@ body .drop-controls .drop-play { min-height:44px; margin:0; background:linear-gr
 .drop-rules :is(th,td) { padding:4px; border-bottom:1px solid #5fadad26; }
 .drop-odds i { color:var(--find); font-style:normal; }
 body .drop-back { width:auto; align-self:flex-start; }
+body.v11reduce .drop-cell[data-find] { animation:none; }
+@media (prefers-reduced-motion:reduce) {
+  .drop-cell[data-find] { animation:none; }
+}
