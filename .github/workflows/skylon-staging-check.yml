@@ -77,6 +77,29 @@ jobs:
           )
           select 'missing_relation=' || coalesce(string_agg(relation,',' order by relation),'none')
           from expected where to_regclass(relation) is null;
+          do $$
+          declare
+            routines regprocedure[] := array[
+              to_regprocedure('public.play_coin(text)'),
+              to_regprocedure('public.play_slots()'),
+              to_regprocedure('public.spin_wheel()')
+            ];
+            helper regprocedure := to_regprocedure('skylon_web_cases.settle_legacy_gold_game(uuid,integer,integer)');
+          begin
+            if (select count(*) from pg_proc p where p.oid=any(routines)
+              and p.prosecdef
+              and has_function_privilege('authenticated',p.oid,'execute')
+              and not has_function_privilege('anon',p.oid,'execute')
+              and strpos(pg_get_functiondef(p.oid),'skylon_web_cases.draw_below(')>0
+              and strpos(pg_get_functiondef(p.oid),'skylon_web_cases.settle_legacy_gold_game(')>0
+            )<>3 or helper is null
+              or has_function_privilege('authenticated',helper,'execute')
+              or has_function_privilege('anon',helper,'execute')
+            then
+              raise exception 'Legacy Gold game staging checks failed';
+            end if;
+          end $$;
+          select 'legacy_gold_games_verified=true';
           rollback;
           """
           for password in passwords:
@@ -90,6 +113,8 @@ jobs:
                   break
               diagnostic = result.stderr.lower()
               if "password authentication failed" not in diagnostic:
+                  if "legacy gold game staging checks failed" in diagnostic:
+                      raise SystemExit("The expected Gold game migration or permissions are missing on staging.")
                   if "certificate" in diagnostic or "ssl" in diagnostic:
                       raise SystemExit("Staging TLS verification failed.")
                   if "timeout" in diagnostic:
