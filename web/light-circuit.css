@@ -7,6 +7,20 @@ body #page-games .game-spotlights .game-tile-ruler {
   padding:12px clamp(10px,2vw,20px);
 }
 .game-spotlights .game-tile-ruler .game-tile-copy strong { font-size:clamp(1.37rem,3.8vw,2.4rem); }
+.circuit-lobby-week:not([hidden]) {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,2fr);
+  align-items:center;
+  gap:10px 24px;
+  margin-bottom:12px;
+  padding:12px 15px;
+  border:1px solid #6cc3ca77;
+  border-radius:15px;
+  background:linear-gradient(122deg,#213c53,#141f36 76%);
+}
+.circuit-lobby-week h2 { margin:0; color:#eafaff; font-size:1rem; line-height:1.2; }
+.circuit-lobby-week p { margin:4px 0 0; color:#a0e3d2; font-size:.8rem; }
+.circuit-lobby-week .circuit-days { padding-top:0; gap:5px; }
 body .circuit-portal {
   position:relative;
   isolation:isolate;
@@ -247,7 +261,7 @@ body #page-light-circuit .circuit-small-button {
 }
 .circuit-archive summary small { margin-left:6px; color:#a0e3d2; font-size:.71rem; font-weight:650; }
 .circuit-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; padding-top:5px; }
-body #page-light-circuit .circuit-days button {
+body :is(#page-light-circuit,#page-games) .circuit-days button {
   position:relative;
   display:grid;
   place-content:center;
@@ -264,6 +278,10 @@ body #page-light-circuit .circuit-days button {
 }
 .circuit-days button > span { color:#b9cbdc; font-size:.61rem; }
 body #page-light-circuit .circuit-days button[aria-pressed=true] { border-color:#7be2d8 !important; background:#244c57 !important; }
+body #page-games .circuit-lobby-week .circuit-days button { min-height:44px; }
+body #page-games .circuit-lobby-week .circuit-days button[data-today=true] { border-color:#7be2d8 !important; }
+body #page-games .circuit-lobby-week .circuit-days button[data-complete=true] { background:#234650 !important; }
+.circuit-days button:focus-visible { outline:2px solid #e8ffef; outline-offset:1px; }
 .circuit-days button[data-complete=true]::before {
   position:absolute;
   content:'';
@@ -538,6 +556,9 @@ body:has(#page-light-circuit.active[data-circuit-focus=true]) :is(.astral-dock,.
 @media (max-width:640px) {
   .game-spotlights { grid-template-columns:1fr; gap:9px; margin-bottom:9px; }
   body #page-games .game-spotlights .game-tile-ruler { grid-template-columns:minmax(0,1fr) clamp(78px,27vw,140px) 26px; }
+  .circuit-lobby-week:not([hidden]) { grid-template-columns:1fr; padding:9px; gap:8px; }
+  .circuit-lobby-week > div:first-child { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:3px 8px; }
+  .circuit-lobby-week p { margin:0; }
 }
 body.v11reduce .circuit-console::after { animation:none !important; }
 @media (prefers-reduced-motion:reduce) {

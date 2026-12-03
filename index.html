@@ -491,7 +491,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
   </section>
   <section class="home-updates">
     <h2>Последние обновления</h2>
-    <button type="button" class="home-update circuit-home-link" onclick="switchPage('light-circuit',null)">
+    <button type="button" class="home-update circuit-home-link">
       <span class="circuit-mark" aria-hidden="true"><i></i></span>
       <span><strong>Световой контур</strong><small data-circuit-home-status>Новая головоломка каждый день</small></span>
     </button>
@@ -750,7 +750,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
     <button class="btn bo game-audio-toggle" type="button" data-game-sound aria-pressed="true">Звуки игр <span aria-hidden="true">Вкл.</span></button>
   </header>
   <div class="game-spotlights">
-    <button type="button" class="circuit-portal" onclick="switchPage('light-circuit',null)">
+    <button type="button" class="circuit-portal">
       <span class="circuit-portal-copy">
         <span class="circuit-portal-day">Задача дня <time data-circuit-preview-date></time></span>
         <strong>Световой контур</strong>
@@ -767,6 +767,10 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
       <span class="game-tile-arrow" aria-hidden="true">›</span>
     </button>
   </div>
+  <section id="circuit-lobby-progress" class="circuit-lobby-week" aria-labelledby="circuit-lobby-title" hidden>
+    <div><h2 id="circuit-lobby-title">Неделя контура</h2><p data-circuit-week-total></p></div>
+    <div class="circuit-days" role="group" aria-label="Открыть задачу по дате"></div>
+  </section>
   <div class="game-catalog" role="group" aria-label="Другие игры">
     <button class="game-tile game-tile-mines" type="button" onclick="switchPage('mines',null)">
       <span class="game-emblem game-emblem-mines" aria-hidden="true"><span></span><span></span><span></span><span></span><span>◆</span><span></span><span></span><span></span><span></span></span>
@@ -837,7 +841,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
     <div class="circuit-workbench">
       <div class="circuit-actions" role="group" aria-label="Действия со схемой">
         <button type="button" class="circuit-tool circuit-direction" data-circuit-action="direction" aria-pressed="false" aria-label="Поворот против часовой стрелки" title="Сменить направление поворота"><span aria-hidden="true">↻</span> Поворот</button>
-        <button type="button" class="circuit-tool" data-circuit-action="undo" disabled><span aria-hidden="true">↶</span> Отменить</button>
+        <button type="button" class="circuit-tool" data-circuit-action="undo" disabled><span aria-hidden="true">↶</span> <b data-circuit-undo-label>Отменить</b></button>
         <button type="button" class="circuit-tool" data-circuit-action="hint"><span aria-hidden="true">✦</span> Подсказка</button>
         <button type="button" class="circuit-tool" data-circuit-action="reset"><span aria-hidden="true">↻</span> Сначала</button>
       </div>
@@ -1101,7 +1105,8 @@ const competition = setupCompetition($('page-competition'),$('pack-award'),$('co
 setupGameSounds();
 const lightCircuit = setupLightCircuit({
   root:$('page-light-circuit'),portal:document.querySelector('.circuit-portal'),
-  homeStatus:document.querySelector('[data-circuit-home-status]'),copyText
+  homeStatus:document.querySelector('[data-circuit-home-status]'),lobby:$('circuit-lobby-progress'),
+  openDay:day=>{pendingCircuitDay=day;window.switchPage('light-circuit',null);},copyText
 });
 const crystalDrop = setupCrystalDrop($('page-crystal-drop'),supabase,{user:()=>me,updateBalance:setGold});
 const mines = setupMines($('page-mines'),supabase,{user:()=>me,updateBalance:setGold});

@@ -134,7 +134,7 @@ const isCounter = value => Number.isSafeInteger(value) && value >= 0;
 const isRecord = value => isCounter(value?.moves) && isCounter(value.hints) &&
   value.hints <= value.moves && isCounter(value.elapsed);
 
-export function restoreProgress(circuit, data = {}) {
+function restoreAttempt(circuit,data) {
   const {source,initial} = circuit;
   const valid = Array.isArray(data?.turns) && data.turns.length === initial.length &&
     data.turns[source] === 0 && data.turns.every(isTurn);
@@ -150,9 +150,23 @@ export function restoreProgress(circuit, data = {}) {
   return {
     turns,moves,hints,
     elapsed: valid && isCounter(data.elapsed) ? data.elapsed : 0,
-    past: validPast ? past.map(step => [...step]) : [],
+    past: validPast ? past.map(step => [...step]) : []
+  };
+}
+
+export function restoreProgress(circuit,data = {}) {
+  const attempt = restoreAttempt(circuit,data);
+  const restart = data?.restart && attempt.moves===0 && attempt.turns.every(turn => turn===0)
+    ? restoreAttempt(circuit,data.restart) : null;
+  return {
+    ...attempt,
+    restart: restart?.moves || restart?.elapsed ? restart : null,
     best: isRecord(data?.best) ? {moves:data.best.moves,hints:data.best.hints,elapsed:data.best.elapsed} : null
   };
+}
+
+export function restartCircuit(circuit,progress) {
+  return restoreProgress(circuit,{best:progress.best,restart:progress});
 }
 
 export function turnCircuit(circuit, progress, index, step = 1) {
@@ -167,6 +181,7 @@ export function turnCircuit(circuit, progress, index, step = 1) {
 }
 
 function changeTurn(progress,index,turn,hint) {
+  progress.restart = null;
   progress.past.push([index,progress.turns[index],hint]);
   if (progress.past.length > undoLimit) progress.past.shift();
   progress.turns[index] = turn;
@@ -176,7 +191,11 @@ function changeTurn(progress,index,turn,hint) {
 
 export function undoCircuit(progress) {
   const last = progress.past.pop();
-  if (!last) return false;
+  if (!last) {
+    if (!progress.restart) return false;
+    Object.assign(progress,progress.restart,{restart:null});
+    return true;
+  }
   const [index,turn,hint] = last;
   progress.turns[index] = turn;
   progress.moves--;

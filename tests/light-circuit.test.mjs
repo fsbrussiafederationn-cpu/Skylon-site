@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   circuitPorts, circuitSizes, directions, hintCircuit, isAvailableCircuitDay, makeCircuit, moscowDay,
-  recentDays, recordCircuit, restoreProgress, rotatePorts, traceCircuit,
+  recentDays, recordCircuit, restartCircuit, restoreProgress, rotatePorts, traceCircuit,
   turnCircuit, undoCircuit
 } from '../web/light-circuit-core.js';
 
@@ -85,6 +85,43 @@ test('invalid saved turns and undo records recover while keeping a validated bes
   const corruption={...progress,past:[[board.source,2,0]],moves:1};
   assert.deepEqual(restoreProgress(board,corruption).past,[]);
   assert.deepEqual(circuitPorts(board,progress.turns),board.initial);
+});
+
+test('a restart can be restored after reloading, with the timer, hints and record intact', () => {
+  const board=makeCircuit(5,'day:2026-12-03');
+  const before=restoreProgress(board);
+  while (hintCircuit(board,before)!==null) {}
+  before.elapsed=19_350;
+  recordCircuit(before,before.elapsed);
+
+  const restarted=restartCircuit(board,before);
+  assert.equal(restarted.moves,0);
+  assert.equal(restarted.elapsed,0);
+  assert.deepEqual(restarted.best,before.best);
+  assert.deepEqual(circuitPorts(board,restarted.turns),board.initial);
+
+  const reloaded=restoreProgress(board,JSON.parse(JSON.stringify(restarted)));
+  assert.equal(undoCircuit(reloaded),true);
+  assert.deepEqual(reloaded,before);
+  assert.equal(traceCircuit(board,circuitPorts(board,reloaded.turns)).complete,true);
+  assert.equal(undoCircuit(reloaded),true);
+  assert.equal(traceCircuit(board,circuitPorts(board,reloaded.turns)).complete,false);
+  assert.deepEqual(reloaded.best,before.best);
+});
+
+test('only the next real move discards restart recovery, and a corrupt backup is ignored', () => {
+  const board=makeCircuit(4,'practice:restart');
+  const start=restoreProgress(board);
+  const first=hintCircuit(board,start);
+  const restarted=restartCircuit(board,start);
+  assert.equal(turnCircuit(board,restarted,board.source),false);
+  assert.ok(restarted.restart);
+  assert.equal(turnCircuit(board,restarted,first),true);
+  assert.equal(restarted.restart,null);
+  assert.equal(undoCircuit(restarted),true);
+  assert.equal(undoCircuit(restarted),false);
+  const invalid=restoreProgress(board,{...restarted,restart:{...start,turns:[2]}});
+  assert.equal(invalid.restart,null);
 });
 
 test('personal records favor fewer hints, then fewer moves, then time', () => {

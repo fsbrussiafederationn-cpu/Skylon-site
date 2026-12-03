@@ -1,6 +1,6 @@
 import {
   circuitPorts, circuitSizes, dailySize, directions, hintCircuit, isAvailableCircuitDay, makeCircuit, moscowDay,
-  recentDays, recordCircuit, restoreProgress, traceCircuit, turnCircuit, undoCircuit
+  recentDays, recordCircuit, restartCircuit, restoreProgress, traceCircuit, turnCircuit, undoCircuit
 } from './light-circuit-core.js';
 import { startGameCue } from './game-sound.js';
 
@@ -71,7 +71,32 @@ function describeTile(index,size,ports,isSource,powered,leaks,fixed) {
     fixed ? '' : ' Повернуть.'}`;
 }
 
-export function setupLightCircuit({root,portal,homeStatus,copyText}) {
+function renderDays(panel,days,completed,selected) {
+  if (panel.dataset.today!==days[0]) {
+    panel.replaceChildren(...days.map(day => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.circuitDay = day;
+      const name = document.createElement('span');
+      name.textContent = weekday.format(atNoon(day)).replace('.','');
+      const number = document.createElement('strong');
+      number.textContent = Number(day.slice(-2));
+      button.append(name,number);
+      return button;
+    }));
+    panel.dataset.today = days[0];
+  }
+  for (const button of panel.children) {
+    const day = button.dataset.circuitDay;
+    const complete = completed.has(day);
+    button.dataset.complete = complete;
+    button.dataset.today = day===days[0];
+    if (selected) button.setAttribute('aria-pressed',String(day===selected));
+    button.setAttribute('aria-label',dayLabel.format(atNoon(day))+(complete ? ', задача решена' : ''));
+  }
+}
+
+export function setupLightCircuit({root,portal,homeStatus,lobby,openDay,copyText}) {
   const find = name => root.querySelector('[data-circuit-'+name+']');
   const board = find('board'), actionStatus = find('status'), daysPanel = find('days');
   const clockDisplay = find('time'), meter = find('meter'), power = find('power');
@@ -85,26 +110,46 @@ export function setupLightCircuit({root,portal,homeStatus,copyText}) {
     .map(button => [button.dataset.circuitAction,button]));
   const previewDate = portal.querySelector('[data-circuit-preview-date]');
   const previewStatus = portal.querySelector('[data-circuit-preview-status]');
+  const lobbyDays = lobby.querySelector('.circuit-days');
+  const lobbyCount = lobby.querySelector('[data-circuit-week-total]');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
-  let owner, active = false, match, mode = 'daily', size = dailySize, direction = 1, today, selectedDay, calendarFor;
+  let owner, previewUser, active = false, match, mode = 'daily', size = dailySize, direction = 1, today, selectedDay;
   let cells = [], focusedTile = 0, clockStart = null, ticker = null;
 
   const keyOf = (user,kind,selector) => `${namespace}:${user}:${kind}:${selector}`;
   const preferencesKey = () => keyOf(owner,'settings','main');
   const storedDaily = (user,day) => storage.read(keyOf(user,'daily',day));
+  const attemptStarted = progress => Boolean(progress?.moves || progress?.elapsed || progress?.restart);
+  const completedDays = (user,days) => new Set(days.filter(day => Boolean(storedDaily(user,day)?.best)));
+  const progressLabel = (days,completed) => `${completed.size} / ${days.length} решено`;
   const allowMotion = () => !reduce.matches && !document.body.classList.contains('v11reduce');
   const usedMilliseconds = () => (match?.progress.elapsed ?? 0) +
     (clockStart === null ? 0 : Math.max(0,Math.floor(performance.now()-clockStart)));
 
   function updatePreview(user) {
+    previewUser = user;
     const day = moscowDay();
     const saved = user ? storedDaily(user,day) : null;
     previewDate.dateTime = day;
     previewDate.textContent = dayLabel.format(atNoon(day));
-    previewStatus.textContent = saved?.best ? 'Задача решена' : saved?.moves ? 'Продолжить задачу' : 'Открыть головоломку';
-    homeStatus.textContent = saved?.best ? 'Задача дня решена' : saved?.moves ? 'Продолжить задачу дня' : 'Новая головоломка каждый день';
+    previewStatus.textContent = saved?.best ? 'Задача решена' : attemptStarted(saved) ? 'Продолжить задачу' : 'Открыть головоломку';
+    homeStatus.textContent = saved?.best ? 'Задача дня решена' : attemptStarted(saved) ? 'Продолжить задачу дня' : 'Новая головоломка каждый день';
+    const days = recentDays(day);
+    const completed = user ? completedDays(user,days) : new Set();
+    lobby.hidden = !attemptStarted(saved) && completed.size===0;
+    if (!lobby.hidden) {
+      renderDays(lobbyDays,days,completed);
+      lobbyCount.textContent = progressLabel(days,completed);
+    }
   }
+
+  portal.addEventListener('click',() => openDay(moscowDay()));
+  homeStatus.closest('button').addEventListener('click',() => openDay(moscowDay()));
+  lobbyDays.addEventListener('click',event => {
+    const day = event.target.closest('button')?.dataset.circuitDay;
+    if (day) openDay(day);
+  });
 
   function tick() {
     clockDisplay.textContent = formatTime(match ? usedMilliseconds() : 0);
@@ -168,31 +213,9 @@ export function setupLightCircuit({root,portal,homeStatus,copyText}) {
 
   function renderCalendar() {
     const days = recentDays(today);
-    if (calendarFor !== today) {
-      daysPanel.replaceChildren(...days.map(day => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.dataset.circuitDay = day;
-        const date = atNoon(day);
-        const name = document.createElement('span');
-        name.textContent = weekday.format(date).replace('.','');
-        const number = document.createElement('strong');
-        number.textContent = Number(day.slice(-2));
-        button.append(name,number);
-        return button;
-      }));
-      calendarFor = today;
-    }
-    let cleared = 0;
-    for (const button of daysPanel.children) {
-      const day = button.dataset.circuitDay;
-      const complete = Boolean(storedDaily(owner,day)?.best);
-      if (complete) cleared++;
-      button.dataset.complete = complete;
-      button.setAttribute('aria-pressed',String(day===selectedDay));
-      button.setAttribute('aria-label',dayLabel.format(atNoon(day))+(complete ? ', задача решена' : ''));
-    }
-    week.textContent = `${cleared} / ${days.length} решено`;
+    const completed = completedDays(owner,days);
+    renderDays(daysPanel,days,completed,selectedDay);
+    week.textContent = progressLabel(days,completed);
   }
 
   function renderMode() {
@@ -235,7 +258,9 @@ export function setupLightCircuit({root,portal,homeStatus,copyText}) {
       `Рекорд · ${moveLabel(progress.best.moves)} · ${formatTime(progress.best.elapsed)} · ${hintLabel(progress.best.hints)}` : '';
     buttons.direction.setAttribute('aria-pressed',String(direction===-1));
     buttons.direction.querySelector('span').textContent = direction===-1 ? '↺' : '↻';
-    buttons.undo.disabled = !progress.past.length;
+    buttons.undo.disabled = !progress.past.length && !progress.restart;
+    buttons.undo.title = progress.restart ? 'Вернуть попытку' : 'Отменить ход';
+    buttons.undo.querySelector('[data-circuit-undo-label]').textContent = progress.restart ? 'Вернуть попытку' : 'Отменить';
     buttons.hint.disabled = route.complete;
     buttons.reset.disabled = progress.moves===0 && progress.elapsed===0 && clockStart===null;
     outcome.hidden = !route.complete;
@@ -388,11 +413,13 @@ export function setupLightCircuit({root,portal,homeStatus,copyText}) {
     if (!undoCircuit(match.progress)) return;
     const previousPowered = match.route.powered;
     recalculate();
-    actionStatus.textContent = 'Последний ход отменён.';
+    actionStatus.textContent = last ? 'Последний ход отменён.' : 'Предыдущая попытка восстановлена.';
     save();
     render();
-    const step = (last[1]-before) & 3;
-    animateTurn(last[0],step===3 ? -1 : step,previousPowered);
+    if (last) {
+      const step = (last[1]-before) & 3;
+      animateTurn(last[0],step===3 ? -1 : step,previousPowered);
+    }
     startClock();
     startGameCue(root,'circuit-turn');
   }
@@ -400,11 +427,11 @@ export function setupLightCircuit({root,portal,homeStatus,copyText}) {
   function reset() {
     if (synchronize(true)) return;
     freezeClock();
-    match.progress = restoreProgress(match.puzzle,{best:match.progress.best});
+    match.progress = restartCircuit(match.puzzle,match.progress);
     recalculate();
     save();
     render();
-    actionStatus.textContent = 'Плитки вернулись в начальное положение.';
+    actionStatus.textContent = 'Поле начато заново. Предыдущую попытку можно вернуть.';
   }
 
   function share(result) {
@@ -505,6 +532,7 @@ export function setupLightCircuit({root,portal,homeStatus,copyText}) {
     if (x>=0 && y>=0 && x<gridSize && y<gridSize) cells[y*gridSize+x].button.focus();
   });
   document.addEventListener('visibilitychange',() => {
+    if (!document.hidden && previewUser) updatePreview(previewUser);
     if (!active) return;
     if (document.hidden) pauseAndSave();
     else {
@@ -516,7 +544,7 @@ export function setupLightCircuit({root,portal,homeStatus,copyText}) {
   window.addEventListener('pageshow',() => { if (active) enter(owner); });
   window.addEventListener('storage',event => {
     if (event.key===match?.key || event.key===null) synchronize(active);
-    if (owner) updatePreview(owner);
+    if (previewUser && (event.key===null || event.key.startsWith(`${namespace}:${previewUser}:daily:`))) updatePreview(previewUser);
   });
 
   return {enter,leave,clear,updatePreview};
