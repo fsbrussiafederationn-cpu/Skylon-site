@@ -495,6 +495,11 @@ body .pc .avatar-stage .float-gift {
   --orbit-x: var(--gift-x);
   --orbit-y: var(--gift-y);
   --orbit-scale: 1;
+  --glass-speed: 0;
+  --glass-yaw: 0deg;
+  --glass-pitch: 0deg;
+  --glass-shift: 0px;
+  --glass-glint: 25%;
   position: absolute;
   left: 50%;
   top: 50%;
@@ -520,17 +525,56 @@ body .pc .avatar-stage .float-gift {
       --orbit-x: cos(var(--profile-gift-angle));
       --orbit-y: sin(var(--profile-gift-angle));
       --orbit-scale: calc(.78 + .22 * var(--orbit-y));
+      --glass-speed: max(var(--orbit-y), calc(-1 * var(--orbit-y)));
+      --glass-yaw: calc(22deg * var(--orbit-x));
+      --glass-pitch: calc(-14deg * var(--orbit-y));
+      --glass-shift: calc(2.5px * var(--orbit-y));
+      --glass-glint: calc(30% + 17% * var(--orbit-x));
       /* The far arc is behind the avatar and its ring; the near arc crosses the frame. */
       z-index: calc(50 + 44 * var(--orbit-y));
       animation: profile-gift-orbit var(--orbit-duration) linear calc(-1 * var(--orbit-duration) * var(--orbit-phase)) infinite;
     }
   }
 }
-body .pc .avatar-stage .float-gift::after { content: none; }
+body .pc .avatar-stage .float-gift::before,
+body .pc .avatar-stage .float-gift::after {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  pointer-events: none;
+  border-radius: calc(50% + 6% * var(--glass-speed)) 48% calc(50% - 5% * var(--glass-speed)) 51%;
+  transform: perspective(112px) translateX(var(--glass-shift))
+    rotateY(var(--glass-yaw)) rotateX(var(--glass-pitch))
+    scale(calc(var(--orbit-scale) * (1 + .34 * var(--glass-speed))),
+      calc(var(--orbit-scale) * (1 - .16 * var(--glass-speed))));
+}
+body .pc .avatar-stage .float-gift::before {
+  z-index: 0;
+  border: 1px solid #d5f7ffcf;
+  background:
+    radial-gradient(ellipse at var(--glass-glint) 21%,#e8ffffba,transparent 36%),
+    radial-gradient(ellipse at 82% 86%,#9aaaff76,transparent 52%),
+    linear-gradient(145deg,#97e5ff45,#33306552 48%,#b86fff43);
+  box-shadow: inset 0 2px 6px #f4ffff69,inset 0 -3px 4px #919eff6e,0 1px 9px #0b153a80;
+}
+body .pc .avatar-stage .float-gift::after {
+  z-index: 2;
+  background:
+    radial-gradient(ellipse 29% 14% at var(--glass-glint) 13%,#fffdfaef,transparent 92%),
+    radial-gradient(ellipse 31% 11% at 72% 91%,#d1e8ffd1,transparent 90%);
+}
+@media (hover: hover) and (pointer: fine) {
+  body .pc .avatar-stage .float-gift::before {
+    -webkit-backdrop-filter: blur(2px) saturate(1.2);
+    backdrop-filter: blur(2px) saturate(1.2);
+  }
+}
 body .pc .float-gift .giftart {
+  position: relative;
+  z-index: 1;
   display: block;
-  width: 100% !important;
-  height: 100% !important;
+  width: 83% !important;
+  height: 83% !important;
   margin: 0 !important;
   pointer-events: none;
   background: transparent !important;
