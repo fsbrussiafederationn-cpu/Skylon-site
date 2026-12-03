@@ -198,6 +198,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <link rel="stylesheet" href="/web/achievement-team-rgg.css">
 <link rel="stylesheet" href="/web/skylon-entry.css">
 <link rel="stylesheet" href="/web/holiday.css">
+<link rel="stylesheet" href="/web/developer-workspace.css">
 <script defer src="/web/skylon-entry.js"></script>
 </head>
 <body>
@@ -286,7 +287,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <div class="sbo" id="sidebar-overlay" onclick="toggleSidebar()"></div>
 <aside class="sb" id="sidebar" aria-label="Меню SKYLON" inert>
 <div class="sbh"><div class="next-menuhead"><button aria-label="Личный кабинет" id="next-avatar" onclick="switchPage('profile',null)">S</button><button type="button" aria-label="Банк" data-home-icon="wallet" onclick="switchPage('black',null)"></button><b>SKYLON</b></div><button type="button" class="menu-close" aria-label="Закрыть меню" data-home-icon="close" onclick="toggleSidebar()"></button></div>
-<div aria-hidden="true" class="cat-stage"><img alt="" class="menu-cat" src="/web/art/4226da3d5c354afa.png"/><span class="cat-zzz">z Z</span></div><div class="nav"><button type="button" class="ni hidden" id="admin-nav" onclick="openAdmin()"><span class="depth-nav-icon" data-home-icon="shield" aria-hidden="true"></span>Админ-панель</button><a class="ni" onclick="switchPage('identity',this)"><span aria-hidden="true" class="depth-nav-icon">🪪</span>SKYLON ID</a><a class="ni" onclick="switchPage('studio',this)"><span aria-hidden="true" class="depth-nav-icon">🎨</span>Studio</a><a class="ni" onclick="switchPage('passport',this)"><span aria-hidden="true" class="depth-nav-icon">📘</span>Passport</a><a class="ni" onclick="switchPage('universe',this)"><span aria-hidden="true" class="depth-nav-icon">🌌</span>Universe</a><a class="ni" onclick="switchPage('privacy',this)"><span aria-hidden="true" class="depth-nav-icon">🛡️</span>Privacy Center</a><a class="ni" onclick="switchPage('search',this)"><span aria-hidden="true" class="depth-nav-icon">🔎</span>Поиск</a><a class="ni" onclick="switchPage('assistant',this)"><span aria-hidden="true" class="depth-nav-icon">🤖</span>SKYLON Help</a>
+<div aria-hidden="true" class="cat-stage"><img alt="" class="menu-cat" src="/web/art/4226da3d5c354afa.png"/><span class="cat-zzz">z Z</span></div><div class="nav"><button type="button" class="ni hidden" id="admin-nav" onclick="openAdmin()"><span class="depth-nav-icon" data-home-icon="shield" aria-hidden="true"></span>Админ-панель</button><button type="button" class="ni hidden" id="developer-nav" onclick="switchPage('developer',this)"><span class="depth-nav-icon" aria-hidden="true">&lt;/&gt;</span><span>Developer Environment</span><span class="dw-menu-lock" aria-label="Закрытый доступ"></span><b hidden></b></button><a class="ni" onclick="switchPage('identity',this)"><span aria-hidden="true" class="depth-nav-icon">🪪</span>SKYLON ID</a><a class="ni" onclick="switchPage('studio',this)"><span aria-hidden="true" class="depth-nav-icon">🎨</span>Studio</a><a class="ni" onclick="switchPage('passport',this)"><span aria-hidden="true" class="depth-nav-icon">📘</span>Passport</a><a class="ni" onclick="switchPage('universe',this)"><span aria-hidden="true" class="depth-nav-icon">🌌</span>Universe</a><a class="ni" onclick="switchPage('privacy',this)"><span aria-hidden="true" class="depth-nav-icon">🛡️</span>Privacy Center</a><a class="ni" onclick="switchPage('search',this)"><span aria-hidden="true" class="depth-nav-icon">🔎</span>Поиск</a><a class="ni" onclick="switchPage('assistant',this)"><span aria-hidden="true" class="depth-nav-icon">🤖</span>SKYLON Help</a>
 <a class="ni" onclick="switchPage('messenger',this)"><span aria-hidden="true" class="depth-nav-icon">💬</span>Messenger</a><a class="ni" onclick="switchPage('friends',this)"><span aria-hidden="true" class="depth-nav-icon">👥</span>Друзья</a><a class="ni" onclick="switchPage('clans',this)"><span aria-hidden="true" class="depth-nav-icon">⚔️</span>Кланы</a><a class="ni" onclick="switchPage('competition',this)"><span aria-hidden="true" class="depth-nav-icon">◇</span>Competition Pack</a><a class="ni active" onclick="switchPage('home',this)"><span aria-hidden="true" class="depth-nav-icon">🏠</span>Главная</a>
 <button type="button" class="ni" onclick="switchPage('promo-store',this)"><span class="depth-nav-icon" aria-hidden="true"></span>Магазин промокодов</button>
 <a class="ni" onclick="switchPage('music',this)"><span aria-hidden="true" class="depth-nav-icon">🎵</span>SKYLON Music</a>
@@ -877,8 +878,10 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <div class="pg" id="page-support"><div class="card"><h2>Связь с админом</h2>
 <a class="btn bo" href="https://t.me/Angelinaskylona" style="margin-bottom:10px" target="_blank">Telegram: @Angelinaskylona</a>
 <a class="btn bo" href="mailto:skylon.verified@gmail.com">Почта: skylon.verified@gmail.com</a></div></div>
+<div class="pg" id="page-developer" aria-label="Рабочая среда SKYLON"></div>
 </main>
 </div>
+<div id="developer-toasts" aria-live="polite"></div>
 <div class="astral-toast" id="astral-toast" role="status" hidden></div>
 <dialog class="reward-dialog" id="helper-collection" aria-label="Мои медали"></dialog>
 <dialog id="helper-award" aria-label="Награждение медалью"></dialog>
@@ -919,6 +922,8 @@ import { setupSkyCases } from '/web/skycases.js';
 import { giftMotion } from '/web/gift-motion.js';
 import { achievementShowcase, encodeProfileBanner, setupAchievements } from '/web/achievements.js';
 import { setupRulerSeason } from '/web/ruler-season.js';
+import { setupDeveloperWorkspace } from '/web/developer-workspace.js';
+import { icon as developerIcon } from '/web/developer-views.js';
 import { setupMfaGate, setupMfaSettings } from '/web/account-mfa.js';
 import { legalCenter } from '/legal/center.js';
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
@@ -1307,6 +1312,7 @@ window.authUser = async (register=false) => {
 
 };
 window.logout = async () => {
+  developerWorkspace.stop();
   starsStore.leave();
   promoStore.leave();
   rulerSeason.clear();
@@ -1374,6 +1380,7 @@ async function initAcceptedApp(user) {
   const entry=rulerEntry==='pass'?'battle-pass':rulerEntry==='store'?'roulette':promoEntry==='store'?'promo-store':promoEntry==='paid'?'notifications':null;
   checkDaily(); switchPage(entry||(['store','paid'].includes(query.get('stars'))?'scstore':'home'), null); checkUnread();
   void rulerSeason.load(true);
+  void developerWorkspace.start();
   const sharedProfile = new URL(location.href).searchParams.get('profile');
   if (sharedProfile && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(sharedProfile)) openProfile(sharedProfile);
 }
@@ -1402,8 +1409,20 @@ const promoStore=setupPromoStore($('page-promo-store'),{
   accessToken:paymentAccessToken,openInbox:()=>switchPage('notifications',null),onUpdate:checkUnread
 });
 window.toggleSidebar = setupShell();
+const developerNav=$('developer-nav');
+developerNav.querySelector('.depth-nav-icon').innerHTML=developerIcon('code');
+developerNav.querySelector('.dw-menu-lock').innerHTML=developerIcon('lock');
+const developerWorkspace=setupDeveloperWorkspace({
+  root:$('page-developer'),nav:developerNav,toasts:$('developer-toasts'),client:supabase,
+  navigate:page=>switchPage(page,null),accessToken:paymentAccessToken,copyText
+});
+supabase.auth.onAuthStateChange(event=>{
+  if(event==='SIGNED_OUT') queueMicrotask(()=>developerWorkspace.stop({redirect:true}));
+});
 setupDockSnow(document.querySelector('.dock-snow'), document.querySelector('.astral-dock'), $('app-screen'));
 window.switchPage = (id, el) => {
+ if (id==='developer' && !developerWorkspace.canOpen()) return;
+ if (id!=='developer') developerWorkspace.leave();
  if (!$('page-'+id)) { console.warn('Unknown page',id); return; }
  if(id==='cases'){void loadAstralArchive();void skyCases.load();}
  if(id==='crystal-drop')void crystalDrop.load();
@@ -1416,6 +1435,7 @@ window.switchPage = (id, el) => {
  if(id!=='bank' && $('page-bank').classList.contains('active')) bank.leave();
   document.querySelectorAll('.pg').forEach(p => p.classList.remove('active'));
   $('page-' + id).classList.add('active');
+  if(id==='developer') developerWorkspace.enter();
   syncNavigation(id);
   if(id==='skinmarket')skinMarket.enter();
   if(id==='bank' && me) void bank.enter();

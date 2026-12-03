@@ -7,7 +7,7 @@ body{
     #111114;
   background-attachment:fixed;
 }
-button,input[type=submit],a.ni,[role=button],.btn-back,.competition-tier summary{
+button:where(:not(#page-developer *,#developer-toasts *)),input[type=submit],a.ni,[role=button],.btn-back,.competition-tier summary{
   --glass-reflection:radial-gradient(ellipse at 11% -20%,rgba(var(--glass-a),.51),transparent 52%),radial-gradient(ellipse at 91% 126%,rgba(var(--glass-b),.37),transparent 56%);
   color:#faf8f7;
   background:var(--glass-reflection),linear-gradient(147deg,#ffffff22,#ffffff0b 49%,#ffffff15) #1d1e23a8!important;
