@@ -4,7 +4,7 @@
 
   const query = new URLSearchParams(location.search);
   const fragment = new URLSearchParams(location.hash.slice(1));
-  if (['recovery', 'code', 'error', 'stars', 'promo', 'ruler', 'profile'].some(key => query.has(key)) ||
+  if (['recovery', 'code', 'error', 'stars', 'promo', 'ruler', 'profile', 'circuit'].some(key => query.has(key)) ||
       ['access_token', 'type', 'error', 'error_code'].some(key => fragment.has(key))) return;
 
   const storageKey = 'skylon.entry.seen.video';

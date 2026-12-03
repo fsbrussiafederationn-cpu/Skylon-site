@@ -1,0 +1,545 @@
+/* Portal shared by the Games catalog and the home updates. */
+.game-spotlights { display:grid; grid-template-columns:minmax(0,1.42fr) minmax(0,1fr); gap:12px; margin-bottom:12px; }
+body #page-games .game-spotlights .game-tile-ruler {
+  grid-column:auto;
+  grid-template-columns:minmax(0,1fr) minmax(74px,.8fr) 28px;
+  gap:8px;
+  padding:12px clamp(10px,2vw,20px);
+}
+.game-spotlights .game-tile-ruler .game-tile-copy strong { font-size:clamp(1.37rem,3.8vw,2.4rem); }
+body .circuit-portal {
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);
+  align-items:center;
+  gap:15px;
+  min-height:clamp(150px,30vw,237px);
+  width:100%;
+  margin:0;
+  padding:clamp(14px,4vw,27px);
+  overflow:hidden;
+  color:#eafaff;
+  border:1px solid #6cc3cabb !important;
+  border-radius:20px !important;
+  background:
+    linear-gradient(95deg,#131e30eb 3%,#112437d9 44%,#081c2e38 75%,#13253412),
+    url('/web/art/light-circuit-station.webp') right center / cover no-repeat,#131e30 !important;
+  box-shadow:inset 0 1px #b1f5f052,0 8px 26px #050c2277 !important;
+  text-align:left;
+  cursor:pointer;
+}
+.circuit-portal::after {
+  content:'';
+  position:absolute;
+  z-index:-1;
+  inset:10px 12px;
+  border-top:1px solid #a1edee36;
+  border-bottom:1px solid #a1edee36;
+  pointer-events:none;
+  mask-image:linear-gradient(90deg,transparent 11%,#000 46%);
+}
+.circuit-portal-copy { display:grid; justify-items:start; gap:5px; }
+.circuit-portal-copy > strong {
+  color:#fff9ef;
+  font-size:clamp(1.48rem,5.25vw,2.85rem);
+  line-height:1.04;
+  letter-spacing:-.045em;
+  overflow-wrap:anywhere;
+}
+.circuit-portal-copy > span:not(.circuit-portal-day,.circuit-portal-action) { color:#bcd8e1; font-size:.86rem; line-height:1.32; }
+.circuit-portal-day {
+  font-size:.72rem;
+  font-weight:750;
+  color:#8eeae0;
+}
+.circuit-portal-day time:not(:empty) { margin-left:5px; color:#d5f5f2; font-weight:500; }
+.circuit-portal-action {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-top:5px;
+  padding:5px 8px;
+  border:1px solid #ffd1a57a;
+  border-radius:9px;
+  color:#ffe2b7;
+  background:#4d354569;
+  font-size:.78rem;
+  font-weight:750;
+}
+.circuit-mark {
+  display:grid;
+  place-items:center;
+  position:relative;
+  isolation:isolate;
+  width:48px;
+  aspect-ratio:1;
+  color:#a2ffe7;
+  border:1px solid #94ffe195;
+  border-radius:14px;
+  background:
+    radial-gradient(ellipse,#366960,#072637 71%),
+    #10293f;
+  box-shadow:inset 0 1px #ceffef54,0 2px 6px #040e1a79;
+}
+.circuit-mark::before,.circuit-mark::after,.circuit-mark i {
+  position:absolute;
+  content:'';
+  border:1px solid currentColor;
+  pointer-events:none;
+}
+.circuit-mark::before {
+  width:66%;
+  height:21%;
+  border-radius:10px;
+  transform:rotate(-30deg);
+  box-shadow:0 0 8px #9bffdf5a;
+}
+.circuit-mark::after {
+  width:68%;
+  height:21%;
+  border-color:#ffd09b;
+  border-radius:10px;
+  transform:rotate(30deg);
+  box-shadow:0 0 8px #ffc99152;
+}
+.circuit-mark i {
+  z-index:1;
+  width:24%;
+  aspect-ratio:1;
+  transform:rotate(45deg);
+  border:0;
+  border-radius:22%;
+  background:linear-gradient(90deg,#ffbd72,#fff4d4 52%,#82ebd2);
+  box-shadow:0 0 10px #d5fff3c9;
+}
+.circuit-home-link .circuit-mark { width:42px; border-radius:10px; }
+.circuit-portal:focus-visible { outline:2px solid #e8ffef; outline-offset:3px; }
+
+/* Circuit console. The safe touch target remains the square tile; traces are decorative. */
+body #page-light-circuit { max-width:960px; gap:12px; }
+body:has(#page-light-circuit.active) .mc > .hb { display:none; }
+#page-light-circuit [hidden] { display:none !important; }
+.circuit-heading {
+  position:relative;
+  isolation:isolate;
+  padding:12px 0 6px;
+}
+.circuit-heading::before {
+  position:absolute;
+  z-index:-1;
+  content:'';
+  inset:0 -4px 0 54%;
+  pointer-events:none;
+  background:url('/web/art/light-circuit-station.webp') right center / cover no-repeat;
+  mask-image:linear-gradient(94deg,transparent,#0006 75%,transparent);
+}
+.circuit-nav {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:4px 10px;
+  margin-bottom:10px;
+}
+.circuit-nav-tools { display:flex; flex-wrap:wrap; gap:5px; }
+body #page-light-circuit .circuit-nav-tools [data-circuit-action=focus][aria-pressed=true] {
+  border-color:#95e8df !important;
+  background:#284b50 !important;
+}
+body #page-light-circuit .circuit-back {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  min-height:44px;
+  padding:5px 8px;
+  border:1px solid transparent;
+  background:transparent!important;
+  color:#b7dfec;
+  font-size:.83rem;
+  font-weight:700;
+}
+.circuit-back span { font-size:1.1rem; }
+.circuit-heading h1 {
+  margin:0;
+  color:#f1fff8;
+  font-size:clamp(1.83rem,7.8vw,3.55rem);
+  line-height:1.04;
+  letter-spacing:-.06em;
+}
+.circuit-heading p {
+  margin:6px 0 0;
+  color:#bed3e1;
+  font-size:clamp(.81rem,2.6vw,.98rem);
+  line-height:1.4;
+}
+.circuit-layout {
+  display:grid;
+  grid-template-columns:minmax(0,1.78fr) minmax(224px,1fr);
+  grid-template-areas:'play mode' 'play stats' 'play tools' 'play help' 'play .';
+  grid-template-rows:auto auto auto auto 1fr;
+  align-items:start;
+  gap:10px;
+}
+.circuit-panel,.circuit-console {
+  min-width:0;
+  border:1px solid #66b9c15c;
+  border-radius:16px;
+  background:linear-gradient(150deg,#192b3f,#101b2c 80%);
+  box-shadow:inset 0 1px #a8fff51b,0 6px 20px #070d1855;
+}
+.circuit-panel { padding:10px; }
+.circuit-mode { grid-area:mode; }
+.circuit-play { grid-area:play; min-width:0; }
+.circuit-workbench { grid-area:tools; min-width:0; }
+.circuit-statistics { grid-area:stats; }
+.circuit-help { grid-area:help; }
+.circuit-segments { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:4px; }
+body #page-light-circuit .circuit-segments button {
+  min-width:0;
+  min-height:42px;
+  padding:5px;
+  border:1px solid #6bbac141 !important;
+  border-radius:9px !important;
+  background:#101e31 !important;
+  color:#bdd7e5;
+  font-size:.83rem;
+  font-weight:740;
+}
+body #page-light-circuit .circuit-segments button[aria-pressed=true] {
+  border-color:#8ae5d8 !important;
+  color:#d8fff7;
+  background:linear-gradient(140deg,#235557,#26364f) !important;
+  box-shadow:inset 0 1px #a9fff35a;
+}
+.circuit-context { margin-top:8px; }
+.circuit-context-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.circuit-context h2,.circuit-console h2,.circuit-statistics h2 {
+  margin:0;
+  color:#f0fff9;
+  font-size:.96rem;
+  line-height:1.25;
+}
+.circuit-context time { color:#b8d5e0; font-size:.75rem; }
+.circuit-context[data-circuit-context=practice] .circuit-context-header { margin-bottom:6px; }
+body #page-light-circuit .circuit-small-button {
+  min-height:44px;
+  padding:5px 9px;
+  border:1px solid #9ed5db65 !important;
+  border-radius:9px !important;
+  color:#d8fbff;
+  background:#203750 !important;
+  font-size:.73rem;
+  font-weight:760;
+}
+.circuit-archive { margin-top:6px; }
+.circuit-archive summary,.circuit-help summary {
+  padding:5px 0;
+  color:#d4edf1;
+  font-size:.82rem;
+  font-weight:750;
+  cursor:pointer;
+}
+.circuit-archive summary small { margin-left:6px; color:#a0e3d2; font-size:.71rem; font-weight:650; }
+.circuit-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; padding-top:5px; }
+body #page-light-circuit .circuit-days button {
+  position:relative;
+  display:grid;
+  place-content:center;
+  gap:3px;
+  min-width:0;
+  min-height:42px;
+  padding:4px 1px;
+  border:1px solid #6bbac150 !important;
+  border-radius:7px !important;
+  color:#e6eeff;
+  background:#182842 !important;
+  font-size:.75rem;
+  line-height:1;
+}
+.circuit-days button > span { color:#b9cbdc; font-size:.61rem; }
+body #page-light-circuit .circuit-days button[aria-pressed=true] { border-color:#7be2d8 !important; background:#244c57 !important; }
+.circuit-days button[data-complete=true]::before {
+  position:absolute;
+  content:'';
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  top:3px;
+  right:3px;
+  background:#9ff5b1;
+}
+.circuit-console {
+  position:relative;
+  isolation:isolate;
+  padding:clamp(7px,2.2vw,14px);
+  overflow:hidden;
+  border-color:#76d3c780;
+  background:
+    repeating-linear-gradient(130deg,#a4ffef06 0 1px,transparent 1px 5px),
+    radial-gradient(ellipse at 42% 0%,#254151,#111f34 70%);
+}
+.circuit-console-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:5px 10px; padding:2px 1px 6px; }
+.circuit-power { color:#a5f4e3; font-size:.8rem; font-weight:750; font-variant-numeric:tabular-nums; }
+.circuit-console meter {
+  display:block;
+  width:100%;
+  height:6px;
+  margin:0 0 8px;
+  border:0;
+  border-radius:8px;
+  background:#0b182c;
+  accent-color:#80f4d0;
+  appearance:none;
+}
+.circuit-console meter::-webkit-meter-bar {
+  height:6px;
+  border:0;
+  border-radius:8px;
+  background:#0b182c;
+}
+.circuit-console meter::-webkit-meter-optimum-value,
+.circuit-console meter::-webkit-meter-suboptimum-value {
+  border-radius:8px;
+  background:linear-gradient(90deg,#479c9e,#adf8d6);
+}
+.circuit-console meter::-moz-meter-bar { border-radius:8px; background:linear-gradient(90deg,#479c9e,#adf8d6); }
+.circuit-board {
+  --circuit-gap:clamp(2px,.7vw,5px);
+  display:grid;
+  grid-template-columns:repeat(var(--circuit-columns,5),minmax(0,1fr));
+  gap:var(--circuit-gap);
+  width:100%;
+  padding:3px;
+  border:1px solid #6aabb54f;
+  border-radius:12px;
+  background:#071222;
+}
+body #page-light-circuit .circuit-tile {
+  --wire:#517387;
+  --wire-blend:#2e4a68;
+  --node:#7198a9;
+  position:relative;
+  min-width:0;
+  width:100%;
+  aspect-ratio:1;
+  padding:0;
+  overflow:visible;
+  border:1px solid #759bac4d !important;
+  border-radius:clamp(4px,1.4vw,9px) !important;
+  color:inherit;
+  background:linear-gradient(140deg,#243b4c,#102135) !important;
+  box-shadow:inset 0 1px #d6e8ff14;
+  cursor:pointer;
+}
+body #page-light-circuit .circuit-tile[data-powered=true] {
+  --wire:#8cf1db;
+  --wire-blend:#48a595;
+  --node:#c6ffed;
+  border-color:#81e7d067 !important;
+  background:radial-gradient(ellipse,#31635f,#173646 70%) !important;
+}
+body #page-light-circuit .circuit-tile[data-source=true] {
+  --wire:#ffdc95;
+  --wire-blend:#bb9965;
+  --node:#fff3ca;
+  border-color:#fff0b69d !important;
+  background:radial-gradient(ellipse,#765638,#282e3a 75%) !important;
+  cursor:default;
+}
+body #page-light-circuit .circuit-tile[aria-disabled=true] { cursor:default; }
+#page-light-circuit button:focus-visible,#page-light-circuit summary:focus-visible {
+  outline:2px solid #fbffe1;
+  outline-offset:3px;
+  position:relative;
+  z-index:2;
+}
+.circuit-face {
+  --wire-width:clamp(3px,.92vw,7px);
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
+.circuit-arm,.circuit-node {
+  position:absolute;
+  display:block;
+  background:var(--wire);
+}
+.circuit-arm { box-shadow:inset 0 1px var(--wire-blend); border-radius:2px; }
+.circuit-arm.circuit-north,.circuit-arm.circuit-south {
+  left:50%;
+  width:var(--wire-width);
+  height:calc(50% + var(--circuit-gap)*.5 + 1px);
+  transform:translateX(-50%);
+}
+.circuit-arm.circuit-north { bottom:50%; }
+.circuit-arm.circuit-south { top:50%; }
+.circuit-arm.circuit-east,.circuit-arm.circuit-west {
+  top:50%;
+  height:var(--wire-width);
+  width:calc(50% + var(--circuit-gap)*.5 + 1px);
+  transform:translateY(-50%);
+}
+.circuit-arm.circuit-east { left:50%; }
+.circuit-arm.circuit-west { right:50%; }
+.circuit-tile[data-powered=true] .circuit-arm { box-shadow:0 0 7px var(--wire-blend),inset 0 1px #d4ffed64; }
+.circuit-arm[data-break=true] { background:#ecae71; box-shadow:none; }
+.circuit-arm[data-break=true]::after {
+  content:'';
+  position:absolute;
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:#ffe5a7;
+  box-shadow:0 0 7px #fbb76d;
+}
+.circuit-arm.circuit-north::after { top:0; left:50%; transform:translate(-50%,0); }
+.circuit-arm.circuit-south::after { bottom:0; left:50%; transform:translate(-50%,0); }
+.circuit-arm.circuit-east::after { right:0; top:50%; transform:translate(0,-50%); }
+.circuit-arm.circuit-west::after { left:0; top:50%; transform:translate(0,-50%); }
+.circuit-node {
+  top:50%;
+  left:50%;
+  width:calc(var(--wire-width)*2.1);
+  aspect-ratio:1;
+  transform:translate(-50%,-50%);
+  border:1px solid var(--wire);
+  border-radius:50%;
+  background:var(--node);
+  box-shadow:0 0 5px var(--wire-blend);
+}
+.circuit-pulse {
+  position:absolute;
+  top:50%;
+  left:50%;
+  width:67%;
+  aspect-ratio:1;
+  opacity:0;
+  border:1px solid #c1fff0;
+  border-radius:50%;
+  transform:translate(-50%,-50%);
+  background:radial-gradient(ellipse,#f4fff88c,transparent 71%);
+}
+.circuit-tile[data-source=true] .circuit-node {
+  width:33%;
+  transform:translate(-50%,-50%) rotate(45deg);
+  border-radius:18%;
+  background:linear-gradient(145deg,#fff1bc,#ffc272 58%,#ae7549);
+  box-shadow:0 0 9px #ffcf8899;
+}
+.circuit-board[data-complete=true] .circuit-tile { border-color:#a1ffc3a0 !important; }
+.circuit-console:has(.circuit-board[data-complete=true])::after {
+  content:'';
+  position:absolute;
+  z-index:1;
+  inset:6px;
+  pointer-events:none;
+  opacity:0;
+  background:linear-gradient(113deg,transparent 16%,#c9ffec7a 50%,transparent 84%);
+  animation:circuit-complete .8s cubic-bezier(.15,.55,.3,1) both;
+}
+@keyframes circuit-complete {
+  0% { opacity:0; transform:translateX(-70%); }
+  35% { opacity:.76; }
+  100% { opacity:0; transform:translateX(70%); }
+}
+.circuit-legend { display:flex; justify-content:space-between; flex-wrap:wrap; gap:5px 10px; padding:8px 1px 2px; color:#bfdbdf; font-size:.68rem; }
+.circuit-legend span { display:inline-flex; align-items:center; gap:5px; }
+.circuit-legend i { width:7px; height:7px; border-radius:50%; background:#8be3ce; }
+.circuit-legend span:first-child i { transform:rotate(45deg); border-radius:2px; background:#ffcb87; }
+.circuit-legend span:last-child i { outline:1px solid #f4bc86; outline-offset:2px; width:4px; height:4px; background:#ffb77c; }
+.circuit-actions { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; margin-top:8px; }
+body #page-light-circuit .circuit-tool {
+  min-height:44px;
+  min-width:0;
+  padding:5px 6px;
+  border:1px solid #77a9c45e !important;
+  border-radius:9px !important;
+  color:#d9ecf4;
+  background:linear-gradient(145deg,#243c50,#182639) !important;
+  font-size:clamp(.68rem,2.4vw,.87rem);
+  font-weight:720;
+}
+.circuit-tool span { color:#9ce2d2; }
+body #page-light-circuit .circuit-direction[aria-pressed=true] { border-color:#94f3da !important; color:#dffff4; }
+#page-light-circuit .circuit-tool:disabled { opacity:.47; }
+.circuit-status { min-height:1.1em; margin:7px 0 0; color:#bbd7e7; font-size:.78rem; }
+.circuit-result {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  margin-top:8px;
+  padding:8px;
+  border:1px solid #8febcc85;
+  border-radius:12px;
+  background:linear-gradient(120deg,#1e4f48,#1b3145);
+  color:#e9fff0;
+}
+.circuit-result-icon { display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:#93efca; color:#133d39; }
+.circuit-result > div { flex:1 1 124px; }
+.circuit-result .circuit-result-actions { display:flex; flex:0 1 auto; flex-wrap:wrap; gap:5px; }
+.circuit-result strong,.circuit-result small { display:block; }
+.circuit-result small { margin-top:3px; color:#bcf3e8; font-size:.72rem; }
+.circuit-statistics dl { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; margin:9px 0 0; text-align:center; }
+.circuit-statistics dl div { padding:6px 1px; border:1px solid #598a9b50; border-radius:7px; background:#121e32; }
+.circuit-statistics dt { color:#bfd5de; font-size:.67rem; }
+.circuit-statistics dd { margin:2px 0 0; color:#edf9ff; font-size:.96rem; font-weight:800; font-variant-numeric:tabular-nums; }
+.circuit-statistics p { margin:8px 0 0; color:#ffe0a2; font-size:.79rem; }
+.circuit-help ol,.circuit-help p { margin:6px 0 3px; color:#c2d7e1; font-size:.79rem; line-height:1.46; }
+.circuit-help ol { padding-inline-start:20px; }
+
+body:has(#page-light-circuit.active[data-circuit-focus=true]) :is(.astral-dock,.dock-snow,.holiday-eggs) {
+  display:none !important;
+}
+#page-light-circuit[data-circuit-focus=true] .circuit-layout {
+  grid-template-columns:minmax(0,600px);
+  grid-template-areas:'play' 'tools' 'stats';
+  grid-template-rows:auto auto auto;
+  justify-content:center;
+}
+#page-light-circuit[data-circuit-focus=true] :is(.circuit-mode,.circuit-help,.circuit-heading p) { display:none; }
+#page-light-circuit[data-circuit-focus=true] .circuit-heading { width:100%; max-width:600px; margin-inline:auto; }
+
+@media (hover:hover) {
+  body .circuit-portal:hover { border-color:#c5fff2 !important; }
+  body #page-light-circuit .circuit-tile:not([aria-disabled=true]):hover { border-color:#bfefed !important; }
+}
+@media (min-width:681px) {
+  body #page-light-circuit {
+    --circuit-field-width:clamp(350px,calc(100dvh - 426px),560px);
+    max-width:calc(var(--circuit-field-width) + 330px);
+  }
+  .circuit-layout { grid-template-columns:minmax(0,var(--circuit-field-width)) minmax(210px,320px); }
+  .circuit-heading {
+    display:grid;
+    align-items:center;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:'title nav' 'copy nav';
+    column-gap:10px;
+  }
+  .circuit-heading h1 { grid-area:title; font-size:clamp(2rem,4vw,3rem); }
+  .circuit-heading p { grid-area:copy; }
+  .circuit-nav { grid-area:nav; justify-content:flex-end; margin:0; }
+}
+@media (max-width:680px) {
+  body #page-light-circuit { gap:8px; }
+  .circuit-heading { padding-block:4px; }
+  .circuit-nav { margin-bottom:4px; }
+  .circuit-layout { grid-template-columns:minmax(0,1fr); grid-template-areas:'mode' 'play' 'tools' 'stats' 'help'; grid-template-rows:auto; }
+  .circuit-heading::before { inset-inline-start:45%; }
+  .circuit-console { border-radius:14px; }
+}
+@media (max-width:640px) {
+  .game-spotlights { grid-template-columns:1fr; gap:9px; margin-bottom:9px; }
+  body #page-games .game-spotlights .game-tile-ruler { grid-template-columns:minmax(0,1fr) clamp(78px,27vw,140px) 26px; }
+}
+body.v11reduce .circuit-console::after { animation:none !important; }
+@media (prefers-reduced-motion:reduce) {
+  .circuit-console::after { animation:none !important; }
+}

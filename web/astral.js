@@ -97,7 +97,7 @@ export async function profileShare(id) {
 
 export function syncNavigation(page) {
   const navigation = document.querySelector('.v11nav');
-  const current = { roulette: 'games', 'battle-pass': 'home', orbit: 'games', mines: 'games', 'crystal-drop': 'games', cases: 'games', skinmarket: 'market', inventory: 'market', p2p: 'market', bank: 'economy', scstore: 'economy', black: 'economy', messenger: 'chat', collection: 'profile', achievements: 'profile', studio: 'profile', privacy: 'profile', passport: 'profile' }[page] || page;
+  const current = { roulette: 'games', 'battle-pass': 'home', orbit: 'games', mines: 'games', 'crystal-drop': 'games', 'light-circuit': 'games', cases: 'games', skinmarket: 'market', inventory: 'market', p2p: 'market', bank: 'economy', scstore: 'economy', black: 'economy', messenger: 'chat', collection: 'profile', achievements: 'profile', studio: 'profile', privacy: 'profile', passport: 'profile' }[page] || page;
   const buttons = [...navigation.querySelectorAll('button')];
   const index = buttons.findIndex(button => button.dataset.nav === current);
   buttons.forEach((button, position) => {
@@ -122,7 +122,7 @@ export function setupShell() {
     friends: 'people', clans: 'shield', music: 'music', market: 'gift', p2p: 'cart',
     cases: 'collection', orbit: 'game', inventory: 'collection', skinmarket: 'spark',
     shop: 'cart', chat: 'chat', top: 'chart', notifications: 'bell', economy: 'wallet',
-    competition: 'trophy', 'promo-store': 'gift', mines: 'grid', 'crystal-drop': 'spark', coop: 'people', support: 'mail'
+    competition: 'trophy', 'promo-store': 'gift', mines: 'grid', 'crystal-drop': 'spark', 'light-circuit': 'spark', coop: 'people', support: 'mail'
   };
   const links = [...list.querySelectorAll('.ni')];
   for (const [index, link] of links.entries()) {

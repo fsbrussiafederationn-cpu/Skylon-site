@@ -198,6 +198,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <link rel="stylesheet" href="/web/holiday.css">
 <link rel="stylesheet" href="/web/games.css">
 <link rel="stylesheet" href="/web/game-scenes.css">
+<link rel="stylesheet" href="/web/light-circuit.css">
 <link rel="stylesheet" href="/web/rules-video.css">
 <link rel="stylesheet" href="/web/developer-workspace.css">
 </head>
@@ -285,6 +286,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <a class="ni" onclick="switchPage('mines',this)"><span aria-hidden="true" class="depth-nav-icon">◇</span>Сапёр</a>
 <a class="ni" onclick="switchPage('crystal-drop',this)"><span aria-hidden="true" class="depth-nav-icon">◇</span>Кристальный разлом</a>
 <a class="ni" onclick="switchPage('orbit',this)"><span aria-hidden="true" class="depth-nav-icon">◈</span>Две орбиты</a>
+<button type="button" class="ni" onclick="switchPage('light-circuit',this)"><span class="depth-nav-icon" aria-hidden="true"></span>Световой контур</button>
 <a class="ni" onclick="switchPage('shop',this)"><span aria-hidden="true" class="depth-nav-icon">🛒</span>Магазин</a>
 <a class="ni" onclick="switchPage('chat',this)"><span aria-hidden="true" class="depth-nav-icon">🌐</span>Глобальный чат</a>
 <a class="ni" onclick="switchPage('top',this)"><span aria-hidden="true" class="depth-nav-icon">🏆</span>Топ игроков</a>
@@ -489,6 +491,10 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
   </section>
   <section class="home-updates">
     <h2>Последние обновления</h2>
+    <button type="button" class="home-update circuit-home-link" onclick="switchPage('light-circuit',null)">
+      <span class="circuit-mark" aria-hidden="true"><i></i></span>
+      <span><strong>Световой контур</strong><small data-circuit-home-status>Новая головоломка каждый день</small></span>
+    </button>
     <button type="button" class="home-update" onclick="switchPage('promo-store',null)">
       <span data-home-icon="gift" aria-hidden="true"></span>
       <span><strong>Магазин промокодов</strong><small>Промокоды Standoff 2 за 99 ⭐</small></span>
@@ -740,10 +746,18 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 </div>
 <div class="pg astral-landscape" id="page-games">
   <header class="section-planet rd-head game-audio-header">
-    <div><h1>Игры</h1><p>Мини-игры SKYLON</p></div>
+    <div><h1>Игры</h1><p>Головоломки и сезонные игры</p></div>
     <button class="btn bo game-audio-toggle" type="button" data-game-sound aria-pressed="true">Звуки игр <span aria-hidden="true">Вкл.</span></button>
   </header>
-  <div class="game-catalog">
+  <div class="game-spotlights">
+    <button type="button" class="circuit-portal" onclick="switchPage('light-circuit',null)">
+      <span class="circuit-portal-copy">
+        <span class="circuit-portal-day">Задача дня <time data-circuit-preview-date></time></span>
+        <strong>Световой контур</strong>
+        <span>Поверни плитки и запитай всю станцию.</span>
+        <span class="circuit-portal-action"><span data-circuit-preview-status>Открыть головоломку</span><span aria-hidden="true">→</span></span>
+      </span>
+    </button>
     <button class="game-tile game-tile-ruler" type="button" onclick="switchPage('roulette',null)">
       <span class="game-tile-copy">
         <strong>Рулетка</strong><small>Коллекция New Year 2021</small>
@@ -752,6 +766,8 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
       <span class="game-emblem game-emblem-ruler" aria-hidden="true"><img src="/web/achievements/winter-orbit-silver.webp" width="384" height="384" alt="" loading="lazy" decoding="async"></span>
       <span class="game-tile-arrow" aria-hidden="true">›</span>
     </button>
+  </div>
+  <div class="game-catalog" role="group" aria-label="Другие игры">
     <button class="game-tile game-tile-mines" type="button" onclick="switchPage('mines',null)">
       <span class="game-emblem game-emblem-mines" aria-hidden="true"><span></span><span></span><span></span><span></span><span>◆</span><span></span><span></span><span></span><span></span></span>
       <span class="game-tile-copy"><strong>Сапёр</strong><small>Открывайте клетки и повышайте коэффициент.</small></span>
@@ -769,6 +785,91 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
     </button>
   </div>
   <button type="button" class="btn bo scene-home" onclick="switchPage('home',null)">← На главную</button>
+</div>
+<div class="pg" id="page-light-circuit" aria-labelledby="light-circuit-title">
+  <header class="circuit-heading">
+    <div class="circuit-nav">
+      <button type="button" class="circuit-back" onclick="switchPage('games',null)"><span aria-hidden="true">←</span> К играм</button>
+      <div class="circuit-nav-tools">
+        <button type="button" class="circuit-small-button" data-circuit-action="focus" aria-pressed="false" aria-label="Режим фокуса"><span aria-hidden="true">⤢</span> Поле</button>
+        <button class="btn bo game-audio-toggle" type="button" data-game-sound aria-pressed="true">Звуки игр <span aria-hidden="true">Вкл.</span></button>
+      </div>
+    </div>
+    <h1 id="light-circuit-title">Световой контур</h1>
+    <p>Соедини плитки и запитай всю станцию.</p>
+  </header>
+  <div class="circuit-layout">
+    <section class="circuit-panel circuit-mode" aria-label="Режим игры">
+      <div class="circuit-segments" role="group" aria-label="Выбрать режим">
+        <button type="button" data-circuit-mode="daily" aria-pressed="true">Задача дня</button>
+        <button type="button" data-circuit-mode="practice" aria-pressed="false">Тренировка</button>
+      </div>
+      <div class="circuit-context" data-circuit-context="daily">
+        <div class="circuit-context-header">
+          <div><h2 data-circuit-day-title>Сегодня</h2><time data-circuit-date></time></div>
+          <button type="button" class="circuit-small-button" data-circuit-action="share">Ссылка</button>
+        </div>
+        <details class="circuit-archive">
+          <summary>Архив за неделю <small data-circuit-week></small></summary>
+          <div class="circuit-days" data-circuit-days role="group" aria-label="Выбрать дату"></div>
+        </details>
+      </div>
+      <div class="circuit-context" data-circuit-context="practice" hidden>
+        <div class="circuit-context-header"><h2>Размер поля</h2><button type="button" class="circuit-small-button" data-circuit-action="new">Новая схема</button></div>
+        <div class="circuit-segments" role="group" aria-label="Выбрать размер поля">
+          <button type="button" data-circuit-size="4" aria-pressed="false">4 × 4</button>
+          <button type="button" data-circuit-size="5" aria-pressed="true">5 × 5</button>
+          <button type="button" data-circuit-size="6" aria-pressed="false">6 × 6</button>
+        </div>
+      </div>
+    </section>
+    <section class="circuit-play" aria-labelledby="circuit-field-title">
+      <div class="circuit-console">
+        <div class="circuit-console-header">
+          <h2 id="circuit-field-title" data-circuit-board-title>Поле 5 × 5</h2>
+          <span class="circuit-power" data-circuit-power>1 / 25 запитано</span>
+        </div>
+        <meter data-circuit-meter min="0" max="25" value="1" aria-label="Запитанные плитки"></meter>
+        <div class="circuit-board" data-circuit-board role="group" aria-label="Плитки светового контура"></div>
+        <div class="circuit-legend" aria-hidden="true"><span><i></i> Источник</span><span><i></i> Запитано</span><span><i></i> Разрыв</span></div>
+      </div>
+    </section>
+    <div class="circuit-workbench">
+      <div class="circuit-actions" role="group" aria-label="Действия со схемой">
+        <button type="button" class="circuit-tool circuit-direction" data-circuit-action="direction" aria-pressed="false" aria-label="Поворот против часовой стрелки" title="Сменить направление поворота"><span aria-hidden="true">↻</span> Поворот</button>
+        <button type="button" class="circuit-tool" data-circuit-action="undo" disabled><span aria-hidden="true">↶</span> Отменить</button>
+        <button type="button" class="circuit-tool" data-circuit-action="hint"><span aria-hidden="true">✦</span> Подсказка</button>
+        <button type="button" class="circuit-tool" data-circuit-action="reset"><span aria-hidden="true">↻</span> Сначала</button>
+      </div>
+      <p class="circuit-status" data-circuit-status role="status" aria-atomic="true"></p>
+      <div class="circuit-result" data-circuit-result hidden>
+        <span class="circuit-result-icon" aria-hidden="true">✦</span>
+        <div><strong>Контур замкнут</strong><small data-circuit-result-details></small></div>
+        <div class="circuit-result-actions">
+          <button type="button" class="circuit-small-button" data-circuit-action="result-share">Поделиться</button>
+          <button type="button" class="circuit-small-button" data-circuit-action="result-card">Карточка PNG</button>
+        </div>
+      </div>
+    </div>
+    <section class="circuit-panel circuit-statistics" aria-labelledby="circuit-stats-title">
+      <h2 id="circuit-stats-title">Текущая попытка</h2>
+      <dl>
+        <div><dt>Ходы</dt><dd data-circuit-moves>0</dd></div>
+        <div><dt>Время</dt><dd data-circuit-time>0:00</dd></div>
+        <div><dt>Подсказки</dt><dd data-circuit-hints>0</dd></div>
+      </dl>
+      <p data-circuit-best hidden></p>
+    </section>
+    <details class="circuit-panel circuit-help">
+      <summary>Как играть</summary>
+      <ol>
+        <li>Коснись плитки, чтобы повернуть её. Кнопка «Поворот» меняет направление. Золотой источник закреплён.</li>
+        <li>Состыкуй дорожки соседних плиток. Свет проходит через совпавшие контакты.</li>
+        <li>Запитай все плитки. Подсказка поворачивает одну плитку в подходящее положение.</li>
+      </ol>
+      <p>На клавиатуре используй стрелки и Enter. Shift+Enter поворачивает в обратную сторону, Ctrl+Z отменяет ход.</p>
+    </details>
+  </div>
 </div>
 <div class="pg" id="page-mines">
   <header class="mines-header">
@@ -939,6 +1040,7 @@ import { setupNicotine } from '/web/nicotine-track.js';
 import { setupCrystalDrop } from '/web/crystal-drop.js';
 import { setupMines } from '/web/mines.js';
 import { setupGameSounds } from '/web/game-sound.js';
+import { setupLightCircuit } from '/web/light-circuit.js';
 import { setupFriends, setupClans } from '/web/social.js';
 import { setupBrandWalk } from '/web/brand-walk.js';
 import { setupCompetition } from '/web/competition.js';
@@ -997,6 +1099,10 @@ const competition = setupCompetition($('page-competition'),$('pack-award'),$('co
   user:()=>me,updateBalance:balance=>{if(prof && Number.isSafeInteger(balance)){prof.skycoin=balance;setGold(prof.gold);}}
 });
 setupGameSounds();
+const lightCircuit = setupLightCircuit({
+  root:$('page-light-circuit'),portal:document.querySelector('.circuit-portal'),
+  homeStatus:document.querySelector('[data-circuit-home-status]'),copyText
+});
 const crystalDrop = setupCrystalDrop($('page-crystal-drop'),supabase,{user:()=>me,updateBalance:setGold});
 const mines = setupMines($('page-mines'),supabase,{user:()=>me,updateBalance:setGold});
 const bank = setupBank($('bank-root'),supabase,{
@@ -1004,6 +1110,7 @@ const bank = setupBank($('bank-root'),supabase,{
   updateBalance:()=>{void refreshProfile();}
 });
 let me = null, prof = null, spinning = false, slotsBusy = false, coinBusy = false, chatTimer = null;
+let pendingCircuitDay = null;
 const achievementUI = setupAchievements({
   client:supabase,root:$('page-achievements'),detail:$('achievement-detail'),ceremony:$('achievement-ceremony'),
   user:()=>me,appActive:()=>$('app-screen').classList.contains('active'),
@@ -1364,6 +1471,7 @@ window.logout = async () => {
   skyCases.clear();
   crystalDrop.clear();
   mines.clear();
+  lightCircuit.clear();
   friendDirectory.clear();
   clanDirectory.clear();
   competition.clear();
@@ -1414,7 +1522,10 @@ async function initAcceptedApp(user) {
   const query=new URLSearchParams(location.search);
   const promoEntry=query.get('promo');
   const rulerEntry=query.get('ruler');
-  const entry=rulerEntry==='pass'?'battle-pass':rulerEntry==='store'?'roulette':promoEntry==='store'?'promo-store':promoEntry==='paid'?'notifications':null;
+  const circuitDate=query.get('circuit');
+  pendingCircuitDay = /^\d{4}-\d{2}-\d{2}$/.test(circuitDate || '') ? circuitDate : null;
+  const entry=rulerEntry==='pass'?'battle-pass':rulerEntry==='store'?'roulette':promoEntry==='store'?'promo-store':promoEntry==='paid'?'notifications':pendingCircuitDay?'light-circuit':null;
+  lightCircuit.updatePreview(user.id);
   checkDaily(); switchPage(entry||(['store','paid'].includes(query.get('stars'))?'scstore':'home'), null); checkUnread();
   void rulerSeason.load(true);
   void developerWorkspace.start();
@@ -1475,9 +1586,12 @@ window.switchPage = (id, el) => {
  if(['roulette','inventory','battle-pass'].includes(id))void rulerSeason.load(id==='battle-pass');
  if(id==='competition'||id==='collection')void competition.load();
  if(id!=='bank' && $('page-bank').classList.contains('active')) bank.leave();
+ if(id!=='light-circuit') lightCircuit.leave();
   document.querySelectorAll('.pg').forEach(p => p.classList.remove('active'));
   $('page-' + id).classList.add('active');
   if(id==='developer') developerWorkspace.enter();
+  if(id==='light-circuit') {lightCircuit.enter(me?.id,pendingCircuitDay);pendingCircuitDay=null;}
+  if(id==='games') lightCircuit.updatePreview(me?.id);
   syncNavigation(id);
   if(id==='skinmarket')skinMarket.enter();
   if(id==='bank' && me) void bank.enter();
