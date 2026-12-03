@@ -1,0 +1,276 @@
+/* The stage scenery is independent of the playable controls. */
+body #page-mines .mines-console {
+  --field-light:#8985fc;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  padding:clamp(12px,4vw,25px);
+  border-radius:21px;
+  background:
+    radial-gradient(ellipse at 50% 20%,color-mix(in srgb,var(--field-light) 29%,transparent),transparent 66%),
+    linear-gradient(160deg,#171e40,#080d1b 65%,#131425) !important;
+  box-shadow:inset 0 1px #cecaff43,0 13px 35px #06071170 !important;
+}
+body #page-mines .mines-console:has([data-result=hit]) { --field-light:#ef547a; }
+#page-mines .mines-console::before {
+  content:'';
+  position:absolute;
+  z-index:-1;
+  inset:16% -45% -27%;
+  pointer-events:none;
+  transform-origin:center 85%;
+  transform:perspective(310px) rotateX(63deg);
+  background:
+    repeating-linear-gradient(90deg,transparent 0 34px,#a9a9ff41 35px 36px),
+    repeating-linear-gradient(0deg,transparent 0 25px,#a9a9ff45 26px 27px);
+  mask-image:radial-gradient(ellipse,#000 17%,transparent 68%);
+}
+#page-mines .mines-board {
+  max-width:342px;
+  gap:clamp(7px,2.4vw,13px);
+  margin:2px auto 16px;
+  perspective:550px;
+}
+body #page-mines .mines-board button {
+  --tile-top:#455b89;
+  --tile-bottom:#1b2342;
+  --tile-edge:#0c1327;
+  --tile-shine:#bccbff;
+  height:clamp(52px,16vw,86px);
+  border-color:color-mix(in srgb,var(--tile-shine) 46%,#101630) !important;
+  border-radius:12px !important;
+  background:
+    repeating-linear-gradient(125deg,#d9e8ff06 0 1px,transparent 1px 5px),
+    linear-gradient(150deg,var(--tile-top),var(--tile-bottom) 74%) !important;
+  box-shadow:inset 0 1px #e1e9ff70,inset 0 -2px #0711255f,0 4px 0 var(--tile-edge),0 5px 0 #829cda66,0 9px 10px #020619ac;
+  transform:rotateX(8deg);
+}
+#page-mines .mines-board button::after {
+  content:'';
+  position:absolute;
+  inset:5px 12px auto;
+  height:1px;
+  pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--tile-shine) 40%,transparent);
+  opacity:.45;
+}
+body #page-mines .mines-board button:enabled:active {
+  transform:translateY(3px) rotateX(8deg);
+  box-shadow:inset 0 1px #e1e9ff70,0 2px 0 var(--tile-edge);
+}
+#page-mines .mines-board button:focus-visible { outline:2px solid #ecf8ff; outline-offset:3px; }
+#page-mines .mines-board button span { pointer-events:none; }
+#page-mines .mines-board button[data-result=safe] {
+  --tile-top:#286e71;
+  --tile-bottom:#153236;
+  --tile-edge:#0b252a;
+  --tile-shine:#9cffe7;
+}
+#page-mines .mines-board button:is([data-result=hit],[data-result=bomb]) {
+  --tile-top:#793a59;
+  --tile-bottom:#361d34;
+  --tile-edge:#271026;
+  --tile-shine:#ffb1c8;
+}
+#page-mines .mines-board button[data-result=safe] span { animation:mine-gem-turn .42s ease-out both; }
+#page-mines .mines-board button[data-result=hit] { animation:mine-impact .48s ease-out; }
+@keyframes mine-gem-turn {
+  from { transform:rotateY(-145deg) scale(.25); opacity:.25; }
+  75% { transform:rotateY(12deg) scale(1.16); }
+  to { transform:rotateY(0) scale(1); }
+}
+@keyframes mine-impact {
+  28% { transform:translateY(3px) rotateX(23deg); filter:brightness(1.45); }
+  62% { transform:translateY(-1px) rotateX(-2deg); }
+}
+#page-mines .mines-stats div { border:1px solid #9eaef444; border-radius:9px; }
+body #page-mines :is(.mines-settings,.mines-rules) {
+  border-color:#a1aff44d !important;
+  background:linear-gradient(140deg,#1d2748,#11182d 72%) !important;
+}
+#page-mines .mines-status:not(:empty) {
+  padding:8px 10px;
+  border:1px solid #aebafa3d;
+  border-radius:8px;
+  background:#10182b;
+}
+
+body #page-crystal-drop .drop-console {
+  border-radius:21px;
+  background:linear-gradient(155deg,#101d31,#081823 75%) !important;
+  box-shadow:inset 0 1px #a5ffe533,0 10px 24px #020e1a61 !important;
+}
+#page-crystal-drop .drop-stage {
+  isolation:isolate;
+  padding-top:clamp(27px,7vw,39px);
+  padding-bottom:12px;
+  background:
+    radial-gradient(ellipse at 50% 0%,#568fa770 0%,transparent 68%),
+    linear-gradient(153deg,#0d2132,#163642 51%,#08222a);
+}
+#page-crystal-drop .drop-stage::before {
+  z-index:1;
+  inset:9px 14px auto;
+  height:4px;
+  background:repeating-linear-gradient(90deg,#97ffe9 0 12px,#2e6c77 12px 18px,#112a36 19px 29px);
+  box-shadow:0 2px 16px #67e9e15a;
+}
+#page-crystal-drop .drop-stage::after {
+  content:'';
+  z-index:-1;
+  position:absolute;
+  inset:3% -38% -38%;
+  pointer-events:none;
+  background:
+    repeating-linear-gradient(90deg,#affff82b 0 1px,transparent 1px 44px),
+    repeating-linear-gradient(0deg,#affff825 0 1px,transparent 1px 28px);
+  transform:perspective(270px) rotateX(53deg);
+  mask-image:radial-gradient(ellipse,#000 8%,transparent 73%);
+}
+#page-crystal-drop .drop-shaft {
+  padding:5px 4px 6px;
+  border-color:#90e6e059;
+  background:linear-gradient(90deg,#30576c,#0b1725 12%,#050e1a 52%,#294c61 95%);
+  box-shadow:0 4px #041621,inset 0 1px #a3f6e347;
+}
+#page-crystal-drop .drop-cell {
+  position:relative;
+  border-color:#668fa74c;
+  background:
+    linear-gradient(152deg,#afc8dc2d,transparent 48%),
+    linear-gradient(20deg,#101b2c,#263f52 74%);
+  box-shadow:inset 0 1px #bdefff31,inset 0 -2px #050c166d;
+  text-shadow:0 0 8px currentColor;
+}
+#page-crystal-drop .drop-cell[data-find] {
+  border-color:color-mix(in srgb,var(--find) 57%,#142131);
+  background:radial-gradient(ellipse,color-mix(in srgb,var(--find) 23%,#112029),#09141f);
+  animation:shaft-impact .36s ease-out;
+}
+#page-crystal-drop .drop-cell[data-find]:not([data-find=void])::after {
+  content:'';
+  position:absolute;
+  inset:22% 16%;
+  border:1px solid var(--find);
+  border-radius:50%;
+  opacity:0;
+  pointer-events:none;
+  animation:shaft-wave .43s ease-out both;
+}
+@keyframes shaft-impact { 36% { transform:perspective(150px) rotateX(19deg) translateZ(6px); } }
+@keyframes shaft-wave { from { transform:scale(.3); opacity:.9; } to { transform:scale(1.45); opacity:0; } }
+#page-crystal-drop .drop-probe { z-index:2; clip-path:none; background:none; box-shadow:none; }
+#page-crystal-drop .drop-probe::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  clip-path:polygon(50% 0,95% 30%,79% 74%,50% 100%,21% 74%,5% 30%);
+  background:conic-gradient(from 25deg,#f3ffff,#487aab,#188f91,#d0fff2,#f3ffff);
+}
+#page-crystal-drop .drop-probe::after {
+  content:'';
+  position:absolute;
+  inset:-25px 6px 65%;
+  z-index:-1;
+  border-radius:50%;
+  background:linear-gradient(0deg,#a4ffea,transparent);
+}
+body #page-crystal-drop .drop-rules { background:linear-gradient(145deg,#173344,#101a2b 82%) !important; }
+
+body #page-orbit .orbit-board {
+  padding:clamp(7px,2vw,13px);
+  background:linear-gradient(149deg,#24284b,#0d1126 57%,#25213d) !important;
+  box-shadow:inset 0 1px #cecaff38,0 12px 30px #04061677 !important;
+}
+#page-orbit .orbit-display {
+  --star-color:#ceb4ff;
+  height:clamp(155px,48vw,248px);
+  perspective:500px;
+  border:1px solid #8986b14d;
+  background:
+    radial-gradient(circle at 23% 28%,#e0e6ff 0 1px,transparent 2px),
+    radial-gradient(circle at 77% 21%,#dcdbff 0 1px,transparent 2px),
+    radial-gradient(circle at 16% 73%,#d1cdff 0 1px,transparent 2px),
+    radial-gradient(circle at 83% 70%,#ffe4b9 0 1px,transparent 2px),
+    radial-gradient(ellipse at center,#29214b6e,#090f20de 78%),
+    var(--scene-planet) center 48% / cover no-repeat,#090f20;
+}
+#page-orbit .orbit-display::after {
+  content:'';
+  position:absolute;
+  inset:auto 12% 0;
+  height:20%;
+  pointer-events:none;
+  background:radial-gradient(ellipse,var(--star-color),transparent 66%);
+  opacity:.14;
+}
+#page-orbit .orbit-display i {
+  --ring-tilt:57deg;
+  --ring-bank:-24deg;
+  width:78%;
+  height:76%;
+  border-width:1px;
+  border-style:solid;
+  transform:rotateZ(var(--ring-bank)) rotateX(var(--ring-tilt));
+  box-shadow:inset 0 0 9px #b98cfc3b,0 0 11px #b98cfc3b;
+}
+#page-orbit .orbit-display i:last-of-type {
+  --ring-tilt:62deg;
+  --ring-bank:24deg;
+  box-shadow:inset 0 0 9px #ffcf733f,0 0 11px #ffcf733f;
+}
+#page-orbit .orbit-display i::before {
+  width:9px;
+  height:9px;
+}
+#page-orbit .orbit-display b {
+  display:block;
+  z-index:1;
+  width:clamp(34px,11vw,57px);
+  aspect-ratio:1;
+  overflow:hidden;
+  border-radius:50%;
+  color:transparent;
+  font-size:0;
+  background:radial-gradient(circle at 31% 26%,#fff 4%,#fff5ff 13%,var(--star-color) 45%,#3e2e77 77%,#101c4b);
+  box-shadow:0 0 25px color-mix(in srgb,var(--star-color) 65%,transparent),inset -4px -6px 10px #1f163aa1;
+  text-shadow:none;
+}
+#page-orbit .orbit-game[data-selected=solar]:not([data-landed]) .orbit-display,
+#page-orbit .orbit-game[data-landed=solar] .orbit-display { --star-color:#ffc86d; }
+#page-orbit .orbit-game[data-landed=lunar]:not([data-spinning]) .orbit-display b {
+  transform:translate3d(-210%,41%,0) scale(.7);
+}
+#page-orbit .orbit-game[data-landed=solar]:not([data-spinning]) .orbit-display b {
+  transform:translate3d(210%,37%,0) scale(.7);
+}
+#page-orbit .orbit-stakes { margin-top:8px; border:1px solid #8986bd47; }
+#page-orbit .orbit-controls [data-orbit=solar][aria-pressed=true] {
+  background:linear-gradient(145deg,#ffeac1,#f8bb6f) !important;
+  border-color:#ffe8b7 !important;
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.v11reduce) #page-orbit .orbit-display b { transition:transform .32s cubic-bezier(.15,.83,.3,1),box-shadow .25s ease; }
+  body:not(.v11reduce) #page-orbit .orbit-game[data-spinning=true] .orbit-display b {
+    animation:orbit-flight .65s linear infinite;
+  }
+  body:not(.v11reduce) #page-orbit .orbit-game[data-spinning=true] .orbit-display i {
+    animation:orbit-ring-turn .66s ease-in-out infinite alternate;
+  }
+}
+@keyframes orbit-flight {
+  0%,100% { transform:translate3d(6%,0,0) scale(.73); }
+  25% { transform:translate3d(198%,-41%,15px) scale(.6); }
+  50% { transform:translate3d(-10%,-71%,0) scale(.48); }
+  75% { transform:translate3d(-198%,25%,24px) scale(.7); }
+}
+@keyframes orbit-ring-turn {
+  to { transform:rotateZ(calc(var(--ring-bank) * -1)) rotateX(70deg); }
+}
+body.v11reduce :is(#page-mines .mines-board button,#page-mines .mines-board span,#page-crystal-drop .drop-cell,#page-orbit .orbit-display b),
+body.v11reduce #page-crystal-drop .drop-cell::after { animation:none !important; }
+@media (prefers-reduced-motion:reduce) {
+  :is(#page-mines .mines-board button,#page-mines .mines-board span,#page-crystal-drop .drop-cell,#page-orbit .orbit-display b),
+  #page-crystal-drop .drop-cell::after { animation:none !important; }
+}

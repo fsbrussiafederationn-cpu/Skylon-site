@@ -65,6 +65,8 @@ export function setupPlayerRewards({client,user,profile,collection,award,game,on
   let selectedOrbit;
   function selectOrbit(choice) {
     selectedOrbit=choice;
+    if(choice) game.dataset.selected=choice;
+    else delete game.dataset.selected;
     choices.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.orbit===choice)));
     if(submit)submit.disabled=playing || !choice;
   }

@@ -130,9 +130,9 @@ export function setupCrystalDrop(root,client,{user,updateBalance}) {
     stage.append(probe);
     const end = Math.max(0,target.top-area.top+target.height/2-13);
     const flight = animation = probe.animate([
-      {transform:'translate(-50%, -40px) rotate(-23deg)',opacity:0},
-      {transform:`translate(-50%, ${end*.42}px) rotate(15deg)`,opacity:1,offset:.46},
-      {transform:`translate(-50%, ${end}px) rotate(0)`,opacity:1}
+      {transform:'translate(-50%, -40px) perspective(120px) rotateY(-100deg) rotateZ(-20deg) scale(.66)',opacity:0},
+      {transform:`translate(-50%, ${end*.42}px) perspective(120px) rotateY(44deg) rotateZ(9deg) scale(1.05)`,opacity:1,offset:.46},
+      {transform:`translate(-50%, ${end}px) perspective(120px) rotateY(0deg) scale(.5)`,opacity:1}
     ],{duration:570,easing:'cubic-bezier(.36,.16,.63,1)'});
     try { await flight.finished; }
     catch { return false; }
