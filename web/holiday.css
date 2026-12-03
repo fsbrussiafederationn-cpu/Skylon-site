@@ -241,14 +241,6 @@ html.holiday-season body:not(.nicotine-track):has(#auth-screen:not(.hidden)) {
     linear-gradient(90deg,#091923d9,#0b1824a6),
     var(--holiday-art) 74% center / cover no-repeat fixed,#0b1922 !important;
 }
-html.holiday-season #skylon-entry {
-  background: linear-gradient(#071717de,#080f19cf),var(--holiday-art) 74% center / cover no-repeat,#0a171e;
-}
-html.holiday-season #skylon-entry::before {
-  background: radial-gradient(ellipse at 50% 44%,#467d6770,transparent 57%),
-    radial-gradient(ellipse at 80% 8%,#47769654,transparent 58%);
-}
-
 /* Shared surfaces for every section. Keep artwork and state colors inside games and collections. */
 html.holiday-season body:not(.nicotine-track) :is(
   .game-tile,.orbit-board,.orbit-stakes,.mines-console,.mines-settings,.mines-rules,

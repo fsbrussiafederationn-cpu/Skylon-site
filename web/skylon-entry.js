@@ -7,77 +7,80 @@
   if (['recovery', 'code', 'error', 'stars', 'promo', 'ruler', 'profile'].some(key => query.has(key)) ||
       ['access_token', 'type', 'error', 'error_code'].some(key => fragment.has(key))) return;
 
-  const storageKey = 'skylon.entry.seen';
-  let reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const storageKey = 'skylon.entry.seen.video';
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   try {
-    if (sessionStorage.getItem(storageKey) === '1') return;
-    reduced ||= localStorage.getItem('v11motion') === '1';
+    if (sessionStorage.getItem(storageKey) === '1' || localStorage.getItem('v11motion') === '1') return;
   } catch {}
-  dialog.classList.toggle('entry-reduced', reduced);
 
-  const lane = dialog.querySelector('.entry-lane');
-  const knob = dialog.querySelector('.entry-knob');
-  let pointer = null;
-  let origin = 0;
-  let offset = 0;
-  let dragged = false;
-  let entering = false;
-  const travel = () => Math.max(0, lane.clientWidth - knob.offsetWidth);
+  const video = dialog.querySelector('.entry-video');
+  const playButton = dialog.querySelector('.entry-play');
+  const standardIntro = '/web/intro/skylon-intro-60.mp4';
+  const fullRateIntro = '/web/intro/skylon-intro-120.mp4';
+  let bufferingTimer;
 
-  function move(value) {
-    offset = Math.max(0, Math.min(value, travel()));
-    lane.style.setProperty('--entry-offset', `${offset}px`);
+  function enterSite() {
+    if (dialog.open) dialog.close();
   }
 
-  function enter() {
-    if (entering) return;
-    entering = true;
-    dialog.classList.remove('entry-dragging');
-    dialog.classList.add('entry-entering');
-    move(travel());
-    knob.disabled = true;
-    if (reduced) dialog.close();
-    else setTimeout(() => dialog.close(), 410);
+  function allowBuffering() {
+    if (!dialog.open || !playButton.hidden) return;
+    clearTimeout(bufferingTimer);
+    bufferingTimer = setTimeout(enterSite, 8000);
   }
 
-  knob.addEventListener('pointerdown', event => {
-    if (entering || !event.isPrimary || event.button !== 0 || pointer !== null) return;
-    pointer = event.pointerId;
-    origin = event.clientX;
-    dragged = false;
-    dialog.classList.add('entry-dragging');
-    knob.setPointerCapture(pointer);
-  });
-  knob.addEventListener('pointermove', event => {
-    if (event.pointerId !== pointer) return;
-    dragged ||= Math.abs(event.clientX - origin) > 6;
-    move(event.clientX - origin);
-  });
-
-  function release(event) {
-    if (event.pointerId !== pointer) return;
-    if (event.type === 'pointerup') {
-      dragged ||= Math.abs(event.clientX - origin) > 6;
-      move(event.clientX - origin);
+  function recoverPlayback() {
+    if (!dialog.open) return;
+    if (video.getAttribute('src') === standardIntro) {
+      enterSite();
+    } else {
+      video.src = standardIntro;
+      playIntro();
     }
-    pointer = null;
-    dialog.classList.remove('entry-dragging');
-    if (event.type === 'pointerup' && offset > 0 && offset >= travel() * .82) enter();
-    else move(0);
   }
-  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) knob.addEventListener(event, release);
 
-  // The thumb is also a native button for keyboard, assistive technology and tap access.
-  knob.addEventListener('click', event => {
-    if (event.detail === 0 || !dragged) enter();
-  });
-  dialog.addEventListener('cancel', event => { event.preventDefault(); enter(); });
+  function playIntro() {
+    const source = video.getAttribute('src');
+    playButton.hidden = true;
+    allowBuffering();
+    video.play().catch(error => {
+      if (!dialog.open || source !== video.getAttribute('src')) return;
+      if (error.name === 'NotAllowedError') {
+        clearTimeout(bufferingTimer);
+        playButton.hidden = false;
+        playButton.focus();
+      } else {
+        recoverPlayback();
+      }
+    });
+  }
+
+  dialog.querySelector('.entry-skip').addEventListener('click', enterSite);
+  dialog.addEventListener('cancel', event => { event.preventDefault(); enterSite(); });
+  playButton.addEventListener('click', playIntro);
+  video.addEventListener('waiting', allowBuffering);
+  video.addEventListener('playing', () => clearTimeout(bufferingTimer));
+  video.addEventListener('ended', enterSite);
+  video.addEventListener('error', () => { if (video.error) recoverPlayback(); });
 
   try { dialog.showModal(); } catch { return; }
+  const theme = document.createElement('meta');
+  theme.name = 'theme-color';
+  theme.content = '#000000';
+  document.head.prepend(theme);
+
   window.skylonEntryReady = new Promise(resolve => {
     dialog.addEventListener('close', () => {
+      clearTimeout(bufferingTimer);
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      theme.remove();
       try { sessionStorage.setItem(storageKey, '1'); } catch {}
       resolve();
     }, { once: true });
   });
+
+  video.src = matchMedia('(pointer: coarse)').matches ? standardIntro : fullRateIntro;
+  playIntro();
 })();
