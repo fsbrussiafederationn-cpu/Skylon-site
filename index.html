@@ -198,6 +198,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <link rel="stylesheet" href="/web/holiday.css">
 <link rel="stylesheet" href="/web/games.css">
 <link rel="stylesheet" href="/web/game-scenes.css">
+<link rel="stylesheet" href="/web/rules-video.css">
 <link rel="stylesheet" href="/web/developer-workspace.css">
 </head>
 <body>
@@ -294,6 +295,10 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 </div>
 <div class="sidebar-footer">
 <button type="button" class="v13link" onclick="toggleSidebar();openSkylonLegal()">Правовая информация</button>
+<button type="button" class="rules-video-button" id="rules-video-button" aria-haspopup="dialog" aria-controls="rules-video-dialog">
+  <span class="rules-video-play" aria-hidden="true"></span>
+  <span>ЧТО СО МНОЙ БУДЕТ ПРИ НАРУШЕНИИ ПРАВИЛ САЙТА</span>
+</button>
 <button type="button" class="logout" onclick="logout()">Выйти</button>
 </div>
 </aside>
@@ -891,6 +896,16 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 </main>
 </div>
 <div id="developer-toasts" aria-live="polite"></div>
+<dialog id="rules-video-dialog" aria-labelledby="rules-video-title">
+  <div class="rules-video-panel">
+    <header>
+      <h2 id="rules-video-title">Что со мной будет при нарушении правил сайта</h2>
+      <form method="dialog"><button type="submit" class="rules-video-close" aria-label="Закрыть видео" autofocus>×</button></form>
+    </header>
+    <video controls playsinline preload="none" aria-label="Видео о правилах сайта"></video>
+    <p role="status" hidden>Не удалось воспроизвести видео. <a href="/web/legal-media/rules-video.mp4">Открыть MP4</a></p>
+  </div>
+</dialog>
 <div class="astral-toast" id="astral-toast" role="status" hidden></div>
 <dialog class="reward-dialog" id="helper-collection" aria-label="Мои медали"></dialog>
 <dialog id="helper-award" aria-label="Награждение медалью"></dialog>
@@ -915,6 +930,7 @@ import { progressView, parseProgress, frameArtwork, frameControl, progressChanne
 import { setupBank } from '/web/bank.js';
 import { setupHeaderMusic } from '/web/header-music.js';
 import { setupMusicPlayer } from '/web/music-player.js';
+import { setupRulesVideo } from '/web/rules-video.js';
 import { setupDockSnow } from '/web/dock-snow.js';
 import { setupHolidayEggs } from '/web/holiday.js';
 import { setupStarsStore } from '/web/stars-store.js';
@@ -1647,6 +1663,11 @@ const musicPlayer=setupMusicPlayer({
     brandWalk.setWinter(theme==='winter');
     nicotine(theme==='nicotine');
   }
+});
+setupRulesVideo({
+  button:$('rules-video-button'),dialog:$('rules-video-dialog'),
+  closeMenu:()=>{if ($('sidebar').classList.contains('open')) toggleSidebar();},
+  setVideoAudioActive:musicPlayer.setVideoAudioActive
 });
 void musicPlayer.start();
 

@@ -116,7 +116,7 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
   const storedVolume=read(volumeKey,.45);
   let volume=Number.isFinite(storedVolume)?Math.min(1,Math.max(0,storedVolume)):.45;
   let unmuted=volume||.45;
-  let awardAudioActive=false;
+  let awardAudioActive=false, videoAudioActive=false;
   let audio=radio, current, previous, account, personal=[], order=[], query='', group='featured';
   let openingTrack=opener();
   let request=0, activation, theme, errorText='';
@@ -283,11 +283,16 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
 
   function applyPlaybackVolume() {
     radio.volume=external.volume=volume*(awardAudioActive ? .28 : 1);
-    radio.muted=external.muted=volume===0;
+    radio.muted=external.muted=volume===0 || videoAudioActive;
   }
 
   function setAwardAudioActive(active) {
     awardAudioActive=active;
+    applyPlaybackVolume();
+  }
+
+  function setVideoAudioActive(active) {
+    videoAudioActive=active;
     applyPlaybackVolume();
   }
 
@@ -514,5 +519,5 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
   setVolume(volume);
   select(openingTrack);
   renderLibrary();
-  return {start,beginSession,endSession,setAwardAudioActive};
+  return {start,beginSession,endSession,setAwardAudioActive,setVideoAudioActive};
 }
