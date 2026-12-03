@@ -1,35 +1,16 @@
 -- Starter content for the private Developer Environment. Apply after the workspace migrations.
 -- Release and build snapshots are verified against Vercel. Other historical records link to Git.
 -- A successful import is recorded once. Team edits and deletions survive a second run.
-begin;
-
-create table if not exists skylon_dev.content_imports (
-  batch text primary key,
-  completed_at timestamptz not null default now(),
-  section_counts jsonb not null
-);
-alter table skylon_dev.content_imports enable row level security;
-revoke all on skylon_dev.content_imports from public,anon,authenticated;
-
-create temporary table skylon_starter_entries (
-  position bigint generated always as identity,
-  key text primary key,
-  section text not null,
-  title text not null,
-  body text not null,
-  status text not null,
-  meta jsonb not null,
-  at timestamptz,
-  pinned boolean,
-  change text,
-  filename text,
-  attachment text,
-  entry_id bigint
-) on commit drop;
-
-insert into skylon_starter_entries(key,section,title,body,status,meta,at,pinned,change,filename,attachment)
-select key,section,title,body,status,meta,at,pinned,change,filename,attachment
-from jsonb_to_recordset($starter$
+do $workspace_import$
+declare
+  content_owner uuid;
+  item record;
+  details jsonb;
+  linked bigint;
+  saved bigint;
+  changelog_ids jsonb:='{}';
+  seed_date timestamptz:=now();
+  starter jsonb:=$starter$
 [
   {"section": "general", "key": "welcome", "title": "", "body": "## Старт рабочей среды\nЗдесь команда SKYLON обсуждает работу сайта. В General можно договориться о следующем шаге, передать контекст и поставить ссылку на задачу. Инструкции собраны в Documentation.", "status": "", "meta": {}, "pinned": true},
   {"section": "general", "key": "routing", "title": "", "body": "## Куда отправлять вопросы\nПроблему с понятным сценарием оставляй в Bug Reports. Если нужно что-то сделать, создай карточку в Tasks. Если есть предложение без решения о разработке, добавь его в Ideas.", "status": "", "meta": {}, "pinned": false},
@@ -122,21 +103,18 @@ from jsonb_to_recordset($starter$
   {"section": "docs", "key": "doc-mobile", "title": "Мобильная проверка рабочего пространства", "body": "Чек-лист для браузера и WebView. Проверяет меню, ширину карточек и редактор при открытой клавиатуре.", "status": "", "meta": {}, "filename": "mobile-workspace-checklist.md", "attachment": "# Мобильная проверка\n\n1. Откройте боковое меню, перейдите в Developer Environment и проверьте, что панель закрылась.\n2. Откройте «Разделы», выберите General и проверьте «Участники».\n3. Введите тестовый текст. При открытой клавиатуре проверьте доступность кнопки отправки.\n4. Откройте длинную карточку и убедитесь, что горизонтальная прокрутка не появилась.\n5. Повторите при включённом уменьшенном движении. Запишите устройство и ширину.\n"},
   {"section": "docs", "key": "doc-music", "title": "Проверка клипа и музыки", "body": "Инструкция для трека с видеофоном. Включает перемотку, паузу, переключение и конец ролика.", "status": "", "meta": {}, "filename": "music-video-checklist.md", "attachment": "# Видео в SKYLON Music\n\n1. Выберите трек, у которого есть видеофон.\n2. Прослушайте участок, затем перемотайте вперёд и назад. Время клипа должно следовать за треком.\n3. Убедитесь, что слышен только звук трека.\n4. Поставьте музыку на паузу и возобновите. Проверьте синхронность.\n5. Дождитесь окончания клипа. Проверьте, что он не запускается повторно на том же треке.\n"}
 ]
-$starter$::jsonb) as row(
-  key text, section text, title text, body text, status text, meta jsonb, at timestamptz,
-  pinned boolean, change text, filename text, attachment text
-);
-
-do $$
-declare
-  content_owner uuid;
-  item record;
-  details jsonb;
-  linked bigint;
-  saved bigint;
-  seed_date timestamptz:=now();
+$starter$::jsonb;
 begin
   perform pg_advisory_xact_lock(hashtextextended('skylon-workspace-starter-v1',0));
+
+  create table if not exists skylon_dev.content_imports (
+    batch text primary key,
+    completed_at timestamptz not null default now(),
+    section_counts jsonb not null
+  );
+  alter table skylon_dev.content_imports enable row level security;
+  revoke all on skylon_dev.content_imports from public,anon,authenticated;
+
   if exists(select from skylon_dev.content_imports where batch='workspace-starter-v1') then
     return;
   end if;
@@ -146,12 +124,18 @@ begin
   where m.role='Owner' and lower(btrim(p.username))='skylon' and skylon_dev.eligible(m.user_id);
 
   for item in
-    select * from pg_temp.skylon_starter_entries order by (section='bugs'),section,coalesce(at,seed_date),position
+    select record.*
+    from jsonb_array_elements(starter) with ordinality as element(value,position)
+    cross join lateral jsonb_to_record(element.value) as record(
+      key text, section text, title text, body text, status text, meta jsonb, at timestamptz,
+      pinned boolean, change text, filename text, attachment text
+    )
+    order by (record.section='bugs'),record.section,coalesce(record.at,seed_date),element.position
   loop
     details:=item.meta;
     if item.change is not null then
-      select entry_id into strict linked from pg_temp.skylon_starter_entries
-        where key=item.change and section='changelog' and entry_id is not null;
+      linked:=(changelog_ids->>item.change)::bigint;
+      if linked is null then raise exception 'Missing starter Changelog entry for %',item.key; end if;
       details:=details || jsonb_build_object('changelog',linked::text);
     end if;
     perform skylon_dev.validate_meta(item.section,item.status,details);
@@ -159,8 +143,10 @@ begin
     values(item.section,content_owner,item.title,item.body,item.status,details,
       coalesce(item.at,seed_date),coalesce(item.at,seed_date),coalesce(item.pinned,false))
     returning id into saved;
-    update pg_temp.skylon_starter_entries set entry_id=saved where key=item.key;
 
+    if item.section='changelog' then
+      changelog_ids:=changelog_ids || jsonb_build_object(item.key,saved);
+    end if;
     if item.filename is not null then
       insert into skylon_dev.files(owner,entry_id,name,mime,slot,content)
       values(content_owner,saved,item.filename,'text/plain','file',convert_to(item.attachment,'UTF8'));
@@ -170,13 +156,12 @@ begin
   insert into skylon_dev.content_imports(batch,section_counts)
   select 'workspace-starter-v1',jsonb_object_agg(section,jsonb_build_object('entries',entries,'files',files))
   from (
-    select section,count(entry_id) as entries,count(filename) as files
-    from pg_temp.skylon_starter_entries group by section
+    select section,count(*) as entries,count(filename) as files
+    from jsonb_to_recordset(starter) as record(section text,filename text)
+    group by section
   ) totals;
 end
-$$;
-
-commit;
+$workspace_import$;
 
 select section,(value->>'entries')::int as records_added,(value->>'files')::int as files_added
 from skylon_dev.content_imports cross join lateral jsonb_each(section_counts) as item(section,value)
