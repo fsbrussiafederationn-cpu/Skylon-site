@@ -38,6 +38,12 @@ const auditLabels = {
 };
 const manual = 'Ручной режим';
 const maxFile = 2 * 1024 * 1024;
+const focusPriorities = {Critical:0, High:1, Medium:2, Low:3};
+const workActions = [
+  ['tasks','check','Создать задачу','Новая задача'],
+  ['bugs','bug','Сообщить об ошибке','Новая ошибка'],
+  ['ideas','bulb','Добавить идею','Новая идея']
+];
 
 const idOf = value => /^[1-9]\d{0,14}$/.test(String(value ?? '')) ? Number(value) : null;
 const knownSection = value => Object.hasOwn(sections,value) ? value : 'general';
@@ -94,6 +100,22 @@ export function setupDeveloperWorkspace({root,nav,homeEntry,toasts,client,naviga
           <div class="dw-recent"></div></section>
       </aside>
     </div>
+    <div class="dw-overview">
+      <section class="dw-panel dw-focus-panel" aria-labelledby="dw-focus-title">
+        <div class="dw-overview-heading">
+          <h2 id="dw-focus-title">В фокусе</h2>
+          <button type="button" class="dw-text-button" data-dw="open-tasks">Все задачи ${icon('chevron')}</button>
+        </div>
+        <div class="dw-focus-list"></div>
+      </section>
+      <section class="dw-panel dw-actions-panel" aria-labelledby="dw-actions-title">
+        <div class="dw-overview-heading"><h2 id="dw-actions-title">Быстрые действия</h2></div>
+        <div class="dw-action-list">${workActions.map(([target,symbol,label])=>`
+          <button type="button" class="dw-overview-row" data-dw="quick-create" data-section="${target}">
+            <span class="dw-action-icon">${icon(symbol)}</span><strong>${label}</strong>${icon('chevron')}
+          </button>`).join('')}</div>
+      </section>
+    </div>
     <dialog class="dw-dialog" aria-labelledby="dw-dialog-title"><header><h2 id="dw-dialog-title"></h2>
       <button class="dw-icon-button" type="button" aria-label="Закрыть" data-dw="close">${icon('close')}</button></header>
       <p class="dw-dialog-status" role="status"></p><div class="dw-dialog-body"></div></dialog>`;
@@ -102,12 +124,14 @@ export function setupDeveloperWorkspace({root,nav,homeEntry,toasts,client,naviga
   const dialog=q('.dw-dialog'), dialogBody=q('.dw-dialog-body'), dialogStatus=q('.dw-dialog-status');
   const viewStatus=q('.dw-view-status'), navBadge=nav.querySelector('b');
   const viewerProfile=q('.dw-viewer');
+  const focusList=q('.dw-focus-list');
   let session=0, permitted=false, open=false, channel, timer, scheduled, scheduledRefresh=false, syncing=false, syncAgain=false;
   let section='general', home=null, cursor=null, rows=[], pinned=[], filters={}, older=false, feedKey='', request=0;
   let reply=null, mode=null, detail=null, previewUrl, typingAt=0, integrationRequest=0, integrationResult=null;
   let panel='', detailRequest=0, submitBusy=false;
   let adminCandidate=null;
   let viewerMarkup='';
+  let focusThrough=null, focusRequest=0, focusMarkup='';
   const pendingToasts=new Map();
 
   function status(message='') { viewStatus.textContent=message; }
@@ -159,6 +183,10 @@ export function setupDeveloperWorkspace({root,nav,homeEntry,toasts,client,naviga
     viewerProfile.replaceChildren();
     viewerProfile.hidden=true;
     viewerMarkup='';
+    focusRequest++;
+    focusThrough=null;
+    focusList.replaceChildren();
+    focusMarkup='';
     status();
     updateUrl();
   }
@@ -251,6 +279,34 @@ export function setupDeveloperWorkspace({root,nav,homeEntry,toasts,client,naviga
     const release=home.release;
     q('.dw-current').innerHTML=`${icon('branch')}<div><small>Текущая версия</small>
       ${release?`<button type="button" data-dw="detail" data-id="${release.id}">${esc(release.meta.version)}</button><span><i></i> Production</span>`:'<strong>Релиз не опубликован</strong>'}</div>`;
+    void loadFocus(home.through,viewer.id);
+  }
+  async function loadFocus(through,viewer) {
+    if (through===focusThrough) return;
+    focusThrough=through;
+    const token=++focusRequest;
+    if (!focusMarkup) focusList.innerHTML='<p class="dw-muted">Загружаем задачи…</p>';
+    try {
+      const {entries}=await command('list',{section:'tasks'});
+      if (token!==focusRequest || !open) return;
+      const priority=task=>focusPriorities[task.meta?.priority] ?? 4;
+      const assigned=task=>task.meta?.assignee===viewer ? 1 : 0;
+      const tasks=entries.filter(task=>Object.hasOwn(taskStates,task.status) && task.status!=='done')
+        .sort((a,b)=>assigned(b)-assigned(a) || priority(a)-priority(b)).slice(0,3);
+      const markup=tasks.length ? tasks.map(task=>`
+        <button type="button" class="dw-overview-row" data-dw="open-tasks" data-id="${esc(task.id)}">
+          <span class="dw-focus-task"><strong>${esc(task.title)}</strong><small>${taskStates[task.status]}</small></span>
+          ${task.meta?.priority?statusChip(task.meta.priority,task.meta.priority):''}${icon('chevron')}
+        </button>`).join('') : `<p class="dw-muted">${home.active_tasks?'Открой доску, чтобы выбрать задачу.':'Активных задач пока нет.'}</p>`;
+      if (markup!==focusMarkup) {
+        focusList.innerHTML=markup;
+        focusMarkup=markup;
+      }
+    } catch (error) {
+      if (token!==focusRequest || !open || error?.message==='dev_stale') return;
+      focusThrough=null;
+      if (!focusMarkup) focusList.innerHTML='<p class="dw-muted">Не удалось загрузить задачи.</p>';
+    }
   }
   async function sync({refresh=false}={}) {
     if (!permitted || document.hidden) return;
@@ -475,7 +531,8 @@ export function setupDeveloperWorkspace({root,nav,homeEntry,toasts,client,naviga
       const code=entry?.section || section;
       const changes=code==='bugs'?(await command('list',{section:'changelog'})).entries:[];
       if (ticket!==detailRequest || !open) return;
-      showModal(entry?'Редактировать запись':'Новая запись',recordForm(code,entry,home?.members || [],changes),'editor');
+      const title=workActions.find(([target])=>target===code)?.[3] || 'Новая запись';
+      showModal(entry?'Редактировать запись':title,recordForm(code,entry,home?.members || [],changes),'editor');
     } catch(error) { if (ticket===detailRequest) showError(error,dialog.open?dialogStatus:viewStatus); }
   }
 
@@ -691,6 +748,12 @@ export function setupDeveloperWorkspace({root,nav,homeEntry,toasts,client,naviga
     else if (action==='admins') openAdminManager();
     else if (action==='grant-admin') void grantAdmin(button);
     else if (action==='new') void editor();
+    else if (action==='open-tasks' || action==='quick-create') {
+      selectSection(action==='open-tasks'?'tasks':button.dataset.section,id);
+      q('.dw-center').scrollIntoView({block:'start'});
+      if (action==='quick-create') void editor();
+      else if (!id) feed.focus({preventScroll:true});
+    }
     else if (action==='close') { clearDialog();updateUrl(); }
     else if (action==='detail') void showDetail(id);
     else if (action==='edit') void editor(id);
