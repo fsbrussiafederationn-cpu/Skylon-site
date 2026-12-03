@@ -4,7 +4,7 @@ import { setupRulerWheel } from './ruler-wheel.js';
 
 const number = new Intl.NumberFormat('ru-RU');
 const percent = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
-const date = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long', timeZone: 'Europe/Moscow' });
+const date = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Moscow' });
 const medals = {
   winter_orbit_bronze: ['Бронза', 'bronze'],
   winter_orbit_silver: ['Серебро', 'silver'],
@@ -27,6 +27,12 @@ const spinErrors = {
   ruler_forbidden: 'Рулетка недоступна для этого аккаунта.', ruler_invalid: 'Не удалось обработать запрос.',
   ruler_catalog: 'Состав рулетки временно недоступен.'
 };
+const goldErrors = {
+  ruler_gold_balance: 'Недостаточно G для обмена.',
+  ruler_closed: 'Обмен временно недоступен.',
+  ruler_forbidden: 'Обмен недоступен для этого аккаунта.',
+  ruler_invalid: 'Не удалось обработать запрос.'
+};
 const storageSound = 'skylon-ruler-sound';
 const telegramLink = /^https:\/\/t\.me\/[a-z][a-z0-9_]{1,28}bot\?start=rc_[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
@@ -36,7 +42,7 @@ function itemCard(code, kind, badge = '', loading = 'lazy') {
   return `<li data-rarity="${rarity[kind].tone}"><img src="${item.image}" width="200" height="100" alt="" loading="${loading}" decoding="async" referrerpolicy="no-referrer"><strong>${item.name}</strong>${badge ? `<small>${badge}</small>` : ''}</li>`;
 }
 
-export function setupRulerSeason({ pass, wheel, inventory, dialog, client, user, accessToken, navigate, onAward }) {
+export function setupRulerSeason({ pass, wheel, inventory, dialog, client, user, accessToken, navigate, onAward, refreshBalance }) {
   const control = key => wheel.querySelector(`[data-ruler="${key}"]`);
   const passControl = key => pass.querySelector(`[data-pass="${key}"]`);
   const soundToggle = control('sound');
@@ -49,7 +55,7 @@ export function setupRulerSeason({ pass, wheel, inventory, dialog, client, user,
     if (!soundToggle.checked) sound.stop();
   };
   let state, signature, request = 0, session = 0, spinBusy = false, buying = false;
-  let pendingMemory, paymentTimer, recentOrder, awarded;
+  let pendingMemory, pendingGold, goldBusy = false, paymentTimer, recentOrder, awarded;
 
   function spinKey() { return `skylon.ruler.spin.${user()?.id}`; }
   function pendingSpin() {
@@ -68,6 +74,23 @@ export function setupRulerSeason({ pass, wheel, inventory, dialog, client, user,
     } catch {}
   }
 
+  function goldKey() { return `skylon.ruler.gold.${user()?.id}`; }
+  function pendingExchange() {
+    if (pendingGold) return pendingGold;
+    try {
+      const saved = sessionStorage.getItem(goldKey());
+      if (uuid.test(saved)) return saved;
+    } catch {}
+    return null;
+  }
+  function rememberExchange(operation, key) {
+    pendingGold = operation;
+    try {
+      if (operation) sessionStorage.setItem(key, operation);
+      else sessionStorage.removeItem(key);
+    } catch {}
+  }
+
   function updateButtons() {
     const pending = pendingSpin();
     const price = state?.spin_price;
@@ -75,10 +98,16 @@ export function setupRulerSeason({ pass, wheel, inventory, dialog, client, user,
       const count = Number(button.dataset.spinCount);
       button.textContent = pending?.count === count ? `Проверить ${count === 1 ? 'спин' : '10 спинов'}`
         : `${count === 1 ? '1 спин' : '10 спинов'} · ${price ? number.format(count * price) : '—'} RC`;
-      button.disabled = spinBusy || (pending ? pending.count !== count : !state?.enabled || state.balance < count * price);
+      button.disabled = spinBusy || goldBusy || (pending ? pending.count !== count : !state?.enabled || state.balance < count * price);
     }
     for (const button of [passControl('buy'), ...wheel.querySelectorAll('button[data-rc-pack]')]) {
       button.disabled = buying || !state?.enabled || (button === passControl('buy') && (!state.season_open || state.plus));
+    }
+    const gold = control('gold-pack');
+    if (gold) {
+      const retry = pendingExchange();
+      gold.querySelector('strong').textContent = retry && !goldBusy ? 'Проверить обмен' : `Купить ${number.format(state.gold_pack.rc)} RC`;
+      gold.disabled = spinBusy || goldBusy || (!retry && !state.enabled);
     }
   }
 
@@ -101,9 +130,18 @@ export function setupRulerSeason({ pass, wheel, inventory, dialog, client, user,
     const owned = Object.entries(state.inventory).filter(([code]) => catalog.has(code) && rarity[state.items[code]]);
     inventory.hidden = !owned.length;
     inventory.querySelector('ul').innerHTML = owned.map(([code, count]) => itemCard(code, state.items[code], `×${number.format(count)}`)).join('');
-    control('packs').innerHTML = state.packs.filter(pack => Number.isSafeInteger(pack.rc) && Number.isSafeInteger(pack.stars) && pack.rc > 0)
+    const offer = state.gold_pack;
+    const goldPack = Number.isSafeInteger(offer?.gold) && offer.gold > 0 && Number.isSafeInteger(offer.rc) && offer.rc > 0
+      ? `<button type="button" class="btn bo" data-ruler="gold-pack"><strong></strong><small>За ${number.format(offer.gold)} G</small></button>` : '';
+    control('packs').innerHTML = goldPack + state.packs.filter(pack => Number.isSafeInteger(pack.rc) && Number.isSafeInteger(pack.stars) && pack.rc > 0)
       .map(pack => `<button type="button" class="btn bo" data-rc-pack="${pack.rc}"><strong>${number.format(pack.rc)} RC</strong><small>${number.format(pack.stars)} Stars</small></button>`).join('');
-    passControl('date').textContent = state.season_open ? `До ${date.format(new Date(state.season.ends_at))} · МСК` : 'Сезон завершён';
+    const end = new Date(state.season.ends_at);
+    if (state.season.ends_at && Number.isFinite(end.getTime())) {
+      const formatted = `${date.format(end)} МСК`;
+      control('date').dateTime = passControl('date').dateTime = end.toISOString();
+      control('date').textContent = state.season_open ? `Событие до ${formatted}` : `Событие завершилось ${formatted}`;
+      passControl('date').textContent = state.season_open ? `До ${formatted}` : `Сезон завершился ${formatted}`;
+    }
     const level = Math.min(8, 1 + Math.floor(state.xp / 100));
     const progress = level === 8 ? 100 : state.xp % 100;
     passControl('level').textContent = `Уровень ${level} из 8`;
@@ -169,6 +207,43 @@ export function setupRulerSeason({ pass, wheel, inventory, dialog, client, user,
     const shop = rc === 0 ? passControl : control;
     shop('payment-status').textContent = message;
   }
+  async function exchangeGold() {
+    if (goldBusy || spinBusy || !state?.gold_pack || !user()) return;
+    const key = goldKey();
+    const pending = pendingExchange();
+    if (!pending && !state.enabled) return;
+    const operation = pending || crypto.randomUUID();
+    const current = session;
+    const status = control('gold-status');
+    goldBusy = true;
+    rememberExchange(operation, key);
+    updateButtons();
+    status.textContent = 'Обмениваем G на Rulercoin…';
+    try {
+      const { data, error } = await client.rpc('skylon_ruler_exchange_gold', { p_operation: operation });
+      if (current !== session) return;
+      if (error && Object.hasOwn(goldErrors, error.message)) {
+        rememberExchange(null, key);
+        status.textContent = goldErrors[error.message];
+        return;
+      }
+      if (error || !Number.isSafeInteger(data?.credited) || !Number.isSafeInteger(data?.balance)) throw error || new Error('Invalid exchange result');
+      rememberExchange(null, key);
+      state.balance = data.balance;
+      control('balance').textContent = `${number.format(data.balance)} RC`;
+      status.textContent = `Начислено ${number.format(data.credited)} RC.`;
+      void refreshBalance().catch(() => {});
+      void load();
+    } catch {
+      if (current === session) status.textContent = 'Связь прервалась. Нажмите «Проверить обмен», чтобы получить результат.';
+    } finally {
+      if (current === session) {
+        goldBusy = false;
+        updateButtons();
+      }
+    }
+  }
+
   async function purchase(rc) {
     if (buying) return;
     const shop = rc === 0 ? passControl : control;
@@ -225,7 +300,7 @@ export function setupRulerSeason({ pass, wheel, inventory, dialog, client, user,
   }
 
   async function spin(count) {
-    if (spinBusy || !state?.items) return;
+    if (spinBusy || goldBusy || !state?.items) return;
     const pending = pendingSpin() || { id: crypto.randomUUID(), count };
     if (pending.count !== count) return;
     const current = session;
@@ -297,6 +372,7 @@ export function setupRulerSeason({ pass, wheel, inventory, dialog, client, user,
     const pack = event.target.closest('button[data-rc-pack]');
     if (spinButton) void spin(Number(spinButton.dataset.spinCount));
     if (pack) void purchase(Number(pack.dataset.rcPack));
+    if (event.target.closest('button[data-ruler="gold-pack"]')) void exchangeGold();
   });
   passControl('buy').onclick = () => void purchase(0);
   passControl('tasks').onclick = event => {
@@ -310,9 +386,9 @@ export function setupRulerSeason({ pass, wheel, inventory, dialog, client, user,
   function clear() {
     session++;
     request++;
-    state = signature = pendingMemory = recentOrder = null;
+    state = signature = pendingMemory = pendingGold = recentOrder = null;
     clearInterval(paymentTimer);
-    spinBusy = buying = awarded = false;
+    spinBusy = buying = goldBusy = awarded = false;
     machine.reset();
     feature.hidden = skip.hidden = showResults.hidden = true;
     status.textContent = '';
@@ -330,7 +406,11 @@ export function setupRulerSeason({ pass, wheel, inventory, dialog, client, user,
     control('packs').replaceChildren();
     passControl('tasks').replaceChildren();
     passControl('rewards').replaceChildren();
-    passControl('date').textContent = passControl('xp').textContent = '';
+    for (const clock of [passControl('date'), control('date')]) {
+      clock.textContent = '';
+      clock.removeAttribute('datetime');
+    }
+    passControl('xp').textContent = control('gold-status').textContent = '';
     passControl('level').textContent = 'Загрузка прогресса…';
     passControl('progress').value = 0;
     passControl('buy').textContent = 'Battle Pass+';

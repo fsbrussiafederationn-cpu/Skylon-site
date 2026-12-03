@@ -634,7 +634,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 </div>
 <div class="pg ruler-season" id="page-battle-pass">
   <header class="season-hero">
-    <div><p data-pass="date"></p><h1>Battle Pass</h1><p>Зимняя орбита</p></div>
+    <div><p><time data-pass="date"></time></p><h1>Battle Pass</h1><p>Зимняя орбита</p></div>
     <img src="/web/achievements/winter-orbit-diamond.webp" alt="" width="384" height="384" decoding="async" loading="lazy">
   </header>
   <section class="season-panel pass-progress">
@@ -654,7 +654,8 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <div class="pg ruler-season" id="page-roulette">
   <section class="roulette-stage" aria-labelledby="roulette-title">
     <header class="roulette-heading">
-      <div><p>New Year 2021</p><h1 id="roulette-title">Рулетка</h1></div>
+      <div><p>New Year 2021</p><h1 id="roulette-title">Рулетка</h1>
+        <time class="roulette-date" data-ruler="date"></time></div>
       <a class="ruler-balance" href="#ruler-top-up" aria-label="Баланс Rulercoin и пополнение"><strong data-ruler="balance">— RC</strong><span aria-hidden="true">＋</span></a>
     </header>
     <div class="roulette-machine" data-ruler="machine" aria-hidden="true">
@@ -684,6 +685,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
   <div data-ruler="error" class="season-panel" hidden><p>Не удалось загрузить рулетку.</p><button class="btn bo" data-season-retry type="button">Повторить</button></div>
   <section class="season-panel" id="ruler-top-up">
     <h2>Пополнить Rulercoin</h2><div class="ruler-packs" data-ruler="packs"></div>
+    <p data-ruler="gold-status" class="season-status" role="status"></p>
     <p data-ruler="payment-status" class="season-status" role="status"></p>
     <a data-ruler="payment-link" class="btn bo" hidden>Открыть в Telegram</a>
   </section>
@@ -1393,7 +1395,8 @@ async function paymentAccessToken() {
 const starsStore=setupStarsStore($('stars-store'),{getAccessToken:paymentAccessToken,refreshBalance:refreshProfile});
 const rulerSeason=setupRulerSeason({
   pass:$('page-battle-pass'),wheel:$('page-roulette'),inventory:$('ruler-inventory'),dialog:$('ruler-dialog'),client:supabase,
-  user:()=>me,accessToken:paymentAccessToken,navigate:page=>switchPage(page,null),onAward:()=>void achievementUI.pulse()
+  user:()=>me,accessToken:paymentAccessToken,navigate:page=>switchPage(page,null),
+  onAward:()=>void achievementUI.pulse(),refreshBalance:refreshProfile
 });
 const promoStore=setupPromoStore($('page-promo-store'),{
   accessToken:paymentAccessToken,openInbox:()=>switchPage('notifications',null),onUpdate:checkUnread

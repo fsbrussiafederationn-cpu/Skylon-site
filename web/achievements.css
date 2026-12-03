@@ -61,6 +61,7 @@ body .pc.profile-redesign.premium .avatar-stage::after { width:116px; }
 .profile-presence.is-online { background:#7ce969; box-shadow:0 0 9px #8df57465; }
 body .pc.profile-redesign .pi h2 { font-size:clamp(1.45rem,6vw,2.25rem); }
 .profile-premium {
+  position:relative;
   display:inline-flex;
   align-items:center;
   gap:5px;
@@ -72,6 +73,32 @@ body .pc.profile-redesign .pi h2 { font-size:clamp(1.45rem,6vw,2.25rem); }
   background:linear-gradient(135deg,#5b281e,#2d1820);
   font-size:.75rem;
   font-weight:700;
+}
+@property --profile-premium-angle {
+  syntax:"<angle>";
+  inherits:false;
+  initial-value:0deg;
+}
+.profile-premium::before {
+  content:"";
+  position:absolute;
+  inset:-1px;
+  border:1px solid transparent;
+  border-radius:inherit;
+  background:conic-gradient(from var(--profile-premium-angle,0deg),#f8892a,#fff1ad 15%,#ffb43e 29%,#8d491d 51%,#e67826 71%,#ffdc63 85%,#f8892a) border-box;
+  -webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);
+  mask-composite:exclude;
+  pointer-events:none;
+}
+@keyframes profile-premium-shimmer {
+  to { --profile-premium-angle:1turn; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.v11reduce) .profile-premium::before {
+    animation:profile-premium-shimmer 5s linear infinite;
+  }
 }
 .profile-premium svg,.profile-level-title svg { width:16px; height:16px; }
 body .pc.profile-redesign .profile-identity { margin-top:1px; }

@@ -13,6 +13,7 @@
 .roulette-heading { grid-area: head; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
 .roulette-heading h1 { margin: 3px 0 0; color: #f0f3ff; font-size: clamp(2.2rem, 5vw, 4rem); line-height: .96; letter-spacing: -.05em; }
 .roulette-heading p { margin: 0; color: #a9c5e8; font-size: .79rem; letter-spacing: .14em; text-transform: uppercase; }
+.roulette-date:not(:empty) { display: block; margin-top: 8px; color: #b7c8e9; font-size: .84rem; }
 .ruler-balance { display: inline-flex; align-items: center; min-height: 44px; gap: 9px; padding: 5px 10px 5px 12px; border: 1px solid #a6cded53; border-radius: 11px; background: #10172bdc; color: #d6f1ff; text-decoration: none; white-space: nowrap; }
 .ruler-balance span { color: #9bdcfa; font-size: 1.13rem; }
 .ruler-balance:focus-visible { outline: 2px solid #cfe7ff; outline-offset: 3px; }
