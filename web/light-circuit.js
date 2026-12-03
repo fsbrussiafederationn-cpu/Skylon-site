@@ -1,6 +1,6 @@
 import {
   circuitPorts, circuitSizes, dailySize, directions, hintCircuit, isAvailableCircuitDay, makeCircuit, moscowDay,
-  recentDays, recordCircuit, restartCircuit, restoreProgress, traceCircuit, turnCircuit, undoCircuit
+  recentDays, recordCircuit, restartCircuit, restoreProgress, rotatePorts, traceCircuit, turnCircuit, undoCircuit
 } from './light-circuit-core.js';
 import { startGameCue } from './game-sound.js';
 
@@ -42,9 +42,13 @@ function randomSeed() {
 function makeTile(index) {
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = 'circuit-tile';
   button.dataset.circuitTile = index;
   button.tabIndex = -1;
+  return makeTileFace(button);
+}
+
+function makeTileFace(button) {
+  button.className = 'circuit-tile';
   const face = document.createElement('span');
   face.className = 'circuit-face';
   face.setAttribute('aria-hidden','true');
@@ -62,6 +66,21 @@ function makeTile(index) {
   return {button,face,arms,pulse};
 }
 
+function paintTile(tile,mask,{isSource,powered,leaks}) {
+  if (mask===tile.mask && isSource===tile.isSource && powered===tile.powered && leaks===tile.leaks) return false;
+  tile.mask = mask;
+  tile.isSource = isSource;
+  tile.powered = powered;
+  tile.leaks = leaks;
+  tile.button.dataset.source = isSource;
+  tile.button.dataset.powered = powered;
+  for (const [i,arm] of tile.arms.entries()) {
+    arm.hidden = !(mask & directions[i].bit);
+    arm.dataset.break = Boolean(leaks & directions[i].bit);
+  }
+  return true;
+}
+
 function describeTile(index,size,ports,isSource,powered,leaks,fixed) {
   const row = Math.floor(index/size)+1;
   const column = index%size+1;
@@ -71,7 +90,7 @@ function describeTile(index,size,ports,isSource,powered,leaks,fixed) {
     fixed ? '' : ' Повернуть.'}`;
 }
 
-function renderDays(panel,days,completed,selected) {
+function renderDays(panel,days,progress,selected) {
   if (panel.dataset.today!==days[0]) {
     panel.replaceChildren(...days.map(day => {
       const button = document.createElement('button');
@@ -88,11 +107,13 @@ function renderDays(panel,days,completed,selected) {
   }
   for (const button of panel.children) {
     const day = button.dataset.circuitDay;
-    const complete = completed.has(day);
-    button.dataset.complete = complete;
+    const state = progress.get(day);
+    button.dataset.complete = state==='complete';
+    button.dataset.started = state==='started';
     button.dataset.today = day===days[0];
     if (selected) button.setAttribute('aria-pressed',String(day===selected));
-    button.setAttribute('aria-label',dayLabel.format(atNoon(day))+(complete ? ', задача решена' : ''));
+    const status = {complete:', задача решена',started:', есть сохранённая попытка'}[state] || '';
+    button.setAttribute('aria-label',dayLabel.format(atNoon(day))+status);
   }
 }
 
@@ -112,6 +133,8 @@ export function setupLightCircuit({root,portal,homeStatus,lobby,openDay,copyText
   const previewStatus = portal.querySelector('[data-circuit-preview-status]');
   const lobbyDays = lobby.querySelector('.circuit-days');
   const lobbyCount = lobby.querySelector('[data-circuit-week-total]');
+  const example = find('example');
+  const exampleStatus = find('example-status');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
   let owner, previewUser, active = false, match, mode = 'daily', size = dailySize, direction = 1, today, selectedDay;
@@ -120,9 +143,10 @@ export function setupLightCircuit({root,portal,homeStatus,lobby,openDay,copyText
   const keyOf = (user,kind,selector) => `${namespace}:${user}:${kind}:${selector}`;
   const preferencesKey = () => keyOf(owner,'settings','main');
   const storedDaily = (user,day) => storage.read(keyOf(user,'daily',day));
-  const attemptStarted = progress => Boolean(progress?.moves || progress?.elapsed || progress?.restart);
-  const completedDays = (user,days) => new Set(days.filter(day => Boolean(storedDaily(user,day)?.best)));
-  const progressLabel = (days,completed) => `${completed.size} / ${days.length} решено`;
+  const attemptState = progress => progress?.best ? 'complete'
+    : progress?.moves || progress?.elapsed || progress?.restart ? 'started' : '';
+  const weekProgress = (user,days) => new Map(days.map(day => [day,attemptState(user && storedDaily(user,day))]));
+  const progressLabel = progress => `${[...progress.values()].filter(state => state==='complete').length} / ${progress.size} решено`;
   const allowMotion = () => !reduce.matches && !document.body.classList.contains('v11reduce');
   const usedMilliseconds = () => (match?.progress.elapsed ?? 0) +
     (clockStart === null ? 0 : Math.max(0,Math.floor(performance.now()-clockStart)));
@@ -130,17 +154,17 @@ export function setupLightCircuit({root,portal,homeStatus,lobby,openDay,copyText
   function updatePreview(user) {
     previewUser = user;
     const day = moscowDay();
-    const saved = user ? storedDaily(user,day) : null;
+    const days = recentDays(day);
+    const progress = weekProgress(user,days);
+    const saved = progress.get(day);
     previewDate.dateTime = day;
     previewDate.textContent = dayLabel.format(atNoon(day));
-    previewStatus.textContent = saved?.best ? 'Задача решена' : attemptStarted(saved) ? 'Продолжить задачу' : 'Открыть головоломку';
-    homeStatus.textContent = saved?.best ? 'Задача дня решена' : attemptStarted(saved) ? 'Продолжить задачу дня' : 'Новая головоломка каждый день';
-    const days = recentDays(day);
-    const completed = user ? completedDays(user,days) : new Set();
-    lobby.hidden = !attemptStarted(saved) && completed.size===0;
+    previewStatus.textContent = saved==='complete' ? 'Задача решена' : saved ? 'Продолжить задачу' : 'Открыть головоломку';
+    homeStatus.textContent = saved==='complete' ? 'Задача дня решена' : saved ? 'Продолжить задачу дня' : 'Новая головоломка каждый день';
+    lobby.hidden = ![...progress.values()].some(Boolean);
     if (!lobby.hidden) {
-      renderDays(lobbyDays,days,completed);
-      lobbyCount.textContent = progressLabel(days,completed);
+      renderDays(lobbyDays,days,progress);
+      lobbyCount.textContent = progressLabel(progress);
     }
   }
 
@@ -175,8 +199,11 @@ export function setupLightCircuit({root,portal,homeStatus,lobby,openDay,copyText
   function save() {
     const stamp = randomSeed();
     match.stamp = stamp;
-    storage.write(match.key,{...match.progress,elapsed:usedMilliseconds(),stamp,seed:match.puzzle.seed});
-    if (mode === 'daily') updatePreview(owner);
+    const saved = {...match.progress,elapsed:usedMilliseconds(),stamp,seed:match.puzzle.seed};
+    storage.write(match.key,saved);
+    const state = attemptState(saved);
+    if (mode==='daily' && active && state!==match.savedState) renderCalendar();
+    match.savedState = state;
   }
 
   function savePreferences() {
@@ -188,7 +215,7 @@ export function setupLightCircuit({root,portal,homeStatus,lobby,openDay,copyText
     const key = keyOf(owner,mode,selector);
     const seed = daily ? 'day:'+selector : /^[0-9a-f]{16}$/.test(saved?.seed) ? saved.seed : randomSeed();
     const puzzle = makeCircuit(daily ? dailySize : selector,seed);
-    match = {key,puzzle,progress:restoreProgress(puzzle,saved),stamp:saved?.stamp??null};
+    match = {key,puzzle,progress:restoreProgress(puzzle,saved),stamp:saved?.stamp??null,savedState:attemptState(saved)};
     recalculate();
   }
 
@@ -213,9 +240,9 @@ export function setupLightCircuit({root,portal,homeStatus,lobby,openDay,copyText
 
   function renderCalendar() {
     const days = recentDays(today);
-    const completed = completedDays(owner,days);
-    renderDays(daysPanel,days,completed,selectedDay);
-    week.textContent = progressLabel(days,completed);
+    const progress = weekProgress(owner,days);
+    renderDays(daysPanel,days,progress,selectedDay);
+    week.textContent = progressLabel(progress);
   }
 
   function renderMode() {
@@ -233,7 +260,7 @@ export function setupLightCircuit({root,portal,homeStatus,lobby,openDay,copyText
   function render() {
     const {puzzle,progress,ports,route} = match;
     const {size:gridSize,source} = puzzle;
-    board.dataset.complete = route.complete;
+    if (board.dataset.complete!==String(route.complete)) board.dataset.complete = route.complete;
     find('board-title').textContent = `Поле ${gridSize} × ${gridSize}`;
     power.textContent = `${route.powered.size} / ${cells.length} запитано`;
     meter.max = cells.length;
@@ -242,13 +269,11 @@ export function setupLightCircuit({root,portal,homeStatus,lobby,openDay,copyText
       const isSource = index===source;
       const powered = route.powered.has(index);
       const fixed = isSource || route.complete || ports[index]===15;
-      tile.button.dataset.source = isSource;
-      tile.button.dataset.powered = powered;
-      tile.button.setAttribute('aria-disabled',String(fixed));
-      tile.button.setAttribute('aria-label',describeTile(index,gridSize,ports[index],isSource,powered,route.leaks[index],fixed));
-      for (const [i,arm] of tile.arms.entries()) {
-        arm.hidden = !(ports[index] & directions[i].bit);
-        arm.dataset.break = Boolean(route.leaks[index] & directions[i].bit);
+      const changed = paintTile(tile,ports[index],{isSource,powered,leaks:route.leaks[index]});
+      if (changed || tile.fixed!==fixed) {
+        tile.fixed = fixed;
+        tile.button.setAttribute('aria-disabled',String(fixed));
+        tile.button.setAttribute('aria-label',describeTile(index,gridSize,ports[index],isSource,powered,route.leaks[index],fixed));
       }
     }
     moves.textContent = progress.moves;
@@ -267,7 +292,6 @@ export function setupLightCircuit({root,portal,homeStatus,lobby,openDay,copyText
     outcomeText.textContent = route.complete ?
       `${moveLabel(progress.moves)} · ${formatTime(progress.elapsed)} · ${hintLabel(progress.hints)}` : '';
     buttons['result-share'].hidden = mode!=='daily';
-    if (mode === 'daily') renderCalendar();
     tick();
   }
 
@@ -351,25 +375,62 @@ export function setupLightCircuit({root,portal,homeStatus,lobby,openDay,copyText
     updatePreview(null);
   }
 
-  function animateTurn(index,steps,previousPowered) {
+  function animateTurn(tiles,route,index,steps,previousPowered) {
     if (!allowMotion()) return;
-    const face = cells[index].face;
+    const rotated = tiles[index];
+    const {face} = rotated;
     if (typeof face.animate !== 'function') return;
-    for (const animation of face.getAnimations()) animation.cancel();
-    face.animate([{transform:`rotate(${-90 * steps}deg) scale(.91)`},{transform:'rotate(0) scale(1)'}],
+    rotated.spin?.cancel();
+    rotated.spin = face.animate([{transform:`rotate(${-90 * steps}deg) scale(.91)`},{transform:'rotate(0) scale(1)'}],
       {duration:190,easing:'cubic-bezier(.18,.83,.3,1)'});
-    const {powered,distance} = match.route;
+    const {powered,distance} = route;
     const gained = [...powered].filter(tile => !previousPowered.has(tile));
     if (!gained.length) return;
     const first = Math.min(...gained.map(tile => distance[tile]));
-    for (const tile of gained) {
-      const pulse = cells[tile].pulse;
-      for (const animation of pulse.getAnimations()) animation.cancel();
-      pulse.animate([{opacity:.85,transform:'translate(-50%, -50%) scale(.3)'},
+    for (const index of gained) {
+      const tile = tiles[index];
+      tile.wave?.cancel();
+      tile.wave = tile.pulse.animate([{opacity:.85,transform:'translate(-50%, -50%) scale(.3)'},
         {opacity:0,transform:'translate(-50%, -50%) scale(1.25)'}],
-      {duration:410,delay:Math.min(8,distance[tile]-first)*32,easing:'ease-out'});
+      {duration:410,delay:Math.min(8,distance[index]-first)*32,easing:'ease-out'});
     }
   }
+
+  const examplePuzzle = {size:2,source:0};
+  const examplePorts = [2,6,2,9];
+  const exampleTiles = examplePorts.map((_,index) => {
+    const element = document.createElement(index===1 ? 'button' : 'div');
+    if (index===1) element.type = 'button';
+    else element.setAttribute('aria-hidden','true');
+    return makeTileFace(element);
+  });
+  const exampleButton = exampleTiles[1].button;
+  example.append(...exampleTiles.map(tile => tile.button));
+  const help = example.closest('details');
+  help.addEventListener('toggle',() => {
+    if (active && help.open) example.scrollIntoView({block:'nearest',behavior:'instant'});
+  });
+
+  function renderExample() {
+    const route = traceCircuit(examplePuzzle,examplePorts);
+    for (const [index,tile] of exampleTiles.entries()) {
+      paintTile(tile,examplePorts[index],{isSource:index===0,powered:route.powered.has(index),leaks:route.leaks[index]});
+    }
+    exampleButton.setAttribute('aria-label',route.complete ? 'Повторить пример' : 'Повернуть плитку в примере');
+    exampleStatus.textContent = route.complete
+      ? 'Все четыре плитки запитаны. Нажми ещё раз, чтобы повторить.'
+      : 'Поверни плитку справа от источника, чтобы запитать весь пример.';
+    return route;
+  }
+
+  let exampleRoute = renderExample();
+  exampleButton.addEventListener('click',() => {
+    const previous = exampleRoute;
+    const step = previous.complete ? -1 : 1;
+    examplePorts[1] = rotatePorts(examplePorts[1],step);
+    exampleRoute = renderExample();
+    animateTurn(exampleTiles,exampleRoute,1,step,previous.powered);
+  });
 
   function settleMove(index,step,before,hinted = false) {
     // The timer starts with the first change, even for a one-move solution.
@@ -388,7 +449,7 @@ export function setupLightCircuit({root,portal,homeStatus,lobby,openDay,copyText
     }
     save();
     render();
-    animateTurn(index,step,before);
+    animateTurn(cells,match.route,index,step,before);
     startGameCue(root,complete ? 'circuit-win' : hinted || match.route.powered.size>before.size ? 'circuit-power' : 'circuit-turn');
   }
 
@@ -418,7 +479,7 @@ export function setupLightCircuit({root,portal,homeStatus,lobby,openDay,copyText
     render();
     if (last) {
       const step = (last[1]-before) & 3;
-      animateTurn(last[0],step===3 ? -1 : step,previousPowered);
+      animateTurn(cells,match.route,last[0],step===3 ? -1 : step,previousPowered);
     }
     startClock();
     startGameCue(root,'circuit-turn');
@@ -544,7 +605,10 @@ export function setupLightCircuit({root,portal,homeStatus,lobby,openDay,copyText
   window.addEventListener('pageshow',() => { if (active) enter(owner); });
   window.addEventListener('storage',event => {
     if (event.key===match?.key || event.key===null) synchronize(active);
-    if (previewUser && (event.key===null || event.key.startsWith(`${namespace}:${previewUser}:daily:`))) updatePreview(previewUser);
+    if (previewUser && (event.key===null || event.key.startsWith(`${namespace}:${previewUser}:daily:`))) {
+      updatePreview(previewUser);
+      if (active && mode==='daily') renderCalendar();
+    }
   });
 
   return {enter,leave,clear,updatePreview};

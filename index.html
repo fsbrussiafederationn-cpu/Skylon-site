@@ -866,6 +866,10 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
     </section>
     <details class="circuit-panel circuit-help">
       <summary>Как играть</summary>
+      <div class="circuit-example">
+        <div class="circuit-board" data-circuit-example role="group" aria-label="Пример из четырёх плиток"></div>
+        <div><strong>Попробуй на примере</strong><p data-circuit-example-status role="status">Поверни плитку справа от источника, чтобы запитать весь пример.</p></div>
+      </div>
       <ol>
         <li>Коснись плитки, чтобы повернуть её. Кнопка «Поворот» меняет направление. Золотой источник закреплён.</li>
         <li>Состыкуй дорожки соседних плиток. Свет проходит через совпавшие контакты.</li>
@@ -1596,7 +1600,7 @@ window.switchPage = (id, el) => {
   $('page-' + id).classList.add('active');
   if(id==='developer') developerWorkspace.enter();
   if(id==='light-circuit') {lightCircuit.enter(me?.id,pendingCircuitDay);pendingCircuitDay=null;}
-  if(id==='games') lightCircuit.updatePreview(me?.id);
+  if(id==='games'||id==='home') lightCircuit.updatePreview(me?.id);
   syncNavigation(id);
   if(id==='skinmarket')skinMarket.enter();
   if(id==='bank' && me) void bank.enter();

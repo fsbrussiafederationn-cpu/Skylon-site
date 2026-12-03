@@ -133,6 +133,9 @@ body .circuit-portal {
 /* Circuit console. The safe touch target remains the square tile; traces are decorative. */
 body #page-light-circuit { max-width:960px; gap:12px; }
 body:has(#page-light-circuit.active) .mc > .hb { display:none; }
+html:has(#page-light-circuit.active:not([data-circuit-focus=true])) {
+  scroll-padding-block-end:calc(112px + var(--holiday-dock-lift,0px) + env(safe-area-inset-bottom,0px));
+}
 #page-light-circuit [hidden] { display:none !important; }
 .circuit-heading {
   position:relative;
@@ -282,7 +285,7 @@ body #page-games .circuit-lobby-week .circuit-days button { min-height:44px; }
 body #page-games .circuit-lobby-week .circuit-days button[data-today=true] { border-color:#7be2d8 !important; }
 body #page-games .circuit-lobby-week .circuit-days button[data-complete=true] { background:#234650 !important; }
 .circuit-days button:focus-visible { outline:2px solid #e8ffef; outline-offset:1px; }
-.circuit-days button[data-complete=true]::before {
+.circuit-days button:is([data-complete=true],[data-started=true])::before {
   position:absolute;
   content:'';
   width:5px;
@@ -292,6 +295,7 @@ body #page-games .circuit-lobby-week .circuit-days button[data-complete=true] { 
   right:3px;
   background:#9ff5b1;
 }
+.circuit-days button[data-started=true]::before { background:#ffc385; }
 .circuit-console {
   position:relative;
   isolation:isolate;
@@ -450,6 +454,18 @@ body #page-light-circuit .circuit-tile[aria-disabled=true] { cursor:default; }
   background:linear-gradient(145deg,#fff1bc,#ffc272 58%,#ae7549);
   box-shadow:0 0 9px #ffcf8899;
 }
+.circuit-example {
+  display:grid;
+  grid-template-columns:104px minmax(0,1fr);
+  gap:10px;
+  align-items:center;
+  margin-top:5px;
+}
+.circuit-example .circuit-board { --circuit-columns:2; }
+.circuit-example .circuit-tile:not(button) { cursor:default; }
+body #page-light-circuit .circuit-example button.circuit-tile { border-color:#9ffaeb !important; }
+.circuit-example strong { color:#e4fffa; font-size:.8rem; }
+.circuit-example [data-circuit-example-status] { margin:4px 0 0; }
 .circuit-board[data-complete=true] .circuit-tile { border-color:#a1ffc3a0 !important; }
 .circuit-console:has(.circuit-board[data-complete=true])::after {
   content:'';
