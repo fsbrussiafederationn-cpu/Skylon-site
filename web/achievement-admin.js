@@ -3,7 +3,9 @@ import { TEAM_RGG } from '/web/achievement-team-rgg.js';
 
 const dateTime = new Intl.DateTimeFormat('ru-RU',{dateStyle:'short',timeStyle:'short'});
 const defaultImage = '/web/achievements/shield.webp';
-const images = ['star','legend','phoenix','collector','community','veteran','chosen','founder','shield','team-rgg'];
+const veteran2026 = 'veteran_2026';
+const automaticOnly = new Set([TEAM_RGG,veteran2026]);
+const images = ['star','legend','phoenix','collector','community','veteran','veteran-2026','chosen','founder','shield','team-rgg'];
 const errorLabels = {
   achievement_forbidden:'Недостаточно прав.',
   achievement_reason_required:'Укажите причину выдачи, от 3 до 300 символов.',
@@ -11,6 +13,7 @@ const errorLabels = {
   achievement_user_unavailable:'Пользователь не найден или заблокирован.',
   achievement_founder_reserved:'Для основателей нужен подтверждённый список регистраций.',
   achievement_team_automatic_only:'Team RGG выдаётся участникам клана автоматически.',
+  achievement_veteran_2026_level_required:'Veteran 2026 выдаётся автоматически за 3000-й уровень.',
   achievement_id_taken:'Этот ID уже занят.',
   achievement_id_missing:'Достижение не найдено.'
 };
@@ -49,12 +52,13 @@ export function setupAchievementAdmin(root,supabase) {
     const condition = fields.namedItem('condition_kind').value;
     const target = fields.namedItem('target');
     const fixed = ['founder','manual','clan_membership'].includes(condition);
-    target.readOnly = fixed;
+    target.readOnly = fixed || selector.value===veteran2026;
+    fields.namedItem('reward_xp').readOnly = selector.value===veteran2026;
     target.max = ({level:3000,visit_streak:3650,gift_types:10000,friends:10000,years:100})[condition] || 1;
     if (fixed) target.value = 1;
     fields.namedItem('condition_kind').querySelector('[value=founder]').disabled = selector.value!=='skylon_founder';
     fields.namedItem('condition_kind').querySelector('[value=clan_membership]').disabled = selector.value!==TEAM_RGG;
-    fields.namedItem('condition_kind').disabled = selector.value==='skylon_founder' || selector.value===TEAM_RGG;
+    fields.namedItem('condition_kind').disabled = selector.value==='skylon_founder' || automaticOnly.has(selector.value);
   }
 
   function edit(selected) {
@@ -97,7 +101,7 @@ export function setupAchievementAdmin(root,supabase) {
   async function reload(selected=selector.value) {
     definitions = await rpc('list');
     selector.innerHTML = option('','Новое достижение')+definitions.map(row=>option(row.id,row.title)).join('');
-    catalog.innerHTML = option('','Выберите достижение')+definitions.filter(row=>row.active && row.id!==TEAM_RGG)
+    catalog.innerHTML = option('','Выберите достижение')+definitions.filter(row=>row.active && !automaticOnly.has(row.id))
       .map(row=>option(row.id,`${row.title} · ${row.reward_xp} XP`)).join('');
     selector.value = selected;
     edit(selector.value);
