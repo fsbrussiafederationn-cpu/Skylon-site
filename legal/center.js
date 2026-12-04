@@ -72,9 +72,11 @@ export function legalCenter(client, { signOut }) {
 
   async function offlineTexts() {
     return Promise.all(Object.keys(labels).map(async kind => {
-      const response = await fetch('/legal/revisions/1.1/'+kind+'.txt');
+      const response = await fetch('/legal/documents/'+kind+'.txt');
       if (!response.ok) throw Error('Документ недоступен');
-      return {kind, version:'1.1 (проект)', body:await response.text(), accepted:false};
+      const body=await response.text();
+      const version=body.match(/Редакция\s+([^|\r\n]+)/)?.[1].trim() || 'версия не указана';
+      return {kind,version,body,accepted:false};
     }));
   }
 
