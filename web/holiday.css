@@ -10,6 +10,7 @@ html.holiday-season {
   --holiday-hat: url('/web/art/holiday/hat.webp');
   --holiday-holly: url('/web/art/holiday/holly.webp');
   --holiday-gift: url('/web/art/holiday/gift-drift.webp');
+  --holiday-floor-gift-width: clamp(70px,23vw,120px);
   --holiday-dock-lift: clamp(48px,16vw,72px);
   --holiday-dock-bottom: calc(var(--holiday-dock-lift) + env(safe-area-inset-bottom,0px));
 }
@@ -17,6 +18,12 @@ html.holiday-season {
   html.holiday-season {
     --holiday-art: url('/web/art/holiday-night.webp');
     --holiday-forest: url('/web/art/holiday/forest.webp');
+  }
+}
+@media (min-width: 900px) {
+  html.holiday-season {
+    --holiday-dock-lift: 38px;
+    --holiday-floor-gift-width: 62px;
   }
 }
 @media (max-height: 540px) {
@@ -56,7 +63,8 @@ html.holiday-season body:not(.nicotine-track):is(.astral-admin,:has(#app-screen.
   position: fixed;
   inset: auto 0 0;
   z-index: -1;
-  height: min(63vh,600px);
+  /* Match the visible forest image height so its mask fades the top edge. */
+  height: min(max(293.4px,66.66vw),63vh,600px);
   background: var(--holiday-forest) center bottom / max(100%,440px) auto no-repeat;
   mask-image: linear-gradient(transparent,#000 58%);
   pointer-events: none;
@@ -69,8 +77,8 @@ html.holiday-season body:not(.nicotine-track):is(.astral-admin,:has(#app-screen.
     z-index: 149;
     height: var(--holiday-dock-bottom);
     background:
-      var(--holiday-gift) left max(5px,calc(50% - 309px)) bottom 0 / clamp(70px,23vw,120px) auto no-repeat,
-      var(--holiday-gift) right max(5px,calc(50% - 309px)) bottom 0 / clamp(70px,23vw,120px) auto no-repeat,
+      var(--holiday-gift) left max(5px,calc(50% - 309px)) bottom 0 / var(--holiday-floor-gift-width) auto no-repeat,
+      var(--holiday-gift) right max(5px,calc(50% - 309px)) bottom 0 / var(--holiday-floor-gift-width) auto no-repeat,
       var(--holiday-forest) center bottom / max(100%,440px) auto no-repeat;
     mask-image: linear-gradient(transparent,#000 13px);
     pointer-events: none;
@@ -155,10 +163,10 @@ html.holiday-season .winter-cord i {
 body.nicotine-track :is(.winter-garland,.winter-trim) { display: none; }
 
 html.holiday-season body:not(.nicotine-track) .astral-dock {
-  --glass-panel: linear-gradient(160deg,#18295cfa,#0a1435 60%,#151542);
+  --glass-panel: linear-gradient(162deg,#263f6bf7,#0c183af2 56%,#1b1b42fa);
   --glass-panel-line: #a7d6ffc4;
   bottom: var(--holiday-dock-bottom);
-  box-shadow: inset 0 0 13px #8ac4ff8a,0 8px 31px #030623d4,0 0 22px #4e97f56f !important;
+  box-shadow: inset 0 1px #d9eaff9c,inset 0 -1px #9eadfd73,0 9px 30px #030623d4,0 0 15px #4e97f541 !important;
 }
 html.holiday-season body:not(.nicotine-track) .astral-dock::after {
   content: '';
@@ -172,8 +180,8 @@ html.holiday-season body:not(.nicotine-track) .astral-dock::after {
   pointer-events: none;
 }
 html.holiday-season body:not(.nicotine-track) .astral-dock.has-current::before {
-  background: radial-gradient(ellipse at 50% 80%,#a05afd9e,transparent 90%),#271554;
-  box-shadow: inset 0 0 12px #ebafffd0,0 0 15px #8a35ffb0;
+  background: radial-gradient(ellipse at 50% 110%,#a169f1a8,transparent 75%),linear-gradient(156deg,#456bc062,#442574);
+  box-shadow: inset 0 1px #e4d7ff70,inset 0 -1px #b587ffb5,0 0 13px #926bff59;
 }
 html.holiday-season body:not(.nicotine-track) .astral-dock .dock-wallet {
   z-index: 2;
@@ -290,7 +298,6 @@ html.holiday-season body:not(.nicotine-track) :is(.legal-center,.friend-toast) {
   border-color: var(--holiday-line) !important;
 }
 html.holiday-season body:not(.nicotine-track) #sidebar {
-  --sidebar-ice: var(--holiday-ice) center top / 100% 11px no-repeat;
   isolation: isolate;
   color: #eef4ff;
   background:
@@ -377,9 +384,9 @@ html.holiday-season body:not(.nicotine-track) #sidebar .sbh::after {
   }
 }
 html.holiday-season body:not(.nicotine-track) #sidebar :is(.sbh button,.ni) {
-  border-color: #b7dcff8c !important;
-  background: var(--sidebar-ice),linear-gradient(145deg,#253b6cc9,#101932e8) !important;
-  box-shadow: inset 0 1px 5px #b1dbff46,inset 0 -1px 5px #4776cc76 !important;
+  border-color: #b7dcff49 !important;
+  background: linear-gradient(145deg,#354e7da6,#101a35de 83%) !important;
+  box-shadow: inset 0 1px #cee8ff2b,inset 0 -1px #7495ef32 !important;
 }
 html.holiday-season body:not(.nicotine-track) #sidebar .ni {
   color: #edf4ff !important;
@@ -388,12 +395,11 @@ html.holiday-season body:not(.nicotine-track) #sidebar .ni:is(:hover,:focus-visi
   border-color: #d3ecffcf !important;
 }
 html.holiday-season body:not(.nicotine-track) #sidebar .ni.active {
-  border-color: #dcd7ff !important;
+  border-color: #c9caffac !important;
   background:
-    var(--sidebar-ice),
-    radial-gradient(ellipse at 8% 50%,#498beeaa,transparent 62%),
-    linear-gradient(125deg,#29468d,#502280 78%,#672da4) !important;
-  box-shadow: inset 1px 0 9px #8bc7ffbb,inset -2px 0 9px #df98ffc4,0 0 7px #9175f680 !important;
+    radial-gradient(ellipse at 8% 50%,#508df0a1,transparent 67%),
+    linear-gradient(122deg,#243d76,#3d265f 78%,#4a2d71) !important;
+  box-shadow: inset 3px 0 #92cfff,inset 0 1px #e7d6ff63,0 0 8px #9175f64d !important;
 }
 html.holiday-season body:not(.nicotine-track) #sidebar .depth-nav-icon {
   color: #ebe0ff;
@@ -406,9 +412,9 @@ html.holiday-season body:not(.nicotine-track) #sidebar .sidebar-footer {
   border-top-color: #afd2ff60;
 }
 html.holiday-season body:not(.nicotine-track) #sidebar .logout {
-  background: var(--sidebar-ice),linear-gradient(145deg,#59243e,#30152f) !important;
-  border-color: #ffa9c3aa !important;
-  box-shadow: inset 0 0 9px #f27b9c50,0 0 8px #f35e8654 !important;
+  background: linear-gradient(145deg,#602d49d1,#30152f) !important;
+  border-color: #ffa9c36c !important;
+  box-shadow: inset 0 1px #ffd5e046 !important;
 }
 html.holiday-season body.astral-admin .admin-heading {
   border: 1px solid var(--holiday-line);
@@ -444,12 +450,13 @@ html.holiday-season body:not(.nicotine-track) .pc.profile-redesign {
   --profile-avatar-size: clamp(107px,28vw,142px);
   --profile-frame-size: clamp(140px,37vw,181px);
   --profile-silver: #c1cde7;
-  --profile-line: #a7d7ff9f;
+  --profile-line: #a7d7ff67;
+  --profile-panel: radial-gradient(ellipse at 74% 0%,#44619e36,transparent 75%),linear-gradient(145deg,#132448,#0d1730);
   --glass-panel-line: var(--profile-line);
   --glass-panel:
     radial-gradient(circle,#d5ebffa5 0 .58px,#6ba6ff42 1.35px,transparent 3px) 7px 17px / 89px 107px,
     linear-gradient(147deg,#142650,#080f2b 61%,#142753);
-  box-shadow: inset 0 0 15px #60a6ff64,0 0 24px #488cff5e,0 17px 38px #03071d9c !important;
+  box-shadow: inset 0 1px #c4deff5e,0 0 19px #488cff36,0 17px 38px #03071d9c !important;
 }
 html.holiday-season body:not(.nicotine-track) .pc.profile-redesign .ban {
   inset: var(--profile-portrait-inset) var(--profile-portrait-inset) auto;
@@ -471,7 +478,7 @@ html.holiday-season body:not(.nicotine-track) .profile-hero::after {
   position: absolute;
   inset: calc(var(--profile-portrait-inset) - 8px) 1px auto;
   z-index: 2;
-  height: clamp(26px,8vw,41px);
+  height: clamp(22px,6.8vw,37px);
   background: var(--holiday-drift) center top / 100% 100% no-repeat;
   filter: drop-shadow(0 4px 6px #589dfa9e);
   pointer-events: none;
@@ -562,22 +569,21 @@ html.holiday-season body:not(.nicotine-track) :is(.profile-premium,.profile-leve
   color: #ffe198;
 }
 html.holiday-season body:not(.nicotine-track) .profile-social-stats > div {
-  border-color: #c1e3ffc7;
-  background: var(--holiday-drift) center -2px / 100% 17px no-repeat,var(--holiday-glass);
-  box-shadow: inset 0 0 13px #80b8ff85,0 0 15px #5599ff68;
+  border-color: #a6ccff59;
+  background: radial-gradient(ellipse at 50% 0%,#7195e738,transparent 68%),linear-gradient(145deg,#142c53,#0b1730);
+  box-shadow: inset 0 1px #d2e8ff40;
 }
 html.holiday-season body:not(.nicotine-track) .profile-social-stats svg {
-  color: #ead0ff;
-  filter: drop-shadow(0 0 5px #b15dff);
+  color: #d2c3ff;
 }
 html.holiday-season body:not(.nicotine-track) :is(.profile-achievements,.profile-about,.profile-content .st) {
   background: var(--holiday-glass) !important;
   border-color: var(--profile-line) !important;
 }
 html.holiday-season body:not(.nicotine-track) .pc.profile-redesign .bar {
-  border-color: #e5b7ffd4;
+  border-color: #d8c0ff7d;
   background: #1c1845;
-  box-shadow: 0 0 13px #b35dffb3;
+  box-shadow: 0 0 8px #b35dff57;
 }
 html.holiday-season body:not(.nicotine-track) .pc.profile-redesign .bar i {
   background: linear-gradient(90deg,#7932fb,#b24bfa 62%,#eed0ff 93%,#fff7ff);

@@ -239,7 +239,8 @@ body #page-light-circuit .circuit-segments button[aria-pressed=true] {
 .circuit-context h2,.circuit-console h2,.circuit-statistics h2 {
   margin:0;
   color:#f0fff9;
-  font-size:.96rem;
+  font-size:clamp(.97rem,2.7vw,1.14rem);
+  letter-spacing:-.02em;
   line-height:1.25;
 }
 .circuit-context time { color:#b8d5e0; font-size:.75rem; }

@@ -129,7 +129,7 @@ export function setupShell() {
     const page = link.getAttribute('onclick')?.match(/switchPage\('([^']+)/)?.[1];
     const icon = link.querySelector('.depth-nav-icon');
     if (icon && page) icon.innerHTML = uiIcon(menuIcons[page]);
-    link.style.setProperty('--menu-delay', `${Math.min(index, 9) * 23}ms`);
+    link.style.setProperty('--menu-delay', `${Math.min(index, 7) * 15}ms`);
     if (link.tagName !== 'A' || link.hasAttribute('href')) continue;
     link.tabIndex = 0;
     link.setAttribute('role', 'button');

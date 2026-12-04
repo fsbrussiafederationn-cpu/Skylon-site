@@ -544,7 +544,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
           </div>
         </details>
       </div>
-      <canvas class="music-bass" id="music-bass" aria-hidden="true"></canvas>
+      <div class="music-spectrum-stage" aria-hidden="true"><canvas class="music-bass" id="music-bass"></canvas></div>
       <div class="music-timeline">
         <time data-music="time">0:00</time>
         <input type="range" min="0" max="1" value="0" step="any" data-music="seek" aria-label="Позиция в треке" disabled>
@@ -810,23 +810,26 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
     <div><h2 id="circuit-lobby-title">Неделя контура</h2><p data-circuit-week-total></p></div>
     <div class="circuit-days" role="group" aria-label="Открыть задачу по дате"></div>
   </section>
-  <div class="game-catalog" role="group" aria-label="Другие игры">
-    <button class="game-tile game-tile-mines" type="button" onclick="switchPage('mines',null)">
-      <span class="game-emblem game-emblem-mines" aria-hidden="true"><span></span><span></span><span></span><span></span><span>◆</span><span></span><span></span><span></span><span></span></span>
-      <span class="game-tile-copy"><strong>Сапёр</strong><small>Открывайте клетки и повышайте коэффициент.</small></span>
-      <span class="game-tile-arrow" aria-hidden="true">›</span>
-    </button>
-    <button class="game-tile game-tile-crystal" type="button" onclick="switchPage('crystal-drop',null)">
-      <span class="game-emblem game-emblem-crystal" aria-hidden="true"></span>
-      <span class="game-tile-copy"><strong>Кристальный разлом</strong><small>Четыре импульса. Коэффициенты находок складываются.</small></span>
-      <span class="game-tile-arrow" aria-hidden="true">›</span>
-    </button>
-    <button class="game-tile game-tile-orbit" type="button" onclick="switchPage('orbit',null)">
-      <span class="game-emblem game-emblem-orbit" aria-hidden="true">✦</span>
-      <span class="game-tile-copy"><strong>Две орбиты</strong><small>Угадайте, где остановится звезда.</small></span>
-      <span class="game-tile-arrow" aria-hidden="true">›</span>
-    </button>
-  </div>
+  <section class="game-library" aria-labelledby="game-library-title">
+    <h2 id="game-library-title">Мини-игры</h2>
+    <div class="game-catalog">
+      <button class="game-tile game-tile-mines" type="button" onclick="switchPage('mines',null)">
+        <img class="game-tile-art" src="/web/art/game-mines.webp" width="576" height="470" alt="" loading="lazy" decoding="async">
+        <span class="game-tile-copy"><strong>Сапёр</strong><small>Открывайте клетки и повышайте коэффициент.</small></span>
+        <span class="game-tile-arrow" aria-hidden="true">›</span>
+      </button>
+      <button class="game-tile game-tile-crystal" type="button" onclick="switchPage('crystal-drop',null)">
+        <img class="game-tile-art" src="/web/art/game-crystal.webp" width="576" height="470" alt="" loading="lazy" decoding="async">
+        <span class="game-tile-copy"><strong>Кристальный разлом</strong><small>Четыре импульса. Коэффициенты находок складываются.</small></span>
+        <span class="game-tile-arrow" aria-hidden="true">›</span>
+      </button>
+      <button class="game-tile game-tile-orbit" type="button" onclick="switchPage('orbit',null)">
+        <img class="game-tile-art" src="/web/art/game-orbit.webp" width="576" height="470" alt="" loading="lazy" decoding="async">
+        <span class="game-tile-copy"><strong>Две орбиты</strong><small>Угадайте, где остановится звезда.</small></span>
+        <span class="game-tile-arrow" aria-hidden="true">›</span>
+      </button>
+    </div>
+  </section>
   <button type="button" class="btn bo scene-home" onclick="switchPage('home',null)">← На главную</button>
 </div>
 <div class="pg" id="page-light-circuit" aria-labelledby="light-circuit-title">

@@ -36,12 +36,15 @@ body .home-wallet.home-skycoin { --tone:#a975f1; }
 .home-feature::after { content:''; position:absolute; z-index:-1; inset:0; pointer-events:none; background:linear-gradient(90deg,#111119 2%,#111119df 31%,#17112344 63%,transparent 86%); }
 .home-feature-copy { width:min(73%,470px); }
 .home-pill { display:inline-block; padding:2px 7px; border-radius:20px; color:#d5c8f4; background:#8872c737; font-size:.68rem; }
-.home-feature h1 { margin:5px 0 4px; font-size:clamp(1.05rem,4.1vw,1.95rem); line-height:1.13; }
+.home-feature h1 { margin:7px 0 5px; font-size:clamp(1.18rem,4.4vw,2.1rem); line-height:1.1; letter-spacing:-.036em; text-wrap:balance; }
 .home-feature p,.home-route p { color:var(--home-muted); font-size:clamp(.71rem,2.7vw,.95rem); margin:0 0 8px; }
-body .home-action { display:inline-flex; gap:10px; align-items:center; justify-content:center; min-height:35px; border-radius:999px!important; padding:7px 12px; color:#f7f3ff; font-size:clamp(.69rem,2.8vw,.9rem); font-weight:700; border:1px solid #bca3ff66!important; background:linear-gradient(155deg,#554579,#242436)!important; box-shadow:inset 0 1px 5px #d5bdff40; }
-.home-shortcuts { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px; }
-body .home-shortcuts button { display:grid; place-items:center; align-content:center; gap:5px; min-width:0; min-height:54px; padding:4px 0; border-radius:13px!important; border:1px solid var(--home-line)!important; color:#d9d4e5; background:linear-gradient(155deg,#1d1b27,#13131b)!important; font-size:clamp(.49rem,1.8vw,.8rem); line-height:1.15; }
+body .home-action { display:inline-flex; gap:10px; align-items:center; justify-content:center; min-height:44px; border-radius:999px!important; padding:7px 12px; color:#f7f3ff; font-size:clamp(.74rem,2.8vw,.92rem); font-weight:700; border:1px solid #bca3ff66!important; background:linear-gradient(155deg,#554579,#242436)!important; box-shadow:inset 0 1px 5px #d5bdff40; }
+.home-shortcuts { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; }
+body .home-shortcuts button { display:grid; place-items:center; align-content:center; gap:5px; min-width:0; min-height:56px; padding:5px 2px; border-radius:13px!important; border:1px solid var(--home-line)!important; color:#e7e2f2; background:linear-gradient(155deg,#24243a,#141726)!important; font-size:clamp(.72rem,2.15vw,.85rem); line-height:1.15; overflow-wrap:anywhere; }
 .home-shortcuts .astral-icon { width:clamp(17px,4.8vw,28px); height:auto; aspect-ratio:1; color:#d8c6ff; }
+@media (max-width:480px) {
+  .home-shortcuts { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
 .home-destinations { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 body .home-route { position:relative; isolation:isolate; overflow:hidden; padding:9px; color:#f8f6fc; text-align:left; background:linear-gradient(140deg,#1d1b2b,#14141d 65%)!important; min-width:0; }
 .home-route-cases { display:flex; flex-direction:column; justify-content:space-between; grid-row:span 2; min-height:clamp(150px,33vw,280px); }
@@ -60,8 +63,18 @@ body .home-update { width:100%; display:grid; align-items:center; grid-template-
 .home-community summary { cursor:pointer; padding:7px 0; }
 .home-community div { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
 .home-community :is(button,a) { border-radius:8px; border:1px solid var(--home-line)!important; background:#1b1927!important; color:#e4d7ff; padding:5px 8px; }
-body .astral-dock { width:min(calc(100% - 22px),620px); grid-template-columns:repeat(5,minmax(0,1fr)); border-radius:35px!important; background:linear-gradient(150deg,#1f1b2b,#15151e 75%)!important; }
+body .astral-dock {
+  width:min(calc(100% - 22px),570px);
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  border-radius:34px!important;
+  background:linear-gradient(160deg,#2c2743eb,#141522ee 55%,#1d1b32ef)!important;
+  box-shadow:inset 0 1px #e6deff45,inset 0 -1px #9491da40,0 10px 24px #05061385;
+}
 .astral-dock::before { width:calc((100% - var(--nav-pad) * 2) / 5); border-radius:27px; }
+.astral-dock button[aria-current] svg { color:#eeeaff; }
+@media (hover:hover) {
+  body .astral-dock button:hover { color:#fff; }
+}
 body .astral-dock .dock-wallet { justify-self:center; width:clamp(46px,13vw,68px); height:clamp(46px,13vw,68px); min-height:0; margin-top:-9px; border-radius:50%!important; border:1px solid #e0c3ff!important; background:radial-gradient(circle at 50% 30%,#443568,#211837 64%,#6a36a4)!important; box-shadow:0 0 13px #994bea66,inset 0 0 10px #cb8cf055!important; }
 .dock-wallet .home-crystal { width:25px; height:37px; }
 .dock-snow {

@@ -1,4 +1,4 @@
-import { setupMusicSpectrum } from './music-spectrum.js';
+import { bandLevel, bassEnergy, followLevel, setupMusicSpectrum } from './music-spectrum.js';
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const motionOff=()=>reduced.matches || document.body.classList.contains('v11reduce');
@@ -7,71 +7,80 @@ export function setupHeaderMusic({header,brand,radio,canvas,playerCanvas,protest
   const drawing=canvas.getContext('2d');
   const drawPlayer=setupMusicSpectrum(playerCanvas);
   const playerPanel=playerCanvas.closest('.music-console');
-  let context, analyser, frequencies, frame=0, bass=0, displayBass=0, playerVisible=false, lastPlayerFrame=0;
+  const spectrumStage=playerCanvas.parentElement;
+  let context, analyser, frequencies, hz, headerGlow, headerBars;
+  let frame=0, displayBass=0, playerSized=false, playerInView=false, lastDraw=0;
 
   function resize(surface) {
     const rect=surface.getBoundingClientRect();
     const scale=Math.min(2,window.devicePixelRatio || 1);
-    surface.width=Math.max(1,Math.round(rect.width*scale));
-    surface.height=Math.max(1,Math.round(rect.height*scale));
+    const width=Math.max(1,Math.round(rect.width*scale));
+    const height=Math.max(1,Math.round(rect.height*scale));
+    if(surface.width!==width) surface.width=width;
+    if(surface.height!==height) surface.height=height;
     return rect.width>0 && rect.height>0;
   }
-  new ResizeObserver(()=>resize(canvas)).observe(brand);
+  function resizeHeader() {
+    resize(canvas);
+    if(!drawing)return;
+    const {width,height}=canvas;
+    const count=Math.max(10,Math.min(26,Math.round(width/14)));
+    headerBars=Array.from({length:count},(_,i)=>({frequency:52*2**(i/(count-1)*5.35),level:0}));
+    headerGlow=drawing.createRadialGradient(width*.49,height*.83,0,width*.49,height*.83,width*.53);
+    headerGlow.addColorStop(0,'#9959ff9c');
+    headerGlow.addColorStop(1,'#9959ff00');
+  }
+  new ResizeObserver(resizeHeader).observe(brand);
   new ResizeObserver(()=>{
-    playerVisible=resize(playerCanvas);
-    if(playerVisible) drawPlayer();
-    else playerPanel.style.removeProperty('--music-bass-glow');
+    playerSized=resize(playerCanvas);
+    if(playerSized) drawPlayer();
   }).observe(playerCanvas);
-  resize(canvas);
+  new IntersectionObserver(([entry])=>{
+    playerInView=entry.isIntersecting;
+    if (!playerInView) spectrumStage.style.removeProperty('--music-bass-glow');
+    else if (!frame && playerSized) drawPlayer();
+  }).observe(playerCanvas);
+  resizeHeader();
 
   function stopBars() {
-    cancelAnimationFrame(frame);frame=0;bass=displayBass=0;
+    cancelAnimationFrame(frame);frame=lastDraw=displayBass=0;
+    for (const bar of headerBars??[]) bar.level=0;
     drawing?.clearRect(0,0,canvas.width,canvas.height);
-    if(playerVisible) drawPlayer();
-    playerPanel.style.removeProperty('--music-bass-glow');
+    if(playerSized && playerInView) drawPlayer();
+    spectrumStage.style.removeProperty('--music-bass-glow');
   }
 
-  function draw(target,surface,hz,count) {
-    if(!target) return;
-    const {width,height}=surface;
-    const step=width/count;
-    target.clearRect(0,0,width,height);
-    if(displayBass>.03){
-      const glow=target.createRadialGradient(width*.49,height*.83,0,width*.49,height*.83,width*.53);
-      glow.addColorStop(0,`rgba(153,89,255,${displayBass*.42})`);
-      glow.addColorStop(1,'rgba(153,89,255,0)');
-      target.fillStyle=glow;
-      target.fillRect(0,0,width,height);
+  function drawHeader(elapsed) {
+    const {width,height}=canvas;
+    const step=width/headerBars.length;
+    drawing.clearRect(0,0,width,height);
+    drawing.globalAlpha=displayBass*.65;
+    drawing.fillStyle=headerGlow;
+    drawing.fillRect(0,0,width,height);
+    drawing.globalAlpha=.22+displayBass*.29;
+    drawing.fillStyle='#be9bff';
+    for(let i=0;i<headerBars.length;i++){
+      const bar=headerBars[i];
+      bar.level=followLevel(bar.level,bandLevel(frequencies,hz,bar.frequency),elapsed,.038,.15);
+      const size=Math.max(1,height*(bar.level**1.75)*.68);
+      drawing.fillRect(i*step+step*.19,height-size,step*.62,size);
     }
-    const fade=.16+displayBass*.34;
-    target.fillStyle=`rgba(188,151,255,${fade})`;
-    for(let i=0;i<count;i++){
-      const bin=Math.max(1,Math.floor((45*2**(i/(count-1)*4.6))/hz));
-      const value=frequencies[bin]/255;
-      const bar=Math.max(1,height*(value**1.8)*.72);
-      target.fillRect(i*step+step*.17,height-bar,step*.65,bar);
-    }
+    drawing.globalAlpha=1;
   }
 
   function bars(now) {
-    frame=0;
     if(!analyser || radio.paused || document.hidden || motionOff())return stopBars();
-    analyser.getByteFrequencyData(frequencies);
-    const hz=context.sampleRate/analyser.fftSize;
-    const startBin=Math.ceil(35/hz), endBin=Math.floor(165/hz);
-    let sum=0;
-    for(let i=startBin;i<=endBin;i++)sum+=(frequencies[i]/255)**2;
-    const energy=Math.sqrt(sum/(endBin-startBin+1));
-    bass+=(energy-bass)*.035;
-    const intensity=Math.min(1,Math.max(0,(energy-.24)*.95+Math.max(0,energy-bass)*1.5));
-    displayBass+=(intensity-displayBass)*(intensity>displayBass?.28:.12);
-    draw(drawing,canvas,hz,Math.max(10,Math.min(26,Math.round(canvas.width/14))));
-    if(playerVisible && now-lastPlayerFrame>=30){
-      lastPlayerFrame=now;
-      drawPlayer(frequencies,hz);
-      playerPanel.style.setProperty('--music-bass-glow',(displayBass*.72).toFixed(3));
-    }
     frame=requestAnimationFrame(bars);
+    if(lastDraw && now-lastDraw<30)return;
+    const elapsed=lastDraw?Math.min(.10,(now-lastDraw)/1000):.034;
+    lastDraw=now;
+    analyser.getByteFrequencyData(frequencies);
+    displayBass=followLevel(displayBass,bassEnergy(frequencies,hz),elapsed,.03,.22);
+    drawHeader(elapsed);
+    if(playerSized && playerInView){
+      drawPlayer(frequencies,hz,displayBass,elapsed);
+      spectrumStage.style.setProperty('--music-bass-glow',(displayBass*.78).toFixed(2));
+    }
   }
 
   function kickBars() {
@@ -94,7 +103,8 @@ export function setupHeaderMusic({header,brand,radio,canvas,playerCanvas,protest
         if(analyser || context.state!=='running')return;
         analyser=context.createAnalyser();
         analyser.fftSize=2048;
-        analyser.smoothingTimeConstant=.55;
+        analyser.smoothingTimeConstant=.36;
+        hz=context.sampleRate/analyser.fftSize;
         frequencies=new Uint8Array(analyser.frequencyBinCount);
         const source=context.createMediaElementSource(radio);
         source.connect(analyser);

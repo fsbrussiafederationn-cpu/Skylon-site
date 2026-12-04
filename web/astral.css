@@ -6,7 +6,7 @@
   --astral-gold: #f4cf76;
   --astral-coin: #b6a6ff;
   --astral-text: #f5f6fa;
-  --astral-muted: #8b91a1;
+  --astral-muted: #a7adbd;
   --astral-line: #b8b2e522;
   --astral-glass: linear-gradient(145deg, #d9d3ff16, #a59ed008 65%, #aba5e211), #151821da;
   --astral-radius: 22px;
@@ -132,7 +132,7 @@ body .app.active { padding-bottom: 0; }
 body .mc:has(:is(#page-profile,#page-chat,#page-economy).active) .hb { display: none; }
 body .mc { width: 100%; min-width: 0; padding: 20px clamp(12px,4vw,44px) calc(105px + env(safe-area-inset-bottom)); }
 body .pg { min-width: 0; max-width: 840px; animation: astral-page .28s ease both; }
-body #page-profile { max-width: 610px; }
+body #page-profile { max-width: 760px; }
 @keyframes astral-page { from { opacity: .6; transform: translateY(7px); } }
 body .v11nav {
   --nav-pad: 5px;
@@ -176,7 +176,7 @@ body .v11nav button {
   width: 100%;
   min-height: 53px;
   padding: 4px 1px;
-  color: #a3a8b7;
+  color: #bdc3d6;
   font-size: .73rem;
   font-weight: 650;
   background: transparent !important;
@@ -189,7 +189,7 @@ body .v11nav button {
   overflow: hidden;
 }
 body .v11nav button[aria-current] { color: #e4ddff; }
-body .v11nav button:active { transform: scale(.88); }
+body .v11nav button:active { transform: scale(.95); }
 body .v11nav button::after {
   content: '';
   position: absolute;
@@ -201,7 +201,7 @@ body .v11nav button::after {
   transition: opacity .34s, transform .34s;
   pointer-events: none;
 }
-body .v11nav button:active::after { opacity: 1; transform: scale(.35); transition-duration: 0s; }
+body .v11nav button:active::after { opacity: .7; transform: scale(.75); transition-duration: 0s; }
 body .logo, body .mlogo {
   background-image: linear-gradient(105deg,#af9df1,#f5f1ff 45%,#b4a1f1 62%,#ddceff);
   background-size: 210% auto;
@@ -308,10 +308,10 @@ body.astral-menu-open { overflow: hidden; }
     transition: transform .18s ease-out, opacity .18s ease-out;
   }
   body:not(.v11reduce) #sidebar.open .ni {
-    animation: astral-menu-entry .3s ease var(--menu-delay, 0ms) both;
+    animation: astral-menu-entry .25s cubic-bezier(.16,.76,.26,1) var(--menu-delay, 0ms) backwards;
   }
 }
-@keyframes astral-menu-entry { from { opacity: 0; translate: 12px 0; } }
+@keyframes astral-menu-entry { from { opacity: .42; translate: 9px 0; } }
 #sidebar .ni::after {
   content: '';
   width: 5px;
@@ -589,8 +589,8 @@ body .profile-identity button {
   display: flex;
   align-items: center;
   gap: 5px;
-  min-height: 38px;
-  padding: 4px 8px;
+  min-height: 44px;
+  padding: 4px 10px;
   border: 0 !important;
   color: #b6b8c8;
   background: transparent !important;
