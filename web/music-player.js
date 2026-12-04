@@ -46,6 +46,9 @@ const icons = {
   mute:'<path d="M11 5 6 9H3v6h3l5 4zm5 5 5 5m0-5-5 5"/>',
   record:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M7 11a5 5 0 0 1 4-4m2 10a5 5 0 0 0 4-4"/>',
   search:'<circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/>',
+  heart:'<path d="M12 20 4.7 12.8C-.7 7.4 7.2 1.7 12 7c4.8-5.3 12.7.4 7.3 5.8z"/>',
+  more:'<path d="M4.5 12h.01m7.49 0h.01m7.49 0h.01" stroke-width="2.8"/>',
+  chevron:'<path d="m9 5 7 7-7 7"/>',
   add:'<path d="M12 5v14M5 12h14"/>',
   remove:'<path d="m7 7 10 10M17 7 7 17"/>',
   external:'<path d="M13 5h6v6m0-6-9 9m7-1v6H5V7h6"/>'
@@ -99,12 +102,12 @@ function link(url,label) {
   return anchor;
 }
 
-export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setTheme}) {
+export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,copyText,setTheme}) {
   const find=name=>root.querySelector('[data-music="'+name+'"]');
   const controls=Object.fromEntries([
     'title','artist','status','cover','time','duration','seek','volume','mute','shuffle','repeat','up-next',
     'queue','playback-state','query','list','count','form','name','artist-input','url','credits','yandex','yandex-link',
-    'preview','preview-close','preview-title','preview-frame','preview-link'
+    'preview','preview-close','preview-title','preview-frame','preview-link','favorite','copy-track','browse'
   ].map(name=>[name,find(name)]));
   const lyrics=setupMusicLyrics(root,controls.cover);
   const consolePanel=controls.cover.closest('.music-console');
@@ -116,6 +119,8 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
   const miniArt=mini.querySelector('.music-mini-art');
   const disc=find('disc');
   const queueDisclosure=controls.queue.closest('details');
+  const actionDisclosure=controls['copy-track'].closest('details');
+  const libraryHeading=root.querySelector('#music-library-title');
   const credits=controls.credits.closest('details');
   const session=navigator.mediaSession;
   const rows=new Map();
@@ -129,7 +134,7 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
   let unmuted=volume||.45;
   let awardAudioActive=false, videoAudioActive=false;
   let audio=radio, current, previous, account, personal=[], order=[], displayedQueue=[], query='', group='featured';
-  let openingTrack=opener();
+  let openingTrack=opener(), favorites=new Set();
   let request=0, activation, theme, errorText='';
 
   function setEnabled(value) {
@@ -193,6 +198,10 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
     consolePanel.toggleAttribute('data-playing',playing);
     mini.toggleAttribute('data-playing',playing);
     controls['playback-state'].textContent=playing?'Сейчас играет':'На паузе';
+    const saved=Boolean(current && favorites.has(current.url));
+    controls.favorite.disabled=!account || !current;
+    controls.favorite.setAttribute('aria-pressed',String(saved));
+    controls.favorite.title=saved?'Убрать из избранного':'Добавить в избранное';
     const pressed=String(playing);
     for (const button of toggles) {
       if (button.getAttribute('aria-pressed')===pressed) continue;
@@ -227,7 +236,9 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
     controls.seek.max=ready?audio.duration:1;
     controls.seek.value=ready?position:0;
     controls.seek.setAttribute('aria-valuetext',clock(position));
-    controls.seek.style.setProperty('--progress',ready?100*position/audio.duration+'%':'0%');
+    const progress=ready?100*position/audio.duration+'%':'0%';
+    controls.seek.style.setProperty('--progress',progress);
+    controls.cover.style.setProperty('--lyrics-progress',progress);
     if (ready && session?.setPositionState) {
       session.setPositionState({duration:audio.duration,playbackRate:audio.playbackRate,position:Math.min(position,audio.duration)});
     }
@@ -368,6 +379,7 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
     if (value>0) unmuted=value;
     applyPlaybackVolume();
     controls.volume.value=value;
+    controls.volume.style.setProperty('--progress',100*value+'%');
     controls.mute.innerHTML=icon(value===0?'mute':'volume');
     controls.mute.setAttribute('aria-label',value===0?'Включить звук':'Выключить звук');
     controls.mute.setAttribute('aria-pressed',String(value===0));
@@ -406,7 +418,8 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
     for (const button of root.querySelectorAll('[data-music-group]')) {
       button.setAttribute('aria-pressed',String(button.dataset.musicGroup===group));
     }
-    const tracks=yandex?likedTracks:group==='personal'?personal:featured;
+    const tracks=yandex?likedTracks:group==='personal'?personal:group==='favorites'
+      ? [...featured,...personal].filter(track=>favorites.has(track.url)) : featured;
     const matches=tracks.filter(track=>[track.artist,track.title].join(' ').toLocaleLowerCase().includes(query));
     rows.clear();
     controls.list.replaceChildren();
@@ -479,7 +492,8 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
     if (!matches.length) {
       const empty=document.createElement('li');
       empty.className='music-empty';
-      empty.textContent=query?'Треки не найдены':'Добавь треки по ссылке';
+      empty.textContent=query?'Треки не найдены':group==='favorites'
+        ?'Нажми сердце в плеере, чтобы сохранить трек':'Добавь треки по ссылке';
       controls.list.append(empty);
     }
     updateButtons();
@@ -487,6 +501,7 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
 
   function openCollection(nextGroup) {
     group=nextGroup;
+    if (group!=='yandex') delete root.dataset.musicEntry;
     controls.query.value=query='';
     renderLibrary();
   }
@@ -516,6 +531,35 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
     renderLibrary();
   });
   controls.url.addEventListener('input',()=>controls.url.setCustomValidity(''));
+  controls.favorite.addEventListener('click',()=>{
+    if (!account || !current) return;
+    const next=new Set(favorites);
+    if (!next.delete(current.url)) next.add(current.url);
+    if (!save('skylon_music_favorites_'+account,[...next])) {
+      controls.status.textContent='Браузер не смог сохранить избранное';
+      return;
+    }
+    favorites=next;
+    if (group==='favorites') renderLibrary();
+    else updateButtons();
+  });
+  controls['copy-track'].addEventListener('click',()=>{
+    actionDisclosure.open=false;
+    actionDisclosure.querySelector('summary').focus();
+    if (current) void copyText([current.title,current.artist].filter(Boolean).join(' — '));
+  });
+  controls.browse.addEventListener('click',()=>{
+    actionDisclosure.open=false;
+    libraryHeading.focus();
+  });
+  actionDisclosure.addEventListener('keydown',event=>{
+    if (event.key!=='Escape' || !actionDisclosure.open) return;
+    actionDisclosure.open=false;
+    actionDisclosure.querySelector('summary').focus();
+  });
+  root.addEventListener('click',event=>{
+    if (actionDisclosure.open && !actionDisclosure.contains(event.target)) actionDisclosure.open=false;
+  });
   controls.query.addEventListener('input',()=>{
     query=controls.query.value.trim().toLocaleLowerCase();
     renderLibrary();
@@ -581,7 +625,7 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
     save(optionsKey,{shuffle,repeat});
     updateButtons();
   });
-  for (const name of ['previous','next','shuffle','search','add','external']) {
+  for (const name of ['previous','next','shuffle','search','add','external','heart','more','play','chevron']) {
     root.querySelectorAll('[data-music-icon="'+name+'"]').forEach(item=>{ item.innerHTML=icon(name); });
   }
   nextButtons[1].innerHTML=icon('next');
@@ -608,6 +652,8 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
   function beginSession(id) {
     if (account!==id) {
       account=id;
+      const savedFavorites=read('skylon_music_favorites_'+id,[]);
+      favorites=new Set(Array.isArray(savedFavorites)?savedFavorites:[]);
       const saved=read('skylon_music_'+id,[]);
       personal=Array.isArray(saved)?saved.filter(item=>item?.url?.startsWith?.('https://')).map((item,i)=>({
         title:item.name||'Трек',artist:(typeof item.artist==='string' && item.artist.trim().slice(0,100))||'Мои треки',
@@ -628,6 +674,8 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
     }
     account=null;
     personal=[];
+    favorites.clear();
+    actionDisclosure.open=false;
     audio=radio;
     queueDisclosure.open=false;
     openingTrack=opener(previous);
@@ -638,5 +686,10 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,setThe
   setVolume(volume);
   select(openingTrack);
   renderLibrary();
-  return {start,beginSession,endSession,openYandex:()=>openCollection('yandex'),closePreview,setAwardAudioActive,setVideoAudioActive};
+  function openYandex() {
+    root.dataset.musicEntry='yandex';
+    openCollection('yandex');
+  }
+
+  return {start,beginSession,endSession,openYandex,closePreview,setAwardAudioActive,setVideoAudioActive};
 }

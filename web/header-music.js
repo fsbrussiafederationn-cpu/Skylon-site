@@ -1,11 +1,13 @@
+import { setupMusicSpectrum } from './music-spectrum.js';
+
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const motionOff=()=>reduced.matches || document.body.classList.contains('v11reduce');
 
 export function setupHeaderMusic({header,brand,radio,canvas,playerCanvas,protest}) {
   const drawing=canvas.getContext('2d');
-  const playerDrawing=playerCanvas.getContext('2d');
+  const drawPlayer=setupMusicSpectrum(playerCanvas);
   const playerPanel=playerCanvas.closest('.music-console');
-  let context, analyser, frequencies, frame=0, bass=0, displayBass=0, playerVisible=false;
+  let context, analyser, frequencies, frame=0, bass=0, displayBass=0, playerVisible=false, lastPlayerFrame=0;
 
   function resize(surface) {
     const rect=surface.getBoundingClientRect();
@@ -17,18 +19,19 @@ export function setupHeaderMusic({header,brand,radio,canvas,playerCanvas,protest
   new ResizeObserver(()=>resize(canvas)).observe(brand);
   new ResizeObserver(()=>{
     playerVisible=resize(playerCanvas);
-    if(!playerVisible) playerPanel.style.removeProperty('--music-bass-glow');
+    if(playerVisible) drawPlayer();
+    else playerPanel.style.removeProperty('--music-bass-glow');
   }).observe(playerCanvas);
   resize(canvas);
 
   function stopBars() {
     cancelAnimationFrame(frame);frame=0;bass=displayBass=0;
     drawing?.clearRect(0,0,canvas.width,canvas.height);
-    playerDrawing?.clearRect(0,0,playerCanvas.width,playerCanvas.height);
+    if(playerVisible) drawPlayer();
     playerPanel.style.removeProperty('--music-bass-glow');
   }
 
-  function draw(target,surface,hz,count,player=false) {
+  function draw(target,surface,hz,count) {
     if(!target) return;
     const {width,height}=surface;
     const step=width/count;
@@ -40,7 +43,7 @@ export function setupHeaderMusic({header,brand,radio,canvas,playerCanvas,protest
       target.fillStyle=glow;
       target.fillRect(0,0,width,height);
     }
-    const fade=player ? .24+displayBass*.47 : .16+displayBass*.34;
+    const fade=.16+displayBass*.34;
     target.fillStyle=`rgba(188,151,255,${fade})`;
     for(let i=0;i<count;i++){
       const bin=Math.max(1,Math.floor((45*2**(i/(count-1)*4.6))/hz));
@@ -50,7 +53,7 @@ export function setupHeaderMusic({header,brand,radio,canvas,playerCanvas,protest
     }
   }
 
-  function bars() {
+  function bars(now) {
     frame=0;
     if(!analyser || radio.paused || document.hidden || motionOff())return stopBars();
     analyser.getByteFrequencyData(frequencies);
@@ -63,8 +66,9 @@ export function setupHeaderMusic({header,brand,radio,canvas,playerCanvas,protest
     const intensity=Math.min(1,Math.max(0,(energy-.24)*.95+Math.max(0,energy-bass)*1.5));
     displayBass+=(intensity-displayBass)*(intensity>displayBass?.28:.12);
     draw(drawing,canvas,hz,Math.max(10,Math.min(26,Math.round(canvas.width/14))));
-    if(playerVisible){
-      draw(playerDrawing,playerCanvas,hz,Math.max(20,Math.min(54,Math.round(playerCanvas.width/17))),true);
+    if(playerVisible && now-lastPlayerFrame>=30){
+      lastPlayerFrame=now;
+      drawPlayer(frequencies,hz);
       playerPanel.style.setProperty('--music-bass-glow',(displayBass*.72).toFixed(3));
     }
     frame=requestAnimationFrame(bars);
@@ -75,7 +79,7 @@ export function setupHeaderMusic({header,brand,radio,canvas,playerCanvas,protest
   }
 
   function enableAnalysis() {
-    if((!drawing && !playerDrawing) || motionOff())return;
+    if(!drawing || motionOff())return;
     if(analyser){
       if(context.state==='running')kickBars();
       else void context.resume().then(kickBars).catch(()=>{});

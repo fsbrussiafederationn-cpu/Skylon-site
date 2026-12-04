@@ -512,36 +512,37 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
   </details>
 </div>
 <div class="pg" id="page-music">
-  <header class="music-heading">
-    <span class="music-heading-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-    <h1>SKYLON Music</h1>
-  </header>
-  <div class="music-library-head">
-    <div class="music-switcher" role="group" aria-label="Коллекция треков">
-      <button type="button" data-music-group="featured" aria-pressed="true">Музыка SKYLON</button>
-      <button type="button" data-music-group="personal" aria-pressed="false">Мои треки</button>
-      <button type="button" data-music-group="yandex" aria-pressed="false">Яндекс Музыка</button>
-    </div>
-    <span class="music-count" data-music="count" aria-label="Количество треков"></span>
-  </div>
   <div class="music-layout">
     <section class="music-console" aria-label="Сейчас играет">
       <div class="music-backdrop" aria-hidden="true">
         <video data-music="video" muted playsinline preload="metadata" disablepictureinpicture disableremoteplayback></video>
       </div>
-      <div class="music-cover" data-music="cover" data-lyrics-state="idle">
-        <div class="music-deck-glow" aria-hidden="true"></div>
-        <div class="music-tonearm" aria-hidden="true"></div>
-        <div class="music-disc" data-music="disc" aria-hidden="true"></div>
-        <div class="music-lyrics" role="region" aria-label="Текст песни" data-lyrics="viewport" hidden>
-          <ol data-lyrics="lines"></ol>
+      <div class="music-stage">
+        <div class="music-cover" data-music="cover" data-lyrics-state="idle">
+          <div class="music-deck-glow" aria-hidden="true"></div>
+          <div class="music-tonearm" aria-hidden="true"></div>
+          <div class="music-disc" data-music="disc" aria-hidden="true"></div>
+          <div class="music-lyrics-rail" aria-hidden="true"></div>
+          <div class="music-lyrics" role="region" aria-label="Текст песни" data-lyrics="viewport" hidden>
+            <ol data-lyrics="lines"></ol>
+          </div>
+          <p class="music-lyrics-status" data-lyrics="status" role="status" hidden></p>
+          <button type="button" class="music-lyrics-retry" data-lyrics="retry" hidden>Повторить загрузку</button>
         </div>
-        <p class="music-lyrics-status" data-lyrics="status" role="status" hidden></p>
-        <button type="button" class="music-lyrics-retry" data-lyrics="retry" hidden>Повторить загрузку</button>
       </div>
+      <span class="music-playback-state" data-music="playback-state"></span>
       <div class="music-meta">
-        <span class="music-playback-state" data-music="playback-state"></span>
-        <h2 data-music="title">SKYLON Music</h2><p data-music="artist"></p>
+        <button type="button" class="music-glass-button" data-music="favorite" data-music-icon="heart" aria-label="Сохранить трек в избранное" aria-pressed="false" disabled></button>
+        <div class="music-track-name">
+          <h1 data-music="title">SKYLON Music</h1><p data-music="artist"></p>
+        </div>
+        <details class="music-actions">
+          <summary class="music-glass-button" data-music-icon="more" aria-label="Действия с треком"></summary>
+          <div>
+            <button type="button" data-music="copy-track">Скопировать трек и исполнителя</button>
+            <button type="button" data-music="browse">К списку треков</button>
+          </div>
+        </details>
       </div>
       <canvas class="music-bass" id="music-bass" aria-hidden="true"></canvas>
       <div class="music-timeline">
@@ -562,11 +563,21 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
       </div>
       <p class="music-status" data-music="status" role="status"></p>
       <details class="music-queue" hidden>
-        <summary><span data-music="up-next"></span></summary>
+        <summary><span data-music-icon="play" aria-hidden="true"></span><span data-music="up-next"></span><span data-music-icon="chevron" aria-hidden="true"></span></summary>
         <ol data-music="queue" aria-label="Следующие треки"></ol>
       </details>
     </section>
-    <section class="music-library" aria-label="Треки">
+    <section class="music-library" aria-labelledby="music-library-title">
+      <h2 id="music-library-title" tabindex="-1">Библиотека SKYLON Music</h2>
+      <div class="music-library-head">
+        <div class="music-switcher" role="group" aria-label="Коллекция треков">
+          <button type="button" data-music-group="featured" aria-pressed="true">Музыка SKYLON</button>
+          <button type="button" data-music-group="personal" aria-pressed="false">Мои треки</button>
+          <button type="button" data-music-group="favorites" aria-pressed="false">Избранное</button>
+          <button type="button" data-music-group="yandex" aria-pressed="false">Яндекс Музыка</button>
+        </div>
+        <span class="music-count" data-music="count" aria-label="Количество треков"></span>
+      </div>
       <section class="music-yandex" data-music="yandex" aria-labelledby="music-yandex-title" hidden>
         <div class="music-yandex-cover" aria-hidden="true"><span></span></div>
         <div class="music-yandex-details">
@@ -1583,11 +1594,11 @@ async function initAcceptedApp(user) {
   const promoEntry=query.get('promo');
   const rulerEntry=query.get('ruler');
   const circuitDate=query.get('circuit');
-  const musicEntry=query.get('music')==='yandex';
+  const musicEntry=['yandex','player'].includes(query.get('music'));
   pendingCircuitDay = /^\d{4}-\d{2}-\d{2}$/.test(circuitDate || '') ? circuitDate : null;
   const entry=rulerEntry==='pass'?'battle-pass':rulerEntry==='store'?'roulette':promoEntry==='store'?'promo-store':promoEntry==='paid'?'notifications':pendingCircuitDay?'light-circuit':null;
   lightCircuit.updatePreview(user.id);
-  if (!entry && musicEntry) musicPlayer.openYandex();
+  if (!entry && query.get('music')==='yandex') musicPlayer.openYandex();
   checkDaily(); switchPage(entry||(musicEntry?'music':['store','paid'].includes(query.get('stars'))?'scstore':'home'), null); checkUnread();
   void rulerSeason.load(true);
   void developerWorkspace.start();
@@ -1676,7 +1687,7 @@ window.switchPage = (id, el) => {
  if(id==='earn'||id==='wheel') {window.switchPage('economy',null);return;}
    if (id === 'collection') showCollection('medals');
   if (id === 'profile') { void refreshProfile(); void achievementUI.pulse(); }
-  $('home-btn').classList.toggle('show', id !== 'home');
+  $('home-btn').classList.toggle('show', id !== 'home' && id !== 'music');
   $('bg-video').classList.toggle('active', id === 'home');
   const menuLinks = [...document.querySelectorAll('#sidebar .ni')];
   const currentLink = el || menuLinks.find(link=>link.getAttribute('onclick')?.startsWith("switchPage('"+id+"',"));
@@ -1839,7 +1850,7 @@ const nicotine=setupNicotine({
 });
 const musicPlayer=setupMusicPlayer({
   root:$('page-music'),mini:$('music-mini'),radio:$('background-radio'),external:$('music-audio'),
-  enableSpectrum,setTheme:theme=>{
+  enableSpectrum,copyText,setTheme:theme=>{
     brandWalk.setWinter(theme==='winter');
     nicotine(theme==='nicotine');
   }
