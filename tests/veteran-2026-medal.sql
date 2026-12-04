@@ -56,4 +56,54 @@ reset role;
 
 select pg_temp.expect((select count(*)=2 and sum(reward_xp)=0 from skylon_achievements.unlocks
   where achievement_id='veteran_2026'),'Repeated checks duplicated the award or changed XP');
+
+-- Production's legacy clan endpoint takes a row lock, even when called by a
+-- stable catalogue function. Reproduce that dependency in PostgREST's read mode.
+create or replace function public.v113_action(a text,t text,v text) returns jsonb
+language plpgsql volatile security definer set search_path='' as $$
+declare membership jsonb;
+begin
+  if a='my_clan' then
+    perform 1 from public.profiles where id=auth.uid() for update;
+    select jsonb_build_object('id',c.id,'name',c.name) into membership
+    from public.test_clans c join public.test_clan_members m on m.clan=c.id
+    where m.player=auth.uid();
+    return membership;
+  end if;
+  return '[]'::jsonb;
+end
+$$;
+update public.test_clan_members set clan=42 where player='33333333-3333-4333-8333-333333333333';
+set role authenticated;
+select set_config('request.jwt.claim.sub','33333333-3333-4333-8333-333333333333',false);
+begin read only;
+do $$
+begin
+  perform public.skylon_achievement_list();
+  raise exception 'Fixture did not reproduce the catalogue failure';
+exception when read_only_sql_transaction then null;
+end
+$$;
+commit;
+reset role;
+
+\ir ../supabase/migrations/202612040003_achievement_catalog_read_only.sql
+
+set role authenticated;
+begin read only;
+select pg_temp.expect((select m->>'unlocked_at' is not null
+  from jsonb_array_elements(public.skylon_achievement_list()) m where m->>'id'='veteran_2026'),
+  'Read-only catalogue does not display Veteran 2026');
+select pg_temp.expect((select m->>'unlocked_at' is null
+  from jsonb_array_elements(public.skylon_achievement_list()) m where m->>'id'='team_rgg'),
+  'Read-only catalogue must not award Team RGG');
+commit;
+select public.skylon_achievement_tick();
+begin read only;
+select pg_temp.expect((select m->>'unlocked_at' is not null
+  from jsonb_array_elements(public.skylon_achievement_list()) m where m->>'id'='team_rgg'),
+  'Team RGG must still unlock on a normal achievement tick');
+commit;
+reset role;
+
 select 'Veteran 2026 medal checks passed' as result;
