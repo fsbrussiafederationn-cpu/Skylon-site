@@ -1093,7 +1093,7 @@ import { setupMfaGate, setupMfaSettings } from '/web/account-mfa.js';
 import { legalCenter } from '/legal/center.js';
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const supabase = createClient('https://tecqxmhcahupuwxqphqg.supabase.co', 'sb_publishable_6I_vruE3TLMGPddEdCs1Ww_hjsGfrcS');
-const legal = legalCenter(supabase);
+const legal = legalCenter(supabase, {signOut:notice=>signOutAccount('local',notice)});
 const ensureMfa = setupMfaGate(supabase);
 const mfaSettings = setupMfaSettings(document.getElementById('account-mfa-settings'), supabase);
 const playGift = giftMotion(document.getElementById('gift-dialog'));
@@ -1102,9 +1102,10 @@ document.addEventListener('click', event => {
   if (button?.dataset.copy) copyText(button.dataset.copy);
   if (button?.dataset.share) profileShare(button.dataset.share);
 });
-const legalAvailable = async () => {
+const legalAvailable = async ({ requireOnError = false } = {}) => {
   const {data,error} = await supabase.rpc('legal_status');
-  return !error && Array.isArray(data?.documents) && data.documents.length >= 3;
+  if (error) return requireOnError && error.code !== 'PGRST202';
+  return Array.isArray(data?.documents) && data.documents.length >= 3;
 };
 window.openSkylonLegal = () => document.querySelector('#app-screen.active') ? legal.profile() : legal.guest();
 function syncAdminButton(user,workspaceAllowed=false) {
@@ -1418,6 +1419,7 @@ recoveryRedirect.searchParams.set('recovery','1');
 let recoveryMode = new URLSearchParams(location.search).has('recovery') ||
   new URLSearchParams(location.hash.slice(1)).get('type') === 'recovery';
 let authBusy = false;
+let sessionRevision = 0;
 $('auth-form').addEventListener('submit', event => {
   event.preventDefault();
   authUser(false);
@@ -1492,52 +1494,73 @@ window.authUser = async (register=false) => {
   }catch(e){msg.textContent=e.message||'Ошибка входа';}finally{authBusy=btn.disabled=$('register-btn').disabled=false;btn.textContent=recoveryMode?'Сохранить пароль':'Войти';}
 
 };
-window.logout = async () => {
-  developerWorkspace.stop();
-  starsStore.leave();
-  promoStore.leave();
-  rulerSeason.clear();
-  renderPromoInbox($('promo-inbox'),[],copyText);
-  $('messages-list').replaceChildren();
-  musicPlayer.endSession();
-  rewards.stop();
-  achievementUI.stop();
-  window.closeProfile();
-  nftRequest++;nftRows=[];nftView='collections';nftFilter='all';$('nft-query').value='';
-  bank.leave();
-  skyCases.clear();
-  crystalDrop.clear();
-  mines.clear();
-  lightCircuit.clear();
-  friendDirectory.clear();
-  clanDirectory.clear();
-  competition.clear();
-  skinMarket.clear();
-  await supabase.auth.signOut();
-  syncAdminButton(null); me = null; prof = null;
+function clearSignedInState(notice) {
+  const hadAccount = Boolean(me);
+  ++sessionRevision;
+  me = null;
+  prof = null;
+  legal.signedOut();
+  if (hadAccount) {
+    developerWorkspace.stop();
+    starsStore.leave();
+    promoStore.leave();
+    rulerSeason.clear();
+    renderPromoInbox($('promo-inbox'),[],copyText);
+    $('messages-list').replaceChildren();
+    musicPlayer.endSession();
+    rewards.stop();
+    achievementUI.stop();
+    window.closeProfile();
+    nftRequest++;nftRows=[];nftView='collections';nftFilter='all';$('nft-query').value='';
+    bank.leave();
+    skyCases.clear();
+    crystalDrop.clear();
+    mines.clear();
+    lightCircuit.clear();
+    friendDirectory.clear();
+    clanDirectory.clear();
+    competition.clear();
+    skinMarket.clear();
+  }
+  syncAdminButton(null);
   $('astral-archive').hidden = true;
   $('astral-history').textContent = '';
   $('daily-status').textContent = '';
   $('app-screen').classList.remove('active'); $('auth-screen').classList.remove('hidden'); $('ban-screen').classList.add('hidden');
   $('email').value = ''; $('password').value = ''; $('auth-btn').innerText = 'Войти';
+  if (notice) $('message').textContent = notice;
   animateBalance($('gold-display'), null, 'G'); animateBalance($('sc-display'), null, 'SC');
   animateBalance($('home-gold-value'), null, 'G'); animateBalance($('home-sc-value'), null, 'SC');
   $('home-notif-dot').classList.add('hidden');
-  if (chatTimer) clearInterval(chatTimer);
+  if (chatTimer) { clearInterval(chatTimer); chatTimer = null; }
   if ($('sidebar').classList.contains('open')) toggleSidebar();
+}
+
+async function signOutAccount(scope, notice) {
+  const {error} = await supabase.auth.signOut({scope});
+  if (error) throw error;
+  clearSignedInState(notice);
+}
+
+window.logout = async () => {
+  try { await signOutAccount('global'); }
+  catch { alert('Не удалось выйти из аккаунта. Повторите попытку.'); }
 };
 
 async function initApp(user) {
   if (!await ensureMfa()) { $('password').value = ''; return; }
-  if (await legalAvailable()) return legal.authorize(user,()=>initAcceptedApp(user));
+  if (await legalAvailable({requireOnError:true})) return legal.authorize(user,()=>initAcceptedApp(user));
   return initAcceptedApp(user);
 }
 async function initAcceptedApp(user) {
+  const revision = ++sessionRevision;
   me = user; syncAdminButton(user); await sleep(800);
+  if (revision !== sessionRevision) return;
   const { data } = await supabase.from('profiles').select('*').eq('id', user.id).single();
+  if (revision !== sessionRevision) return;
   if (data) {
     const [pinnedGifts,webProgress,card] = await Promise.all([fetchPinned(user.id),fetchWebProgress(user.id),supabase.rpc('skylon_profile_card',{p_user:user.id})]);
-    if (me?.id !== user.id) return;
+    if (revision !== sessionRevision) return;
     prof = {...data,pinnedGifts,webProgress,profile_card:card.data};
   } else prof = data;
   if (data?.is_banned && (!data.ban_until || new Date(data.ban_until) > new Date())) {
@@ -1609,7 +1632,10 @@ const developerWorkspace=setupDeveloperWorkspace({
   }
 });
 supabase.auth.onAuthStateChange(event=>{
-  if(event==='SIGNED_OUT') queueMicrotask(()=>developerWorkspace.stop({redirect:true}));
+  if(event==='SIGNED_OUT') queueMicrotask(()=>{
+    if (me || legal.hasAccount()) clearSignedInState();
+    else developerWorkspace.stop({redirect:true});
+  });
 });
 setupDockSnow(document.querySelector('.dock-snow'), document.querySelector('.astral-dock'), $('app-screen'));
 window.switchPage = (id, el) => {

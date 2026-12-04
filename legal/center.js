@@ -18,7 +18,7 @@ const contacts = () => {
   return element;
 };
 
-export function legalCenter(client) {
+export function legalCenter(client, { signOut }) {
   const dialog = node('dialog','',{className:'legal-center'});
   dialog.setAttribute('aria-label','LEGAL CENTER');
   dialog.addEventListener('cancel', event => event.preventDefault());
@@ -48,6 +48,28 @@ export function legalCenter(client) {
     return button;
   }
 
+  async function requireSignIn() {
+    ++generation;
+    mode = 'exit';
+    resetAccess();
+    const content = shell('Требуется новый вход');
+    const status = node('p','Согласие отозвано. Завершаем сеанс.',{className:'legal-status'});
+    status.setAttribute('role','status');
+    const retry = action('Повторить выход',finish);
+    async function finish() {
+      retry.disabled = true;
+      try { await signOut('Согласие отозвано. Войдите заново и подтвердите согласие.'); }
+      catch {
+        status.textContent = 'Согласие отозвано. Не удалось завершить сеанс. Повторите выход.';
+        retry.disabled = false;
+      }
+    }
+    const actions = node('div','',{className:'legal-actions'});
+    actions.append(retry);
+    content.append(status,actions);
+    await finish();
+  }
+
   async function offlineTexts() {
     return Promise.all(Object.keys(labels).map(async kind => {
       const response = await fetch('/legal/revisions/1.1/'+kind+'.txt');
@@ -71,17 +93,25 @@ export function legalCenter(client) {
     }));
     else if (view === 'profile') content.append(action('Закрыть', () => { ++generation; dialog.close(); }));
 
-    let documents, server = true;
+    let documents, state, server = true;
     try {
-      ({documents} = await call(client,'legal_status'));
+      state = await call(client,'legal_status');
+      ({documents} = state);
       if (!documents.length) throw Error('Документы не опубликованы');
     } catch {
       server = false;
       try { documents = await offlineTexts(); } catch { documents = []; }
     }
     if (ticket !== generation) return;
-    status.textContent = server ? 'Подтвердите оферту и ознакомление с политикой. Согласие можно не давать или отозвать.'
-      : 'Сервер подтверждений недоступен. Тексты доступны для чтения.';
+    if (server && view!=='guest' && state.sign_in_required) {
+      await requireSignIn();
+      return;
+    }
+    const consentRequired = server && view==='account' && state.consent_required;
+    const prompt = consentRequired
+      ? 'После отзыва для входа в аккаунт подтвердите согласие на обработку персональных данных.'
+      : 'Подтвердите оферту и ознакомление с политикой. Согласие можно не давать или отозвать.';
+    status.textContent = server ? prompt : 'Сервер подтверждений недоступен. Тексты доступны для чтения.';
 
     const controls = [];
     for (const doc of documents) {
@@ -98,7 +128,8 @@ export function legalCenter(client) {
       if (server && !doc.accepted) {
         const checkbox = node('input','',{type:'checkbox'});
         const check = node('label','');
-        check.append(checkbox,document.createTextNode(label));
+        check.append(checkbox,document.createTextNode(doc.kind==='consent' && consentRequired
+          ? 'Даю согласие на обработку персональных данных' : label));
         article.append(check);
         controls.push({doc,checkbox});
       } else if (doc.accepted) article.append(node('p','Подтверждение сохранено'));
@@ -109,6 +140,10 @@ export function legalCenter(client) {
     if (server) {
       const submit = action(view === 'profile' ? 'Сохранить выбор' : 'Продолжить',async () => {
         const selections = controls.filter(item=>item.checkbox.checked).map(({doc})=>({id:doc.id,checksum:doc.checksum}));
+        if (consentRequired && controls.some(x=>x.doc.kind==='consent' && !x.checkbox.checked)) {
+          status.textContent = 'Подтвердите согласие или выберите «Отказаться и выйти».';
+          return;
+        }
         if (gated && controls.some(x=>x.doc.kind!=='consent' && !x.checkbox.checked)) {
           status.textContent = 'Подтвердите оферту и ознакомление с политикой.';
           return;
@@ -124,6 +159,7 @@ export function legalCenter(client) {
         try {
           await call(client,'legal_accept',{selections});
           const next = await call(client,'legal_status');
+          if (next.sign_in_required) { await requireSignIn(); return; }
           if (gated && !next.allowed) throw Error('Подтверждение актуальных редакций требуется');
           if (gated) {
             window.skylonLegalApproved = true;
@@ -140,13 +176,18 @@ export function legalCenter(client) {
       actions.append(submit);
     } else actions.append(action('Повторить',()=>show(view,ready)));
 
-    if (view !== 'guest') {
-      actions.append(action('Отозвать согласие',async event=>{
+    if (server && view !== 'guest') {
+      const canRevoke=state.can_revoke_consent ?? documents.some(doc=>doc.kind==='consent' && doc.accepted);
+      if (canRevoke) actions.append(action('Отозвать согласие',async event=>{
         const control = event.currentTarget;
         control.disabled = true;
-        try { await call(client,'legal_revoke_consent'); await show(view,ready); }
+        try {
+          await call(client,'legal_revoke_consent');
+          await requireSignIn();
+        }
         catch (error) { status.textContent=error.message; control.disabled=false; }
-      }),action('Запросить удаление аккаунта',async event=>{
+      }));
+      actions.append(action('Запросить удаление аккаунта',async event=>{
         if (!confirm('Отправить оператору запрос на удаление аккаунта?')) return;
         const control = event.currentTarget;
         control.disabled = true;
@@ -162,8 +203,8 @@ export function legalCenter(client) {
       sessionStorage.removeItem(draftKey);
       try {
         if (activeUser) {
-          const {error}=await client.auth.signOut({scope:'local'});
-          if (error) throw error;
+          await signOut('Подтверждение отклонено. Вы вышли из аккаунта.');
+          return;
         }
         activeUser=null;
         pending=null;
@@ -184,7 +225,12 @@ export function legalCenter(client) {
     sessionStorage.removeItem(draftKey);
     try {
       let state=await call(client,'legal_status');
-      if (draft) {
+      if (activeUser!==user.id) return;
+      if (state.sign_in_required) {
+        await requireSignIn();
+        return;
+      }
+      if (draft && !state.consent_required) {
         try { await call(client,'legal_accept',{selections:JSON.parse(draft)}); }
         catch { /* Expired drafts must be reconfirmed against the latest versions. */ }
         state=await call(client,'legal_status');
@@ -203,9 +249,15 @@ export function legalCenter(client) {
 
   async function recheck() {
     if (!activeUser || !window.skylonLegalApproved || document.hidden) return;
+    let state;
     try {
-      if ((await call(client,'legal_status')).allowed) return;
+      state = await call(client,'legal_status');
     } catch { return; } // The API still enforces the current version during transient network failures.
+    if (!activeUser || state.allowed) return;
+    if (state.sign_in_required) {
+      await requireSignIn();
+      return;
+    }
     resetAccess();
     await show('account',pending || (()=>location.reload()));
   }
@@ -216,8 +268,17 @@ export function legalCenter(client) {
     authorize,
     guest:()=>show('guest'),
     profile:()=>show('profile'),
+    hasAccount:()=>Boolean(activeUser),
     recovery:()=>{ ++generation; if (dialog.open && mode==='guest') dialog.close(); },
-    signedOut:()=>{ activeUser=null; pending=null; resetAccess(); return show('guest'); }
+    signedOut:()=>{
+      ++generation;
+      activeUser=null;
+      pending=null;
+      mode='';
+      try { sessionStorage.removeItem(draftKey); } catch {}
+      resetAccess();
+      if (dialog.open) dialog.close();
+    }
   };
 }
 
