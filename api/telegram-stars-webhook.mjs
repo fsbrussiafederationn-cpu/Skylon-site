@@ -1,3 +1,4 @@
+import { handleGameUpdate } from '../server/quiet-shift-store.mjs';
 import { timingSafeEqual } from 'node:crypto';
 import { database, json, orderPattern, promoOrderPattern, rulerOrderPattern, readSettings, registerBot, site, telegram } from '../server/telegram-stars.mjs';
 
@@ -43,6 +44,7 @@ export default {
     if (!update || !Number.isSafeInteger(update.update_id)) return json({ok:false},400);
 
     try {
+      if (await handleGameUpdate(settings,update)) return json({ok:true});
       if (update.pre_checkout_query) await confirmCheckout(settings,update.pre_checkout_query);
       else if (update.message?.chat?.type==='private') await onMessage(settings,update.message);
       return json({ok:true});
@@ -164,7 +166,7 @@ async function onMessage(settings,message) {
         button('Поддержка SKYLON',supportUrl));
       break;
     case '/terms':
-      await send('Skycoin используется в SKYLON. Цена пакета указана в счёте в Telegram Stars. Skycoin зачисляется на аккаунт, который создал заказ. Промокод Standoff 2 доставляется в уведомления аккаунта SKYLON после оплаты 99 ⭐. Rulercoin и Battle Pass+ зачисляются на аккаунт SKYLON, который создал заказ. Ошибочные списания и возвраты рассматривает поддержка. Команда /paysupport.',
+      await send('Skycoin используется в SKYLON. Цена пакета указана в счёте в Telegram Stars. Skycoin зачисляется на аккаунт, который создал заказ. Промокод Standoff 2 доставляется в уведомления аккаунта SKYLON после оплаты 99 ⭐. Rulercoin и Battle Pass+ зачисляются на аккаунт SKYLON, который создал заказ. Модели персонажей «Тихой смены» стоят 1500 ⭐ каждая и выдаются в тот профиль игры, который создал заказ. Ошибочные списания и возвраты рассматривает поддержка. Команда /paysupport.',
         button('Условия SKYLON',site+'/legal/documents/offer.txt'));
       break;
     case '/start': {
