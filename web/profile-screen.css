@@ -184,35 +184,31 @@ body:has(.pm.show,dialog[open]) #page-profile.active .sk-profile-dock { visibili
   object-fit:contain;
   pointer-events:none;
 }
-.sk-profile-portrait .float-gift {
-  --sk-orbit-x:var(--sk-rest-x,var(--gift-x));
-  --sk-orbit-y:var(--sk-rest-y,var(--gift-y));
+.sk-profile .sk-profile-portrait > .float-gift {
   position:absolute;
-  left:50%;
-  top:50%;
+  left:var(--sk-gift-left);
+  top:calc(50% + var(--sk-gift-top));
   z-index:4;
   display:grid;
   place-items:center;
   width:44px;
   height:44px;
-  margin:0;
+  margin:-22px 0 0 -22px;
   padding:0;
   border:0;
   border-radius:50%;
   background:transparent !important;
   box-shadow:none;
   cursor:pointer;
-  transform:translate(calc(-50% + var(--sk-orbit-x) * 34cqw),calc(-50% + var(--sk-orbit-y) * 52px));
+  transform:none;
 }
-.sk-profile-portrait:not(:has(.float-gift:nth-of-type(4))) .float-gift:nth-of-type(1) {
-  --sk-rest-x:-.68; --sk-rest-y:.68;
-}
-.sk-profile-portrait:not(:has(.float-gift:nth-of-type(4))) .float-gift:nth-of-type(2) {
-  --sk-rest-x:.68; --sk-rest-y:-.97;
-}
-.sk-profile-portrait:not(:has(.float-gift:nth-of-type(4))) .float-gift:nth-of-type(3) {
-  --sk-rest-x:1; --sk-rest-y:-.2;
-}
+/* Each pinned gift keeps its spot when another gift is added. */
+.sk-profile-portrait .float-gift:nth-of-type(1) { --sk-gift-left:27%; --sk-gift-top:36px }
+.sk-profile-portrait .float-gift:nth-of-type(2) { --sk-gift-left:73%; --sk-gift-top:-55px }
+.sk-profile-portrait .float-gift:nth-of-type(3) { --sk-gift-left:86%; --sk-gift-top:-14px }
+.sk-profile-portrait .float-gift:nth-of-type(4) { --sk-gift-left:27%; --sk-gift-top:-55px }
+.sk-profile-portrait .float-gift:nth-of-type(5) { --sk-gift-left:14%; --sk-gift-top:-14px }
+.sk-profile-portrait .float-gift:nth-of-type(6) { --sk-gift-left:73%; --sk-gift-top:36px }
 .sk-profile-portrait .float-gift .giftart {
   display:block;
   width:25px;
@@ -221,18 +217,8 @@ body:has(.pm.show,dialog[open]) #page-profile.active .sk-profile-dock { visibili
   object-fit:contain;
   filter:drop-shadow(0 0 8px #ffcc7680);
 }
-@supports (width:calc(1px * cos(1rad))) {
-  @media (prefers-reduced-motion:no-preference) {
-    body:not(.v11reduce) .sk-profile-portrait .float-gift {
-      --sk-orbit-x:cos(var(--profile-gift-angle));
-      --sk-orbit-y:sin(var(--profile-gift-angle));
-      animation:profile-gift-orbit 18s linear calc(-18s * var(--orbit-phase)) infinite;
-    }
-    .sk-profile-portrait:has(.float-gift:focus-visible) .float-gift { animation-play-state:paused !important }
-  }
-}
 /* Keep the app-wide multicolour glass finish off the reference controls. */
-.sk-profile :is(.sk-profile-tools,.sk-profile-portrait,.sk-profile-actions,.sk-profile-pills,.sk-profile-field) button,
+.sk-profile :is(.sk-profile-tools,.sk-profile-portrait,.sk-profile-pills,.sk-profile-field) button,
 .sk-profile-dock button,
 :is(#sk-profile-menu,#sk-profile-share) button,
 #pm:has(.sk-profile) .pmx {
@@ -258,8 +244,6 @@ body:has(.pm.show,dialog[open]) #page-profile.active .sk-profile-dock { visibili
   letter-spacing:-.025em;
 }
 .sk-profile-name > span { min-width:0; overflow-wrap:anywhere }
-.sk-profile .sk-profile-name > .vi { flex:none; width:23px; height:23px }
-.sk-profile-name > .vi path:first-child { fill:#09080d }
 .sk-profile-status {
   display:flex;
   justify-content:center;
@@ -292,7 +276,7 @@ body:has(.pm.show,dialog[open]) #page-profile.active .sk-profile-dock { visibili
   width:100%;
   margin-top:22px;
 }
-.sk-profile-actions button {
+.sk-profile .sk-profile-actions > button {
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -301,10 +285,17 @@ body:has(.pm.show,dialog[open]) #page-profile.active .sk-profile-dock { visibili
   min-width:0;
   min-height:58px;
   padding:7px 3px;
-  border:0;
+  border:1px solid #ffffff47 !important;
   border-radius:16px;
-  color:#fff9ff;
-  background:#3a20584d !important;
+  color:var(--sk-hero-ink,#faf7ff);
+  background:
+    radial-gradient(ellipse 82% 32% at 22% 0%,#ffffff2e,transparent),
+    radial-gradient(ellipse 62% 24% at 88% 100%,#ffffff21,transparent),
+    linear-gradient(145deg,#ffffff16,transparent 54%,#ffffff0d)
+    var(--sk-action-glass,#432d6266) !important;
+  box-shadow:inset 0 1px 1px #ffffff5c,inset 1px 0 2px #ffffff17,inset 0 -1px 2px #ffffff30,0 3px 9px #130d241f;
+  -webkit-backdrop-filter:blur(18px) saturate(145%);
+  backdrop-filter:blur(18px) saturate(145%);
   font:650 clamp(11px,3.25vw,14px)/1.15 ui-rounded,Inter,system-ui,sans-serif;
   cursor:pointer;
 }
@@ -442,6 +433,8 @@ body:has(.pm.show,dialog[open]) #page-profile.active .sk-profile-dock { visibili
 }
 #pm-body .sk-profile-tools { right:60px }
 #pm-body .sk-profile-hero { padding-bottom:15px }
+/* Leave the top gifts below the visitor toolbar and its close button. */
+#pm-body .sk-profile-hero:has(.float-gift) { padding-top:60px }
 #pm-body .sk-profile-body { padding-bottom:16px }
 
 :is(#sk-profile-menu,#sk-profile-share) {

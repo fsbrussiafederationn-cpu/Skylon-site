@@ -9,6 +9,65 @@ function contactInfo(user) {
   return info && typeof info === 'object' ? info : {};
 }
 
+const compactPhone = value => value.trim().replace(/[\s()\-]/g, '');
+const regularPhone = /^\+7[0-9]{10}$/;
+const collectiblePhone = /^\+888[0-9]+$/;
+
+function savedProfilePhone(user) {
+  const saved = contactInfo(user).phone;
+  if (typeof saved === 'string') return saved;
+  const accountPhone = typeof user?.phone === 'string' ? user.phone.trim().replace(/^\+?/, '+') : '';
+  return collectiblePhone.test(compactPhone(accountPhone)) ? accountPhone : '';
+}
+
+function phoneForDisplay(value) {
+  const phone = compactPhone(value);
+  if (!regularPhone.test(phone)) return value;
+  return phone.replace(/^(\+7)(\d{3})(\d{3})(\d{2})(\d{2})$/, '$1 ($2) $3-$4-$5');
+}
+
+function setupPhoneField(form) {
+  const input = form.elements.phone;
+  const prefix = form.querySelector('[data-phone-prefix]');
+  const hint = document.getElementById('sk-phone-hint');
+  const error = document.getElementById('sk-phone-error');
+  let original = '', initialInput = '';
+
+  function updateValidity(showMessage) {
+    const raw = input.value.trim();
+    const compact = compactPhone(raw);
+    const unchanged = input.value === initialInput;
+    const candidate = compact.startsWith('+') ? compact : '+7' + compact;
+    const valid = unchanged || !raw || regularPhone.test(candidate);
+    const message = valid ? '' : 'Введи номер с +7 и ровно десятью цифрами после семёрки.';
+    input.setCustomValidity(message);
+    prefix.hidden = raw.startsWith('+') || (unchanged && !!original && !regularPhone.test(compactPhone(original)));
+    hint.textContent = unchanged && collectiblePhone.test(compactPhone(original))
+      ? 'Это твой коллекционный номер. Для замены введи обычный номер с +7.'
+      : '10 цифр после +7. Можно вставить номер целиком.';
+    error.textContent = showMessage ? message : '';
+    if (showMessage && !valid) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+    if (!valid) return null;
+    if (unchanged) return original;
+    return raw ? candidate : '';
+  }
+
+  input.addEventListener('input', () => updateValidity(!!error.textContent));
+  input.addEventListener('blur', () => updateValidity(true));
+  input.addEventListener('invalid', () => updateValidity(true));
+  return {
+    fill(value) {
+      original = typeof value === 'string' ? value : '';
+      const compact = compactPhone(original);
+      initialInput = regularPhone.test(compact) ? compact.slice(2) : original;
+      input.value = initialInput;
+      updateValidity(false);
+    },
+    read: () => updateValidity(true)
+  };
+}
+
 function validBirthday(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
   const date = new Date(value + 'T12:00:00');
@@ -33,7 +92,7 @@ export function renderContactRows(user, escape) {
   const info = contactInfo(user);
   const edit = (text, field) => '<button class="sk-field-add" type="button" data-edit-contact="' + field + '">' + text + '</button>';
   const row = (label, value, modifier = '') => '<div class="sk-profile-field ' + modifier + '"><dt>' + label + '</dt><dd>' + value + '</dd></div>';
-  const phone = typeof info.phone === 'string' ? info.phone.trim() : '';
+  const phone = savedProfilePhone(user).trim();
   const birthday = birthdayText(info.birthday);
   let hours = edit('Указать часы', 'start');
   if (clock.test(info.start) && clock.test(info.end) && info.start !== info.end) {
@@ -45,7 +104,7 @@ export function renderContactRows(user, escape) {
     } catch { hours = info.start + '–' + info.end; }
   }
   return {
-    phone:row('Телефон', phone ? escape(phone) : edit('Добавить телефон','phone')),
+    phone:row(collectiblePhone.test(compactPhone(phone)) ? 'коллекционный номер' : 'Телефон', phone ? escape(phoneForDisplay(phone)) : edit('Добавить телефон','phone')),
     birthday:row('День рождения', birthday || edit('Указать дату рождения','birthday')),
     hours:row('Часы работы' + (hours.startsWith('<details>') ? '<span class="sk-local-clock">местное время</span>' : ''), hours, 'sk-profile-hours')
   };
@@ -54,15 +113,18 @@ export function renderContactRows(user, escape) {
 export function setupProfileScreen({client, getUser, updateUser, upload, editProfile, navigate}) {
   const menu = document.getElementById('sk-profile-menu');
   const share = document.getElementById('sk-profile-share');
+  const verified = document.getElementById('sk-profile-verified');
   const photo = document.getElementById('sk-profile-photo');
   const form = document.getElementById('sk-contact-form');
-  const fields = ['phone','birthday','start','end'];
+  const phone = setupPhoneField(form);
+  const fields = ['birthday','start','end'];
   function openEditor(field) {
     editProfile(true);
     if (field) form.elements.namedItem(field)?.focus({preventScroll:false});
   }
   function fillContactFields() {
     const info = contactInfo(getUser());
+    phone.fill(savedProfilePhone(getUser()));
     for (const field of fields) form.elements.namedItem(field).value = typeof info[field] === 'string' ? info[field] : '';
     form.querySelector('[role=status]').textContent = '';
     form.elements.birthday.max = new Date().toLocaleDateString('sv-SE');
@@ -73,12 +135,18 @@ export function setupProfileScreen({client, getUser, updateUser, upload, editPro
     const save = form.querySelector('[type=submit]');
     if (!user || save.disabled) return;
     const status = form.querySelector('[role=status]');
-    const values = Object.fromEntries(fields.map(key=>[key,form.elements.namedItem(key).value.trim()]));
+    const previous = contactInfo(user);
+    const submittedPhone = form.elements.phone.value;
+    const values = {...previous, ...Object.fromEntries(fields.map(key=>[key,form.elements.namedItem(key).value.trim()]))};
+    values.phone = phone.read();
+    if (values.phone === null) {
+      form.elements.phone.reportValidity();
+      return;
+    }
     if (Boolean(values.start) !== Boolean(values.end) || (values.start && values.start === values.end)) {
       status.textContent = 'Укажи начало и конец рабочего дня или оставь оба поля пустыми.';
       return;
     }
-    const previous = contactInfo(user);
     values.zone = previous.zone && previous.start === values.start && previous.end === values.end
       ? previous.zone : Intl.DateTimeFormat().resolvedOptions().timeZone;
     save.disabled = true;
@@ -87,6 +155,12 @@ export function setupProfileScreen({client, getUser, updateUser, upload, editPro
       if (getUser()?.id !== user.id) return;
       if (error || data?.user?.id !== user.id) throw new Error();
       updateUser(data.user);
+      const pendingPhone = form.elements.phone.value;
+      phone.fill(savedProfilePhone(data.user));
+      if (pendingPhone !== submittedPhone) {
+        form.elements.phone.value = pendingPhone;
+        phone.read();
+      }
       status.textContent = 'Сохранено.';
     } catch { status.textContent = 'Не удалось сохранить данные. Попробуй ещё раз.'; }
     finally { save.disabled = false; }
@@ -102,7 +176,17 @@ export function setupProfileScreen({client, getUser, updateUser, upload, editPro
     if(target) openEditor(target.dataset.editContact);
   });
 
-  for (const dialog of [share,menu]) {
+  for (const holder of [document.getElementById('profile-view'), document.getElementById('pm-body')]) {
+    holder.addEventListener('click', event => {
+      const badge = event.target.closest('.sk-verification-button');
+      if (!badge || verified.open) return;
+      const profileStyle = getComputedStyle(badge.closest('.sk-profile'));
+      verified.style.setProperty('--sk-verified-accent', profileStyle.getPropertyValue('--sk-blue') || '#9fc9ff');
+      badge.focus({preventScroll:true});
+      verified.showModal();
+    });
+  }
+  for (const dialog of [share,menu,verified]) {
     dialog.querySelector('[data-profile-dialog-close]').addEventListener('click',()=>dialog.close());
     dialog.addEventListener('click',event=>{if(event.target === dialog)dialog.close();});
   }
