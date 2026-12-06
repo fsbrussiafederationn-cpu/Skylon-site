@@ -14,7 +14,11 @@ async function missing(response) {
   if (response.status === 404) return true;
   if (response.status !== 400) return false;
   const error = await response.clone().json().catch(() => ({}));
-  return /not.?found|does not exist/i.test([error.error,error.message,error.code].join(' '));
+  return String(error.statusCode) === '404' || /not.?found|does not exist|no.?such.?(?:bucket|key)/i.test([error.error,error.message,error.code].join(' '));
+}
+
+class DependencyError extends Error {
+  constructor(stage,status) { super(stage); this.stage=stage; this.status=status; }
 }
 
 export default {
@@ -25,20 +29,28 @@ export default {
     const authorization = request.headers.get('authorization') || '';
     if (authorization.length > 8000 || !bearer.test(authorization)) return json({error:'auth'},401);
     const db = profileDatabase();
-    if (!db) return json({error:'unavailable'},503);
+    if (!db) return json({error:process.env.VERCEL_ENV === 'preview' ? 'preview_config' : 'service_config'},503);
     const caller = {apikey:db.publicKey,authorization};
     const service = {apikey:db.serviceKey};
     if (!db.serviceKey.startsWith('sb_secret_')) service.authorization = 'Bearer ' + db.serviceKey;
 
-    const upstream = (path, headers, method = 'GET', data) => fetch(db.url + path, {
-      method, headers:{...headers,'content-type':'application/json'}, body:data === undefined ? undefined : JSON.stringify(data),
-      cache:'no-store', redirect:'error', signal:AbortSignal.timeout(4500)
-    });
+    const stages = new WeakMap();
+    async function upstream(path, headers, method = 'GET', data) {
+      const stage = path.startsWith('/storage/') ? 'registry' : path.startsWith('/auth/') ? 'session' : 'database';
+      try {
+        const response = await fetch(db.url + path, {
+          method, headers:{...headers,'content-type':'application/json'}, body:data === undefined ? undefined : JSON.stringify(data),
+          cache:'no-store', redirect:'error', signal:AbortSignal.timeout(11000)
+        });
+        stages.set(response,stage);
+        return response;
+      } catch { throw new DependencyError(stage,0); }
+    }
     const rpc = (name, data) => upstream('/rest/v1/rpc/' + name,caller,'POST',data);
     const storage = (path, method, data, headers) => upstream('/storage/v1/' + path,{...service,...headers},method,data);
     const denied = status => json({error:status === 401 ? 'auth' : 'forbidden'},status === 401 ? 401 : 403);
     const requireOk = async response => {
-      if (!response.ok) throw Error('upstream');
+      if (!response.ok) throw new DependencyError(stages.get(response),response.status);
       return response.json();
     };
 
@@ -47,10 +59,10 @@ export default {
       if (await missing(response)) {
         if (!create) return false;
         const made = await storage('bucket','POST',{id:bucket,name:bucket,public:false,file_size_limit:4096,allowed_mime_types:['application/json']});
-        if (!made.ok && ![400,409].includes(made.status)) throw Error('bucket creation failed');
+        if (!made.ok && ![400,409].includes(made.status)) throw new DependencyError('registry',made.status);
         response = await storage('bucket/' + bucket);
       }
-      if ((await requireOk(response)).public !== false) throw Error('private registry required');
+      if ((await requireOk(response)).public !== false) throw new DependencyError('registry',0);
       return true;
     }
 
@@ -69,27 +81,31 @@ export default {
         const value = await res.json().catch(() => ({}));
         if (/duplicate|already exists|alreadyexists/i.test([value.error,value.code,value.message].join(' '))) return false;
       }
-      throw Error('registry write failed');
+      throw new DependencyError('registry',res.status);
     }
 
     try {
       if (request.method === 'GET') {
         const id = (url.searchParams.get('id') || '').toLowerCase();
-        if (!uuid.test(id)) return json({error:'invalid'},400);
+        const cursor = url.searchParams.get('cursor');
+        if (!uuid.test(id) || (cursor !== null && !/^(?:0|[1-9][0-9]{0,8})$/.test(cursor))) return json({error:'invalid'},400);
         const visible = await rpc('get_public_profile',{uid:id});
         if ([401,403].includes(visible.status)) return denied(visible.status);
         const profile = await requireOk(visible);
-        if (!profile || !Object.hasOwn(profile,'nickname')) return json({aliases:[]});
-        if (!await privateBucket(false)) return json({aliases:[]});
+        const empty = cursor === null ? {aliases:[]} : {aliases:[],nextCursor:null};
+        if (!profile || !Object.hasOwn(profile,'nickname')) return cursor === null ? json(empty) : json({error:'profile'},404);
+        if (!await privateBucket(false)) return json(empty);
         const aliases = [];
         const prefix = 'owners/' + id;
-        for (let offset = 0; ; offset += 40) {
-          const listed = await requireOk(await storage('object/list/' + bucket,'POST',{prefix,limit:40,offset,sortBy:{column:'name',order:'asc'}}));
+        const limit = 40;
+        for (let offset = Number(cursor); ; offset += limit) {
+          const listed = await requireOk(await storage('object/list/' + bucket,'POST',{prefix,limit,offset,sortBy:{column:'name',order:'asc'}}));
           if (!Array.isArray(listed)) throw Error('registry list failed');
           const names = listed.map(row => row.name?.match(/^([a-z0-9_]{1,32})\.json$/)?.[1]).filter(Boolean);
           const claims = await Promise.all(names.map(readClaim));
           for (const claim of claims) if (claim?.ownerId === id) aliases.push({name:claim.name,issuedAt:claim.issuedAt});
-          if (listed.length < 40) break;
+          if (cursor !== null) return json({aliases,nextCursor:listed.length === limit ? offset + limit : null});
+          if (listed.length < limit) break;
         }
         return json({aliases});
       }
@@ -147,21 +163,21 @@ export default {
       if (!Array.isArray(users) || !users.some(user => user.id === id)) return json({error:'profile'},404);
       if (taken) return json({error:'taken'},409);
       await privateBucket(true);
-      const previous = await readClaim(name);
-      if (previous && previous.ownerId !== id) return json({error:'taken'},409);
       // Publish the index first. A partial write is invisible until a matching global claim exists.
       await insertOnly(membershipKey(id,name),{name});
       const proposed = {name,ownerId:id,issuedAt:new Date().toISOString(),issuerId:actor.id};
       const [stillAllowed, nowTaken] = await Promise.all([canIssue(),takenByOtherPrimary()]);
       if (!stillAllowed) return denied(403);
       if (nowTaken) return json({error:'taken'},409);
-      const won = !previous && await insertOnly(nameKey(name),proposed);
-      const claim = previous || (won ? proposed : await readClaim(name));
+      const won = await insertOnly(nameKey(name),proposed);
+      const claim = won ? proposed : await readClaim(name);
       if (!claim) throw Error('claim unavailable');
       if (claim.ownerId !== id) return json({error:'taken'},409);
       return json({alias:{name,issuedAt:claim.issuedAt}},won ? 201 : 200);
-    } catch {
-      return json({error:'unavailable'},503);
+    } catch (error) {
+      const stage = error instanceof DependencyError ? error.stage : 'service';
+      console.warn('Collectible name request failed',stage,error instanceof DependencyError ? error.status : 0);
+      return json({error:stage + '_unavailable'},503);
     }
   }
 };
