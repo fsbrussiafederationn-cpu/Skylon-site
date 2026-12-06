@@ -45,10 +45,16 @@ function fixture(t) {
       }
       state.onPrimaryLookup?.();
       const name=url.searchParams.get('username').slice(6).replaceAll('\\_','_');
-      return ok([...primary].filter(([,v])=>v===name).map(([id,username])=>({id,username})));
+      return ok([...primary].filter(([,v])=>v.toLowerCase()===name.toLowerCase()).map(([id,username])=>({id,username})));
     }
-    if (route==='/storage/v1/bucket' && options.method==='POST') {state.exists=true;return ok({id:bucket});}
-    if (route==='/storage/v1/bucket/'+bucket) return state.exists?ok({public:false}):ok({message:'not found'},404);
+    if (route==='/storage/v1/bucket' && options.method==='POST') {
+      if (state.exists) return ok({statusCode:'409',error:'Duplicate',message:'The resource already exists'},400);
+      state.exists=true;
+      return ok({name:bucket});
+    }
+    if (route==='/storage/v1/bucket/'+bucket) return state.exists
+      ? ok({id:bucket,name:bucket,public:false})
+      : ok({statusCode:'404',error:'Bucket not found',message:'Bucket not found'},400);
     if (route==='/storage/v1/object/list/'+bucket) {
       const list=[...objects.keys()].filter(k=>k.startsWith(body.prefix+'/')).sort().map(k=>({name:k.split('/').at(-1)}));
       return ok(list.slice(body.offset,body.offset+body.limit));
@@ -57,13 +63,13 @@ function fixture(t) {
     const put='/storage/v1/object/'+bucket+'/';
     if (route.startsWith(get)) {
       const key=route.slice(get.length);
-      return objects.has(key)?ok(objects.get(key)):ok({message:'Object not found'},400);
+      return objects.has(key)?ok(objects.get(key)):ok({statusCode:'404',error:'not_found',message:'Object not found'},400);
     }
     if (route.startsWith(put)) {
       const key=route.slice(put.length);
       assert.equal(headers.get('x-upsert'),'false');
       if (state.failClaim && key.startsWith('names/')) return ok({},500);
-      if (objects.has(key)) return ok({error:'Duplicate'},400);
+      if (objects.has(key)) return ok({statusCode:'409',error:'Duplicate',message:'The resource already exists'},400);
       objects.set(key,body);return ok({},200);
     }
     throw Error('unexpected '+route);
@@ -118,6 +124,49 @@ test('Collectible names can only be awarded by an authorized administrator',asyn
     assert.equal(data.aliases.length,1);assert.deepEqual(Object.keys(data.aliases[0]).sort(),['issuedAt','name']);
     assert.equal(data.aliases[0].name,'bhop');
     assert.deepEqual(await (await call('?id='+loser)).json(),{aliases:[]});
+  });
+  await t.test('many grants accumulate on the same profile, including past two storage-list pages',async t=>{
+    const f=fixture(t);
+    const names=Array.from({length:85},(_,i)=>'alias_'+String(i+1).padStart(3,'0'));
+    for (const name of names) {
+      const grant=await call('',{profileId:first,name:'@'+name});
+      assert.equal(grant.status,201,name);
+    }
+    const additional=await call('',{profileId:second,name:'guest_alias'});
+    assert.equal(additional.status,201);
+    assert.equal((await call('',{profileId:first,name:'@ALIAS_041'})).status,200);
+    assert.equal((await call('',{profileId:second,name:'@ALIAS_041'})).status,409);
+    const mine=await call('?id='+first);
+    assert.equal(mine.status,200);
+    const {aliases}=await mine.json();
+    assert.deepEqual(aliases.map(a=>a.name).sort(),names);
+    assert.ok(aliases.every(a=>Number.isFinite(Date.parse(a.issuedAt))));
+    const paged=[];
+    let cursor=0;
+    do {
+      const res=await call('?id='+first+'&cursor='+cursor);
+      assert.equal(res.status,200);
+      const page=await res.json();
+      assert.ok(page.aliases.length<=40);
+      paged.push(...page.aliases);
+      assert.equal(page.nextCursor,paged.length<names.length?paged.length:null);
+      cursor=page.nextCursor;
+    } while (cursor!==null);
+    assert.deepEqual(paged,aliases);
+    const theirs=await call('?id='+second);
+    assert.deepEqual((await theirs.json()).aliases.map(a=>a.name),['guest_alias']);
+    assert.equal(f.primary.get(first),'ordinary');
+  });
+  await t.test('a page checks visibility before reading the index and rejects invalid cursors',async t=>{
+    const f=fixture(t);
+    assert.deepEqual(await (await call('?id='+first+'&cursor=0')).json(),{aliases:[],nextCursor:null});
+    for (const cursor of ['-1','00','1.5','Infinity']) {
+      assert.equal((await call('?id='+first+'&cursor='+cursor)).status,400);
+    }
+    f.visible=false;
+    f.seen.length=0;
+    assert.equal((await call('?id='+first+'&cursor=40')).status,404);
+    assert.deepEqual(f.seen,['/rest/v1/rpc/get_public_profile']);
   });
   await t.test('a partial write can be retried, and a hidden profile cannot reveal the registry',async t=>{
     const f=fixture(t);

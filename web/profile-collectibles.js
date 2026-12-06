@@ -17,25 +17,27 @@ function makeAliasButton(alias) {
 
 function paintAliases(article, aliases) {
   const row = article.querySelector('.sk-collectible-aliases');
-  row.replaceChildren();
   row.hidden = !aliases.length;
-  if (row.hidden) return;
+  if (row.hidden) { row.replaceChildren(); return; }
   const main = article.dataset.primaryName;
   const mainMatch = aliases.find(alias => '@' + alias.name === main.toLowerCase());
   const first = mainMatch || (!main ? aliases[0] : null);
   const rest = first ? aliases.filter(alias => alias !== first) : aliases;
-  const title = document.createElement('dt');
-  const value = document.createElement('dd');
-  if (first) value.append(makeAliasButton(first));
-  else value.textContent = main;
-  if (rest.length) {
-    title.append('а также ');
-    rest.forEach((alias, index) => {
-      if (index) title.append(', ');
-      title.append(makeAliasButton(alias));
-    });
-  } else title.textContent = 'Коллекционное имя пользователя';
-  row.append(title, value);
+  const title = row.querySelector('dt') || document.createElement('dt');
+  const value = row.querySelector('dd') || document.createElement('dd');
+  if (!title.parentNode) row.append(title,value);
+  if (first) {
+    if (value.firstElementChild?.dataset.collectibleAlias !== first.name) value.replaceChildren(makeAliasButton(first));
+  } else if (value.textContent !== main || value.firstElementChild) value.textContent = main;
+  if (!rest.length) { title.textContent = 'Коллекционное имя пользователя'; return; }
+  const existing = Array.from(title.querySelectorAll('button'));
+  const matches = existing.every((button,i)=>rest[i]?.name===button.dataset.collectibleAlias);
+  const start = matches ? existing.length : 0;
+  if (!start) title.textContent = 'а также ';
+  for (let i=start;i<rest.length;i++) {
+    if (i) title.append(', ');
+    title.append(makeAliasButton(rest[i]));
+  }
 }
 
 export function setupProfileCollectibles({getAccessToken}) {
@@ -49,27 +51,37 @@ export function setupProfileCollectibles({getAccessToken}) {
   let ownerId = '', ownerAliases = [], ownerRequest = 0;
   let current = null;
 
-  async function fetchAliases(id) {
+  async function fetchAliases(id, isCurrent, onPage) {
     try {
-      const token = await getAccessToken();
-      if (!token) return [];
       const url = new URL('/api/profile-aliases',location.origin);
       url.searchParams.set('id',id);
-      const response = await fetch(url,{headers:{authorization:'Bearer ' + token},signal:AbortSignal.timeout(8000)});
-      if (!response.ok) return [];
-      const {aliases} = await response.json();
-      if (!Array.isArray(aliases)) return [];
       const seen = new Set(), records = [];
-      for (const alias of aliases) {
-        if (typeof alias?.name !== 'string' || !handlePattern.test(alias.name)) continue;
-        const name = alias.name.toLowerCase();
-        if (seen.has(name)) continue;
-        seen.add(name);
-        const timestamp = typeof alias.issuedAt === 'string' && Number.isFinite(Date.parse(alias.issuedAt)) ? alias.issuedAt : '';
-        records.push({name,issuedAt:timestamp});
+      let cursor = 0;
+      while (isCurrent()) {
+        const token = await getAccessToken();
+        if (!isCurrent()) return;
+        if (!token) { onPage([],true); return; }
+        url.searchParams.set('cursor',String(cursor));
+        const response = await fetch(url,{headers:{authorization:'Bearer ' + token},signal:AbortSignal.timeout(20000)});
+        if (!isCurrent()) return;
+        if ([401,403,404].includes(response.status)) { onPage([],true); return; }
+        if (!response.ok) return;
+        const {aliases,nextCursor} = await response.json();
+        if (!isCurrent() || !Array.isArray(aliases)) return;
+        for (const alias of aliases) {
+          if (typeof alias?.name !== 'string' || !handlePattern.test(alias.name)) continue;
+          const name = alias.name.toLowerCase();
+          if (seen.has(name)) continue;
+          seen.add(name);
+          const timestamp = typeof alias.issuedAt === 'string' && Number.isFinite(Date.parse(alias.issuedAt)) ? alias.issuedAt : '';
+          records.push({name,issuedAt:timestamp});
+        }
+        const done = nextCursor == null;
+        onPage(records,done);
+        if (done || !Number.isSafeInteger(nextCursor) || nextCursor <= cursor) return;
+        cursor = nextCursor;
       }
-      return records;
-    } catch { return []; }
+    } catch { /* Keep already displayed names when the connection drops. */ }
   }
   function paintOwn() {
     const article = ownView.querySelector('.sk-profile');
@@ -80,18 +92,28 @@ export function setupProfileCollectibles({getAccessToken}) {
     const request = ++ownerRequest;
     if (ownerId !== id) ownerAliases = [];
     ownerId = id;
-    const records = await fetchAliases(id);
-    if (request !== ownerRequest) return;
-    ownerAliases = records;
-    paintOwn();
+    const previous = ownerAliases;
+    await fetchAliases(id, ()=>request===ownerRequest, (records,done)=>{
+      // A refresh can fail partway. Only a complete list supersedes older results.
+      if (!done && previous.length) {
+        const combined = new Map(previous.map(record=>[record.name,record]));
+        records.forEach(record=>combined.set(record.name,record));
+        ownerAliases = Array.from(combined.values());
+      } else ownerAliases = records.slice();
+      paintOwn();
+    });
   }
   async function loadPublic(article, requestedName, isCurrent) {
-    const aliases = await fetchAliases(article.dataset.collectibleId);
-    if (!isCurrent() || !article.isConnected) return;
-    paintAliases(article,aliases);
-    if (typeof requestedName !== 'string' || !handlePattern.test(requestedName)) return;
-    const button = article.querySelector('[data-collectible-alias="' + requestedName.toLowerCase() + '"]');
-    if (button && !sheet.open) open(button);
+    let target = typeof requestedName === 'string' && handlePattern.test(requestedName) ? requestedName.toLowerCase() : '';
+    await fetchAliases(article.dataset.collectibleId, ()=>isCurrent() && article.isConnected, records=>{
+      paintAliases(article,records);
+      if (!target) return;
+      const button = article.querySelector('[data-collectible-alias="' + target + '"]');
+      if (button) {
+        target = '';
+        if (!sheet.open) open(button);
+      }
+    });
   }
 
   function line(label, value) {
