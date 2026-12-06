@@ -1,61 +1,70 @@
 import {pathToFileURL} from 'node:url';
 import {profileDatabase} from '../server/profile-database.mjs';
 
-// This deployment check must only send credentials to the production project.
-const allowedOrigin = 'https://tecqxmhcahupuwxqphqg.supabase.co';
-const knownCodes = new Set([
-  'NoSuchBucket','AccessDenied','InvalidJWT','InvalidSignature','InvalidApiKey',
-  'invalid_jwt','bad_jwt','not_admin','validation_failed',
-  'PGRST301','PGRST302','PGRST303','PGRST205','42501','42703'
-]);
+const origin = 'https://tecqxmhcahupuwxqphqg.supabase.co';
+const bucket = 'skylon-collectible-usernames-v1';
+const registryFormat = {format:'skylon-collectible-usernames',version:1};
+const descriptor = bucket + '/meta/format-v1.json';
 
-function responseCode(body) {
-  for (const value of [body?.error_code,body?.code,body?.error]) {
-    if (knownCodes.has(value)) return value;
-  }
-  if (body?.message === 'Bucket not found') return 'NoSuchBucket';
+function codeFor(body) {
   if (body?.message === 'Invalid API key') return 'InvalidApiKey';
-  if (body?.msg === 'user_id must be an UUID' || body?.message === 'user_id must be an UUID') return 'validation_failed';
-  return 'unclassified';
+  const code = body?.code || body?.error_code || body?.error || '';
+  return /^[a-z_0-9]{2,40}$/i.test(code) ? code : 'unclassified';
 }
+function absent(result) {
+  return result.status === 404 || (result.status === 400 && (
+    String(result.data?.statusCode) === '404' || /no.?such|not.?found/i.test([result.data?.error,result.data?.code,result.data?.message].join(' '))));
+}
+const summary = (r,ready,code) => ({ready,status:r.status,code:code || codeFor(r.data)});
 
-export async function checkAliasRegistry() {
+export async function checkAliasRegistry(initialize = false) {
   if (process.env.VERCEL_ENV !== 'production') return {ready:false,configuration:'outside_production'};
   const db = profileDatabase();
-  if (!db || db.url !== allowedOrigin) return {ready:false,configuration:'invalid_project_configuration'};
-  const headers = {apikey:db.serviceKey};
-  if (!db.serviceKey.startsWith('sb_secret_')) headers.authorization = 'Bearer ' + db.serviceKey;
+  if (db?.url !== origin) return {ready:false,configuration:'invalid_project_configuration'};
+  const storageHeaders = {apikey:db.serviceKey,'content-type':'application/json'};
+  if (!db.serviceKey.startsWith('sb_secret_')) storageHeaders.authorization = 'Bearer ' + db.serviceKey;
 
-  async function check(path, kind) {
+  async function request(path, headers, method='GET', data) {
     try {
-      const response = await fetch(allowedOrigin + path,{
-        headers,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(6000)
-      });
-      const status = response.status;
-      const body = await response.json().catch(() => null);
-      const code = responseCode(body);
-      if (kind === 'bucket' && [400,404].includes(status) && code === 'NoSuchBucket') {
-        return {ready:true,status,code:'new_bucket'};
-      }
-      if (!response.ok) return {ready:false,status,code};
-      if (kind === 'bucket') return {ready:body?.public === false,status,code:body?.public === false ? 'private' : 'unexpected_bucket'};
-      const empty = Array.isArray(body) && body.length === 0;
-      return {ready:empty,status,code:empty ? 'zero_rows' : 'unexpected_response'};
+      const result = await fetch(origin + path, {method,headers,body:data && JSON.stringify(data),
+        redirect:'error',cache:'no-store',signal:AbortSignal.timeout(12000)});
+      return {ok:result.ok,status:result.status,data:await result.json().catch(()=>null)};
     } catch (error) {
-      return {ready:false,status:0,code:error?.name === 'TimeoutError' ? 'timeout' : 'connection'};
+      return {ok:false,status:0,data:{code:error.name === 'TimeoutError' ? 'timeout' : 'connection'}};
     }
   }
-
-  const filter = new URLSearchParams({select:'id,username',username:'ilike.registry\\_check',limit:'0'});
-  const [profiles,bucket] = await Promise.all([
-    check('/rest/v1/profiles?' + filter,'profiles'),
-    check('/storage/v1/bucket/skylon-collectible-usernames-v1','bucket')
+  const storage = (path, method, value, extra={}) => request('/storage/v1/' + path,{...storageHeaders,...extra},method,value);
+  async function checkStore() {
+    const bucketPath = 'bucket/' + bucket;
+    let info = await storage(bucketPath);
+    if (initialize && absent(info)) {
+      const created = await storage('bucket','POST',{id:bucket,name:bucket,public:false,file_size_limit:4096,allowed_mime_types:['application/json']});
+      info = await storage(bucketPath);
+      if (!info.ok && !created.ok) return {...summary(created,false),stage:'provision'};
+    }
+    if (!info.ok || info.data?.public !== false || info.data?.id !== bucket) return {...summary(info,false),stage:'bucket'};
+    const readPath = 'object/authenticated/' + descriptor + '?v=' + Date.now();
+    let format = await storage(readPath);
+    if (initialize && absent(format)) {
+      const saved = await storage('object/' + descriptor,'POST',registryFormat,{'x-upsert':'false','cache-control':'no-cache'});
+      format = await storage(readPath + '1');
+      if (!format.ok && !saved.ok) return {...summary(saved,false),stage:'set_format'};
+    }
+    const matches = format.ok && format.data?.format === registryFormat.format && format.data?.version === registryFormat.version;
+    return {...summary(format,matches,matches ? 'private_v1' : null),stage:'read_format'};
+  }
+  // The site reads profile rows under its normal user key. This release check requests zero rows.
+  const filter = new URLSearchParams({select:'id,username',username:'ilike.registry_check',limit:'0'});
+  const [rows,storageState] = await Promise.all([
+    request('/rest/v1/profiles?' + filter,{apikey:db.publicKey}), checkStore()
   ]);
-  return {ready:profiles.ready && bucket.ready,profiles,bucket};
+  const empty = rows.ok && Array.isArray(rows.data) && rows.data.length === 0;
+  const profiles = summary(rows,empty,empty ? 'zero_rows' : null);
+  return {ready:profiles.ready && storageState.ready,profiles,bucket:storageState};
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const result = await checkAliasRegistry();
-  console.log('Alias registry check',JSON.stringify(result));
+  const result = await checkAliasRegistry(process.argv.includes('--initialize'));
+  console.log('Alias registry check', JSON.stringify(result));
   if (process.argv.includes('--strict') && !result.ready) process.exitCode = 1;
 }

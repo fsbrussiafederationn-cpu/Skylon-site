@@ -153,12 +153,12 @@ export default {
 
       const match = new URLSearchParams({select:'id,username',username:'ilike.' + name.replace(/_/g,'\\_')});
       async function takenByOtherPrimary() {
-        const rows = await requireOk(await upstream('/rest/v1/profiles?' + match,service));
+        const rows = await requireOk(await upstream('/rest/v1/profiles?' + match,caller));
         if (!Array.isArray(rows)) throw Error('primary lookup failed');
         return rows.some(user => normalize(user.username) === name && user.id !== id);
       }
       const [users, taken] = await Promise.all([
-        upstream('/rest/v1/profiles?select=id&id=eq.' + id, service).then(requireOk), takenByOtherPrimary()
+        upstream('/rest/v1/profiles?select=id&id=eq.' + id, caller).then(requireOk), takenByOtherPrimary()
       ]);
       if (!Array.isArray(users) || !users.some(user => user.id === id)) return json({error:'profile'},404);
       if (taken) return json({error:'taken'},409);
