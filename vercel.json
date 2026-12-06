@@ -1,5 +1,5 @@
 {
-  "buildCommand": "node scripts/build-public.mjs && node scripts/check-alias-registry.mjs",
+  "buildCommand": "node scripts/build-public.mjs && node scripts/check-alias-registry.mjs --initialize",
   "outputDirectory": "dist",
   "headers": [
     {

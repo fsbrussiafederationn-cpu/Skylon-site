@@ -37,8 +37,11 @@ function fixture(t) {
         case 'skylon_set_username': state.renamed=body.new_name;return ok(null);
       }
     }
-    assert.equal(headers.get('apikey'),'service-fixture');
     if (route==='/rest/v1/profiles') {
+      // The deployed database does not grant this table to the storage service role.
+      if (headers.get('apikey')==='service-fixture') return ok({code:'42501'},403);
+      assert.equal(headers.get('apikey'),'public-fixture');
+      assert.equal(headers.get('authorization'),token);
       if (url.searchParams.has('id')) {
         const id=url.searchParams.get('id').slice(3);
         return ok(primary.has(id)?[{id}]:[]);
@@ -47,6 +50,7 @@ function fixture(t) {
       const name=url.searchParams.get('username').slice(6).replaceAll('\\_','_');
       return ok([...primary].filter(([,v])=>v.toLowerCase()===name.toLowerCase()).map(([id,username])=>({id,username})));
     }
+    assert.equal(headers.get('apikey'),'service-fixture');
     if (route==='/storage/v1/bucket' && options.method==='POST') {
       if (state.exists) return ok({statusCode:'409',error:'Duplicate',message:'The resource already exists'},400);
       state.exists=true;
