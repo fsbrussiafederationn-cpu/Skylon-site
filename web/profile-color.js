@@ -34,7 +34,9 @@ export function profileNameAttributes(value) {
 export function applyProfileColor(article, value) {
   if (!article) return;
   const color = validColor(value);
+  const graphite = color === '#000000';
   article.toggleAttribute('data-custom-color', Boolean(color));
+  article.toggleAttribute('data-graphite', graphite);
   // Keep theme tokens on the article so the owner and a visible visitor profile can differ.
   if (!color) { article.removeAttribute('style'); return; }
   const rgb = channels(color);
@@ -51,8 +53,11 @@ export function applyProfileColor(article, value) {
   const name = article.querySelector('[data-name-color]');
   if (!name) return;
   const nameLight = luminance(channels(name.dataset.nameColor));
-  const edge = article.querySelector('.sk-profile-cover') ? (darkInk ? 1 : 0)
+  const cover = article.querySelector('.sk-profile-cover');
+  let edge = cover ? (darkInk ? 1 : 0)
     : luminance(rgb.map(v => v * 0.69 + (darkInk ? 255 : 0) * 0.31));
+  // A graphite theme includes lighter motifs and may also show the owner's photo.
+  if (graphite) edge = luminance(cover ? [105,105,105] : [65,65,65]);
   const nearest = Math.max(Math.min(baseLight, edge), Math.min(nameLight, Math.max(baseLight, edge)));
   const contrast = (Math.max(nameLight, nearest) + 0.05) / (Math.min(nameLight, nearest) + 0.05);
   name.toggleAttribute('data-name-plate', contrast < 4.5);

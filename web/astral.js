@@ -88,8 +88,10 @@ export async function copyText(value) {
   try {
     await navigator.clipboard.writeText(value);
     notify('Скопировано');
+    return true;
   } catch {
     window.prompt('Скопируйте значение', value);
+    return false;
   }
 }
 export async function profileShare(id) {

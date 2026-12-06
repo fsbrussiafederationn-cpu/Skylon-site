@@ -204,6 +204,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <link rel="stylesheet" href="/web/profile-screen.css">
 <link rel="stylesheet" href="/web/profile-color.css">
 <link rel="stylesheet" href="/web/profile-details.css">
+<link rel="stylesheet" href="/web/profile-collectibles.css">
 </head>
 <body>
 <dialog id="skylon-entry" aria-label="Заставка SKYLON">
@@ -1089,6 +1090,21 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 </dialog>
 <div class="astral-toast" id="astral-toast" role="status" hidden></div>
 <dialog class="reward-dialog" id="helper-collection" aria-label="Мои медали"></dialog>
+<dialog id="sk-collectible-sheet" aria-labelledby="sk-collectible-title" aria-describedby="sk-collectible-summary">
+  <div class="sk-collectible-panel">
+    <button class="sk-collectible-close" type="button" aria-label="Закрыть карточку" autofocus><span aria-hidden="true"></span></button>
+    <div class="sk-collectible-symbol" aria-hidden="true">
+      <svg data-symbol="name" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round"><circle cx="23" cy="23" r="8"/><path d="M31 16v12c0 6 10 5 10-6C41 11.5 34.1 5 24 5 12.6 5 5 13.1 5 24c0 11.1 8.2 19 19.4 19 3.8 0 7.1-.8 9.4-1.9"/></svg>
+      <svg data-symbol="phone" viewBox="0 0 48 48" fill="currentColor"><path d="M4 10h40L24 21.2 4 10Zm-.3 4.2 17.5 10v17.1L3.7 14.2Zm40.6 0L26.8 41.3V24.2l17.5-10Z"/></svg>
+    </div>
+    <h2 id="sk-collectible-title"><strong data-collectible-value></strong> — <span data-collectible-kind></span></h2>
+    <div class="sk-collectible-owner"><span data-collectible-avatar aria-hidden="true"></span><span data-collectible-owner></span></div>
+    <p id="sk-collectible-summary"></p>
+    <dl id="sk-collectible-details" hidden></dl>
+    <button class="sk-collectible-more" type="button" aria-controls="sk-collectible-details" aria-expanded="false">Подробнее</button>
+    <button class="sk-collectible-copy" type="button"></button>
+  </div>
+</dialog>
 <dialog id="sk-profile-verified" aria-labelledby="sk-verified-title" aria-describedby="sk-verified-text">
   <div class="sk-verified-card">
     <button type="button" data-profile-dialog-close aria-label="Закрыть" autofocus>×</button>
@@ -1130,6 +1146,8 @@ import { animateBalance, copyText, profileShare, setupShell, syncNavigation, uiI
 import { progressView, parseProgress, frameArtwork, frameControl, progressChannelName } from '/web/progression.js';
 import { setupBank } from '/web/bank.js';
 import { renderContactRows, setupProfileScreen } from '/web/profile-screen.js';
+import { postProfileAlias } from '/web/profile-alias-request.js';
+import { setupProfileCollectibles } from '/web/profile-collectibles.js';
 import { accountColor, applyProfileColor, fetchPublicColor, profileNameAttributes, setupColorEditor } from '/web/profile-color.js';
 import { setupHeaderMusic } from '/web/header-music.js';
 import { setupMusicPlayer } from '/web/music-player.js';
@@ -1288,7 +1306,7 @@ function profileHTML(p, own) {
   const presence = summary?.online === true ? 'В сети' : summary?.online === false ? 'Не в сети' : '';
   const currentTitle = document.querySelector('#music-mini [data-music="title"]')?.textContent.trim() || 'Музыка';
   const target = `data-profile-id="${esc(p.id)}" data-profile-own="${own}" data-profile-handle="${esc(handle)}" data-profile-public-id="${esc(publicId)}"`;
-  return `<article class="sk-profile${p.is_premium ? ' premium' : ''}" data-profile-own="${own}">
+  return `<article class="sk-profile${p.is_premium ? ' premium' : ''}" data-profile-own="${own}" data-collectible-id="${esc(p.id)}" data-collectible-name="${esc(nickname)}" data-primary-name="${esc(handle)}">
     <header class="sk-profile-hero">
       ${customCover ? `<img class="sk-profile-cover" src="${esc(customCover)}" alt="">` : ''}
       <div class="sk-profile-tools">
@@ -1317,6 +1335,7 @@ function profileHTML(p, own) {
       <dl class="sk-profile-info">
         ${info.phone || idField}
         ${bio ? field('О себе', bio) : ''}
+        <div class="sk-profile-field sk-collectible-aliases" hidden></div>
         ${field('Никнейм', esc(nickname))}
         ${info.birthday || (registered ? field('Дата регистрации', esc(rdDate(registered))) : '')}
         ${info.hours}
@@ -1378,6 +1397,7 @@ function renderOwn() {
   if (!prof) return;
   renderHomeProfile(prof);
   nextIdentity(prof); $('profile-view').innerHTML = profileHTML(prof, true);
+  profileCollectibles.paintOwn();
   showOwnColor(profileColorEditor.activeColor(me));
   $('sk-dock-avatar').innerHTML = nextAvatar(prof);
   syncProfileTrack();
@@ -1454,7 +1474,7 @@ $('profile-view').addEventListener('click', async event => {
 });
 
 let publicProfileRequest = 0;
-window.openProfile = async id => {
+window.openProfile = async (id, collectibleName) => {
   const request = ++publicProfileRequest;
   const { data, error } = await supabase.rpc('get_public_profile', { uid: id });
   if (request!==publicProfileRequest) return;
@@ -1476,6 +1496,7 @@ window.openProfile = async id => {
   article = $('pm-body').querySelector('.sk-profile');
   applyProfileColor(article,profileColor);
   $('pm').classList.add('show');
+  void profileCollectibles.loadPublic(article, collectibleName, ()=>request === publicProfileRequest);
 };
 window.closeProfile = () => {
   publicProfileRequest++;
@@ -1490,8 +1511,8 @@ window.saveNick = async () => {
 window.saveUsername = async () => {
   const name = $('username-input').value.trim().replace(/^@/, '');
   if (!/^[A-Za-z0-9_]{5,32}$/.test(name)) return alert('Username: 5–32 символа, латиница, цифры, _');
-  const {error} = await supabase.rpc('skylon_set_username', {new_name:name});
-  if (error) return alert(error.code === '23505' ? 'Username уже занят' : errText(error));
+  try { await postProfileAlias(supabase,{name},true); }
+  catch (error) { return alert(error.message || 'Не удалось сменить username.'); }
   await refreshProfile(); alert('Username сохранён');
 };
 window.saveBio = async () => {
@@ -1612,6 +1633,7 @@ function clearSignedInState(notice) {
   ++sessionRevision;
   me = null;
   prof = null;
+  profileCollectibles.clear();
   legal.signedOut();
   if (hadAccount) {
     developerWorkspace.stop();
@@ -1706,7 +1728,7 @@ async function initAcceptedApp(user) {
   void rulerSeason.load(true);
   void developerWorkspace.start();
   const sharedProfile = new URL(location.href).searchParams.get('profile');
-  if (sharedProfile && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(sharedProfile)) openProfile(sharedProfile);
+  if (sharedProfile && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(sharedProfile)) openProfile(sharedProfile, query.get('collectible'));
 }
 function setGold(g) {
   if (prof) prof.gold = g;
@@ -1789,7 +1811,7 @@ window.switchPage = (id, el) => {
  else promoStore.leave();
  if(id==='earn'||id==='wheel') {window.switchPage('economy',null);return;}
    if (id === 'collection') showCollection('medals');
-  if (id === 'profile') { void refreshProfile(); void achievementUI.pulse(); }
+  if (id === 'profile') { void refreshProfile(); void profileCollectibles.loadOwn(me?.id); void achievementUI.pulse(); }
   $('home-btn').classList.toggle('show', id !== 'home' && id !== 'music');
   $('bg-video').classList.toggle('active', id === 'home');
   const menuLinks = [...document.querySelectorAll('#sidebar .ni')];
@@ -2239,6 +2261,7 @@ const profileScreen = setupProfileScreen({
   updateUser:user=>{me=user;renderOwn();}, upload:file=>nxUpload(file,'avatar'),
   editProfile:on=>window.rdEdit(on), navigate:id=>window.switchPage(id,null)
 });
+const profileCollectibles = setupProfileCollectibles({getAccessToken:paymentAccessToken});
 const profileColorEditor = setupColorEditor({
   form:$('sk-color-form'), client:supabase, getUser:()=>me, updateUser:user=>{me=user;renderOwn();}, preview:showOwnColor
 });

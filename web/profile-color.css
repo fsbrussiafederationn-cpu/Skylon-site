@@ -16,6 +16,24 @@
   mix-blend-mode:var(--sk-cover-blend);
 }
 .sk-profile[data-custom-color] .sk-profile-hero::before { content:none }
+.sk-profile[data-graphite] .sk-profile-hero {
+  --sk-action-glass:#ffffff1c;
+  background:radial-gradient(ellipse 73% 85% at 50% 37%,#2f3130 2%,#202322 50%,#101312 85%,#0b0e0d);
+}
+.sk-profile[data-graphite] .sk-profile-cover {
+  opacity:.22;
+  mix-blend-mode:luminosity;
+}
+.sk-profile[data-graphite] .sk-profile-hero::before {
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  content:"";
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse 69% 87% at 50% 38%,transparent 27%,#0b0e0d38 59%,#0b0e0dcc 100%),
+    url("./art/profile-unicorns.webp") center 6px / 234px 145px repeat;
+}
 .sk-profile[data-custom-color] .sk-profile-status,
 .sk-profile[data-custom-color] .sk-profile-pills > :is(a,button,span) { color:var(--sk-hero-ink) }
 .sk-profile[data-custom-color] .sk-profile-tools button,
@@ -31,6 +49,10 @@
   border-color:var(--sk-profile-color) !important;
   box-shadow:0 0 0 2px color-mix(in srgb, var(--sk-hero-ink) 62%, var(--sk-profile-color));
   background:var(--sk-raised);
+}
+.sk-profile[data-graphite] .sk-profile-portrait .av {
+  border-color:#272a29 !important;
+  box-shadow:0 0 0 1px #ffffff21;
 }
 .sk-profile[data-custom-color] .sk-profile-info,
 .sk-profile[data-custom-color] .sk-profile-extra > :is(section,details,.lv,.profile-social-stats,.stats,.profile-actions) {

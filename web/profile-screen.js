@@ -22,6 +22,7 @@ function savedProfilePhone(user) {
 
 function phoneForDisplay(value) {
   const phone = compactPhone(value);
+  if (/^\+888\d{8}$/.test(phone)) return phone.replace(/^(\+888)(\d{4})(\d{4})$/, '$1 $2 $3');
   if (!regularPhone.test(phone)) return value;
   return phone.replace(/^(\+7)(\d{3})(\d{3})(\d{2})(\d{2})$/, '$1 ($2) $3-$4-$5');
 }
@@ -93,6 +94,9 @@ export function renderContactRows(user, escape) {
   const edit = (text, field) => '<button class="sk-field-add" type="button" data-edit-contact="' + field + '">' + text + '</button>';
   const row = (label, value, modifier = '') => '<div class="sk-profile-field ' + modifier + '"><dt>' + label + '</dt><dd>' + value + '</dd></div>';
   const phone = savedProfilePhone(user).trim();
+  const number = compactPhone(phone);
+  const collectible = collectiblePhone.test(number);
+  const displayPhone = escape(phoneForDisplay(phone));
   const birthday = birthdayText(info.birthday);
   let hours = edit('Указать часы', 'start');
   if (clock.test(info.start) && clock.test(info.end) && info.start !== info.end) {
@@ -104,7 +108,9 @@ export function renderContactRows(user, escape) {
     } catch { hours = info.start + '–' + info.end; }
   }
   return {
-    phone:row(collectiblePhone.test(compactPhone(phone)) ? 'коллекционный номер' : 'Телефон', phone ? escape(phoneForDisplay(phone)) : edit('Добавить телефон','phone')),
+    phone:row(collectible ? 'коллекционный номер' : 'Телефон', collectible
+      ? `<button type="button" data-collectible-phone="${escape(number)}" aria-haspopup="dialog" aria-controls="sk-collectible-sheet">${displayPhone}</button>`
+      : displayPhone || edit('Добавить телефон','phone')),
     birthday:row('День рождения', birthday || edit('Указать дату рождения','birthday')),
     hours:row('Часы работы' + (hours.startsWith('<details>') ? '<span class="sk-local-clock">местное время</span>' : ''), hours, 'sk-profile-hours')
   };
