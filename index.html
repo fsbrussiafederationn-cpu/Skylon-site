@@ -201,6 +201,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <link rel="stylesheet" href="/web/light-circuit.css">
 <link rel="stylesheet" href="/web/rules-video.css">
 <link rel="stylesheet" href="/web/developer-workspace.css">
+<link rel="stylesheet" href="/web/profile-screen.css">
 </head>
 <body>
 <dialog id="skylon-entry" aria-label="Заставка SKYLON">
@@ -400,7 +401,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
   <p class="competition-note">Полный набор — 3 548 SC.</p>
   <button type="button" class="btn bo" onclick="switchPage('cases',null)">Кейсы</button>
 </div>
-<div class="pg" id="page-black"><section class="bankpro"><small>PRIVATE MEMBERSHIP</small><h2>SKYLON Bank</h2><p>Цифровые карты · Статус · Коллекция</p><div id="bp-stack" class="bp-stack"></div><div class="bp-nav"><button id="bp-prev" aria-label="Предыдущая">‹</button><span id="bp-count"></span><button id="bp-next" aria-label="Следующая">›</button></div><div class="bp-info"><b id="bp-title"></b><span id="bp-desc"></span></div><p>Выберите карту</p><div id="bp-choices" class="bp-choices"></div><button id="bp-buy" class="btn">Оформить</button><div id="w-black-result" role="status" aria-live="polite"></div><button id="bp-profile" class="btn bo" hidden>Показать карту в профиле</button><button id="bp-refresh" class="btn bo">Обновить статус</button></section></div>
+<div class="pg" id="page-black"><section class="bankpro"><small>PRIVATE MEMBERSHIP</small><h2>SKYLON Bank</h2><p>Цифровые карты · Статус · Коллекция</p><div id="bp-stack" class="bp-stack"></div><div class="bp-nav"><button id="bp-prev" aria-label="Предыдущая">‹</button><span id="bp-count"></span><button id="bp-next" aria-label="Следующая">›</button></div><div class="bp-info"><b id="bp-title"></b><span id="bp-desc"></span></div><p>Выберите карту</p><div id="bp-choices" class="bp-choices"></div><button id="bp-buy" class="btn">Оформить</button><div id="w-black-result" role="status" aria-live="polite"></div><button id="bp-profile" class="btn bo" hidden>Выбрать карту</button><button id="bp-refresh" class="btn bo">Обновить статус</button></section></div>
 <div class="pg" id="page-vault"><div class="card"><h2>Vault · Избранные подарки</h2><input id="w-vault-a" placeholder="Код подарка"/><input id="w-vault-b" placeholder="Серийный номер"/><button class="btn bo" onclick="winterAction('vault','vault_add')">Добавить</button><button class="btn bo" onclick="winterAction('vault','vault_remove')">Убрать</button><button class="btn bo" onclick="winterAction('vault','vault')">Обновить</button><div id="w-vault-result" style="white-space:pre-wrap;overflow-wrap:anywhere"></div></div></div>
 <div class="pg" id="page-identity"><div class="card"><h2>SKYLON ID</h2><div class="v11line" id="v11id"></div><button class="btn bo" onclick="v11share()">Поделиться ID</button></div></div>
 <div class="pg" id="page-studio"><header class="rd-head"><small>ПЕРСОНАЛИЗАЦИЯ</small><h1>Studio</h1><p>Твой стиль. Твои настройки.</p></header><div class="rd-themes"><button class="rd-theme aurora" data-theme="aurora" onclick="v11theme('aurora');rdTheme()"><i></i><strong>Aurora</strong><small>Аметист</small></button><button class="rd-theme ocean" data-theme="ocean" onclick="v11theme('ocean');rdTheme()"><i></i><strong>Ocean</strong><small>Лазурь</small></button><button class="rd-theme gold" data-theme="gold" onclick="v11theme('gold');rdTheme()"><i></i><strong>Gold</strong><small>Шампань</small></button></div><div class="card rd-panel"><h3>Эффекты</h3><label class="rd-setting"><span>Уменьшить анимации<small>Спокойный интерфейс</small></span><input id="v11motion" onchange="v11motion(this.checked)" type="checkbox"/></label></div></div>
@@ -768,6 +769,12 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <dialog id="achievement-ceremony" class="achievement-ceremony" aria-label="Новое достижение"></dialog>
 <div class="pg" id="page-profile">
 <div id="profile-view"></div>
+<nav class="sk-profile-dock" aria-label="Разделы профиля">
+  <button type="button" data-home-icon="chats" onclick="switchPage('chat',null)"><span>Чаты</span></button>
+  <button type="button" data-home-icon="contacts" onclick="switchPage('friends',null)"><span>Контакты</span></button>
+  <button type="button" data-home-icon="settings" onclick="skProfileSettings()"><span>Настройки</span></button>
+  <button type="button" aria-current="page" onclick="window.scrollTo({top:0,behavior:'auto'})"><i class="sk-dock-avatar" id="sk-dock-avatar" aria-hidden="true"></i><span>Профиль</span></button>
+</nav>
 <button type="button" class="btn bo" onclick="openSkylonLegal()">Правовая информация</button>
 <div class="card ed" hidden="" id="rd-edit"><button class="btn bo" onclick="rdEdit(false)">Закрыть ×</button>
 <h2>Редактировать профиль</h2>
@@ -775,7 +782,16 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <p style="margin:4px 0 12px;font-size:.75rem">Ник можно менять раз в сутки.</p>
 <div class="row"><input id="username-input" maxlength="33" placeholder="@username"/><button class="btn bw" onclick="saveUsername()">Сохранить</button></div><p style="font-size:.75rem;margin:6px 0 12px">5–32 символа: латиница, цифры, _</p><textarea id="bio-input" maxlength="200" placeholder="Описание профиля (до 200 символов)"></textarea>
 <button class="btn bw" onclick="saveBio()" style="margin-top:8px">Сохранить описание</button>
-<label>Аватар профиля<input accept="image/jpeg,image/png,image/webp" onchange="nxRun(()=&gt;nxUpload(this.files[0],'avatar'))" type="file"/></label>
+<label>Аватар профиля<input id="sk-profile-photo" accept="image/jpeg,image/png,image/webp" type="file"/></label>
+<form id="sk-contact-form" class="sk-contact-form">
+  <fieldset><legend>Данные для личного профиля</legend>
+    <label>Телефон<input name="phone" type="tel" autocomplete="tel" maxlength="32"></label>
+    <label>День рождения<input name="birthday" type="date"></label>
+    <div class="sk-hours-inputs"><label>Начало рабочего дня<input type="time" name="start"></label><label>Конец рабочего дня<input type="time" name="end"></label></div>
+    <small>Эти поля видны только тебе. Часы работы указываются по местному времени.</small>
+    <button type="submit" class="btn bw">Сохранить данные</button><p role="status"></p>
+  </fieldset>
+</form>
 <div class="profile-banner-editor">
   <label>Баннер профиля<input id="profile-banner-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
   <button type="button" class="btn bo" id="profile-banner-reset">Сбросить баннер</button>
@@ -1059,6 +1075,18 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 </dialog>
 <div class="astral-toast" id="astral-toast" role="status" hidden></div>
 <dialog class="reward-dialog" id="helper-collection" aria-label="Мои медали"></dialog>
+<dialog id="sk-profile-menu" aria-labelledby="sk-menu-title"><header><h2 id="sk-menu-title">Профиль</h2><button type="button" data-profile-dialog-close aria-label="Закрыть">×</button></header>
+<div class="sk-menu-list">
+  <button type="button" data-menu-share>QR-код и ссылка</button>
+  <button type="button" data-menu-copy="profileHandle">Скопировать username</button>
+  <button type="button" data-menu-copy="profilePublicId">Скопировать ID</button>
+  <button type="button" data-menu-edit data-own-item>Изменить профиль</button>
+  <button type="button" data-profile-route="collection" data-own-item>Моя коллекция</button>
+  <button type="button" data-profile-route="home">На главную</button>
+  <button type="button" data-open-drawer>Меню SKYLON</button>
+</div></dialog>
+<dialog id="sk-profile-share" aria-labelledby="sk-share-title"><header><h2 id="sk-share-title">QR-код профиля</h2><button type="button" data-profile-dialog-close aria-label="Закрыть">×</button></header>
+<div class="sk-qr-code" aria-live="polite"></div><div class="sk-dialog-actions"><button type="button" data-profile-copy-link>Скопировать ссылку</button><button type="button" data-profile-send>Поделиться</button></div></dialog>
 <dialog id="helper-award" aria-label="Награждение медалью"></dialog>
 <dialog aria-label="Предмет рынка" id="skin-market-dialog"></dialog>
 <dialog aria-label="Открытие кейса" id="case-dialog"></dialog>
@@ -1079,6 +1107,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 import { animateBalance, copyText, profileShare, setupShell, syncNavigation, uiIcon } from '/web/astral.js';
 import { progressView, parseProgress, frameArtwork, frameControl, progressChannelName } from '/web/progression.js';
 import { setupBank } from '/web/bank.js';
+import { renderContactRows, setupProfileScreen } from '/web/profile-screen.js';
 import { setupHeaderMusic } from '/web/header-music.js';
 import { setupMusicPlayer } from '/web/music-player.js';
 import { setupRulesVideo } from '/web/rules-video.js';
@@ -1203,67 +1232,96 @@ const fmtDays = j => { if (!j) return '—'; const d = Math.floor((Date.now() - 
 function profileHTML(p, own) {
   const progress = progressView(p);
   const {level:lvl, xp, required_xp:need} = progress;
-  const pr = Math.max(0,Number(p.prestige)||0), max = !need;
-  const rank = MEDALS[Math.min(5,Math.trunc(pr))-1]?.[0] || 'Участник';
-  const pct = max ? 100 : Math.max(0, Math.min(100, Math.floor(xp / need * 100)));
+  const pr = Math.max(0, Number(p.prestige) || 0);
+  const rank = MEDALS[Math.min(5, Math.trunc(pr))-1]?.[0] || 'Участник';
+  const pct = !need ? 100 : Math.max(0, Math.min(100, Math.floor(xp / need * 100)));
   const format = value => value == null ? '—' : Number(value).toLocaleString('ru-RU');
   const summary = p.achievements;
-  const customCover = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(summary?.banner || '') ? summary.banner : '';
-  const legacyCover = /^https?:\/\//.test(p.banner_url || '') ? p.banner_url : '';
-  const bankCover = Object.hasOwn(bpImages,p.profile_card) ? bpImages[p.profile_card] : '';
-  const cover = customCover || bankCover || legacyCover || '/web/achievements/profile-cover.webp';
-  const avatarIsCustom = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.avatar_url || '');
-  const av = avatarIsCustom ? nxImage(p) : p.display_id === 10000000
+  const imageData = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+  let customCover = imageData.test(summary?.banner || '') ? summary.banner : '';
+  if (!customCover && /^https?:\/\//i.test(p.banner_url || '')) {
+    try {
+      const banner = new URL(p.banner_url);
+      if (!Object.values(bpImages).includes(banner.pathname)) customCover = banner.href;
+    } catch { /* A missing or retired banner uses the profile gradient. */ }
+  }
+  const avatar = imageData.test(p.avatar_url || '') ? nxImage(p) : p.display_id === 10000000
     ? `<img class="nx-av" src="${DEV_AVATAR}" alt="">` : esc((p.nickname || 'S').charAt(0).toUpperCase());
+  const nickname = p.nickname || 'Участник';
+  const handle = p.username ? '@' + p.username : '';
   const publicId = p.custom_id || p.display_id;
-
-  return `<article class="pc profile-redesign ${p.is_premium ? 'premium' : ''}">
-    <div class="profile-hero">
-      <div class="ban ${bankCover && !customCover ? 'card-banner' : ''}"><img src="${esc(cover)}" alt="" decoding="async"></div>
-      <div class="holiday-profile-decor" aria-hidden="true"></div>
-      <div class="ph">
-        <div class="avatar-stage ${p.pinnedGifts?.length ? 'has-gifts' : ''} ${progress.frame_level ? 'has-level-frame' : ''} ${progress.frame_on ? 'has-earned-frame' : ''}">
-          <div class="av">${av}</div>${progress.frame_on ? frameArtwork(progress.frame_level) : ''}
-          <span class="holiday-avatar-trim" aria-hidden="true"></span>
-          <span class="profile-presence ${summary?.online?'is-online':''}" title="${summary?.online?'В сети':'Не в сети'}"
-            role="img" aria-label="${summary?.online?'В сети':'Не в сети'}"></span>
-          ${floatingGifts(p.pinnedGifts,p.nickname,own)}
+  const info = profileDetailsFields(p, own);
+  const field = (label, content) => `<div class="sk-profile-field"><dt>${label}</dt><dd>${content}</dd></div>`;
+  const bio = String(p.bio || '').split(/(https?:\/\/[^\s<>"']+)/gi).map(part => {
+    if (!/^https?:\/\//i.test(part)) return esc(part);
+    try {
+      const url = new URL(part);
+      return `<a href="${esc(url.href)}" rel="noopener noreferrer ugc" target="_blank">${esc(part)}</a>`;
+    } catch { return esc(part); }
+  }).join('');
+  const idField = publicId ? field('ID SKYLON', `<button type="button" data-copy="${esc(publicId)}">${esc(publicId)}</button>`) : '';
+  const registered = p.joined_at || p.created_at;
+  const balance = own ? displayedGold(p.gold) : p.gold;
+  const presence = summary?.online === true ? 'В сети' : summary?.online === false ? 'Не в сети' : '';
+  const currentTitle = document.querySelector('#music-mini [data-music="title"]')?.textContent.trim() || 'Музыка';
+  const target = `data-profile-id="${esc(p.id)}" data-profile-own="${own}" data-profile-handle="${esc(handle)}" data-profile-public-id="${esc(publicId)}"`;
+  return `<article class="sk-profile${p.is_premium ? ' premium' : ''}" data-profile-own="${own}">
+    <header class="sk-profile-hero">
+      ${customCover ? `<img class="sk-profile-cover" src="${esc(customCover)}" alt="">` : ''}
+      <div class="sk-profile-tools">
+        ${p.id ? `<button type="button" ${target} aria-label="QR-код профиля" onclick="skProfileShare(this)">${uiIcon('qr')}</button>
+          <button type="button" ${target} aria-label="Ещё действия" aria-haspopup="dialog" onclick="skProfileMenu(this)">${uiIcon('more')}</button>` : ''}
+      </div>
+      <div class="avatar-stage sk-profile-portrait${p.pinnedGifts?.length ? ' has-gifts' : ''}${progress.frame_level ? ' has-level-frame' : ''}${progress.frame_on ? ' has-earned-frame' : ''}">
+        <div class="av">${avatar}</div>
+        ${progress.frame_on ? frameArtwork(progress.frame_level) : ''}
+        ${floatingGifts(p.pinnedGifts,p.nickname,own)}
+      </div>
+      <h2 class="sk-profile-name"><span style="color:${color(p.name_color)}">${esc(handle || nickname)}</span>${p.is_verified ? CHECK : ''}</h2>
+      <div class="sk-profile-status"><span class="sk-profile-level" aria-label="Уровень ${format(lvl)}">${format(lvl)}</span>${presence ? `<span>${presence}</span>` : ''}</div>
+      ${own ? `<div class="sk-profile-actions">
+        <button type="button" onclick="document.getElementById('sk-profile-photo').click()">${uiIcon('camera')}<span>Выбрать фото</span></button>
+        <button type="button" onclick="rdEdit(true)">${uiIcon('edit')}<span>Изменить</span></button>
+        <button type="button" onclick="skProfileSettings()">${uiIcon('settings')}<span>Настройки</span></button>
+      </div>` : ''}
+      <div class="sk-profile-pills">
+        ${own ? `<button type="button" onclick="switchPage('music',null)">${uiIcon('music')}<span data-profile-track>${esc(currentTitle)}</span><i aria-hidden="true">›</i></button>
+          <button type="button" onclick="switchPage('economy',null)"><span>Баланс: ${format(balance)} G</span><i aria-hidden="true">›</i></button>` :
+          balance != null ? `<span>Баланс: ${format(balance)} G</span>` : ''}
+      </div>
+    </header>
+    <div class="sk-profile-body">
+      <dl class="sk-profile-info">
+        ${info.phone || idField}
+        ${bio ? field('О себе', bio) : ''}
+        ${field('Никнейм', esc(nickname))}
+        ${info.birthday || (registered ? field('Дата регистрации', esc(rdDate(registered))) : '')}
+        ${info.hours}
+      </dl>
+      <section class="sk-profile-extra" aria-label="Достижения и статистика">
+        <div class="lv">
+          <div class="profile-level-title"><h3>Уровень ${format(lvl)}</h3><span>${uiIcon('crown')} Ранг · ${rank}</span></div>
+          <div class="lvt"><span>${!need ? 'Максимальный уровень' : `${format(xp)} / ${format(need)} XP`}</span><span>${pct}%</span></div>
+          <div class="bar" role="progressbar" aria-label="Опыт до следующего уровня" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
         </div>
-        <div class="pi">
-          <h2><span style="color:${color(p.name_color)}">${esc(p.nickname || 'Юзер')}</span> ${p.is_verified ? CHECK : ''}${nextMedal(p,own)}</h2>
+        <div class="profile-social-stats">
+          <div>${uiIcon('people')}<b>${format(summary?.friends)}</b><small>Друзья</small></div>
+          <div>${uiIcon('spark')}<b>${format(summary?.reputation)}</b><small>Репутация</small></div>
+          <div>${uiIcon('gift')}<b>${format(summary?.gifts)}</b><small>Подарки</small></div>
+        </div>
+        ${achievementShowcase(p,summary,own)}
+        <div class="profile-actions">
+          ${nextMedal(p,own)}
+          ${own ? `<button type="button" class="btn collection-link" onclick="switchPage('collection',null)">${uiIcon('collection')} Коллекция</button>` : ''}
           ${p.is_premium ? `<span class="profile-premium">${uiIcon('crown')} Премиум</span>` : ''}
-          <div class="profile-identity">
-            ${p.username ? `<button type="button" data-copy="@${esc(p.username)}" aria-label="Копировать username">@${esc(p.username)} ${uiIcon('copy')}</button>` : ''}
-            ${publicId ? `<button type="button" data-copy="${esc(publicId)}" aria-label="Копировать ID">ID ${esc(publicId)} ${uiIcon('copy')}</button>` : ''}
-          </div>
         </div>
-        ${own ? `<button type="button" class="btn bo profile-edit" aria-label="Редактировать профиль" onclick="rdEdit(true)">${uiIcon('edit')}</button>` : ''}
-      </div>
-    </div>
-    <div class="profile-content">
-      <div class="lv">
-        <div class="profile-level-title"><h3>Уровень ${format(lvl)}</h3><span>${uiIcon('crown')} Ранг · ${rank}</span></div>
-        <div class="lvt"><span>${max ? 'Максимальный уровень' : `${format(xp)} / ${format(need)} XP`}</span><span>${pct}%</span></div>
-        <div class="bar" role="progressbar" aria-label="Опыт до следующего уровня" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
-      </div>
-      <div class="profile-social-stats">
-        <div>${uiIcon('people')}<b>${format(summary?.friends)}</b><small>Друзья</small></div>
-        <div title="Репутация за достижения">${uiIcon('spark')}<b>${format(summary?.reputation)}</b><small>Репутация</small></div>
-        <div>${uiIcon('gift')}<b>${format(summary?.gifts)}</b><small>Подарки</small></div>
-      </div>
-      ${achievementShowcase(p,summary,own)}
-      <section class="profile-about"><h3>О себе</h3><p class="bio">${p.bio ? esc(p.bio) : 'Описание пока не добавлено.'}</p></section>
-      <div class="profile-actions">
-        ${own ? `<button type="button" class="btn collection-link" onclick="switchPage('collection',null)">${uiIcon('collection')} Коллекция</button>` : ''}
-        ${p.id ? `<button type="button" class="btn bo" data-share="${esc(p.id)}">${uiIcon('share')} Поделиться</button>` : ''}
-      </div>
-      ${own ? (p.webProgress ? frameControl(p.webProgress) : '<p class="frame-controls">Новая система рамок пока недоступна на сервере.</p>') : ''}
-      <div class="stats">
-        <div class="st">${uiIcon('wallet')}<small>Баланс</small><b>${format(own?displayedGold(p.gold):Number(p.gold || 0))} G</b></div>
-        <div class="st">${uiIcon('spark')}<small>Лучший выигрыш</small><b>${format(p.biggest_win || 0)} G</b></div>
-        <div class="st">${uiIcon('clock')}<small>На сайте</small><b>${fmtDays(p.joined_at)}</b></div>
-        <div class="st">${uiIcon('medal')}<small>Медали</small><b>${own?pr+rewards.count():pr+Number(!!p.helperMedal)}</b></div>
-      </div>
+        ${own ? (p.webProgress ? frameControl(p.webProgress) : '<p class="frame-controls">Новая система рамок пока недоступна на сервере.</p>') : ''}
+        <div class="stats">
+          <div class="st">${uiIcon('spark')}<small>Лучший выигрыш</small><b>${format(p.biggest_win || 0)} G</b></div>
+          <div class="st">${uiIcon('clock')}<small>На сайте</small><b>${fmtDays(p.joined_at)}</b></div>
+          <div class="st">${uiIcon('medal')}<small>Медали</small><b>${own ? pr+rewards.count() : pr+Number(!!p.helperMedal)}</b></div>
+        </div>
+      </section>
     </div></article>`;
 }
 function renderHomeProfile(p) {
@@ -1290,6 +1348,8 @@ function renderOwn() {
   if (!prof) return;
   renderHomeProfile(prof);
   nextIdentity(prof); $('profile-view').innerHTML = profileHTML(prof, true);
+  $('sk-dock-avatar').innerHTML = nextAvatar(prof);
+  syncProfileTrack();
   if (document.activeElement !== $('nick-input')) $('nick-input').value = prof.nickname || '';
   if (document.activeElement !== $('bio-input')) $('bio-input').value = prof.bio || '';
   if (document.activeElement !== $('username-input')) $('username-input').value = prof.username ? '@'+prof.username : '';
@@ -1325,14 +1385,13 @@ async function refreshProfile() {
   if (!me) return;
   const uid = me.id;
   const read = ++progressRead;
-  const [{data}, pinnedGifts, webProgress, card] = await Promise.all([
+  const [{data}, pinnedGifts, webProgress] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', uid).single(),
-    fetchPinned(uid), fetchWebProgress(uid), supabase.rpc('skylon_profile_card',{p_user:uid})
+    fetchPinned(uid), fetchWebProgress(uid)
   ]);
   if (data && me?.id === uid) {
     const previous = prof?.id===uid ? prof : null;
     prof = {...data,pinnedGifts,achievements:previous?.achievements,
-      profile_card:card.error ? previous?.profile_card : card.data,
       webProgress:read===progressRead ? webProgress ?? previous?.webProgress : previous?.webProgress};
     renderOwn();
   }
@@ -1369,13 +1428,13 @@ window.openProfile = async id => {
   const { data, error } = await supabase.rpc('get_public_profile', { uid: id });
   if (request!==publicProfileRequest) return;
   if (error || !data) return alert('Профиль не найден');
-  const [{data:username},{data:custom_id},{data:profile_card},pinnedGifts,webProgress,{data:helperMedal},achievements] = await Promise.all([
+  const [{data:username},{data:custom_id},pinnedGifts,webProgress,{data:helperMedal},achievements] = await Promise.all([
     supabase.rpc('skylon_public_username',{uid:id}), supabase.rpc('skylon_public_id',{p_user:id}),
-    supabase.rpc('skylon_profile_card',{p_user:id}), fetchPinned(id), fetchWebProgress(id),
+    fetchPinned(id), fetchWebProgress(id),
     supabase.rpc('skylon_public_helper_medal',{p_user:id}), achievementUI.fetchProfile(id)
   ]);
   if (request!==publicProfileRequest) return;
-  $('pm-body').innerHTML = profileHTML({...data,id,username,custom_id,profile_card,pinnedGifts,webProgress,helperMedal,achievements},false);
+  $('pm-body').innerHTML = profileHTML({...data,id,username,custom_id,pinnedGifts,webProgress,helperMedal,achievements},false);
   $('pm').classList.add('show');
 };
 window.closeProfile = () => {
@@ -1573,9 +1632,9 @@ async function initAcceptedApp(user) {
   const { data } = await supabase.from('profiles').select('*').eq('id', user.id).single();
   if (revision !== sessionRevision) return;
   if (data) {
-    const [pinnedGifts,webProgress,card] = await Promise.all([fetchPinned(user.id),fetchWebProgress(user.id),supabase.rpc('skylon_profile_card',{p_user:user.id})]);
+    const [pinnedGifts,webProgress] = await Promise.all([fetchPinned(user.id),fetchWebProgress(user.id)]);
     if (revision !== sessionRevision) return;
-    prof = {...data,pinnedGifts,webProgress,profile_card:card.data};
+    prof = {...data,pinnedGifts,webProgress};
   } else prof = data;
   if (data?.is_banned && (!data.ban_until || new Date(data.ban_until) > new Date())) {
     musicPlayer.endSession();
@@ -1602,7 +1661,8 @@ async function initAcceptedApp(user) {
   const entry=rulerEntry==='pass'?'battle-pass':rulerEntry==='store'?'roulette':promoEntry==='store'?'promo-store':promoEntry==='paid'?'notifications':pendingCircuitDay?'light-circuit':null;
   lightCircuit.updatePreview(user.id);
   if (!entry && query.get('music')==='yandex') musicPlayer.openYandex();
-  checkDaily(); switchPage(entry||(musicEntry?'music':['store','paid'].includes(query.get('stars'))?'scstore':'home'), null); checkUnread();
+  const defaultPage = query.get('page') === 'profile' ? 'profile' : 'home';
+  checkDaily(); switchPage(entry||(musicEntry?'music':['store','paid'].includes(query.get('stars'))?'scstore':defaultPage), null); checkUnread();
   void rulerSeason.load(true);
   void developerWorkspace.start();
   const sharedProfile = new URL(location.href).searchParams.get('profile');
@@ -1851,9 +1911,17 @@ const enableSpectrum=setupHeaderMusic({
 const nicotine=setupNicotine({
   app:$('app-screen'),header:document.querySelector('.top'),dock:document.querySelector('.astral-dock')
 });
+function syncProfileTrack() {
+  const label=$('profile-view').querySelector('[data-profile-track]');
+  if(!label)return;
+  const mini=$('music-mini');
+  const artist=mini.querySelector('[data-music="artist"]').textContent.trim();
+  const title=mini.querySelector('[data-music="title"]').textContent.trim();
+  label.textContent=[artist,title].filter(Boolean).join(' · ') || 'Музыка';
+}
 const musicPlayer=setupMusicPlayer({
   root:$('page-music'),mini:$('music-mini'),radio:$('background-radio'),external:$('music-audio'),
-  enableSpectrum,copyText,setTheme:theme=>{
+  enableSpectrum,copyText,onTrackChange:syncProfileTrack,setTheme:theme=>{
     brandWalk.setWinter(theme==='winter');
     nicotine(theme==='nicotine');
   }
@@ -2132,7 +2200,19 @@ window.payHistory = async () => {
 let payBusy=false;
 window.payCreate = async () => {if(payBusy||!me)return;const n=Number($('pay-sc').value);if(!Number.isSafeInteger(n)||n<100||n>10000||n%100!==0)return;payBusy=true;$('pay-create').disabled=true;$('pay-status').textContent='Создание заказа…';try{const {data,error}=await supabase.rpc('skylon_create_order',{p_sc:n});if(error)throw error;const item=Array.isArray(data)?data[0]:data;const id=typeof item==='string'?item:(item?.id??item?.order_id??item?.skylon_create_order);if(typeof id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))throw new Error('Сервер не вернул ID заказа');const {data:order,error:readError}=await supabase.from('skylon_payments').select('id,amount_kopecks,status').eq('id',id).eq('user_id',me.id).single();if(readError)throw readError;if(order.status!=='pending'||Number(order.amount_kopecks)!==n*500)throw new Error('Сумма или статус заказа не совпадают');const form=document.createElement('form');form.method='POST';form.action='https://yoomoney.ru/quickpay/confirm';for(const [key,value] of Object.entries({receiver:'4100119239287808','quickpay-form':'button',paymentType:$('pay-method').value,sum:(Number(order.amount_kopecks)/100).toFixed(2),label:id,successURL:location.origin+'/'})){const field=document.createElement('input');field.type='hidden';field.name=key;field.value=value;form.append(field);}document.body.append(form);$('pay-status').textContent='Переход в ЮMoney…';form.submit();}catch(e){$('pay-status').textContent='Ошибка: '+(e.message||'Не удалось создать заказ');}finally{payBusy=false;window.payQuote();}};
 
+const profileScreen = setupProfileScreen({
+  client:supabase, getUser:()=>me,
+  updateUser:user=>{me=user;renderOwn();}, upload:file=>nxUpload(file,'avatar'),
+  editProfile:on=>window.rdEdit(on), navigate:id=>window.switchPage(id,null)
+});
+window.skProfileShare = profileScreen.openShare;
+window.skProfileMenu = profileScreen.openMenu;
+window.skProfileSettings = ()=>window.switchPage('privacy',null);
+function profileDetailsFields(p,own) {
+  return own && me?.id===p.id ? renderContactRows(me,esc) : {phone:'',birthday:'',hours:''};
+}
 window.rdEdit=on=>{
+  if(on) profileScreen.fillContactFields();
   const e=$('rd-edit');
   e.hidden=!on;
   if(on)e.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
@@ -2193,7 +2273,7 @@ function bpMove(n){bpIndex=(n+bpKinds.length)%bpKinds.length;bpRender()}
 async function bpCall(action,kind=null){const {data,error}=await supabase.rpc('skylon_bank_v2',{p_action:action,p_kind:kind});if(error)throw Error(error.message);if(!Array.isArray(data))throw Error('Некорректный ответ банка');return data}
 nxCards=async function(){try{bpOwned=await bpCall('list');bpKnown=true;$('w-black-result').textContent=bpOwned.length?'Получено карт: '+bpOwned.length:'Нет оформленных карт';}catch(e){bpKnown=false;$('w-black-result').textContent='Ошибка банка: '+e.message;}bpRender()};
 $('bp-buy').addEventListener('click',async()=>{if(bpBusy)return;const k=bpKinds[bpIndex];if(k[2]===null||bpOwned.includes(k[0]))return;bpBusy=true;bpRender();$('w-black-result').textContent='Оформление карты…';try{bpOwned=await bpCall('buy',k[0]);$('w-black-result').textContent='Карта оформлена';try{await refreshProfile()}catch(e){$('w-black-result').textContent='Карта оформлена. Обновите баланс.'}}catch(e){$('w-black-result').textContent='Ошибка покупки: '+e.message;}finally{bpBusy=false;bpRender()}});
-$('bp-profile').onclick=async()=>{try{await bpCall('select',bpKinds[bpIndex][0]);await refreshProfile();$('w-black-result').textContent='Карта установлена в профиль'}catch(e){$('w-black-result').textContent=e.message}};
+$('bp-profile').onclick=async()=>{try{await bpCall('select',bpKinds[bpIndex][0]);await refreshProfile();$('w-black-result').textContent='Карта выбрана'}catch(e){$('w-black-result').textContent=e.message}};
 $('bp-prev').onclick=()=>bpMove(bpIndex-1);$('bp-next').onclick=()=>bpMove(bpIndex+1);$('bp-refresh').onclick=()=>nxCards();$('bp-choices').addEventListener('click',e=>{const b=e.target.closest('[data-bp]');if(b)bpMove(Number(b.dataset.bp))});let bpX=0;$('bp-stack').addEventListener('touchstart',e=>bpX=e.changedTouches[0].clientX,{passive:true});$('bp-stack').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-bpX;if(Math.abs(dx)>30)bpMove(bpIndex+(dx<0?1:-1))},{passive:true});bpRender();
 
 

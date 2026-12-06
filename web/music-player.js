@@ -102,7 +102,7 @@ function link(url,label) {
   return anchor;
 }
 
-export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,copyText,setTheme}) {
+export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,copyText,setTheme,onTrackChange}) {
   const find=name=>root.querySelector('[data-music="'+name+'"]');
   const controls=Object.fromEntries([
     'title','artist','status','cover','time','duration','seek','volume','mute','shuffle','repeat','up-next',
@@ -264,6 +264,7 @@ export function setupMusicPlayer({root,mini,radio,external,enableSpectrum,copyTe
     const artist=current?.artist||'';
     controls.title.textContent=miniTitle.textContent=title;
     controls.artist.textContent=miniArtist.textContent=artist;
+    onTrackChange?.();
     controls.cover.dataset.tone=current?.theme??current?.tone??0;
     mini.dataset.tone=consolePanel.dataset.tone=controls.cover.dataset.tone;
     showCover(disc,current?.cover,72);

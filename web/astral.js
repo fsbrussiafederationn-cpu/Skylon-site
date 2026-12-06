@@ -1,4 +1,11 @@
 const icons = {
+  qr: '<rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><path d="M14 14h3v3h-3zm6 0h1m0 5v2h-4m-3-1v1"/>',
+  more: '<g fill="currentColor" stroke="none"><circle cx="12" cy="4" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="12" cy="20" r="2.4"/></g>',
+  camera: '<path d="M18 15V8a2 2 0 0 0-2-2h-2l-2-3H7L5 6H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h9"/><circle cx="9.5" cy="12" r="4"/><path d="M18 16v7m-3.5-3.5h7"/>',
+  settings: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="m10 2-.6 2.1-2 .9-2-.9-2 3.4 1.6 1.5-.2 2.2L3 12.5l1.7 3.6 2.2-.2 1.6 1.5.1 2.3 3.9 1 1.1-2 2.2-.5 1.9 1.1 2.8-3-1.1-2 .5-2 2-1.3-1-3.8-2.4-.1-1.4-1.7.2-2.2L14 2l-1.5 1.6zM15.9 11.7a3.6 3.6 0 1 1-7.2 0 3.6 3.6 0 1 1 7.2 0Z"/>',
+  contacts: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="9" r="3.2"/><path d="M5.6 19c1.2-5.3 11.6-5.3 12.8 0"/>',
+  chats: '<path d="M18.4 10.3c0 3.9-3.5 7-8.1 7a10 10 0 0 1-3-.4L2.4 19l1.4-4A6.3 6.3 0 0 1 2 10.3c0-4 3.6-7 8.2-7s8.2 3 8.2 7Z"/><path d="M20.7 9.5c1.1 1.2 1.6 2.7 1.6 4.5 0 1.8-.7 3.4-1.9 4.6l1.2 3.4-4.1-1.8c-2.8.8-5.6.3-7.5-1.1"/>',
+  chevron: '<path d="m9 5 7 7-7 7"/>',
   home: '<path d="m3 10 9-7 9 7v10H3zM9 20v-6h6v6"/>',
   game: '<path d="M7 6h10c2 0 3 2 4 5l1 5c.3 2-1.6 3.4-3 2l-3-3H8l-3 3c-1.4 1.4-3.3 0-3-2l1-5c1-3 2-5 4-5Z"/><path d="M6 10h5m-2.5-2.5v5M16 10h.01M19 12h.01"/>',
   trophy: '<path d="M7 4h10v6a5 5 0 0 1-10 0V4ZM7 6H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4m-5 3v5m-4 0h8"/>',
