@@ -202,6 +202,8 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <link rel="stylesheet" href="/web/rules-video.css">
 <link rel="stylesheet" href="/web/developer-workspace.css">
 <link rel="stylesheet" href="/web/profile-screen.css">
+<link rel="stylesheet" href="/web/profile-color.css">
+<link rel="stylesheet" href="/web/profile-details.css">
 </head>
 <body>
 <dialog id="skylon-entry" aria-label="Заставка SKYLON">
@@ -785,11 +787,23 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <label>Аватар профиля<input id="sk-profile-photo" accept="image/jpeg,image/png,image/webp" type="file"/></label>
 <form id="sk-contact-form" class="sk-contact-form">
   <fieldset><legend>Данные для личного профиля</legend>
-    <label>Телефон<input name="phone" type="tel" autocomplete="tel" maxlength="32"></label>
+    <label for="sk-profile-phone">Телефон</label>
+    <div class="sk-phone-field">
+      <span class="sk-phone-input"><span data-phone-prefix aria-hidden="true">+7</span><input id="sk-profile-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="999 123-45-67" aria-describedby="sk-phone-hint sk-phone-error"></span>
+      <small id="sk-phone-hint">10 цифр после +7. Можно вставить номер целиком.</small>
+      <small id="sk-phone-error" aria-live="polite"></small>
+    </div>
     <label>День рождения<input name="birthday" type="date"></label>
     <div class="sk-hours-inputs"><label>Начало рабочего дня<input type="time" name="start"></label><label>Конец рабочего дня<input type="time" name="end"></label></div>
     <small>Эти поля видны только тебе. Часы работы указываются по местному времени.</small>
     <button type="submit" class="btn bw">Сохранить данные</button><p role="status"></p>
+  </fieldset>
+</form>
+<form id="sk-color-form">
+  <fieldset><legend>Цвет профиля</legend>
+    <label><input id="sk-profile-color" name="color" type="color" value="#764c96" aria-label="Выбрать цвет профиля"><output for="sk-profile-color">#764C96</output></label>
+    <button type="submit" class="btn bw">Сохранить цвет</button>
+    <p role="status"></p>
   </fieldset>
 </form>
 <div class="profile-banner-editor">
@@ -1075,6 +1089,14 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 </dialog>
 <div class="astral-toast" id="astral-toast" role="status" hidden></div>
 <dialog class="reward-dialog" id="helper-collection" aria-label="Мои медали"></dialog>
+<dialog id="sk-profile-verified" aria-labelledby="sk-verified-title" aria-describedby="sk-verified-text">
+  <div class="sk-verified-card">
+    <button type="button" data-profile-dialog-close aria-label="Закрыть" autofocus>×</button>
+    <div class="sk-verified-emblem" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="m24 2 6 4 7 1 3 7 5 6-2 7v7l-6 4-5 6-8-1-8 1-5-6-6-4v-7l-2-7 5-6 3-7 7-1Z" fill="currentColor"/><path d="m15 24 6 6 12-13" stroke="#141522" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h2 id="sk-verified-title">Верифицированный Аккаунт</h2>
+    <p id="sk-verified-text">Аккаунт верифицирован организацией Skylon</p>
+  </div>
+</dialog>
 <dialog id="sk-profile-menu" aria-labelledby="sk-menu-title"><header><h2 id="sk-menu-title">Профиль</h2><button type="button" data-profile-dialog-close aria-label="Закрыть">×</button></header>
 <div class="sk-menu-list">
   <button type="button" data-menu-share>QR-код и ссылка</button>
@@ -1108,6 +1130,7 @@ import { animateBalance, copyText, profileShare, setupShell, syncNavigation, uiI
 import { progressView, parseProgress, frameArtwork, frameControl, progressChannelName } from '/web/progression.js';
 import { setupBank } from '/web/bank.js';
 import { renderContactRows, setupProfileScreen } from '/web/profile-screen.js';
+import { accountColor, applyProfileColor, fetchPublicColor, profileNameAttributes, setupColorEditor } from '/web/profile-color.js';
 import { setupHeaderMusic } from '/web/header-music.js';
 import { setupMusicPlayer } from '/web/music-player.js';
 import { setupRulesVideo } from '/web/rules-video.js';
@@ -1277,7 +1300,7 @@ function profileHTML(p, own) {
         ${progress.frame_on ? frameArtwork(progress.frame_level) : ''}
         ${floatingGifts(p.pinnedGifts,p.nickname,own)}
       </div>
-      <h2 class="sk-profile-name"><span style="color:${color(p.name_color)}">${esc(handle || nickname)}</span>${p.is_verified ? CHECK : ''}</h2>
+      <h2 class="sk-profile-name"><span${profileNameAttributes(p.name_color)}>${esc(handle || nickname)}</span>${p.is_verified ? `<button type="button" class="sk-verification-button" aria-label="Верифицированный Аккаунт" aria-haspopup="dialog" aria-controls="sk-profile-verified">${CHECK}</button>` : ''}</h2>
       <div class="sk-profile-status"><span class="sk-profile-level" aria-label="Уровень ${format(lvl)}">${format(lvl)}</span>${presence ? `<span>${presence}</span>` : ''}</div>
       ${own ? `<div class="sk-profile-actions">
         <button type="button" onclick="document.getElementById('sk-profile-photo').click()">${uiIcon('camera')}<span>Выбрать фото</span></button>
@@ -1344,10 +1367,18 @@ window.openDailyReward=()=>{
   switchPage('profile',null);
   requestAnimationFrame(()=>$('daily-btn').scrollIntoView({block:'center'}));
 };
+function showOwnColor(selectedColor) {
+  applyProfileColor($('profile-view').querySelector('.sk-profile'),selectedColor);
+  const page = $('page-profile');
+  page.toggleAttribute('data-custom-color', Boolean(selectedColor));
+  if (selectedColor) page.style.setProperty('--sk-profile-color', selectedColor);
+  else page.style.removeProperty('--sk-profile-color');
+}
 function renderOwn() {
   if (!prof) return;
   renderHomeProfile(prof);
   nextIdentity(prof); $('profile-view').innerHTML = profileHTML(prof, true);
+  showOwnColor(profileColorEditor.activeColor(me));
   $('sk-dock-avatar').innerHTML = nextAvatar(prof);
   syncProfileTrack();
   if (document.activeElement !== $('nick-input')) $('nick-input').value = prof.nickname || '';
@@ -1428,6 +1459,13 @@ window.openProfile = async id => {
   const { data, error } = await supabase.rpc('get_public_profile', { uid: id });
   if (request!==publicProfileRequest) return;
   if (error || !data) return alert('Профиль не найден');
+  let article;
+  let profileColor = me?.id === id ? accountColor(me) : null;
+  if (me?.id !== id) void fetchPublicColor(supabase,id).then(color=>{
+    if (request !== publicProfileRequest) return;
+    profileColor = color;
+    if (article) applyProfileColor(article,color);
+  });
   const [{data:username},{data:custom_id},pinnedGifts,webProgress,{data:helperMedal},achievements] = await Promise.all([
     supabase.rpc('skylon_public_username',{uid:id}), supabase.rpc('skylon_public_id',{p_user:id}),
     fetchPinned(id), fetchWebProgress(id),
@@ -1435,6 +1473,8 @@ window.openProfile = async id => {
   ]);
   if (request!==publicProfileRequest) return;
   $('pm-body').innerHTML = profileHTML({...data,id,username,custom_id,pinnedGifts,webProgress,helperMedal,achievements},false);
+  article = $('pm-body').querySelector('.sk-profile');
+  applyProfileColor(article,profileColor);
   $('pm').classList.add('show');
 };
 window.closeProfile = () => {
@@ -2065,16 +2105,10 @@ async function buyGift(gift) {
 async function fetchPinned(id){const {data,error}=await supabase.rpc('skylon_pinned_gifts',{uid:id});if(error){console.warn(error.message);return [];}return data||[];}
 function floatingGifts(items,owner,own) {
   const gifts=(items||[]).slice(0,6);
-  const restingSlots=[[-1,0],[1,0],[-.65,-1],[.65,-1],[-.65,1],[.65,1]];
-  return gifts.map((gift,index)=>{
-    const [x,y]=restingSlots[index];
-    const phase=.12+index/gifts.length;
-    return `<button type="button" class="float-gift"
-      style="--gift-x:${x};--gift-y:${y};--orbit-phase:${phase}"
+  return gifts.map(gift=>`<button type="button" class="float-gift"
       aria-label="${esc(gift.name)}" title="${esc(gift.name)}"
       data-code="${esc(gift.code)}" data-serial="${Number(gift.serial)}"
-      data-owner="${esc(owner||'Юзер')}" data-own="${own}" onclick="openGiftCard(this)">${giftArt(gift.code,{pinned:true})}</button>`;
-  }).join('');
+      data-owner="${esc(owner||'Юзер')}" data-own="${own}" onclick="openGiftCard(this)">${giftArt(gift.code,{pinned:true})}</button>`).join('');
 }
 let pinBusy=false, collectionRequest=0;
 window.showCollection=async tab=>{$('page-collection').dataset.tab=tab;const req=++collectionRequest;const el=$('collection-list');if(tab==='medals'){await refreshProfile();if(req!==collectionRequest)return;const pr=Math.max(0,Math.min(5,Number(prof?.prestige)||0));el.innerHTML=MEDALS.map((m,i)=>`<div class="giftcard ${i>=pr?'locked-medal':''}">${medalHTML(i+1)}<small>${i<pr?'Получена':'Не получена'}</small></div>`).join('');return;}el.textContent='Загрузка…';const {data,error}=await supabase.from('skylon_owned_gifts').select('serial,pinned,skylon_gift_catalog(code,name,rarity)').eq('owner_id',me.id);if(req!==collectionRequest)return;if(error){el.textContent=error.message;return;}el.innerHTML=(data||[]).map(x=>{const g=x.skylon_gift_catalog;return `<div class="giftcard ${g.rarity==='Immortal'?'immortal-gift':''}"><button class="gift-open" data-code="${esc(g.code)}" data-serial="${Number(x.serial)}" data-own="true" onclick="openGiftCard(this)">${giftArt(g.code)}</button><b>${esc(g.name)}</b><small>#${String(x.serial).padStart(5,'0')} · ${esc(g.rarity)}</small><button class="btn bo pin-btn ${x.pinned?'pinned':''}" data-code="${esc(g.code)}" data-serial="${Number(x.serial)}" data-pin="${!x.pinned}">${x.pinned?'Открепить':'Закрепить в профиле'}</button><button class="btn bo" data-code="${esc(g.code)}" data-serial="${Number(x.serial)}" data-own="true" onclick="openGiftCard(this)">Продать / передать</button></div>`;}).join('')||'Коллекция пока пуста';el.querySelectorAll('[data-pin]').forEach(b=>b.onclick=async()=>{if(pinBusy)return;pinBusy=true;b.disabled=true;try{const {error}=await supabase.rpc('skylon_pin_gift',{p_code:b.dataset.code,p_serial:Number(b.dataset.serial),p_pin:b.dataset.pin==='true'});if(error)return alert(error.message.includes('Maximum 6')?'Можно закрепить не более 6 подарков':error.message);await refreshProfile();if(req===collectionRequest)await showCollection('gifts');}finally{pinBusy=false;b.disabled=false;}});};
@@ -2205,6 +2239,9 @@ const profileScreen = setupProfileScreen({
   updateUser:user=>{me=user;renderOwn();}, upload:file=>nxUpload(file,'avatar'),
   editProfile:on=>window.rdEdit(on), navigate:id=>window.switchPage(id,null)
 });
+const profileColorEditor = setupColorEditor({
+  form:$('sk-color-form'), client:supabase, getUser:()=>me, updateUser:user=>{me=user;renderOwn();}, preview:showOwnColor
+});
 window.skProfileShare = profileScreen.openShare;
 window.skProfileMenu = profileScreen.openMenu;
 window.skProfileSettings = ()=>window.switchPage('privacy',null);
@@ -2213,6 +2250,7 @@ function profileDetailsFields(p,own) {
 }
 window.rdEdit=on=>{
   if(on) profileScreen.fillContactFields();
+  profileColorEditor.fill();
   const e=$('rd-edit');
   e.hidden=!on;
   if(on)e.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});

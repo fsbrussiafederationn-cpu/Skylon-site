@@ -1,0 +1,84 @@
+.sk-profile[data-custom-color] {
+  --sk-page:color-mix(in srgb, #121820 91%, var(--sk-profile-color));
+  --sk-card:color-mix(in srgb, #1b222c 85%, var(--sk-profile-color));
+  --sk-raised:color-mix(in srgb, #27313d 83%, var(--sk-profile-color));
+  --sk-muted:color-mix(in srgb, #d1d4dd 87%, var(--sk-profile-color));
+  --sk-blue:color-mix(in srgb, #ffffff 75%, var(--sk-profile-color));
+  background:var(--sk-page);
+}
+.sk-profile[data-custom-color] .sk-profile-hero {
+  color:var(--sk-hero-ink);
+  background:radial-gradient(ellipse at 51% 38%, var(--sk-profile-color) 16%, transparent 86%),
+    color-mix(in srgb, var(--sk-profile-color) 69%, var(--sk-edge-target));
+}
+.sk-profile[data-custom-color] .sk-profile-cover {
+  opacity:.7;
+  mix-blend-mode:var(--sk-cover-blend);
+}
+.sk-profile[data-custom-color] .sk-profile-hero::before { content:none }
+.sk-profile[data-custom-color] .sk-profile-status,
+.sk-profile[data-custom-color] .sk-profile-pills > :is(a,button,span) { color:var(--sk-hero-ink) }
+.sk-profile[data-custom-color] .sk-profile-tools button,
+.sk-profile[data-custom-color] .sk-profile-pills > :is(a,button,span) {
+  background:var(--sk-action-glass) !important;
+}
+.sk-profile[data-custom-color] .sk-profile-level {
+  color:var(--sk-hero-ink);
+  border-color:currentColor;
+  background:var(--sk-action-glass);
+}
+.sk-profile[data-custom-color] .sk-profile-portrait .av {
+  border-color:var(--sk-profile-color) !important;
+  box-shadow:0 0 0 2px color-mix(in srgb, var(--sk-hero-ink) 62%, var(--sk-profile-color));
+  background:var(--sk-raised);
+}
+.sk-profile[data-custom-color] .sk-profile-info,
+.sk-profile[data-custom-color] .sk-profile-extra > :is(section,details,.lv,.profile-social-stats,.stats,.profile-actions) {
+  background:var(--sk-card);
+}
+.sk-profile[data-custom-color] .sk-local-clock,
+.sk-profile[data-custom-color] .sk-profile-extra :is(.stats .st,.profile-social-stats > div) {
+  background:var(--sk-raised);
+}
+.sk-profile[data-custom-color] .bar > i { background:var(--sk-blue) }
+#sk-color-form { margin-top:18px; color:#ecf1f7 }
+#sk-color-form fieldset {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  padding:14px 16px;
+  border:1px solid #475664;
+  border-radius:15px;
+}
+#sk-color-form legend { padding:0 6px; font-weight:650 }
+#sk-color-form label { display:inline-flex; align-items:center; gap:10px; margin:0; cursor:pointer }
+#sk-profile-color {
+  width:48px;
+  min-height:44px;
+  margin:0;
+  padding:4px;
+  cursor:pointer;
+}
+#sk-color-form output { padding:8px 11px; border-radius:8px; font:600 .85rem/1.2 ui-monospace,monospace }
+#sk-color-form [role=status] { flex-basis:100%; margin:0 }
+#sk-color-form [role=status]:empty { display:none }
+#page-profile[data-custom-color] {
+  background:color-mix(in srgb, #121820 91%, var(--sk-profile-color));
+}
+#page-profile[data-custom-color] > .card {
+  background:color-mix(in srgb, #1b222c 85%, var(--sk-profile-color)) !important;
+}
+#page-profile[data-custom-color] .sk-profile-dock {
+  background:color-mix(in srgb, #17202eea 84%, var(--sk-profile-color));
+}
+#page-profile[data-custom-color] .sk-profile-dock [aria-current="page"] {
+  color:color-mix(in srgb, #fff 75%, var(--sk-profile-color));
+  background:color-mix(in srgb, #354253 79%, var(--sk-profile-color)) !important;
+}
+.sk-profile[data-custom-color] [data-name-plate] {
+  padding:2px 9px;
+  border-radius:9px;
+  background:var(--sk-name-plate);
+}
