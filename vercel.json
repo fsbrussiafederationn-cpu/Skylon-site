@@ -1,19 +1,38 @@
 {
-  "buildCommand": "node scripts/build-public.mjs",
+  "buildCommand": "node scripts/check-alias-service.mjs && node scripts/build-public.mjs",
   "outputDirectory": "dist",
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "Vary", "value": "User-Agent" },
-        { "key": "Cache-Control", "value": "no-store, max-age=0" },
-        { "key": "Strict-Transport-Security", "value": "max-age=31536000" },
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        {
+          "key": "Vary",
+          "value": "User-Agent"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=31536000"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
       ]
     }
   ],
   "redirects": [
-    { "source": "/maintenance.html", "destination": "/", "permanent": false }
+    {
+      "source": "/maintenance.html",
+      "destination": "/",
+      "permanent": false
+    }
   ]
 }
