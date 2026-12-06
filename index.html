@@ -205,6 +205,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <link rel="stylesheet" href="/web/profile-color.css">
 <link rel="stylesheet" href="/web/profile-details.css">
 <link rel="stylesheet" href="/web/profile-collectibles.css">
+<link rel="stylesheet" href="/web/exclusive-gifts.css">
 </head>
 <body>
 <dialog id="skylon-entry" aria-label="Заставка SKYLON">
@@ -642,7 +643,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
   </section>
   <p id="nft-status" role="status"></p>
   <section id="nft-astral-section"><h2 class="nft-section-title">Astral Genesis</h2><div class="giftgrid nft-gift-grid" id="astral-list"></div></section>
-  <section id="nft-exclusive-section"><h2 class="nft-section-title">Эксклюзивные выпуски</h2><div class="nft-exclusive-grid"><section class="exclusive-gift" id="exclusive-gift"></section><section class="exclusive-gift pepe-feature" id="plush-pepe-gift"></section></div></section>
+  <section id="nft-exclusive-section"><h2 class="nft-section-title">Эксклюзивные выпуски</h2><div class="edition-grid" id="nft-editions"></div><div class="nft-exclusive-grid"><section class="exclusive-gift" id="exclusive-gift"></section><section class="exclusive-gift pepe-feature" id="plush-pepe-gift"></section></div></section>
   <section id="nft-other-section"><h2 class="nft-section-title" id="nft-other-heading">Другие подарки</h2><div class="giftgrid nft-gift-grid" id="market-list"></div></section>
 </div>
 <div class="pg" id="page-p2p"><div class="card"><h2>P2P Market</h2><p>Покупай подарки у других игроков или выставляй свои. Комиссия продажи 5%.</p><button class="btn" onclick="switchPage('collection',null);showCollection('gifts')">Мои подарки · Продать</button><h3>Объявления игроков</h3><div class="giftgrid" id="v10-market"></div></div></div>
@@ -1168,6 +1169,8 @@ import { setupPlayerRewards, helperArt } from '/web/reward-features.js';
 import { setupSkinMarket } from '/web/skin-market.js';
 import { setupSkyCases } from '/web/skycases.js';
 import { giftMotion } from '/web/gift-motion.js';
+import { exclusiveEdition, exclusiveEditions } from '/web/exclusive-gifts.js';
+import { exclusiveGiftArt } from '/web/exclusive-gift-art.js';
 import { achievementShowcase, encodeProfileBanner, setupAchievements } from '/web/achievements.js';
 import { setupRulerSeason } from '/web/ruler-season.js';
 import { setupDeveloperWorkspace } from '/web/developer-workspace.js';
@@ -1723,7 +1726,8 @@ async function initAcceptedApp(user) {
   const entry=rulerEntry==='pass'?'battle-pass':rulerEntry==='store'?'roulette':promoEntry==='store'?'promo-store':promoEntry==='paid'?'notifications':pendingCircuitDay?'light-circuit':null;
   lightCircuit.updatePreview(user.id);
   if (!entry && query.get('music')==='yandex') musicPlayer.openYandex();
-  const defaultPage = query.get('page') === 'profile' ? 'profile' : 'home';
+  const linkedPage = query.get('page');
+  const defaultPage = ['profile','market'].includes(linkedPage) ? linkedPage : 'home';
   checkDaily(); switchPage(entry||(musicEntry?'music':['store','paid'].includes(query.get('stars'))?'scstore':defaultPage), null); checkUnread();
   void rulerSeason.load(true);
   void developerWorkspace.start();
@@ -2028,6 +2032,8 @@ const pinnedGiftArt = {
   plush_pepe:'plush-pepe'
 };
 const giftArt = (key,{pinned=false}={}) => {
+ const edition = exclusiveEdition(key);
+ if (edition) return exclusiveGiftArt(edition,pinned);
  if(pinned && Object.hasOwn(pinnedGiftArt,key)) return `<img class="giftart astral-art" src="/web/gifts/orbit/${pinnedGiftArt[key]}.webp" alt="" width="192" height="192" decoding="async">`;
  if(key===plushPepe.code) return '<img class="giftart astral-art pepe-cover" src="/web/gifts/plush-pepe.webp" alt="" width="400" height="400" decoding="async">';
  if(key===snopHol.code) return '<img class="giftart astral-art" src="/web/gifts/snop-hol.webp" alt="" width="400" height="400" decoding="async">';
@@ -2048,8 +2054,18 @@ function renderNftMarket(){
     :(a,b)=>(Number(a.price)-Number(b.price))*(sort==='price-desc'?-1:1);
   const matches=g=>(!query || String(g.name).toLowerCase().includes(query)) &&
     (nftFilter==='all' || nftFilter==='astral' && Object.hasOwn(astralArt,g.code) ||
-     nftFilter==='exclusive' && featuredGifts.has(g.code) || nftFilter==='immortal' && String(g.rarity).toLowerCase()==='immortal');
-  const normal=nftRows.filter(g=>!featuredGifts.has(g.code) && matches(g)).sort(compare);
+     nftFilter==='exclusive' && (featuredGifts.has(g.code) || exclusiveEdition(g.code)) || nftFilter==='immortal' && String(g.rarity).toLowerCase()==='immortal');
+  const editions=Object.values(exclusiveEditions).filter(matches).sort(compare);
+  $('nft-editions').innerHTML=editions.map(edition=>{
+    const live=nftRows.find(row=>row.code===edition.code);
+    const soldOut=live && Number(live.sold)>=Number(live.supply);
+    return `<article class="edition-card"><button class="edition-open" type="button" data-code="${edition.code}"
+      aria-label="Открыть ${esc(edition.name)}" onclick="openGiftCard(this)">${giftArt(edition.code)}
+      <span class="edition-caption"><b>${esc(edition.series)}</b><span>${esc(edition.model)}</span></span>
+      </button><button class="edition-buy" type="button" data-gift="${edition.code}" ${!live || soldOut?'disabled':''}>
+      ${soldOut?'Распродано':`Купить за ${giftPrice(live || edition)}`}</button></article>`;
+  }).join('');
+  const normal=nftRows.filter(g=>!featuredGifts.has(g.code) && !exclusiveEdition(g.code) && matches(g)).sort(compare);
   const astral=nftView==='collections'?normal.filter(g=>Object.hasOwn(astralArt,g.code)):[];
   const other=nftView==='collections'?normal.filter(g=>!Object.hasOwn(astralArt,g.code)):normal;
   const render=g=>`<article class="giftcard nft-gift" data-nft-rarity="${esc(String(g.rarity).toLowerCase())}">
@@ -2065,9 +2081,9 @@ function renderNftMarket(){
   $('nft-other-heading').textContent=nftView==='all'?'Подарки':'Другие подарки';
   $('nft-promo').hidden=nftView!=='collections' || !!query || !['all','astral'].includes(nftFilter);
   const featured=[...featuredGifts.values()].filter(matches);
-  $('nft-exclusive-section').hidden=!featured.length;
+  $('nft-exclusive-section').hidden=!featured.length && !editions.length;
   for(const [code,id] of featuredGiftSlots)$(id).hidden=!featured.some(g=>g.code===code);
-  $('nft-status').textContent=nftLoading?'Загрузка подарков…':nftError?'Не удалось загрузить каталог.':!normal.length&&!featured.length?'Подарки не найдены.':'';
+  $('nft-status').textContent=nftLoading?'Загрузка подарков…':nftError?'Не удалось загрузить каталог.':!normal.length&&!featured.length&&!editions.length?'Подарки не найдены.':'';
   nftMarket.querySelectorAll('[data-gift-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.giftView===nftView)));
   nftMarket.querySelectorAll('[data-gift-filter]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.giftFilter===nftFilter)));
 }
@@ -2088,7 +2104,10 @@ $('nft-sort').addEventListener('change',renderNftMarket);
 nftMarket.addEventListener('click',event=>{
   const button=event.target.closest('button');
   if(!button)return;
-  if(button.dataset.gift)void buyGift({code:button.dataset.gift});
+  if(button.dataset.gift){
+    const item=nftRows.find(g=>g.code===button.dataset.gift);
+    if(item)void buyGift(item);
+  }
   if(button.dataset.giftView){nftView=button.dataset.giftView;renderNftMarket();}
   if(button.dataset.giftFilter){nftFilter=button.dataset.giftFilter;renderNftMarket();}
   if(button.id==='nft-open-astral'){
@@ -2120,7 +2139,7 @@ async function buyGift(gift) {
    if(me?.id!==viewer)return;
    await refreshProfile();
    await loadMarket();
-   alert('Подарок добавлен в Collection');
+   alert('Подарок добавлен в коллекцию.');
    return true;
  }finally{marketBusy=false;}
 }
@@ -2141,23 +2160,25 @@ let giftCardRequest=0;
 window.openGiftCard=async el=>{
  const req=++giftCardRequest, d=$('gift-dialog'), code=el.dataset.code, serial=Number(el.dataset.serial)||0, own=el.dataset.own==='true';
  const owner=own?(prof?.nickname||'Мой профиль'):el.dataset.owner;
- d.classList.toggle('snop-sheet',featuredGifts.has(code));
+ const edition=exclusiveEdition(code);
+ d.classList.toggle('edition-sheet',Boolean(edition));
+ d.classList.toggle('snop-sheet',featuredGifts.has(code)||Boolean(edition));
  d.classList.toggle('pepe-sheet',code===plushPepe.code);
  d.innerHTML=`<div class="gd-body" role="status"><span class="astral-skeleton" aria-hidden="true"></span>Загрузка… <button class="gd-ok" onclick="this.closest('dialog').close()">Закрыть</button></div>`;
  if(!d.open)d.showModal();
  const {data,error}=await supabase.from('skylon_gift_catalog').select('*').eq('code',code).single();
- const preview=featuredGifts.has(code) && !serial && !data;
- const g=preview?featuredGifts.get(code):data;
+ const preview=(featuredGifts.has(code)||edition) && !serial && !data;
+ const g=preview?(edition || featuredGifts.get(code)):data;
  if(req!==giftCardRequest||!d.open)return;
  if((error && !preview)||!g){d.querySelector('.astral-skeleton').remove();d.querySelector('.gd-body').firstChild.textContent='Не удалось загрузить подарок. ';return;}
  let owned=null;
  if(own&&serial){const r=await supabase.from('skylon_owned_gifts').select('pinned').eq('owner_id',me.id).eq('gift_code',code).eq('serial',serial).maybeSingle();owned=r.data;}
  if(req!==giftCardRequest||!d.open)return;
- const isSnop=code===snopHol.code, isPepe=code===plushPepe.code, featured=isSnop || isPepe;
- const m=isPepe?['Christmas · 2%','Champagne · 0,5%','Black · 2%']:isSnop?['SKYLON Exclusive','Монограмма SKYLON','Графит']:giftModels[code]||['Original','—','—'];
+ const isSnop=code===snopHol.code, isPepe=code===plushPepe.code, featured=isSnop || isPepe || Boolean(edition);
+ const m=edition?[edition.model,edition.pattern,edition.backdrop]:isPepe?['Christmas · 2%','Champagne · 0,5%','Black · 2%']:isSnop?['SKYLON Exclusive','Монограмма SKYLON','Графит']:giftModels[code]||['Original','—','—'];
  const soldOut=!preview && Number(g.sold)>=Number(g.supply);
- const rows=[['Владелец',serial?(owner||'—'):isSnop&&soldOut?'—':'Не приобретён'],['Модель',m[0]],['Узор',m[1]],['Фон',m[2]],['Редкость',g.rarity],['Количество',`${preview?g.supply+' экз.':g.sold+' / '+g.supply+' выпущено'}`],['Цена выпуска',giftPrice(g)]];
- if(featured) rows.push(['Цена в рублях',`${formatGiftPrice(g.release_price_rub ?? featuredGifts.get(code).release_price_rub)} ₽`]);
+ const rows=[['Владелец',serial?(owner||'—'):isSnop&&soldOut?'—':'Не приобретён'],['Модель',m[0]],['Узор',m[1]],['Фон',m[2]],['Редкость',g.rarity],...(edition ? (preview ? [] : [['Выпущено',formatGiftPrice(g.sold)]]) : [['Количество',`${preview?g.supply+' экз.':g.sold+' / '+g.supply+' выпущено'}`]]),['Цена выпуска',giftPrice(g)]];
+ if(isPepe||isSnop) rows.push(['Цена в рублях',`${formatGiftPrice(g.release_price_rub ?? featuredGifts.get(code).release_price_rub)} ₽`]);
  const notReady=preview || (isPepe && Number(g.release_price_sc)!==3000);
  const purchaseLabel=notReady?'Выпуск готовится':soldOut?'Выпуск распродан':`Купить за ${giftPrice(g)}`;
  const pattern=isSnop?`<div class="snop-pattern" aria-hidden="true">${'<span>S</span>'.repeat(24)}</div>`:'';
@@ -2165,8 +2186,8 @@ window.openGiftCard=async el=>{
    <div class="gd-hero">${pattern}
      <button class="gd-close" type="button" aria-label="Закрыть">×</button>
      <button class="gd-art" type="button" aria-label="Повторить анимацию">${giftArt(code)}</button>
-     <h2>${esc(g.name)}${serial?` <span>#${String(serial).padStart(5,'0')}</span>`:''}</h2>
-     <div class="gd-sub">${featured?`<span>SKYLON Exclusive</span><span>${esc(g.rarity)}</span>`:esc(m[0])}</div>
+     <h2>${esc(edition?.series || g.name)}${serial?` <span>#${String(serial).padStart(5,'0')}</span>`:''}</h2>
+     <div class="gd-sub">${edition?esc(edition.model):featured?`<span>SKYLON Exclusive</span><span>${esc(g.rarity)}</span>`:esc(m[0])}</div>
      ${owned?`<div class="gd-actions"><button id="gd-transfer">Передать</button><button id="gd-pin">${owned.pinned?'Снять':'Носить'}</button><button id="gd-sell">Продать / снять</button></div>`:''}
    </div>
    <div class="gd-body">
@@ -2176,7 +2197,10 @@ window.openGiftCard=async el=>{
      ${owned?'<p class="gd-note">Передача: 50 G. Продажа: комиссия 5% с округлением вверх.</p>':''}
      ${featured && !serial?`<button class="gd-buy btn" type="button" ${notReady||soldOut?'disabled':''}>${purchaseLabel}</button>`:'<button class="gd-ok">OK</button>'}
    </div>`;
- const play=()=>playGift(code);
+ const play=()=>{
+   if(edition)d.querySelector('.gd-art sk-gift-media')?.replay();
+   else playGift(code);
+ };
  d.querySelector('.gd-art').onclick=play;
  d.querySelector('.gd-close').onclick=()=>d.close();
  const ok=d.querySelector('.gd-ok');
@@ -2228,10 +2252,10 @@ async function v10Market(){const el=$('v10-market');el.textContent='Загруз
 
 const v11sections=[["battle-pass", "Battle Pass", "Задания и медали"], ["roulette", "Рулетка", "Rulercoin RC"], ["identity", "SKYLON ID", "Цифровая карта"], ["studio", "Studio", "Темы и оформление"], ["museum", "Museum", "Каталог коллекций"], ["passport", "Passport", "История профиля"], ["universe", "Universe", "Карта разделов"], ["privacy", "Privacy Center", "Безопасность"], ["search", "Поиск", "Разделы платформы"], ["assistant", "SKYLON Help", "Помощник по сайту"], ["home", "Главная", ""], ["market", "Маркет", "Подарки"], ["p2p", "P2P", "Продажа"], ["economy", "Кошелёк", "G SC"], ["chat", "Чат", ""], ["profile", "Профиль", ""], ["cases", "Кейсы", ""], ["music", "Музыка", ""], ["promo-store", "Магазин промокодов", "Промокоды Standoff 2"], ["top", "Рейтинг", ""]];
 window.v11theme=(t)=>{if(!['aurora','ocean','gold'].includes(t))return;document.body.classList.remove('v11theme-ocean','v11theme-gold');if(t!=='aurora')document.body.classList.add('v11theme-'+t);localStorage.setItem('v11theme',t)};
-window.v11motion=(v)=>{document.body.classList.toggle('v11reduce',v);localStorage.setItem('v11motion',v?'1':'0')};
+window.v11motion=(v)=>{document.body.classList.toggle('v11reduce',v);localStorage.setItem('v11motion',v?'1':'0');document.dispatchEvent(new Event('skylon-motion-change'))};
 window.v11share=async()=>{if(!prof)return;const text='SKYLON ID · '+(prof.nickname||'Member')+' · #'+(prof.custom_id||prof.display_id||'—');try{if(navigator.share)await navigator.share({text});else await navigator.clipboard.writeText(text)}catch(e){alert('Не удалось поделиться ID')}};
 window.v11search=()=>{const q=$('v11query').value.toLowerCase();$('v11results').replaceChildren();for(const [id,n,d] of v11sections){if(!(n+' '+d).toLowerCase().includes(q))continue;const b=document.createElement('button');b.textContent=n+' · '+d;b.onclick=()=>switchPage(id,null);$('v11results').append(b)}};
-async function v11page(id){if(id==='identity'||id==='passport'){const p=prof;if(!p)return;const el=$(id==='identity'?'v11id':'v11passport');el.innerHTML=id==='identity'?`<small>SKYLON / DIGITAL ID</small><br><strong>${esc(p.nickname||'Member')}</strong><br>ID #${esc(p.custom_id||p.display_id||'—')}<br>${p.is_verified?'VERIFIED · ':''}${p.is_premium?'PREMIUM':'MEMBER'}`:`<small>SKYLON / MEMBER PASS</small><h2>${esc(p.nickname||'Member')}</h2><p>ID #${esc(p.custom_id||p.display_id||'—')}</p><div class="v11line">Регистрация: ${esc(rdDate(p.joined_at||p.created_at))}</div><div class="v11line">Уровень: ${esc(progressView(p).level)}</div><div class="v11line">Опыт: ${esc(progressView(p).xp)}</div><div class="v11line">Престиж: ${esc(p.prestige||0)}</div>`}if(id==='museum'){const el=$('v11museum');el.textContent='Загрузка…';const {data,error}=await supabase.from('skylon_gift_catalog').select('*').order('price',{ascending:false});if(error){el.textContent=error.message;return}el.innerHTML=(data||[]).map(g=>`<div class="v11line">${giftArt(g.code)}<b>${esc(g.name)}</b><p>${esc(g.rarity)} · ${esc(g.sold)} / ${esc(g.supply)} выпущено</p></div>`).join('')||'Коллекций пока нет'}if(id==='search')v11search()}
+async function v11page(id){if(id==='identity'||id==='passport'){const p=prof;if(!p)return;const el=$(id==='identity'?'v11id':'v11passport');el.innerHTML=id==='identity'?`<small>SKYLON / DIGITAL ID</small><br><strong>${esc(p.nickname||'Member')}</strong><br>ID #${esc(p.custom_id||p.display_id||'—')}<br>${p.is_verified?'VERIFIED · ':''}${p.is_premium?'PREMIUM':'MEMBER'}`:`<small>SKYLON / MEMBER PASS</small><h2>${esc(p.nickname||'Member')}</h2><p>ID #${esc(p.custom_id||p.display_id||'—')}</p><div class="v11line">Регистрация: ${esc(rdDate(p.joined_at||p.created_at))}</div><div class="v11line">Уровень: ${esc(progressView(p).level)}</div><div class="v11line">Опыт: ${esc(progressView(p).xp)}</div><div class="v11line">Престиж: ${esc(p.prestige||0)}</div>`}if(id==='museum'){const el=$('v11museum');el.textContent='Загрузка…';const {data,error}=await supabase.from('skylon_gift_catalog').select('*').order('price',{ascending:false});if(error){el.textContent=error.message;return}el.innerHTML=(data||[]).map(g=>`<div class="v11line">${giftArt(g.code)}<b>${esc(g.name)}</b><p>${esc(g.rarity)} · ${esc(g.sold)}${exclusiveEdition(g.code)?'':' / '+esc(g.supply)} выпущено</p></div>`).join('')||'Коллекций пока нет'}if(id==='search')v11search()}
 const v11oldSwitch=window.switchPage;window.switchPage=(id,el)=>{v11oldSwitch(id,el);v11page(id).catch(e=>console.error(e));};
 try{v11theme(localStorage.getItem('v11theme')||'aurora');const reduced=localStorage.getItem('v11motion')==='1';v11motion(reduced);$('v11motion').checked=reduced}catch(e){}
 
