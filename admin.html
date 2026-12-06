@@ -142,6 +142,7 @@ import { setupAchievementAdmin } from '/web/achievement-admin.js';
 import { setupMfaGate } from '/web/account-mfa.js';
 import { setupRulerCredit } from '/web/admin-rulercoin.js';
 import { readAdminAccess } from '/web/admin-access.js';
+import { postProfileAlias } from '/web/profile-alias-request.js';
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 window.__adminLoaded = true;
 
@@ -162,6 +163,26 @@ userList.addEventListener('click', event => {
   const button = event.target.closest('button[data-credit-ruler]');
   const user = button && U[button.dataset.creditRuler];
   if (user) rulerCredit.open(adminUserId,user);
+});
+userList.addEventListener('submit', async event => {
+  const form = event.target.closest('form[data-grant-alias]');
+  if (!form) return;
+  event.preventDefault();
+  const button = form.querySelector('[type=submit]');
+  const input = form.elements.alias;
+  const status = form.querySelector('[role=status]');
+  if (button.disabled) return;
+  button.disabled = input.disabled = true;
+  status.textContent = 'Выдаём имя…';
+  try {
+    const result = await postProfileAlias(supabase,{profileId:form.dataset.grantAlias,name:input.value});
+    status.textContent = '@' + result.alias.name + ' выдано этому пользователю.';
+    input.value = '';
+  } catch (error) {
+    status.textContent = error.message || 'Не удалось выдать имя.';
+  } finally {
+    button.disabled = input.disabled = false;
+  }
 });
 const usersSearch = $('users-search');
 const finance = $('admin-finance');
@@ -266,6 +287,11 @@ async function loadUsers() {
           <div class="row"><input type="text" aria-label="Ник" id="nick-${u.id}" value="${esc(u.nickname || '')}"><button onclick="changeNick('${u.id}')">Сохранить ник</button></div>
           <div class="row"><input type="color" aria-label="Цвет ника" id="color-${u.id}" value="${color(u.name_color)}"><button onclick="changeColor('${u.id}')">Сохранить цвет</button></div>
           <div class="row"><input type="text" maxlength="32" aria-label="ID" id="did-${u.id}" value="${esc(u.custom_id || u.display_id || '')}"><button onclick="changeId('${u.id}')">Сохранить ID</button></div>
+          <form data-grant-alias="${u.id}">
+            <label for="alias-${u.id}">Коллекционное имя</label>
+            <div class="row"><input id="alias-${u.id}" name="alias" placeholder="@имя" required pattern="@?[A-Za-z0-9_]{1,32}" maxlength="33" autocomplete="off" autocapitalize="none" spellcheck="false"><button type="submit">Выдать имя</button></div>
+            <p role="status"></p>
+          </form>
           <div class="row"><input type="text" aria-label="URL баннера" id="banner-${u.id}" placeholder="URL баннера" value="${esc(u.banner_url || '')}"><button onclick="setBanner('${u.id}')">Сохранить баннер</button></div>
           <div class="row"><button onclick="toggleVerify('${u.id}')">${u.is_verified?'Снять верификацию':'Верифицировать'}</button>
             <button onclick="togglePremium('${u.id}')">${u.is_premium?'Снять премиум':'Выдать премиум'}</button></div>

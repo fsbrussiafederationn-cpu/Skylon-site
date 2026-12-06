@@ -1,7 +1,7 @@
 import {json} from '../server/telegram-stars.mjs';
+import {profileDatabase} from '../server/profile-database.mjs';
 
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
-const project = /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i;
 const bearer = /^Bearer [A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/i;
 
 export default {
@@ -12,15 +12,9 @@ export default {
     if (!uuid.test(id)) return json({},400);
     if (authorization.length > 8000 || !bearer.test(authorization)) return json({},401);
 
-    const staged = process.env.VERCEL_ENV === 'preview';
-    const url = staged ? process.env.SKYLON_PREVIEW_SUPABASE_URL : process.env.SUPABASE_URL;
-    const serviceKey = staged ? process.env.SKYLON_PREVIEW_SUPABASE_SERVICE_ROLE_KEY : process.env.SUPABASE_SERVICE_ROLE_KEY;
-    // The publishable key is the same public project key shipped in index.html.
-    const siteKey = url?.replace(/\/$/, '') === 'https://tecqxmhcahupuwxqphqg.supabase.co'
-      ? 'sb_publishable_6I_vruE3TLMGPddEdCs1Ww_hjsGfrcS' : null;
-    const publicKey = staged ? process.env.SKYLON_PREVIEW_SUPABASE_KEY : process.env.SUPABASE_ANON_KEY || siteKey;
-    if (!project.test(url || '') || !serviceKey || !publicKey || publicKey === serviceKey) return json({},503);
-    const base = url.replace(/\/$/, '');
+    const settings = profileDatabase();
+    if (!settings) return json({},503);
+    const {url:base, serviceKey, publicKey} = settings;
     try {
       // Check this account through the site's regular profile RPC under the visitor's session.
       const profile = await fetch(base + '/rest/v1/rpc/get_public_profile', {
