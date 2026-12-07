@@ -331,21 +331,15 @@ window.toggleMaintenance = async () => {
   alert(next ? 'Сайт ЗАКРЫТ для всех!' : 'Сайт ОТКРЫТ!');
 };
 
-async function logAction(id, type, details) {
-  const { data: { session } } = await supabase.auth.getSession();
-  const { error } = await supabase.from('admin_logs').insert([{ admin_id: session.user.id, admin_nickname: adminNickname, target_user_id: id, target_nickname: U[id]?.nickname || 'Без ника', action_type: type, details }]);
-  if (error) console.error('log error', error);
-}
-async function update(id, patch, logType, details) {
-  const { error } = await supabase.from('profiles').update(patch).eq('id', id);
-  if (error) return alert('Ошибка: ' + error.message);
-  if (logType) await logAction(id, logType, details);
-  loadUsers();
+async function editProfile(id, action, value = null) {
+  const { error } = await supabase.rpc('skylon_admin_profile_edit', { p_user: id, p_action: action, p_value: value });
+  if (error) return alert('Изменение не сохранено: ' + error.message);
+  await loadUsers();
 }
 
 window.showHistory = async () => {
   const { data, error } = await supabase.from('admin_logs').select('*').order('created_at', { ascending: false }).limit(50);
-  const L = { rc_credit: 'Начисление Rulercoin', gold: 'Голда', verify: 'Верификация', premium: 'Премиум', nick: 'Ник', id: 'ID', ban: 'Бан', unban: 'Разбан', level: 'Уровень', xp: 'Опыт', medal: 'Медаль' };
+  const L = { profile_edit: 'Профиль', color: 'Цвет ника', banner: 'Баннер', rc_credit: 'Начисление Rulercoin', gold: 'Голда', verify: 'Верификация', premium: 'Премиум', nick: 'Ник', id: 'ID', ban: 'Бан', unban: 'Разбан', level: 'Уровень', xp: 'Опыт', medal: 'Медаль' };
   $('history-list').innerHTML = error ? '<div class="err">' + esc(error.message) + '</div>' : !data?.length ? '<p>Пусто.</p>' : data.map(l => `<div style="background:#0a0a0a;padding:10px;border-radius:8px;margin-bottom:10px;border-left:3px solid #1DA1F2"><b>${esc(l.admin_nickname)}</b> -> <b>${esc(l.target_nickname)}</b><br><span style="color:#888;font-size:.85rem">${L[l.action_type] || esc(l.action_type)} (${esc(l.details)})</span><br><span style="color:#555;font-size:.75rem">${new Date(l.created_at).toLocaleString()}</span></div>`).join('');
   $('history-modal').style.display = 'flex';
 };
@@ -392,26 +386,22 @@ window.changeLevel = id => {
   }
   void saveProgress(id,{p_level:level});
 };
-window.changeMedal = id => {const prestige=Number($('medal-'+id).value); if(!Number.isInteger(prestige)||prestige<0||prestige>5)return; update(id,{prestige},'medal',String(prestige));};
-window.changeNick = id => { const n = $('nick-' + id).value.trim(); if (!n) return; update(id, { nickname: n }, 'nick', `С "${U[id].nickname}" на "${n}"`); };
-window.changeColor = id => update(id, { name_color: $('color-' + id).value });
-window.changeId = async id => { const v=$('did-'+id).value.trim(); if(!/^[A-Za-z0-9]{1,32}$/.test(v)) return alert('ID: 1–32 латинские буквы или цифры'); const {error}=await supabase.rpc('skylon_set_custom_id',{p_user:id,p_id:v}); if(error)return alert('Ошибка: '+error.message); await logAction(id,'id','Новый ID: '+v); loadUsers(); };
-window.giveGold = id => { const a = parseInt($('gold-' + id).value); if (!a) return; update(id, { gold: Math.max(0, (U[id].gold || 0) + a) }, 'gold', (a > 0 ? '+' : '') + a + ' G'); };
-window.toggleVerify = id => update(id, { is_verified: !U[id].is_verified }, 'verify', U[id].is_verified ? 'Снята' : 'Выдана');
-window.togglePremium = id => update(id, { is_premium: !U[id].is_premium }, 'premium', U[id].is_premium ? 'Снят' : 'Выдан');
-window.setBanner = id => update(id, { banner_url: $('banner-' + id).value.trim() });
+window.changeMedal = id => {const n=Number($('medal-'+id).value); if(Number.isInteger(n)&&n>=0&&n<=5) void editProfile(id,'medal',n);};
+window.changeNick = id => { const n=$('nick-'+id).value.trim(); if(n) void editProfile(id,'nick',n); };
+window.changeColor = id => editProfile(id,'color',$('color-'+id).value);
+window.changeId = id => {const v=$('did-'+id).value.trim(); if(!/^[A-Za-z0-9]{1,32}$/.test(v)) return alert('ID: 1–32 латинские буквы или цифры'); return editProfile(id,'id',v);};
+window.giveGold = id => { const raw=$('gold-'+id).value.trim(); if(!/^-?[0-9]{1,15}$/.test(raw)||!Number(raw))return; return editProfile(id,'gold',Number(raw)); };
+window.toggleVerify = id => editProfile(id,'verify',!U[id].is_verified);
+window.togglePremium = id => editProfile(id,'premium',!U[id].is_premium);
+window.setBanner = id => editProfile(id,'banner',$('banner-'+id).value.trim());
 window.sendMessage = async id => {
   const text = $('msg-' + id).value.trim(); if (!text) return;
   const { error } = await supabase.from('messages').insert([{ user_id: id, text, sender_name: adminNickname }]);
   if (error) return alert('Ошибка: ' + error.message);
   $('msg-' + id).value = ''; alert('Отправлено');
 };
-window.banUser = id => {
-  const days = parseInt($('time-' + id).value); let until = new Date();
-  if (days === 9999) until = new Date('2099-12-31'); else until.setDate(until.getDate() + days);
-  update(id, { is_banned: true, ban_reason: $('reason-' + id).value, ban_until: until.toISOString(), banned_by: adminNickname }, 'ban', `Код ${$('reason-' + id).value}, ${days === 9999 ? 'навсегда' : days + ' дн.'}`);
-};
-window.unbanUser = id => update(id, { is_banned: false, ban_reason: null, ban_until: null, banned_by: null }, 'unban', 'Разбанен');
+window.banUser = id => editProfile(id,'ban',{days:Number($('time-'+id).value),reason:$('reason-'+id).value});
+window.unbanUser = id => editProfile(id,'unban');
 
 function showAdminLogin() {
   adminUserId = null;
