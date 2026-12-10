@@ -1,83 +1,69 @@
 (() => {
   const dialog = document.getElementById('skylon-entry');
-  if (!dialog?.showModal) return;
-
+  const back = document.getElementById('auth-back-entry');
   const query = new URLSearchParams(location.search);
   const fragment = new URLSearchParams(location.hash.slice(1));
-  if (['recovery', 'code', 'error', 'stars', 'promo', 'ruler', 'profile'].some(key => query.has(key)) ||
-      ['access_token', 'type', 'error', 'error_code'].some(key => fragment.has(key))) return;
+  const isCallback = ['recovery', 'code', 'error', 'stars', 'promo', 'ruler', 'profile'].some(key => query.has(key)) ||
+    ['access_token', 'type', 'error', 'error_code'].some(key => fragment.has(key));
+
+  if (!dialog?.showModal || isCallback) {
+    if (back) back.hidden = true;
+    return;
+  }
 
   const storageKey = 'skylon.entry.seen.v2';
-  let reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  try {
-    if (sessionStorage.getItem(storageKey) === '1') return;
-    reduced ||= localStorage.getItem('v11motion') === '1';
-  } catch {}
-  dialog.classList.toggle('entry-reduced', reduced);
+  const nav = dialog.querySelector('.entry-nav');
+  const overview = document.getElementById('entry-overview');
+  const sections = document.getElementById('entry-sections');
+  const links = [...nav.querySelectorAll('a')];
 
-  const lane = dialog.querySelector('.entry-lane');
-  const knob = dialog.querySelector('.entry-knob');
-  let pointer = null;
-  let origin = 0;
-  let offset = 0;
-  let dragged = false;
-  let entering = false;
-  const travel = () => Math.max(0, lane.clientWidth - knob.offsetWidth);
-
-  function move(value) {
-    offset = Math.max(0, Math.min(value, travel()));
-    lane.style.setProperty('--entry-offset', `${offset}px`);
-  }
-
-  function enter() {
-    if (entering) return;
-    entering = true;
-    dialog.classList.remove('entry-dragging');
-    dialog.classList.add('entry-entering');
-    move(travel());
-    knob.disabled = true;
-    if (reduced) dialog.close();
-    else setTimeout(() => dialog.close(), 410);
-  }
-
-  knob.addEventListener('pointerdown', event => {
-    if (entering || !event.isPrimary || event.button !== 0 || pointer !== null) return;
-    pointer = event.pointerId;
-    origin = event.clientX;
-    dragged = false;
-    dialog.classList.add('entry-dragging');
-    knob.setPointerCapture(pointer);
-  });
-  knob.addEventListener('pointermove', event => {
-    if (event.pointerId !== pointer) return;
-    dragged ||= Math.abs(event.clientX - origin) > 6;
-    move(event.clientX - origin);
-  });
-
-  function release(event) {
-    if (event.pointerId !== pointer) return;
-    if (event.type === 'pointerup') {
-      dragged ||= Math.abs(event.clientX - origin) > 6;
-      move(event.clientX - origin);
+  function setCurrent(section) {
+    for (const link of links) {
+      if (link.hash === '#' + section.id) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
     }
-    pointer = null;
-    dialog.classList.remove('entry-dragging');
-    if (event.type === 'pointerup' && offset > 0 && offset >= travel() * .82) enter();
-    else move(0);
   }
-  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) knob.addEventListener(event, release);
 
-  // The thumb is also a native button for keyboard, assistive technology and tap access.
-  knob.addEventListener('click', event => {
-    if (event.detail === 0 || !dragged) enter();
+  function show() {
+    delete dialog.dataset.destination;
+    dialog.showModal();
+    dialog.scrollTop = 0;
+    setCurrent(overview);
+  }
+
+  function enter(page) {
+    dialog.dataset.destination = page;
+    dialog.close();
+    try { sessionStorage.setItem(storageKey, '1'); } catch {}
+    const email = document.getElementById('email');
+    if (!document.querySelector('dialog[open]') && email?.getClientRects().length) {
+      email.focus({ preventScroll: true });
+    }
+  }
+
+  for (const button of dialog.querySelectorAll('[data-entry-page]')) {
+    button.addEventListener('click', () => enter(button.dataset.entryPage));
+  }
+  for (const anchor of dialog.querySelectorAll('a[href^="#entry-"]')) {
+    anchor.addEventListener('click', event => {
+      event.preventDefault();
+      const section = anchor.hash === '#entry-sections' ? sections : overview;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      dialog.scrollTo({ top: section === sections ? sections.offsetTop - 16 : 0, behavior: reduced ? 'instant' : 'smooth' });
+      setCurrent(section);
+      if (section === sections) sections.querySelector('button').focus({ preventScroll: true });
+    });
+  }
+
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    enter('home');
   });
-  dialog.addEventListener('cancel', event => { event.preventDefault(); enter(); });
+  back?.addEventListener('click', show);
 
-  try { dialog.showModal(); } catch { return; }
+  try { if (sessionStorage.getItem(storageKey) === '1') return; } catch {}
   window.skylonEntryReady = new Promise(resolve => {
-    dialog.addEventListener('close', () => {
-      try { sessionStorage.setItem(storageKey, '1'); } catch {}
-      resolve();
-    }, { once: true });
+    dialog.addEventListener('close', resolve, { once: true });
   });
+  show();
 })();

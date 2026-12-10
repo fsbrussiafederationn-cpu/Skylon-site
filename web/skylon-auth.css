@@ -1,0 +1,334 @@
+body:has(#auth-screen:not(.hidden)) {
+  background: #100e19 !important;
+}
+
+#auth-screen, #skyid-dialog {
+  --auth-paper: #f5f2fb;
+  --auth-accent: #c6b0ff;
+  --auth-muted: #b4adbf;
+  --auth-edge: #463f51;
+  color: var(--auth-paper);
+  font-family: Inter, system-ui, sans-serif;
+}
+
+#auth-screen {
+  position: relative;
+  inset: auto;
+  transform: none;
+  width: min(1120px, calc(100% - 64px));
+  max-width: none;
+  min-height: min(690px, 85svh);
+  margin: clamp(24px, 6vh, 80px) auto;
+  padding: 0 !important;
+  overflow: hidden;
+  text-align: left;
+  background: #17141e !important;
+  border: 1px solid #37303f !important;
+  border-radius: 24px !important;
+  box-shadow: none !important;
+  backdrop-filter: none;
+}
+
+#auth-screen:not(.hidden) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(390px, .94fr);
+}
+
+.auth-art {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  padding: clamp(22px, 3.2vw, 46px);
+  border-right: 1px solid #383141;
+  background: #100e19 url('/web/art/skylon-orbit.webp') center / cover no-repeat;
+}
+
+.auth-art::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 45% 0 0;
+  background: linear-gradient(transparent, #100e19d6 90%);
+}
+
+#auth-screen .auth-brand {
+  font: italic 900 clamp(2.4rem, 6vw, 5.6rem)/.87 Inter, system-ui, sans-serif;
+  letter-spacing: -.075em;
+}
+
+.auth-panel {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px clamp(24px, 4vw, 64px) 40px;
+}
+
+.auth-toolbar,
+.auth-password-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.auth-toolbar { width: 100%; }
+#auth-screen .auth-sound {
+  position: static;
+  width: 40px;
+  height: 40px;
+  color: var(--auth-muted);
+  background: transparent !important;
+  border: 1px solid var(--auth-edge) !important;
+  border-radius: 50% !important;
+}
+
+.auth-content {
+  width: min(100%, 390px);
+  margin: auto;
+  padding-top: clamp(24px, 4vh, 54px);
+  padding-bottom: 12px;
+}
+
+#auth-screen h1,
+#skyid-dialog h2 {
+  margin: 0;
+  color: var(--auth-paper);
+  font: 730 clamp(2rem, 3.65vw, 3.1rem)/1.04 Inter, system-ui, sans-serif;
+  letter-spacing: -.056em;
+}
+
+#auth-screen #auth-intro {
+  margin: 12px 0 28px;
+  color: var(--auth-muted);
+  font-size: .94rem;
+  line-height: 1.5;
+}
+
+#auth-screen .auth-label,
+#skyid-dialog label {
+  position: static;
+  display: block;
+  width: auto;
+  height: auto;
+  color: var(--auth-paper);
+  font-size: .86rem;
+  font-weight: 550;
+  clip-path: none;
+}
+
+#auth-screen .auth-field {
+  gap: 0;
+  min-height: 48px;
+  margin: 7px 0 14px;
+  padding: 0 4px 0 14px;
+  border: 1px solid var(--auth-edge);
+  border-radius: 9px;
+  background: #100e17;
+}
+
+#auth-screen .auth-field:focus-within {
+  outline: 2px solid var(--auth-accent);
+  outline-offset: 1px;
+}
+
+#auth-screen .auth-field input {
+  width: 100%;
+  height: 46px;
+  color: var(--auth-paper);
+  font-family: inherit;
+}
+
+#auth-screen .auth-field input::placeholder,
+#skyid-dialog input::placeholder { color: #a49bad; }
+
+#auth-screen #auth-toggle-password {
+  min-height: 42px;
+  color: var(--auth-muted);
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  backdrop-filter: none;
+}
+
+#auth-screen .v13link {
+  min-height: 38px;
+  width: auto;
+  margin: 0;
+  padding: 2px 0;
+  font: 550 .81rem/1.35 Inter, system-ui, sans-serif;
+  color: var(--auth-accent);
+  background: none !important;
+  border: 0 !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  backdrop-filter: none;
+}
+
+#auth-screen #auth-back-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--auth-muted);
+}
+
+#auth-back-entry span { font-size: 1.15rem; }
+#auth-screen #recover-btn { margin: 0; min-height: 36px; }
+#auth-screen .auth-password-label + .auth-field { margin-top: 0; }
+.auth-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+#auth-screen .auth-actions button,
+#auth-screen #auth-skyid,
+#skyid-dialog .btn {
+  min-height: 46px;
+  margin: 0;
+  padding: 10px 14px;
+  color: var(--auth-paper) !important;
+  background: transparent !important;
+  border: 1px solid var(--auth-edge) !important;
+  border-radius: 9px !important;
+  box-shadow: none !important;
+  font: 650 .92rem/1.35 Inter, system-ui, sans-serif;
+  text-transform: none;
+  cursor: pointer;
+}
+
+#auth-screen .auth-actions button { flex: 1 1 8rem; width: auto; }
+#auth-screen #auth-btn,
+#skyid-dialog button[type=submit] {
+  color: #21152f !important;
+  background: var(--auth-accent) !important;
+  border-color: var(--auth-accent) !important;
+}
+
+#auth-screen button:hover,
+#skyid-dialog .btn:hover {
+  filter: brightness(1.13);
+  transform: none;
+}
+
+#auth-screen .v13link:hover {
+  color: var(--auth-paper);
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+
+#auth-screen #register-hint {
+  margin: 10px 0 0;
+  color: var(--auth-muted);
+  font-size: .77rem;
+  line-height: 1.5;
+}
+
+.auth-alternative:has(#auth-skyid[hidden]) { display: none; }
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+  font-size: .76rem;
+  color: var(--auth-muted);
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: #3a3343;
+}
+
+#auth-screen #auth-skyid { width: 100%; }
+#auth-screen .auth-legal {
+  margin: 16px auto 0;
+  color: var(--auth-muted);
+  text-align: center;
+  font-size: .75rem;
+  font-weight: 450;
+}
+
+#auth-screen .msg {
+  min-height: 0;
+  margin: 14px 0 0;
+  color: #e9c6eb;
+  overflow-wrap: anywhere;
+}
+
+#auth-screen .msg:empty { display: none; }
+
+#skyid-dialog {
+  width: min(calc(100vw - 32px), 440px);
+  margin: auto;
+  padding: clamp(22px, 5vw, 34px);
+  background: #1b1721 !important;
+  border: 1px solid var(--auth-edge) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 22px 80px #08060cb0 !important;
+}
+
+#skyid-dialog::backdrop { background: #09070dd9; }
+#skyid-dialog h2 { font-size: clamp(1.65rem, 5vw, 2.1rem); }
+#skyid-dialog [data-skyid-modes] {
+  gap: 3px;
+  margin: 23px 0 16px;
+  padding: 4px;
+  background: #100e17;
+  border: 1px solid var(--auth-edge);
+  border-radius: 10px;
+}
+#skyid-dialog [data-mode] {
+  flex: 1;
+  min-height: 38px;
+  padding: 6px;
+  color: var(--auth-muted) !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+}
+#skyid-dialog [data-mode][aria-pressed=true] {
+  color: var(--auth-paper) !important;
+  background: #3c314e !important;
+}
+
+#skyid-dialog fieldset { gap: 14px; margin: 16px 0 22px; }
+#skyid-dialog label { display: grid; gap: 7px; }
+#skyid-dialog input {
+  min-height: 46px;
+  background: #100e17 !important;
+  border: 1px solid var(--auth-edge) !important;
+  border-radius: 8px !important;
+}
+#skyid-dialog form .account-mfa-actions { margin: 0; }
+#skyid-dialog form .account-mfa-actions button { flex-basis: auto; }
+#skyid-dialog [role=status] { color: var(--auth-muted); font-size: .88rem; }
+
+@media (max-width: 780px) {
+  #auth-screen {
+    width: min(calc(100% - 32px), 480px);
+    min-height: 0;
+    margin: 16px auto;
+    border-radius: 16px !important;
+  }
+  #auth-screen:not(.hidden) { grid-template-columns: minmax(0, 1fr); }
+  .auth-art {
+    height: clamp(92px, 17svh, 150px);
+    padding: 18px 22px;
+    align-items: center;
+    background-position: right 47%;
+    background-size: auto 230%;
+    border-right: 0;
+    border-bottom: 1px solid #37303f;
+  }
+  .auth-art::before { inset: 0; background: linear-gradient(90deg, #100e19 10%, #100e19dd 30%, transparent 78%); }
+  #auth-screen .auth-brand { font-size: clamp(1.9rem, 8vw, 3.2rem); }
+  .auth-panel { padding: 12px clamp(16px, 5vw, 26px) 17px; }
+  .auth-content { width: 100%; margin: 0; padding: 16px 0 0; }
+  #auth-screen #auth-intro { margin: 8px 0 20px; }
+  #auth-screen .auth-legal { margin-top: 10px; }
+}
+
+@media (max-width: 370px) {
+  #auth-screen { width: calc(100% - 16px); margin-block: 8px; }
+  #auth-screen .auth-actions button { padding-inline: 8px; flex-basis: 7rem; }
+}

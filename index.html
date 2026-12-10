@@ -181,6 +181,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <link rel="stylesheet" href="/web/astral-scenes.css">
 <link rel="stylesheet" href="/web/header-music.css">
 <link rel="stylesheet" href="/web/music-player.css">
+<link rel="stylesheet" href="/web/skylon-members.css">
 <link rel="stylesheet" href="/web/winter-track.css">
 <link rel="stylesheet" href="/web/nicotine-track.css">
 <link rel="stylesheet" href="/web/bank.css">
@@ -196,31 +197,51 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <link rel="stylesheet" href="/web/ruler-wheel.css">
 <link rel="stylesheet" href="/web/achievement-team-rgg.css">
 <link rel="stylesheet" href="/web/skylon-entry.css">
+<link rel="stylesheet" href="/web/skylon-auth.css">
 <script defer src="/web/skylon-entry.js"></script>
 </head>
 <body>
-<dialog id="skylon-entry" aria-label="Вход на сайт SKYLON">
-  <div class="entry-sky" aria-hidden="true">
-    <div class="entry-horizon"></div>
-    <div class="entry-flare"></div>
-  </div>
-  <div class="entry-layout">
-    <div class="entry-scene" aria-hidden="true">
-      <div class="entry-emblem">
-        <div class="entry-orbit"></div>
-        <div class="entry-plate" aria-hidden="true"><span>S</span><span>K</span></div>
-      </div>
-    </div>
-    <div class="entry-controls">
-      <p class="entry-wordmark">SKYLON</p>
-      <div class="entry-slider">
-        <span class="entry-instruction" aria-hidden="true">Сдвиньте вправо</span>
-        <div class="entry-lane">
-          <div class="entry-fill" aria-hidden="true"></div>
-          <button type="button" class="entry-knob" aria-label="Открыть SKYLON" autofocus></button>
+<dialog id="skylon-entry" aria-labelledby="entry-title">
+  <div class="entry-wrap">
+    <header class="entry-header">
+      <a class="entry-brand" href="#entry-overview" aria-label="Skylon, к началу страницы">
+        <span class="entry-symbol" aria-hidden="true"></span><span>SKYLON</span>
+      </a>
+      <nav class="entry-nav" aria-label="Навигация по платформе">
+        <a href="#entry-overview" aria-current="location">Обзор</a>
+        <a href="#entry-sections">Разделы</a>
+      </nav>
+      <button class="entry-signin" type="button" data-entry-page="home">Войти <span class="entry-diagonal" aria-hidden="true"></span></button>
+    </header>
+    <section class="entry-hero" id="entry-overview" aria-labelledby="entry-title">
+      <img class="entry-art" src="/web/art/skylon-orbit.webp" alt="" width="1440" height="960" fetchpriority="high">
+      <div class="entry-copy">
+        <p class="entry-byline"><span aria-hidden="true"></span>Lumoplatform</p>
+        <h1 id="entry-title" tabindex="-1" autofocus>Твоя игровая<br><em>вселенная.</em></h1>
+        <p class="entry-lead">Играй в мини-игры, собирай редкие предметы и открывай новую музыку в Skylon.</p>
+        <div class="entry-actions">
+          <button type="button" class="entry-launch" data-entry-page="home">Войти в Skylon <span aria-hidden="true">→</span></button>
+          <a class="entry-explore" href="#entry-sections">Что внутри <span aria-hidden="true">↓</span></a>
         </div>
       </div>
-    </div>
+    </section>
+    <section class="entry-sections" id="entry-sections" aria-labelledby="entry-sections-title">
+      <h2 id="entry-sections-title">Разделы платформы</h2>
+      <div class="entry-tiles">
+        <button type="button" data-entry-page="games" class="entry-tile entry-games" aria-label="Войти и открыть игры">
+          <span class="entry-tile-arrow" aria-hidden="true"><i class="entry-diagonal"></i></span>
+          <span class="entry-tile-text"><strong>Игры</strong><small>Сапёр, орбиты и кристаллы</small></span>
+        </button>
+        <button type="button" data-entry-page="market" class="entry-tile entry-collection" aria-label="Войти и открыть каталог коллекций">
+          <span class="entry-tile-arrow" aria-hidden="true"><i class="entry-diagonal"></i></span>
+          <span class="entry-tile-text"><strong>Коллекции</strong><small>Цифровые подарки и артефакты</small></span>
+        </button>
+        <button type="button" data-entry-page="music" class="entry-tile entry-music" aria-label="Войти и открыть музыку">
+          <span class="entry-tile-arrow" aria-hidden="true"><i class="entry-diagonal"></i></span>
+          <span class="entry-tile-text"><strong>Музыка</strong><small>Треки и клипы Skylon Music</small></span>
+        </button>
+      </div>
+    </section>
   </div>
 </dialog>
 <div class="gradbg"></div>
@@ -238,23 +259,44 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <div class="pmb"><button class="pmx" onclick="closeProfile()">×</button><div id="pm-body"></div></div>
 </div>
 <main class="auth astral-auth" id="auth-screen" aria-label="Вход в SKYLON">
-<div class="auth-emblem" aria-hidden="true">S</div>
-<div class="auth-brand">SKYLON</div>
-<p class="auth-subbrand">Lumoplatform</p>
-<h1>Вход в SKYLON</h1>
-<p id="auth-intro">Продолжайте, чтобы войти в свой аккаунт.</p>
-<form id="auth-form">
-  <div class="auth-field"><span data-home-icon="mail" aria-hidden="true"></span><label for="email" class="auth-label">Электронная почта</label><input id="email" placeholder="Электронная почта" type="email" autocomplete="email"></div>
-  <div class="auth-field"><span data-home-icon="lock" aria-hidden="true"></span><label for="password" class="auth-label">Пароль</label><input id="password" placeholder="Пароль" type="password" autocomplete="current-password"><button id="auth-toggle-password" type="button" aria-label="Показать пароль" aria-pressed="false" data-home-icon="eye"></button></div>
-  <button type="button" class="v13link" id="recover-btn">Забыли пароль?</button>
-  <button class="main-btn" id="auth-btn" type="submit">Войти</button>
-  <button class="btn bo" id="register-btn" type="button" onclick="authUser(true)">Создать аккаунт</button>
-  <p class="v13hint" id="register-hint">При регистрации требуется подтверждение email.</p>
-</form>
-<button type="button" class="btn bo" id="auth-skyid">Войти или зарегистрироваться по SkyID</button>
-<button type="button" class="v13link auth-legal" onclick="openSkylonLegal()">Условия и политика конфиденциальности</button>
-<div class="msg" id="message" role="status"></div>
-<button type="button" class="sound-toggle auth-sound" data-sound-toggle aria-label="Включить музыку"></button>
+  <div class="auth-art" aria-hidden="true">
+    <div class="auth-brand">SKYLON</div>
+  </div>
+  <div class="auth-panel">
+    <div class="auth-toolbar">
+      <button type="button" class="v13link" id="auth-back-entry"><span aria-hidden="true">←</span> На главную</button>
+      <button type="button" class="sound-toggle auth-sound" data-sound-toggle aria-label="Включить музыку"></button>
+    </div>
+    <div class="auth-content">
+      <h1>Вход в Skylon</h1>
+      <p id="auth-intro">Войдите по почте или используйте SkyID.</p>
+      <form id="auth-form">
+        <label for="email" class="auth-label">Электронная почта</label>
+        <div class="auth-field">
+          <input id="email" placeholder="name@example.com" type="email" autocomplete="email">
+        </div>
+        <div class="auth-password-label">
+          <label for="password" class="auth-label">Пароль</label>
+          <button type="button" class="v13link" id="recover-btn">Забыли пароль?</button>
+        </div>
+        <div class="auth-field">
+          <input id="password" placeholder="Введите пароль" type="password" autocomplete="current-password">
+          <button id="auth-toggle-password" type="button" aria-label="Показать пароль" aria-pressed="false" data-home-icon="eye"></button>
+        </div>
+        <div class="auth-actions">
+          <button class="main-btn" id="auth-btn" type="submit">Войти</button>
+          <button class="btn bo" id="register-btn" type="button" onclick="authUser(true)">Создать аккаунт</button>
+        </div>
+        <p class="v13hint" id="register-hint">Для регистрации понадобится подтверждение почты.</p>
+      </form>
+      <div class="auth-alternative">
+        <div class="auth-divider" aria-hidden="true">или</div>
+        <button type="button" class="btn bo" id="auth-skyid">Продолжить с SkyID</button>
+      </div>
+      <div class="msg" id="message" role="status"></div>
+      <button type="button" class="v13link auth-legal" onclick="openSkylonLegal()">Условия и политика конфиденциальности</button>
+    </div>
+  </div>
 </main>
 <dialog class="account-mfa-dialog" id="skyid-dialog" aria-labelledby="skyid-dialog-title">
   <h2 id="skyid-dialog-title">Вход по SkyID</h2>
@@ -453,35 +495,37 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <button class="hb" id="home-btn" onclick="switchPage('home',null)">← На главную</button>
 <div class="pg active" id="page-home">
   <button type="button" class="btn hidden" id="admin-home" onclick="openAdmin()">Админ-панель</button>
-  <section class="home-profile" aria-label="Ваш профиль">
-    <button class="home-avatar" type="button" aria-label="Открыть профиль" onclick="switchPage('profile',null)" id="home-avatar">S</button>
-    <div class="home-identity">
-      <div class="home-name" id="home-name">Мой профиль</div>
-      <p class="home-progress-meta" id="home-skyid-welcome" role="status" hidden></p>
-      <div class="home-progress-meta"><span id="home-public-id"></span><span id="home-level"></span></div>
-      <progress id="home-xp" value="0" max="1" aria-label="Прогресс до следующего уровня"></progress>
-      <small id="home-xp-label"></small>
+  <div class="member-overview">
+    <section class="home-profile" aria-label="Ваш профиль">
+      <button class="home-avatar" type="button" aria-label="Открыть профиль" onclick="switchPage('profile',null)" id="home-avatar">S</button>
+      <div class="home-identity">
+        <div class="home-name" id="home-name">Мой профиль</div>
+        <p class="home-progress-meta" id="home-skyid-welcome" role="status" hidden></p>
+        <div class="home-progress-meta"><span id="home-public-id"></span><span id="home-level"></span></div>
+        <progress id="home-xp" value="0" max="1" aria-label="Прогресс до следующего уровня"></progress>
+        <small id="home-xp-label"></small>
+      </div>
+    </section>
+    <div class="home-wallets">
+      <button type="button" class="home-wallet home-gold" onclick="switchPage('economy',null)" aria-label="Баланс Gold и кошелёк">
+        <span class="home-coin" aria-hidden="true">G</span><strong id="home-gold-value">— G</strong><span class="home-wallet-plus" aria-hidden="true">+</span>
+      </button>
+      <button type="button" class="home-wallet home-skycoin" onclick="switchPage('scstore',null)" aria-label="Баланс Skycoin и пополнение">
+        <span class="home-crystal" aria-hidden="true"></span><strong id="home-sc-value">— SC</strong><span class="home-wallet-plus" aria-hidden="true">+</span>
+      </button>
     </div>
-  </section>
-  <div class="home-wallets">
-    <button type="button" class="home-wallet home-gold" onclick="switchPage('economy',null)" aria-label="Баланс Gold и кошелёк">
-      <span class="home-coin" aria-hidden="true">G</span><strong id="home-gold-value">— G</strong><span class="home-wallet-plus" aria-hidden="true">+</span>
-    </button>
-    <button type="button" class="home-wallet home-skycoin" onclick="switchPage('scstore',null)" aria-label="Баланс Skycoin и пополнение">
-      <span class="home-crystal" aria-hidden="true"></span><strong id="home-sc-value">— SC</strong><span class="home-wallet-plus" aria-hidden="true">+</span>
-    </button>
   </div>
   <section class="home-feature">
     <img class="home-dragon" src="/web/art/ccc71398ed0008b0.webp" alt="" width="480" height="480" decoding="async">
     <div class="home-feature-copy">
-      <span class="home-pill">Коллекция</span>
-      <h1>SKYLON <span> | Astral Genesis</span></h1>
+      <span class="home-series">Коллекция SKYLON</span>
+      <h1>Astral <em>Genesis</em></h1>
       <p>Лимитированные цифровые подарки</p>
       <button type="button" class="home-action" onclick="switchPage('market',null);document.getElementById('nft-open-astral').click()">В коллекцию <span aria-hidden="true">→</span></button>
     </div>
   </section>
   <nav class="home-shortcuts" aria-label="Быстрый доступ">
-    <button type="button" data-home-icon="gift" onclick="switchPage('market',null)">Market</button>
+    <button type="button" data-home-icon="gift" onclick="switchPage('market',null)">Маркет</button>
     <button type="button" data-home-icon="game" onclick="switchPage('games',null)">Игры</button>
     <button type="button" data-home-icon="trophy" onclick="switchPage('competition',null)">Competition</button>
     <button type="button" data-home-icon="people" onclick="switchPage('friends',null)">Друзья</button>
@@ -507,7 +551,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
       <img src="/web/art/2f85ee646aaf0473.webp" alt="" width="480" height="480" decoding="async" loading="lazy">
     </button>
     <button type="button" class="home-route home-route-market" onclick="switchPage('market',null)">
-      <span data-home-icon="cart">Market<small>Подарки и коллекции</small></span>
+      <span data-home-icon="cart">Маркет<small>Подарки и коллекции</small></span>
       <img src="/web/art/2cbad980d9406af1.webp" alt="" width="480" height="480" decoding="async" loading="lazy">
     </button>
   </section>
@@ -1395,7 +1439,10 @@ async function initAcceptedApp(user) {
   const promoEntry=query.get('promo');
   const rulerEntry=query.get('ruler');
   const entry=rulerEntry==='pass'?'battle-pass':rulerEntry==='store'?'roulette':promoEntry==='store'?'promo-store':promoEntry==='paid'?'notifications':null;
-  checkDaily(); switchPage(entry||(['store','paid'].includes(query.get('stars'))?'scstore':'home'), null); checkUnread();
+  const landingPage = $('skylon-entry').dataset.destination;
+  delete $('skylon-entry').dataset.destination;
+  const startPage = entry || (['store','paid'].includes(query.get('stars')) ? 'scstore' : landingPage || 'home');
+  checkDaily(); switchPage(startPage, null); checkUnread();
   void rulerSeason.load(true);
   const sharedProfile = new URL(location.href).searchParams.get('profile');
   if (sharedProfile && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(sharedProfile)) openProfile(sharedProfile);

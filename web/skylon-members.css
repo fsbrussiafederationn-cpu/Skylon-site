@@ -1,0 +1,270 @@
+/* The member shell shares its accent with Studio and the current music theme. */
+#app-screen {
+  --member-accent: #c6b0ff;
+  --member-ink: #100e19;
+  --member-line: #f0e9ff24;
+}
+:is(.v11theme-ocean, .v11theme-gold, .winter-track, .nicotine-track) #app-screen {
+  --member-accent: var(--next-accent);
+}
+
+body:has(.app.active #page-home.active) {
+  background: #100e19 !important;
+}
+body .top {
+  min-height: 64px;
+  padding-inline: max(14px, env(safe-area-inset-left), calc((100% - 1100px) / 2));
+  border-bottom-color: var(--member-line);
+  background: #100e19f5 !important;
+}
+body .top .burger,
+body .top .sound-toggle {
+  border-radius: 50% !important;
+  box-shadow: none !important;
+  border-color: var(--member-line) !important;
+  background: transparent !important;
+}
+body .top .home-header-actions button { min-width: 44px; min-height: 44px; }
+body .top .brand-word {
+  font-size: clamp(18px, 2vw, 23px);
+  letter-spacing: -.055em;
+}
+body .top .brand-subtitle {
+  margin-inline: 5px;
+  color: #b7b0c5;
+}
+body .astral-dock {
+  width: min(calc(100% - 20px), 540px);
+  border-color: var(--member-line) !important;
+  border-radius: 24px !important;
+  background: #1b1824f5 !important;
+  box-shadow: 0 8px 26px #05040978;
+}
+.astral-dock::before {
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--member-accent) 15%, transparent);
+  box-shadow: none;
+}
+body .astral-dock button[aria-current] { color: var(--member-accent); }
+body .astral-dock .dock-wallet {
+  width: 48px;
+  height: 48px;
+  align-self: center;
+  margin-top: 0;
+  border-color: var(--member-line) !important;
+  background: #302939 !important;
+  box-shadow: none !important;
+}
+.dock-wallet .home-crystal { width: 16px; height: 25px; }
+
+body #page-home {
+  --home-line: var(--member-line);
+  --home-surface: #1a1723;
+  --home-muted: #c1bbcc;
+  --home-round: 18px;
+  max-width: 1100px;
+  gap: clamp(18px, 2.4vw, 32px);
+  color: #faf8f3;
+}
+.member-overview {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, .7fr);
+  gap: clamp(16px, 4vw, 56px);
+}
+.member-overview .home-profile { max-width: 470px; }
+.member-overview .home-avatar {
+  width: clamp(50px, 7vw, 64px);
+  border: 1px solid var(--member-accent) !important;
+  background: #262134 !important;
+  box-shadow: none;
+}
+.member-overview .home-name {
+  font-size: clamp(18px, 2.1vw, 25px);
+  letter-spacing: -.035em;
+}
+.home-identity progress { height: 4px; }
+.home-identity progress::-webkit-progress-value { background: var(--member-accent); }
+.home-identity progress::-moz-progress-bar { background: var(--member-accent); }
+.member-overview .home-wallet {
+  min-height: 50px;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--home-line) !important;
+  background: var(--home-surface) !important;
+  border-radius: 12px !important;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.member-overview .home-wallet strong { font-size: clamp(.85rem, 1.5vw, 1rem); }
+.member-overview .home-coin, .member-overview .home-wallet-plus { width: 23px; }
+.member-overview .home-wallet-plus { color: var(--tone); background: transparent; }
+.member-overview .home-crystal { width: 14px; height: 24px; }
+
+.home-feature {
+  min-height: clamp(270px, 31vw, 360px);
+  padding: clamp(24px, 5vw, 64px);
+  background: #181421 url('/web/art/astral-planet.webp') right 46% / cover no-repeat;
+}
+.home-feature::after {
+  background: linear-gradient(90deg, #171320 1%, #171320e6 34%, #17132024 65%, transparent);
+}
+.home-dragon {
+  inset: 50% 2% auto auto;
+  width: min(45%, 378px);
+  mask-image: radial-gradient(ellipse at center, #000 56%, #000e 66%, transparent 85%);
+  transform: translateY(-50%);
+  filter: drop-shadow(0 10px 24px #12051e8c);
+}
+.home-feature-copy { width: min(62%, 510px); }
+.home-series {
+  color: var(--member-accent);
+  font-size: .73rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.home-feature h1 {
+  margin: 8px 0 10px;
+  font-size: clamp(2.5rem, 6.7vw, 5.2rem);
+  line-height: .96;
+  letter-spacing: -.065em;
+  font-weight: 750;
+}
+.home-feature h1 em {
+  color: #ecddff;
+  font: italic 1.03em/1 Georgia, serif;
+  letter-spacing: -.055em;
+}
+.home-feature p {
+  margin: 0 0 23px;
+  font-size: clamp(.85rem, 1.4vw, 1rem);
+}
+body :is(.home-feature, .home-route) .home-action {
+  gap: 16px;
+  padding: 10px 17px;
+  min-height: 42px;
+  color: #1b1429;
+  background: var(--member-accent) !important;
+  border: 1px solid transparent !important;
+  box-shadow: none;
+  backdrop-filter: none;
+  font-size: .86rem;
+}
+.home-shortcuts {
+  gap: 0;
+  border-block: 1px solid var(--home-line);
+}
+body .home-shortcuts button {
+  min-height: 56px;
+  padding: 8px 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: .8rem;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.home-shortcuts .astral-icon { width: 19px; color: var(--member-accent); }
+body .home-shortcuts button:focus-visible { outline-offset: -3px; }
+
+#page-home .music-mini {
+  border: 1px solid var(--home-line);
+  background: var(--home-surface);
+  border-radius: 13px;
+  padding: 7px;
+}
+.home-destinations { grid-template-columns: 1.18fr 1fr 1fr; gap: 12px; }
+body .home-route {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  grid-row: auto;
+  padding: clamp(14px, 2vw, 25px);
+  min-height: clamp(180px, 20vw, 230px);
+  background: var(--home-surface) !important;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.home-route img {
+  width: 53%;
+  inset: auto -2% -2% auto;
+  opacity: 1;
+}
+body .home-route .home-action {
+  margin-top: auto;
+  color: #f4ecff;
+  background: #251f32 !important;
+  border-color: var(--home-line) !important;
+}
+.home-route-cases h2, .home-route span[data-home-icon] {
+  margin-bottom: 4px;
+  font-size: clamp(1.05rem, 2.1vw, 1.5rem);
+  line-height: 1.16;
+  letter-spacing: -.035em;
+}
+.home-route span[data-home-icon] svg { display: none; }
+.home-route p, .home-route span[data-home-icon] small {
+  margin-top: 5px;
+  line-height: 1.4;
+  font-size: .8rem;
+  letter-spacing: 0;
+}
+#page-home .home-season-links { margin-block: 0; }
+#page-home .home-season-links button, body .home-update {
+  color: #f8f6fc;
+  background: var(--home-surface) !important;
+  border: 1px solid var(--home-line) !important;
+  border-radius: 12px !important;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+body .home-update {
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 16px;
+  padding: 12px 16px;
+}
+.home-update > span[data-home-icon] {
+  display: grid;
+  place-content: center;
+  color: var(--member-accent);
+}
+.home-community summary { min-height: 44px; }
+.home-community :is(button,a) { min-height: 44px; display: inline-flex; align-items: center; }
+
+@media (hover: hover) {
+  body .home-shortcuts button:hover {
+    color: var(--member-accent);
+    background: #ffffff08 !important;
+  }
+  body :is(.home-route, .home-update, .home-wallet):hover {
+    border-color: color-mix(in srgb, var(--member-accent) 52%, transparent) !important;
+  }
+}
+@media (max-width: 700px) {
+  .member-overview { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .member-overview .home-profile { max-width: none; }
+  .home-shortcuts { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 3px 0; }
+  body .home-shortcuts button { min-height: 44px; }
+  .home-destinations { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-route-cases { grid-column: 1 / -1; }
+  body .home-route { min-height: 160px; }
+  .home-route-cases img { height: 100%; width: 45%; object-fit: contain; }
+  .home-route:not(.home-route-cases) img { width: auto; height: 65%; }
+}
+@media (max-width: 480px) {
+  .home-feature { min-height: 260px; padding: 22px 18px; }
+  .home-feature-copy { width: 65%; }
+  .home-feature h1 em { display: block; }
+  .home-feature p { margin-bottom: 16px; }
+  .home-dragon { right: -9%; width: 58%; }
+  .home-feature::after { background: linear-gradient(90deg, #171320 0%, #171320e0 38%, transparent 76%); }
+  .home-series { font-size: .63rem; }
+  body .top { min-height: 56px; padding-inline: max(8px, env(safe-area-inset-left)); }
+  body .top .brand-subtitle { margin-inline: 2px; }
+}
