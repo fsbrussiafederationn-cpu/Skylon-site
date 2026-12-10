@@ -206,6 +206,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <link rel="stylesheet" href="/web/profile-details.css">
 <link rel="stylesheet" href="/web/profile-collectibles.css">
 <link rel="stylesheet" href="/web/exclusive-gifts.css">
+<link rel="stylesheet" href="/web/login-orbit.css">
 </head>
 <body>
 <dialog id="skylon-entry" aria-label="Заставка SKYLON">
@@ -229,22 +230,42 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <div class="pmb"><button class="pmx" onclick="closeProfile()">×</button><div id="pm-body"></div></div>
 </div>
 <main class="auth astral-auth" id="auth-screen" aria-label="Вход в SKYLON">
-<div class="auth-emblem" aria-hidden="true">S</div>
-<div class="auth-brand">SKYLON</div>
-<p class="auth-subbrand">Lumoplatform</p>
-<h1>Вход в SKYLON</h1>
-<p id="auth-intro">Продолжайте, чтобы войти в свой аккаунт.</p>
-<form id="auth-form">
-  <div class="auth-field"><span data-home-icon="mail" aria-hidden="true"></span><label for="email" class="auth-label">Электронная почта</label><input id="email" placeholder="Электронная почта" type="email" autocomplete="email"></div>
-  <div class="auth-field"><span data-home-icon="lock" aria-hidden="true"></span><label for="password" class="auth-label">Пароль</label><input id="password" placeholder="Пароль" type="password" autocomplete="current-password"><button id="auth-toggle-password" type="button" aria-label="Показать пароль" aria-pressed="false" data-home-icon="eye"></button></div>
-  <button type="button" class="v13link" id="recover-btn">Забыли пароль?</button>
-  <button class="main-btn" id="auth-btn" type="submit">Войти</button>
-  <button class="btn bo" id="register-btn" type="button" onclick="authUser(true)">Создать аккаунт</button>
-  <p class="v13hint" id="register-hint">При регистрации требуется подтверждение email.</p>
-</form>
-<button type="button" class="v13link auth-legal" onclick="openSkylonLegal()">Условия и политика конфиденциальности</button>
-<div class="msg" id="message" role="status"></div>
-<button type="button" class="sound-toggle auth-sound" data-sound-toggle aria-label="Включить музыку"></button>
+  <div class="login-cover">
+    <div class="login-sky" aria-hidden="true">
+      <div class="login-orbit"><i></i></div>
+      <span class="login-monogram">S</span>
+    </div>
+    <div class="login-signature">
+      <p>Lumoplatform</p>
+      <div>SKYLON</div>
+    </div>
+    <button type="button" class="sound-toggle auth-sound" data-sound-toggle aria-label="Включить музыку"></button>
+  </div>
+  <div class="login-panel">
+    <h1>Вход в аккаунт</h1>
+    <p id="auth-intro">Введите почту и пароль от аккаунта Skylon.</p>
+    <form id="auth-form">
+      <label for="email">Электронная почта</label>
+      <div class="auth-field">
+        <span data-home-icon="mail" aria-hidden="true"></span>
+        <input id="email" placeholder="name@example.com" type="email" autocomplete="email">
+      </div>
+      <div class="login-password-label">
+        <label for="password">Пароль</label>
+        <button type="button" class="v13link" id="recover-btn">Забыли пароль?</button>
+      </div>
+      <div class="auth-field">
+        <span data-home-icon="lock" aria-hidden="true"></span>
+        <input id="password" placeholder="Введите пароль" type="password" autocomplete="current-password">
+        <button id="auth-toggle-password" type="button" aria-label="Показать пароль" aria-pressed="false" data-home-icon="eye"></button>
+      </div>
+      <div class="msg" id="message" role="status"></div>
+      <button class="main-btn" id="auth-btn" type="submit">Войти</button>
+      <button class="btn bo" id="register-btn" type="button" onclick="authUser(true)">Создать аккаунт</button>
+      <p class="v13hint" id="register-hint">Для регистрации понадобится подтверждение почты.</p>
+    </form>
+    <button type="button" class="v13link auth-legal" onclick="openSkylonLegal()">Условия и политика конфиденциальности</button>
+  </div>
 </main>
 <div class="app" id="app-screen">
 <aside class="friend-toast" id="friend-request-toast" aria-label="Запрос дружбы" hidden></aside>
