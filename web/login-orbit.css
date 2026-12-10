@@ -160,6 +160,7 @@ body:has(#auth-screen:not(.hidden)) > .gradbg { visibility: hidden; }
 }
 #auth-screen #auth-toggle-password { width: 44px; height: 44px; background: transparent !important; color: #d3caea; }
 #auth-screen #auth-btn, #auth-screen #register-btn {
+  display: block;
   position: relative;
   isolation: isolate;
   overflow: hidden;
