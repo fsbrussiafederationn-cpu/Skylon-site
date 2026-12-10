@@ -207,6 +207,7 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <link rel="stylesheet" href="/web/profile-collectibles.css">
 <link rel="stylesheet" href="/web/exclusive-gifts.css">
 <link rel="stylesheet" href="/web/login-orbit.css">
+<script src="/web/login-sky.js" defer></script>
 </head>
 <body>
 <dialog id="skylon-entry" aria-label="Заставка SKYLON">
@@ -230,20 +231,19 @@ body,.gradbg{background:#101217!important;background-image:radial-gradient(ellip
 <div class="pmb"><button class="pmx" onclick="closeProfile()">×</button><div id="pm-body"></div></div>
 </div>
 <main class="auth astral-auth" id="auth-screen" aria-label="Вход в SKYLON">
-  <div class="login-cover">
-    <div class="login-sky" aria-hidden="true">
-      <div class="login-orbit"><i></i></div>
-      <span class="login-monogram">S</span>
+  <div class="login-ribbon" aria-hidden="true"></div>
+  <canvas class="login-atmosphere" aria-hidden="true"></canvas>
+  <header class="login-bar">
+    <div class="login-byline"><i aria-hidden="true"></i>Lumoplatform</div>
+    <div class="login-tools">
+      <button type="button" class="login-motion" aria-label="Приостановить анимацию" title="Приостановить анимацию" aria-pressed="false" hidden><i aria-hidden="true"></i>Эффекты</button>
+      <button type="button" class="sound-toggle auth-sound" data-sound-toggle aria-label="Включить музыку"></button>
     </div>
-    <div class="login-signature">
-      <p>Lumoplatform</p>
-      <div>SKYLON</div>
-    </div>
-    <button type="button" class="sound-toggle auth-sound" data-sound-toggle aria-label="Включить музыку"></button>
-  </div>
+  </header>
   <div class="login-panel">
+    <div class="login-wordmark" aria-label="Skylon">SKYLON</div>
     <h1>Вход в аккаунт</h1>
-    <p id="auth-intro">Введите почту и пароль от аккаунта Skylon.</p>
+    <p id="auth-intro"></p>
     <form id="auth-form">
       <label for="email">Электронная почта</label>
       <div class="auth-field">
