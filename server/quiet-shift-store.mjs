@@ -3,6 +3,14 @@ import { site, telegram } from './telegram-stars.mjs';
 
 export const catalog=Object.freeze({lera:'Лера',inga:'Инга',mei:'Мэй'});
 export const starPrice=1500;
+// One-time account purchases. Keep these out of the three-character catalog:
+// older clients and the wallet accept only the existing qs1 hero namespace.
+export const products=Object.freeze({
+  pass_s1:Object.freeze({name:'Battle Pass+',amount:100,description:'Платная дорожка первого сезона в «Тихой смене».'}),
+  premium:Object.freeze({name:'Premium',amount:500,description:'Постоянный статус Premium в «Тихой смене».'})
+});
+const isProduct=id=>typeof id==='string' && Object.hasOwn(products,id);
+const signature=(key,text)=>sign('RSA-SHA256',Buffer.from(text),key).toString('base64');
 export const rubles=2000;
 const wallet='4100119239287808'; // Also used by SKYLON's existing Quickpay form.
 const bucket='quiet-shift-store-v1';
@@ -87,6 +95,32 @@ export function signedGrant(key,owner,hero,now=Date.now()) {
   const receipt=['qs1',owner,hero,Math.floor((now+30*day)/1000)].join('|');
   return {hero,receipt,signature:sign('RSA-SHA256',Buffer.from(receipt),key).toString('base64')};
 }
+export function signedProductGrant(key,owner,product,now=Date.now()) {
+  if(!isProduct(product))throw Error('invalid game product');
+  // Like qs1, the signed *offline proof* is renewed when synchronizing.
+  // Entitlements stay in the merchant ledger until a confirmed refund.
+  const receipt=['qsp1',owner,product,'XTR',products[product].amount,Math.floor((now+30*day)/1000)].join('|');
+  return {product,receipt,signature:signature(key,receipt)};
+}
+export function productOffer(id,enabled) {
+  return {enabled:Boolean(enabled),method:'stars',currency:'XTR',amount:products[id].amount};
+}
+export function signedProductInvoice(key,order,username,now=Date.now()) {
+  const {id,owner,product,amount,method}=order;
+  if(!isProduct(product)||method!=='stars'||amount!==products[product].amount)throw Error('invalid game order');
+  const url='https://t.me/'+username+'?start='+id;
+  const expires=Math.floor(now/1000)+900;
+  const content=['qsi1',owner,product,'XTR',amount,id,expires,url].join('|');
+  return {product,order:id,method,currency:'XTR',amount,url,expires,signature:signature(key,content)};
+}
+export async function newProductOrder(ledger,owner,request) {
+  const {product,method,currency,amount}=request;
+  if(!isProduct(product)||method!=='stars'||currency!=='XTR'||amount!==products[product].amount)return null;
+  const slot=await grantSlot(ledger,owner,product);
+  if(slot.item)return null;
+  const id=orderId(owner,product,method,slot.path);
+  return ledger.first(orderPath(id),{id,owner,product,method,amount:products[product].amount,created:Date.now()});
+}
 export function orderId(owner,hero,method,seed) {
   return 'qs_'+digest([owner,hero,method,seed].join('|')).slice(0,32);
 }
@@ -107,7 +141,9 @@ export async function grantSlot(ledger,owner,hero) {
 }
 export async function credit(ledger,order,charge) {
   if(await ledger.read(refundPath(charge))) return 'refunded';
-  const {path,item}=await grantSlot(ledger,order.owner,order.hero);
+  const {path,item}=await grantSlot(ledger,order.owner,order.product??order.hero);
+  // A stale invoice from a refunded product generation cannot revive access.
+  if(order.product && order.id!==orderId(order.owner,order.product,'stars',path))return 'duplicate';
   const winner=item||await ledger.first(path,{charge,order:order.id,method:order.method});
   return winner.charge===charge?'paid':'duplicate';
 }
@@ -134,18 +170,27 @@ export async function handleGameUpdate(settings,update,connect=service,bot=teleg
   if(!Number.isSafeInteger(payer) || (!query && (msg?.chat?.type!=='private'||msg?.chat?.id!==payer))) return true;
   const {ledger}=await connect(settings);
   const order=await readOrder(ledger,id);
-  const valid=order?.method==='stars' && pretty(order.hero);
+  const sku=order?.product;
+  const product=isProduct(sku)?products[sku]:null;
+  const valid=order?.method==='stars' && (sku===undefined ? pretty(order.hero)
+    : Boolean(product && !order.hero && product.amount===order.amount && order.id===id));
+  const price=product?.amount??starPrice;
+  const isOpen=async()=>{
+    if(!valid)return false;
+    const slot=await grantSlot(ledger,order.owner,sku??order.hero);
+    return !slot.item && (!product||id===orderId(order.owner,sku,'stars',slot.path));
+  };
   const send=(text)=>bot(settings.token,'sendMessage',{chat_id:payer,text});
   if(query) {
     const bound=valid?await ledger.read(payerPath(id)):null;
-    const open=valid && (!await grantSlot(ledger,order.owner,order.hero).then(s=>s.item));
-    const ok=Boolean(settings.available && open && bound?.payer===payer && query.currency==='XTR' && query.total_amount===starPrice);
+    const open=await isOpen();
+    const ok=Boolean(settings.available && open && bound?.payer===payer && query.currency==='XTR' && query.total_amount===price);
     await bot(settings.token,'answerPreCheckoutQuery',{pre_checkout_query_id:query.id,ok,...(ok?{}:{error_message:'Этот заказ сейчас недоступен. Откройте магазин игры заново.'})}).catch(e=>{if(e.code!=='expired_query')throw e});
     return true;
   }
   if(refunded || paid) {
     const charge=refunded||paid;
-    if(!valid || charge.currency!=='XTR' || charge.total_amount!==starPrice || typeof charge.telegram_payment_charge_id!=='string' || !charge.telegram_payment_charge_id) throw Error('game payment requires review');
+    if(!valid || charge.currency!=='XTR' || charge.total_amount!==price || typeof charge.telegram_payment_charge_id!=='string' || !charge.telegram_payment_charge_id) throw Error('game payment requires review');
     const bound=await ledger.read(payerPath(id));
     if(bound?.payer!==payer) throw Error('unexpected game payee');
     const ref='tg:'+charge.telegram_payment_charge_id;
@@ -156,12 +201,17 @@ export async function handleGameUpdate(settings,update,connect=service,bot=teleg
     }
     return true;
   }
-  if(!valid || !settings.available || (await grantSlot(ledger,order.owner,order.hero)).item) {
+  if(!settings.available || !await isOpen()) {
     await send('Заказ закрыт или оплата временно недоступна. Вернитесь в «Тихую смену».');return true;
   }
   const bound=await ledger.first(payerPath(id),{payer});
   if(bound.payer!==payer) {await send('Этот заказ привязан к другому аккаунту Telegram.');return true;}
-  const title='«Тихая смена» · '+catalog[order.hero];
+  const title='«Тихая смена» · '+(product?.name??catalog[order.hero]);
+  if(product){
+    const description=product.description+' Разовая покупка для профиля, создавшего заказ. После оплаты вернитесь в игру. Поддержка: /paysupport.';
+    await bot(settings.token,'sendInvoice',{chat_id:payer,title,description,payload:id,start_parameter:id,provider_token:'',currency:'XTR',prices:[{label:title,amount:price}]});
+    return true;
+  }
   await bot(settings.token,'sendInvoice',{chat_id:payer,title,description:'Постоянный доступ к персонажу в профиле игры, создавшем заказ. После оплаты вернитесь в игру. Поддержка: /paysupport.',payload:id,start_parameter:id,provider_token:'',currency:'XTR',prices:[{label:title,amount:starPrice}]});
   return true;
 }

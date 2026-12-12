@@ -1,5 +1,5 @@
 import { readSettings,site } from '../server/telegram-stars.mjs';
-import { catalog,deviceId,grantSlot,newOrder,readOrder,service,signedGrant,syncWallet,walletPage,walletReady } from '../server/quiet-shift-store.mjs';
+import { products,productOffer,signedProductGrant,signedProductInvoice,newProductOrder,catalog,deviceId,grantSlot,newOrder,readOrder,service,signedGrant,syncWallet,walletPage,walletReady } from '../server/quiet-shift-store.mjs';
 
 const cors={
   'access-control-allow-origin':'*','access-control-allow-methods':'GET, POST, OPTIONS',
@@ -31,10 +31,29 @@ export default {
           if(available.yoomoney) await syncWallet(store.ledger,owner,hero);
           return (await grantSlot(store.ledger,owner,hero)).item?signedGrant(store.key,owner,hero):null;
         }));
-        return json({available,public_key:store.publicKey,owned:result.filter(Boolean)});
+        const response={available,public_key:store.publicKey,owned:result.filter(Boolean)};
+        if(url.searchParams.get('products')==='1'){
+          const ids=Object.keys(products);
+          const entitlements=await Promise.all(ids.map(async id=>
+            (await grantSlot(store.ledger,owner,id)).item?signedProductGrant(store.key,owner,id):null
+          ));
+          response.products=Object.fromEntries(ids.map(id=>[id,productOffer(id,available.stars)]));
+          response.owned_products=entitlements.filter(Boolean);
+        }
+        return json(response);
       }
       if(!owner)return json({error:'auth'},401);
       const body=await request.json().catch(()=>null);
+      if(body && Object.hasOwn(body,'product')){
+        const sku=body.product;
+        if(typeof sku!=='string'||!Object.hasOwn(products,sku)||Object.hasOwn(body,'hero')||
+           body.method!=='stars'||body.currency!=='XTR'||body.amount!==products[sku].amount)
+          return json({error:'product'},400);
+        if(!available.stars)return json({error:'unavailable',available},503);
+        const order=await newProductOrder(store.ledger,owner,body);
+        if(!order)return json({error:'already_owned'},409);
+        return json(signedProductInvoice(store.key,order,settings.username),201);
+      }
       if(!Object.hasOwn(catalog,body?.hero)||!['stars','yoomoney'].includes(body.method))return json({error:'product'},400);
       if(!available[body.method])return json({error:'unavailable',available},503);
       const order=await newOrder(store.ledger,owner,body.hero,body.method);
