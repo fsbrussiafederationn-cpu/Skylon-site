@@ -1,3 +1,4 @@
+import { checkChessBridge, handleChess } from '../server/chess-stars.mjs';
 import { handleGameUpdate } from '../server/quiet-shift-store.mjs';
 import { timingSafeEqual } from 'node:crypto';
 import { database, json, orderPattern, promoOrderPattern, rulerOrderPattern, readSettings, registerBot, site, telegram } from '../server/telegram-stars.mjs';
@@ -15,6 +16,7 @@ export default {
   async fetch(request) {
     if (request.method!=='POST') return json({ok:false},405,{allow:'POST'});
     const settings=readSettings();
+    if (request.headers.has('x-chess-probe')) return checkChessBridge(settings,request);
     if (!settings.secretValid) {
       console.error('Telegram Stars webhook secret is missing or invalid');
       return json({ok:false},503);
@@ -44,6 +46,7 @@ export default {
     if (!update || !Number.isSafeInteger(update.update_id)) return json({ok:false},400);
 
     try {
+      if (await handleChess(settings,update)) return json({ok:true});
       if (await handleGameUpdate(settings,update)) return json({ok:true});
       if (update.pre_checkout_query) await confirmCheckout(settings,update.pre_checkout_query);
       else if (update.message?.chat?.type==='private') await onMessage(settings,update.message);
@@ -162,11 +165,11 @@ async function onMessage(settings,message) {
   const [command,payload]=message.text?.trim().split(/\s+/,2)||[];
   switch (command?.split('@')[0]) {
     case '/paysupport':
-      await send('Пришлите поддержке номер заказа и чек из Telegram. Номер заказа есть в истории покупок SKYLON.',
+      await send('Пришлите поддержке номер заказа и чек из Telegram. Номер заказа есть в истории покупок SKYLON. Для подписки в «Шахматах» укажите тариф и приложите квитанцию Telegram Stars.',
         button('Поддержка SKYLON',supportUrl));
       break;
     case '/terms':
-      await send('Skycoin используется в SKYLON. Цена пакета указана в счёте в Telegram Stars. Skycoin зачисляется на аккаунт, который создал заказ. Промокод Standoff 2 доставляется в уведомления аккаунта SKYLON после оплаты 99 ⭐. Rulercoin и Battle Pass+ зачисляются на аккаунт SKYLON, который создал заказ. Модели персонажей «Тихой смены» стоят 1500 ⭐ каждая и выдаются в тот профиль игры, который создал заказ. Ошибочные списания и возвраты рассматривает поддержка. Команда /paysupport.',
+      await send('Skycoin используется в SKYLON. Цена пакета указана в счёте в Telegram Stars. Skycoin зачисляется на аккаунт, который создал заказ. Промокод Standoff 2 доставляется в уведомления аккаунта SKYLON после оплаты 99 ⭐. Rulercoin и Battle Pass+ зачисляются на аккаунт SKYLON, который создал заказ. Модели персонажей «Тихой смены» стоят 1500 ⭐ каждая и выдаются в тот профиль игры, который создал заказ. Подписки в «Шахматах» действуют один календарный месяц без автопродления и выдаются профилю, в котором оформлен заказ. Ошибочные списания и возвраты рассматривает поддержка. Команда /paysupport.',
         button('Условия SKYLON',site+'/legal/documents/offer.txt'));
       break;
     case '/start': {
