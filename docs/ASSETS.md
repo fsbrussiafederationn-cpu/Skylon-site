@@ -1,11 +1,11 @@
-# Ресурсы версии 0.8
+# Ресурсы версии 0.9
 
 | Содержимое | Каталог или файл | Источник и условия |
 |---|---|---|
 | Обычный FPV, модель и карты материалов | [fpv.glb](../assets/models/drones/fpv.glb) | «FPV drone», NOOB, CC BY 4.0. [Источник и изменения](../licenses/FPV_NOTICE.txt) |
 | КВН, модель и материалы | [kvn.glb](../assets/models/drones/kvn.glb) | Модель создана по фотографии для этого проекта. [Исходник Blender](../extras/blender/kvn.blend) |
 | Квадроцикл, две версии сетки | [Модели транспорта](../assets/models/vehicles/) | Вспомогательные модели проекта. [Исходник Blender](../extras/blender/atv.blend). Исключены из APK в пресете Android |
-| Лес, панорама и покрытие | [Текстуры и шейдеры](../assets/pad/) | Панорама Alps Field, асфальт и трава от Poly Haven под CC0. [Источники](../licenses/Pad.txt). Листва хранится отдельно в foliage.png |
+| Лес, панорама и покрытие | [Текстуры и шейдеры](../assets/pad/) | Панорама Alps Field, асфальт, трава, лесная почва, камень и кора от Poly Haven под CC0. [Источники](../licenses/Pad.txt). Листва хранится отдельно в foliage.png |
 | Персонаж, предметы и постройки | [hands.gd](../hands.gd), [gear_model.gd](../gear_model.gd), [operator.gd](../operator.gd), [camp.gd](../camp.gd), [village.gd](../village.gd) | Геометрия создаётся игровыми скриптами. Для предметов пешего режима скачивание со Sketchfab не требуется |
 | Аудио | [WAV и OGG](../assets/audio/) | Запись qubodup, CC0, и эффекты Sound. [Обработка и авторство](../licenses/Audio.txt). Часть звуков создаётся в коде |
 | Шрифты | [TTF](../assets/fonts/) | [Noto Sans Display](../licenses/Noto.txt) и [Liberation Serif](../licenses/Liberation.txt). Растровые символы индикаторов отрисовывает osd.gd |
@@ -15,4 +15,24 @@
 
 Две редактируемые сцены в [extras/blender](../extras/blender/) содержат упакованные текстуры. При изменении модели экспортируй её в GLB и проверь масштаб, имена узлов и материалы в Godot. К файлам в каталоге assets прилагаются настройки импорта. Сохраняй рядом с исходниками файлы .import и .uid.
 
-[Видео версии 0.8](../extras/Gameplay-0.8.mp4) записано в Godot в режиме Movie Maker. Сценарий передаёт касания и перемещения пальцев через Input. В [галерее](screens/) показана версия 0.8 из APK. Для демонстрации лечения на снимках задано ранение, а деревня снята отдельной обзорной камерой. В [сравнении](PLAYTEST.md) есть также кадры версии 0.7.
+## Материалы и рельеф версии 0.9
+
+Для игры достаточно открыть готовый проект. Для изменения основных ресурсов есть дополнительные генераторы в каталоге scripts. Их запускают из корневой папки на компьютере. Команды перезапишут соответствующие ресурсы.
+
+| Файл | Происхождение |
+|---|---|
+| [valley.res](../assets/pad/valley.res) | Собственная карта высот. [Генератор](../scripts/bake_relief.py) использует NumPy, SciPy и [скрипт сохранения для Godot](../scripts/save_relief.gd). |
+| [woodland.png](../assets/pad/woodland.png) | Собственный атлас сосны, берёзы, листвы и папоротника. [Исходный код](../scripts/bake_woodland.cpp) для C++17. |
+| [thread.png](../assets/pad/thread.png) | Процедурные каналы рисунка ткани и зерна. [Генератор](../scripts/bake_thread.py) использует NumPy, SciPy и Pillow. |
+| [forest_ground_04](https://polyhaven.com/a/forest_ground_04), [rocky_terrain_02](https://polyhaven.com/a/rocky_terrain_02), [rocky_terrain_03](https://polyhaven.com/a/rocky_terrain_03), [bark_brown_02](https://polyhaven.com/a/bark_brown_02) | Четыре диффузные карты Poly Haven, 1024 × 1024, лицензия CC0. |
+
+```bash
+python3 scripts/bake_relief.py
+python3 scripts/bake_thread.py
+out=$(mktemp -d)
+g++ -std=c++17 -O3 -o "$out/woodland" scripts/bake_woodland.cpp
+"$out/woodland" | convert -size 3072x3072 -depth 8 rgba:- -resize 1024x1024 -strip PNG32:assets/pad/woodland.png
+godot --headless --import
+```
+
+[Ролик версии 0.9](../extras/Gameplay-0.9.mp4) и [снимки](screens/) сделаны в Godot на компьютере. В сцене лечения задано ранение для демонстрации анимации. Пейзажи сняты обзорной камерой. [Сравнение версий 0.8 и 0.9](RELIEF.md).

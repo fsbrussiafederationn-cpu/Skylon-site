@@ -1,6 +1,7 @@
 extends MeshInstance3D
 ## Лёгкая лента по фактической траектории. Для камеры от первого лица
 ## рисуем только ближайшую часть следа, а расход ведётся независимо.
+var terrain:Node3D
 var points := PackedVector3Array()
 var ribbon := ImmediateMesh.new()
 var paint := StandardMaterial3D.new()
@@ -31,7 +32,7 @@ func tick(where: Vector3, eye: Vector3) -> void:
   var sight := p-eye
   var width := clampf(.0015*sight.length(),.0012,.022)
   var offset := dir.cross(sight).normalized()*width
-  p.y = maxf(.012,p.y-clampf((n+1)*.08,0.,2.))
+  p.y = maxf((terrain.ground_y(p) if terrain else 0.)+.012,p.y-clampf((n+1)*.08,0.,2.))
   ribbon.surface_add_vertex(p-offset)
   ribbon.surface_add_vertex(p+offset)
   prev=p

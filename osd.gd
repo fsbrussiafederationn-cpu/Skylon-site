@@ -216,7 +216,7 @@ func draw(ui):
  else:
   serif(ui,"ACRO",edge,43,21,GREEN)
   serif(ui,time,edge,79,22)
-  serif(ui,"%.1f alt m"%maxf(0.,g.quad.position.y-.061),edge,121,22)
+  serif(ui,"%.1f alt m"%maxf(0.,g.quad.position.y-g.course.ground_y(g.quad.position)-.061),edge,121,22)
   serif(ui,"%.1fV"%g.voltage,cx-82.,48,23,WHITE,1)
   serif(ui,"%.1fV"%(g.voltage/6.),cx+80.,48,23,WHITE,1)
   serif(ui,"pitch: %.1f"%g.pitch_angle,cx,88,22,WHITE,1)

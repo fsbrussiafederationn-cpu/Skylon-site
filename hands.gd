@@ -2,6 +2,7 @@ extends Node3D
 ## Кисти и предметы привязаны к камере. У оружия, магазина, кистей и
 ## предплечий отдельные точки вращения. Физикой и запасами управляет игра.
 const G=preload("res://gear_model.gd")
+const Hand=preload("res://hand_model.gd")
 const X=Vector3.RIGHT
 const Y=Vector3.UP
 const Z=Vector3.BACK
@@ -10,11 +11,16 @@ var stage:=Node3D.new()
 var gun:MeshInstance3D
 var clip:MeshInstance3D
 var flash:MeshInstance3D
-var left:MeshInstance3D
-var right:MeshInstance3D
+var left:=Node3D.new()
+var right:=Node3D.new()
+var glove_l:=MeshInstance3D.new()
+var glove_r:=MeshInstance3D.new()
+var thumb:MeshInstance3D
+var poses:Array[ArrayMesh]=[]
 var sleeve_l:MeshInstance3D
 var sleeve_r:MeshInstance3D
 var arm:MeshInstance3D
+var skin:ShaderMaterial
 var knee:MeshInstance3D
 var rubber:MeshInstance3D
 var buckle:MeshInstance3D
@@ -33,12 +39,26 @@ func _ready():
  var b:=G.new()
  gun=b.rifle()
  clip=b.magazine()
- left=b.glove(-1.)
- right=b.glove(1.)
- sleeve_l=b.sleeve()
+ var hands:=Hand.new()
+ poses=[hands.moving_grip(),hands.glove_pose(Hand.STICKS),hands.glove_pose(Hand.MEDIC)]
+ left.add_child(glove_l)
+ right.add_child(glove_r)
+ glove_l.scale.x=-1.
+ for glove in [glove_l,glove_r]:
+  glove.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ thumb=hands.thumb()
+ right.add_child(thumb)
+ sleeve_l=hands.combat_sleeve()
  sleeve_r=sleeve_l.duplicate() as MeshInstance3D
- arm=b.forearm()
+ # При одинаковой выкройке узор ткани на двух рукавах различается.
+ var cloth:=hands.mat.duplicate() as ShaderMaterial
+ cloth.set_shader_parameter("phase",Vector3(.34,.75,.49))
+ sleeve_r.material_override=cloth
+ arm=hands.bare_arm()
+ skin=hands.mat.duplicate() as ShaderMaterial
+ arm.material_override=skin
  knee=b.leg()
+ knee.material_override=hands.mat
  rubber=b.band(false)
  buckle=b.band(true)
  b.tube(-X*54,X*54,7.,G.DARK)
@@ -102,6 +122,7 @@ func _treatment(action:String,t:float,is_leg:bool,drop:float):
   var enter:=smoothstep(.24,.45,t)
   var press:=smoothstep(.47,.68,t)
   var retract:=smoothstep(.7,.82,t)
+  skin.set_shader_parameter("contact",enter*(1.-retract))
   var angle:=Basis(X,.042)*Basis(Z,-.76+.15*enter)
   var offset:=(1.-enter)*Vector3(142,56,40)+retract*Vector3(164,13,65)
   var tip:=top+offset-angle.y*(11.+21.*enter)
@@ -109,8 +130,11 @@ func _treatment(action:String,t:float,is_leg:bool,drop:float):
   plunger.visible=true
   needle.transform=Transform3D(angle.scaled(Vector3.ONE*1.14),tip)
   plunger.transform=needle.transform*Transform3D(Basis.IDENTITY,Y*(190.-43.*press))
-  hand=Transform3D(angle*Basis(Y,.66),needle.transform*(Y*(144.-press*8.)-X*8.))
+  hand=Transform3D(angle*Basis(Y,.61),needle.transform*(Y*(128.-press*7.)-X*4.))
+  thumb.show()
+  _bend(thumb,press)
  else:
+  skin.set_shader_parameter("contact",0.)
   var band:=buckle if tight else rubber
   var fasten:=smoothstep(.25,.55,t)
   var twist:=smoothstep(.55,.79,t)
@@ -136,6 +160,10 @@ func _treatment(action:String,t:float,is_leg:bool,drop:float):
  _sleeve(right,sleeve_r,1.)
  if leg:_sleeve(left,sleeve_l,-1.)
 
+func _bend(glove:MeshInstance3D,amount:float):
+ if not is_equal_approx(glove.get_blend_shape_value(0),amount):
+  glove.set_blend_shape_value(0,amount)
+
 func pose(action:String,t:float,leg:bool,moving:float,phase:float,kick:float,aim:float,limp:bool):
  if gun==null:return
  var care:=action in ["kit","strap","tourniquet"]
@@ -143,6 +171,19 @@ func pose(action:String,t:float,leg:bool,moving:float,phase:float,kick:float,aim
  var change:=minf(smoothstep(0.,.24,t),1.-smoothstep(.80,1.,t)) if swap else 0.
  if action=="launch":change=smoothstep(0.,.39,t)
  var handoff:=change>.51
+ thumb.hide()
+ var grip:=Hand.CLOSED
+ if handoff:
+  if action=="launch":grip=Hand.STICKS
+  elif action=="kit":grip=Hand.MEDIC
+ var offhand:=Hand.STICKS if grip==Hand.STICKS else Hand.CLOSED
+ if glove_l.mesh!=poses[offhand]:glove_l.mesh=poses[offhand]
+ if glove_r.mesh!=poses[grip]:glove_r.mesh=poses[grip]
+ if offhand==Hand.CLOSED:
+  var relax:=.42-.20*smoothstep(.35,.52,t)+.18*smoothstep(.68,.81,t)
+  _bend(glove_l,relax if handoff and care and (not leg or action=="kit") else 0.)
+ if grip==Hand.CLOSED:
+  _bend(glove_r,smoothstep(.54,.65,t) if action=="throw" else 0.)
  for item in [arm,knee,rubber,buckle,lever,tail,needle,plunger,joy,bomb,flash]:item.hide()
  gun.visible=not handoff
  clip.visible=not handoff

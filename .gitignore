@@ -18,6 +18,7 @@ Thumbs.db
 *.apk
 !extras/build/FPV_Acro_v0.7.apk
 !extras/build/FPV_Acro_v0.8.apk
+!extras/build/FPV_Acro_v0.9.apk
 *.aab
 *.idsig
 *.keystore

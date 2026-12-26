@@ -260,14 +260,6 @@ func _stage() -> void:
  sun.light_color = Color("fff3dc")
  sun.light_energy = 1.36
  add_child(sun)
- var floor_body := StaticBody3D.new()
- add_child(floor_body)
- var shape := CollisionShape3D.new()
- var box := BoxShape3D.new()
- box.size = Vector3(8500,4,8500)
- shape.shape = box
- floor_body.add_child(shape)
- shape.position.y = -2.0
 
 func _setup_quad() -> void:
  var box := BoxShape3D.new()
@@ -275,6 +267,8 @@ func _setup_quad() -> void:
  var hull := CollisionShape3D.new()
  hull.shape = box
  quad.add_child(hull)
+ quad.terrain=course
+ fiber.terrain=course
  quad.process_mode = Node.PROCESS_MODE_PAUSABLE
  add_child(quad)
  quad.crashed.connect(_crash)
@@ -556,7 +550,7 @@ func _launch(spawn:Vector3,velocity:float,yaw:float,hand:=false):
   flow=smoothstep(3.,35.,velocity)
  last_position=quad.position
  replay.capture(quad,convoy)
- home=Vector3(quad.position.x,0,quad.position.z)
+ home=Vector3(quad.position.x,course.ground_y(quad.position),quad.position.z)
  _tilt()
  model.visible=false
  course.tick(quad.position)
@@ -797,7 +791,8 @@ func _physics_process(dt: float) -> void:
  var p:=quad.position
  convoy.drive(dt,p)
  replay.capture(quad,convoy)
- peak_height=maxf(peak_height,p.y-.061)
+ var clearance:=p.y-course.ground_y(p)
+ peak_height=maxf(peak_height,clearance-.061)
  var v:=quad.linear_velocity
  ground_speed=Vector2(v.x,v.z).length()
  peak_speed=maxf(peak_speed,ground_speed)
@@ -824,7 +819,7 @@ func _physics_process(dt: float) -> void:
   if convoy.burnt[touched]:_crash("Столкновение")
   else:hit(touched)
   return
- if p.y<24. and course.blocked(p):
+ if clearance<24. and course.blocked(p):
   _crash("Столкновение")
   return
  # Та же кривая разряда, что и в 0.4. Интегрируем ток в мАч только в полёте.
@@ -851,7 +846,7 @@ func _physics_process(dt: float) -> void:
   lost_time=lost_time+dt if signal_level<.001 else 0.
   if lost_time>1.0:_crash("Потеря сигнала",false)
  if battery<=0.:_crash("Батарея разряжена",false)
- if absf(p.x)>4000 or absf(p.z)>4000 or p.y>2000 or p.y<-.5:_crash("Граница карты",false)
+ if absf(p.x)>4000 or absf(p.z)>4000 or p.y>2000 or clearance<-.5:_crash("Граница карты",false)
  if mission>=0 and flight_seconds>=120.:_crash("Время вышло",false)
 
 func _optics() -> void:

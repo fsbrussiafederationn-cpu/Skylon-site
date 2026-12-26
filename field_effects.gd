@@ -93,7 +93,7 @@ func shot(origin:Vector3,dir:Vector3):
    id=i
  for j in range(1,ceili(nearest/.105)+1):
   var at:=origin+dir*minf(nearest,j*.105)
-  if at.y<.03 or player.blocked(at):
+  if at.y<game.course.ground_y(at)+.03 or player.blocked(at):
    _hit.position=at-dir*.04
    _hit.show()
    _spark=.073
@@ -119,12 +119,12 @@ func _fly(dt:float):
  for axis in [0,1,2]:
   var to:=_grenade.position
   to[axis]+=_velocity[axis]*dt
-  if to.y<.068 or player.blocked(to):
+  if to.y<game.course.ground_y(to)+.068 or player.blocked(to):
    if absf(_velocity[axis])>1.3:sound("click",.28)
    _velocity[axis]*=-.36
    if axis==1:_velocity*=Vector3(.76,1.,.76)
   else:_grenade.position=to
- if _grenade.position.y<.09:
+ if _grenade.position.y<game.course.ground_y(_grenade.position)+.09:
   _velocity=_velocity.move_toward(Vector3.ZERO,dt*11.)
  _grenade.rotation.x+=dt*minf(8.,_velocity.length()*.79)
  if _age<2.1:return

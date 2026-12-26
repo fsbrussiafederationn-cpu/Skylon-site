@@ -18,6 +18,7 @@ var enabled: bool = false:
         enabled = value
         freeze = not value
 
+var terrain:Node3D
 var _motor: float = 0.0
 var _previous: Vector3 = Vector3.ZERO
 var _incoming: Vector3 = Vector3.ZERO
@@ -100,7 +101,9 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 func _hard_contact(state: PhysicsDirectBodyState3D, up: Vector3) -> bool:
     # У площадки единственный физический коллайдер. После перезапуска
     # в воздухе сервер может ещё один шаг хранить прошлый контакт с землёй.
-    if state.transform.origin.y > 0.35:
+    if state.get_contact_count() == 0:return false
+    var floor_y:float = terrain.ground_y(state.transform.origin) if terrain else 0.0
+    if state.transform.origin.y-floor_y > 0.35:
         return false
     # При непрерывной проверке столкновений движок иногда сообщает
     # контакт на шаг позже, когда скорость уже погашена.

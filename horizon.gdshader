@@ -8,7 +8,7 @@ void sky(){
  vec2 uv=SKY_COORDS;
  uv.y-=.036*(1.-smoothstep(.0,.48,h));
  vec3 plate=texture(hills,uv).rgb;
- float ridge=smoothstep(-.008,.175,h);
+ float ridge=smoothstep(-.012,.219,h);
  vec3 air=vec3(.69,.777,.827);
- COLOR=mix(air,plate, ridge*(.78+.22*smoothstep(.04,.44,h)));
+ COLOR=mix(air,plate, ridge*(.72+.28*smoothstep(.08,.47,h)));
 }

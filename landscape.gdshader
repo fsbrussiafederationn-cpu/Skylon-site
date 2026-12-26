@@ -2,21 +2,35 @@ shader_type spatial;
 render_mode unshaded, cull_back;
 uniform sampler2D pavement : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D meadow : source_color, repeat_enable, filter_linear_mipmap;
+uniform sampler2D loam : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D moss : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D shale : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D hillsky : source_color, repeat_enable, filter_linear_mipmap;
 uniform bool enhanced=true;
 uniform bool village=false;
 uniform bool camp=false;
+#include "res://assets/pad/ground.gdshaderinc"
 varying vec2 world;
+varying vec3 hill_normal;
+varying vec2 relief;
 
 float edge(float d, float aa) {
  return 1.0-smoothstep(-aa,aa,d);
 }
 void vertex() {
  world = (MODEL_MATRIX * vec4(VERTEX,1.0)).xz;
+ ivec2 ij=ivec2(round(world*.25))+ivec2(1024);
+ float y=sample_y(ij);
+ float east=sample_y(ij+ivec2(1,0)),west=sample_y(ij-ivec2(1,0));
+ float north=sample_y(ij-ivec2(0,1)),south=sample_y(ij+ivec2(0,1));
+ hill_normal=normalize(vec3(west-east,8.,north-south));
+ float concave=(east+west+north+south)*.25-y;
+ VERTEX.y=y*(1.-smoothstep(1024.,1536.,max(abs(VERTEX.x),abs(VERTEX.z))));
+ relief=vec2(VERTEX.y,concave);
 }
 void fragment() {
  vec2 p = world;
- float distance_m = length(vec3(p.x,0.,p.y)-CAMERA_POSITION_WORLD);
+ float distance_m = length(vec3(p.x,relief.x,p.y)-CAMERA_POSITION_WORLD);
  float aa = max(.001,.58*length(fwidth(p)));
  // Дороги и берега совпадают с функциями в forest.gd.
  float v = max(abs(p.y+30.)-130.,0.);
@@ -29,9 +43,14 @@ void fragment() {
  // Покрытия. Смешиваем масштабы и повороты для маскировки повторов.
  vec3 grain = texture(pavement,p*.31).rgb;
  vec3 tar = texture(pavement, mat2(vec2(.8,.6),vec2(-.6,.8))*p*.075).rgb;
- vec3 grass = texture(meadow,p*.082).rgb;
+ mat2 twist=mat2(vec2(.84,-.5426),vec2(.5426,.84));
+ vec3 grass = texture(meadow,twist*p*.082).rgb;
  vec3 patch = texture(meadow,mat2(vec2(.6,.8),vec2(-.8,.6))*p*.009).rgb;
  vec3 detail = texture(meadow,p*.43,-.53).rgb;
+ vec2 warp = vec2(grass.g-.39,grass.r-.37)+vec2(.53,-.42)*(patch.r-.42);
+ vec2 natural=p+warp*.37;
+ vec3 humus=texture(loam,twist*natural*.255,-.55).rgb;
+ vec3 tuft=texture(moss,natural*.161,-.59).rgb;
  float zone=texture(meadow,p*.002).g;
  float rough = 2.4*(grass.g-.405)+.52*(detail.g-.405);
  // Сухие травы и тёмные островки мха. Зерно асфальта даёт резкие
@@ -40,12 +59,35 @@ void fragment() {
  float dry=smoothstep(.33,.51,patch.r*.54+zone*.26+grass.r*.20);
  vec3 ground=mix(vec3(.264,.342,.185),vec3(.47,.47,.262),dry);
  ground=mix(ground,vec3(.485,.418,.326),soil_mask);
- ground*=.96+.49*(grass.g-.40)+.63*(detail.g-.40)+1.23*(grain.g-.37);
+ ground*=.96+.49*(grass.g-.40)+.63*(detail.g-.40)+1.16*(humus.g-.293);
  float clusters=sin(p.x*.066+sin(p.y*.075))+sin(p.y*.048+p.x*.018)+sin(p.x*.026-p.y*.02);
  float woods=smoothstep(-1.,.04,clusters+rough*2.9);
  float high=smoothstep(80.,290.,distance_m);
  vec3 hills=mix(vec3(.44,.505,.245),vec3(.236,.36,.176),woods)*(.67+.79*zone);
  ground=mix(ground,hills,high*.78);
+ // Сухие травы на гребне, влажная земля и каменные выходы в оврагах.
+ vec3 n=normalize(hill_normal);
+ float slope=length(n.xz);
+ float streambed=1.-smoothstep(-10.,.6,relief.x+rough*3.);
+ float erosion=smoothstep(.22,.55,patch.g+.3*warp.y+.49*(grass.r-.39));
+ float exposure=smoothstep(.26,.65,slope+rough*.36+(.39-detail.r)*.31+.41*(erosion-.5));
+ float luma=dot(tuft,vec3(.29,.64,.07));
+ vec3 turf=vec3(.234,.313,.191)*(.25+2.58*luma);
+ turf+=.65*(tuft-vec3(luma));
+ turf*=mix(vec3(1.,.98,.97),vec3(1.33,1.09,1.14),dry);
+ ground=mix(ground,turf, .68*(1.-high*.74));
+ float rain=smoothstep(.11,.57,humus.g+.32*erosion+.27*rough);
+ vec3 dirt_wet=humus*vec3(.95,1.04,.968);
+ ground=mix(ground,dirt_wet,clamp(streambed*.68+rain*.37+soil_mask*.54,.0,.93));
+ vec3 stone=humus*(.74+.68*tuft.g+.16*rough);
+ if(enhanced){
+  vec3 rock=texture(shale,twist*(p*.103+relief.x*.029)+warp*.054,-.5).rgb;
+  vec3 fleck=texture(shale,p*.027-relief.x*.005+warp*.085).rgb;
+  vec3 outcrop=rock*vec3(.94,1.04,1.18)*(.72+fleck.g);
+  stone=mix(stone,outcrop,.51+.38*erosion);
+  ground*=clamp(.19+2.43*humus.g+.24*(detail.g-.4),.52,1.38);
+ }
+ ground=mix(ground,stone,exposure*.88);
  // Просёлок, колеи и пересечения.
  float track=min(dirt,max(junction,max(-dx,dx-131.)));
  float pieces=sin(.61*p.y)*.048+sin(.133*p.y)*.11+.18*rough;
@@ -54,6 +96,7 @@ void fragment() {
  float dust=edge(abs(track-1.6+pieces)-.21,aa+.38);
  vec3 soil=vec3(.7,.538,.37) * (.40+.50*grain.g+.52*detail.g) * (.94+.07*rough-.24*bed+.13*dust);
  soil*=1.-.17*smoothstep(.33,.56,grass.r)*ruts;
+ soil*=.33+2.17*humus.g;
  vec3 gravel=vec3(.72,.675,.594)*(.29+grain.r+.625*detail.r);
  float margin=rough*1.27+.32*pieces;
  ground=mix(ground,soil,edge(track-3.+margin,.46+aa)*(.98-.38*edge(track-.42+rough*.29,aa+.39)));
@@ -137,7 +180,13 @@ void fragment() {
  vec3 surface=mix(ground,base,edge(x-4.34+.18*rough,.09+aa));
  float cloud_shadow=smoothstep(.25,.55,zone);
  surface*=mix(vec3(.89,.93,.97),vec3(1.08,1.06,1.),cloud_shadow);
+ // Боковое солнце и рассеянный свет в тени. Вогнутые поверхности темнее.
+ vec3 sun=normalize(vec3(-.56,.86,.83));
+ float local_sun=dot(n,sun)-sun.y;
+ float shade=clamp(1.+local_sun*1.14-.54*clamp(relief.y,-.32,.81),.41,1.35);
+ vec3 bounce=mix(vec3(.82,.93,1.11),vec3(1.05,1.,.945),smoothstep(.49,1.15,shade));
+ surface*=shade*bounce;
  // Цвет дальней кромки согласован с туманом WorldEnvironment.
- surface=mix(surface,vec3(.69,.777,.827),smoothstep(360.,1480.,distance_m));
+ surface=mix(surface,vec3(.675,.77,.82),smoothstep(330.,995.,distance_m));
  ALBEDO=surface;
 }

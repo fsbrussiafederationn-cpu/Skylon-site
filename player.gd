@@ -312,6 +312,7 @@ func _move(dt:float):
   if absf(_velocity[axis])<.0001:continue
   var to:=position
   to[axis]+=_velocity[axis]*dt
+  to.y=game.course.ground_y(to)
   if fits(to):position=to
   else:_velocity[axis]=0.
  var travel:=position.distance_to(before)

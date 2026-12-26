@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, world_vertex_coords;
+#include "res://assets/pad/ground.gdshaderinc"
 uniform bool camp=false;
 uniform bool village=false;
 
@@ -28,14 +29,18 @@ void vertex(){
  vec2 root=MODEL_MATRIX[3].xz;
  vec2 shift=28.*floor((CAMERA_POSITION_WORLD.xz-root)/28.+.5);
  vec2 p=root+shift;
- float r=distance(vec3(p.x,0.,p.y),CAMERA_POSITION_WORLD);
+ float ground=ground_y(p);
+ float r=distance(vec3(p.x,ground,p.y),CAMERA_POSITION_WORLD);
  float fade=(1.-smoothstep(8.,13.9,r))*clearing(p);
  float ripple=sin(p.x*1.6+p.y*.47)+cos(p.y*1.4);
- fade*=.88+.23*ripple;
+ fade*=.97+.29*ripple;
  VERTEX.xz+=shift;
- VERTEX.y=VERTEX.y*fade-.012;
+ VERTEX.xz+=.53*VERTEX.y*(VERTEX.xz-p);
+ VERTEX.y=VERTEX.y*fade-.023;
  VERTEX.x+=VERTEX.y*.12*sin(TIME*2.7+dot(p,vec2(.65,.97)));
- COLOR.rgb*=.93+.055*ripple;
+ VERTEX.y+=ground;
+ COLOR.rgb*=.897+.09*ripple;
+ COLOR.rgb*=mix(vec3(.71,.81,.61),vec3(1.07,1.,.96),smoothstep(.0,.13,VERTEX.y-ground));
 }
 void fragment(){
  ALBEDO=COLOR.rgb;

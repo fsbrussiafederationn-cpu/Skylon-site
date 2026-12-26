@@ -1,12 +1,16 @@
-# FPV Лесной фронт · 0.8
+# FPV Лесной фронт · 0.9
 
 Игра от первого лица для Android на **Godot 4.7.2 и GDScript**. В пешем режиме можно дойти до лагеря, запустить выбранный дрон с позиции персонажа и вернуться к нему с тем же снаряжением. Для отдельных вылетов доступны четыре задания, бесконечный режим с транспортом и поиск в деревне.
 
-**[Скачать APK · 35,8 МБ](https://raw.githubusercontent.com/fsbrussiafederationn-cpu/Skylon-site/fpv-forest/extras/build/FPV_Acro_v0.8.apk)** · [Весь проект ZIP](https://github.com/fsbrussiafederationn-cpu/Skylon-site/archive/refs/heads/fpv-forest.zip) · [Руководство PDF](docs/FPV-Forest-0.8.pdf) · [Видео игры](https://raw.githubusercontent.com/fsbrussiafederationn-cpu/Skylon-site/fpv-forest/extras/Gameplay-0.8.mp4)
+**[Скачать APK · 46,7 МБ](https://raw.githubusercontent.com/fsbrussiafederationn-cpu/Skylon-site/fpv-forest/extras/build/FPV_Acro_v0.9.apk)** · [Весь проект ZIP](https://github.com/fsbrussiafederationn-cpu/Skylon-site/archive/refs/heads/fpv-forest.zip) · [Руководство PDF](docs/FPV-Forest-0.9.pdf) · [Видео игры](https://raw.githubusercontent.com/fsbrussiafederationn-cpu/Skylon-site/fpv-forest/extras/Gameplay-0.9.mp4)
 
-В версии 0.8 изменились меню, лес и деревня. После паузы и закрытия рюкзака персонаж останавливается, а запуск дрона фиксирует место старта. [Сравнение кадров и результаты игрового прогона](docs/PLAYTEST.md).
+В версии 0.9 можно подняться на холм или спуститься на дно оврага. В лесу появились берёзы, сосны и папоротники. Кисти и рукава получили новую геометрию, а пальцы меняют хват во время анимаций. [Сравнить с 0.8 и посмотреть результаты проверки](docs/RELIEF.md).
 
-![Пеший режим у лагеря](docs/screens/start.jpg)
+![Лесной овраг в игре](docs/screens/valley.jpg)
+
+| В лагере | Запуск с рук |
+|---|---|
+| ![Пеший режим у лагеря](docs/screens/start.jpg) | ![Пульт](docs/screens/launch.jpg) |
 
 ## Как запустить
 
@@ -28,10 +32,10 @@ godot --editor .
 | Задача | Что открыть |
 |---|---|
 | Освоить управление, режимы, лечение и повтор | [Руководство игрока](docs/PLAYER.md) |
-| Разобраться в структуре проекта | [Иллюстрированный документ](docs/FPV-Forest-0.8.pdf) |
+| Разобраться в структуре проекта | [Иллюстрированный документ](docs/FPV-Forest-0.9.pdf) |
 | Продолжить разработку в Claude | [Текст для первого сообщения](docs/PROMPT_FOR_CLAUDE.txt) и [CLAUDE.md](CLAUDE.md) |
 | Собрать приложение и проверить подпись | [Экспорт Android](docs/ANDROID.md) |
-| Запустить проверки | [Скрипт тестов](scripts/test.sh) и [результаты версии 0.8](docs/TESTS.md) |
+| Запустить проверки | [Скрипт тестов](scripts/test.sh) и [результаты версии 0.9](docs/TESTS.md) |
 | Найти модели, звук, шрифты и лицензии | [Каталог ресурсов](docs/ASSETS.md) |
 | Сверить файлы сборки | [Контрольные суммы SHA-256](extras/SHA256SUMS) |
 
@@ -62,7 +66,7 @@ bash scripts/test.sh --headless
 bash scripts/test.sh
 ```
 
-Первая команда выполняет 19 наборов без дисплея. Вторая запускает все 21, включая два сенсорных. Для неё нужен дисплей с OpenGL или Xvfb. При проверке версии 0.8 в Godot прошли 672 проверки. Показатели FPS на снимках относятся к компьютеру. На физическом Honor 400 Pro производительность пока не измерялась.
+Первая команда выполняет 20 наборов без дисплея. Вторая запускает все 22, включая два сенсорных. Для неё нужен дисплей с OpenGL или Xvfb. При проверке версии 0.9 в Godot прошли 690 проверок. Показатели FPS на снимках относятся к компьютеру. На физическом Honor 400 Pro производительность пока не измерялась.
 
 ## Состав и права
 

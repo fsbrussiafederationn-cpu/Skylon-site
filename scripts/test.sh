@@ -50,7 +50,7 @@ if ! run_godot import --headless --import >"$work/import.log" 2>&1 || grep -q 'E
 fi
 
 suites=(
-  session_test flight_test campaign traffic endless osd_test layout_test horizon_test
+  session_test terrain_test flight_test campaign traffic endless osd_test layout_test horizon_test
   forest_start_test village_test scouts_test hiding_test fall_test blast_test
   scene_test damage_test camp_test player_test foot_round_test
 )
