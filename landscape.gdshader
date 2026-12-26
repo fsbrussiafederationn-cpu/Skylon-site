@@ -5,6 +5,7 @@ uniform sampler2D meadow : source_color, repeat_enable, filter_linear_mipmap;
 uniform sampler2D hillsky : source_color, repeat_enable, filter_linear_mipmap;
 uniform bool enhanced=true;
 uniform bool village=false;
+uniform bool camp=false;
 varying vec2 world;
 
 float edge(float d, float aa) {
@@ -30,13 +31,16 @@ void fragment() {
  vec3 tar = texture(pavement, mat2(vec2(.8,.6),vec2(-.6,.8))*p*.075).rgb;
  vec3 grass = texture(meadow,p*.082).rgb;
  vec3 patch = texture(meadow,mat2(vec2(.6,.8),vec2(-.8,.6))*p*.009).rgb;
- vec3 detail = texture(meadow,p*.375).rgb;
+ vec3 detail = texture(meadow,p*.43,-.53).rgb;
  float zone=texture(meadow,p*.002).g;
  float rough = 2.4*(grass.g-.405)+.52*(detail.g-.405);
- vec3 ground=grass*vec3(.95,1.128,.65) *(.69+.72*patch.g) *(.47+1.25*detail.g);
- ground=mix(ground,vec3(.405,.46,.255),.17);
- ground=mix(ground,vec3(.525,.52,.256)*(.53+detail.g),smoothstep(.41,.70,patch.r)*.61);
- ground *= mix(vec3(.82,.93,.91), vec3(1.24,1.11,1.),smoothstep(.325,.52,zone));
+ // Сухие травы и тёмные островки мха. Зерно асфальта даёт резкие
+ // детали вблизи, без второго набора текстур и повторов у горизонта.
+ float soil_mask=smoothstep(.22,.48,grass.b*.64+detail.b*.36);
+ float dry=smoothstep(.33,.51,patch.r*.54+zone*.26+grass.r*.20);
+ vec3 ground=mix(vec3(.264,.342,.185),vec3(.47,.47,.262),dry);
+ ground=mix(ground,vec3(.485,.418,.326),soil_mask);
+ ground*=.96+.49*(grass.g-.40)+.63*(detail.g-.40)+1.23*(grain.g-.37);
  float clusters=sin(p.x*.066+sin(p.y*.075))+sin(p.y*.048+p.x*.018)+sin(p.x*.026-p.y*.02);
  float woods=smoothstep(-1.,.04,clusters+rough*2.9);
  float high=smoothstep(80.,290.,distance_m);
@@ -53,6 +57,20 @@ void fragment() {
  vec3 gravel=vec3(.72,.675,.594)*(.29+grain.r+.625*detail.r);
  float margin=rough*1.27+.32*pieces;
  ground=mix(ground,soil,edge(track-3.+margin,.46+aa)*(.98-.38*edge(track-.42+rough*.29,aa+.39)));
+ // Вытоптанная тропинка от леса к настилу и вокруг палаток.
+ if(camp && p.y>609. && p.y<665. && abs(p.x-67.)<20.){
+  vec2 q=p-vec2(67.,628.);
+  float path=abs(q.x+.34*sin(q.y*.74)+.18*sin(q.y*1.35));
+  float entry=max(path-1.09,max(q.y-30.,-q.y-7.));
+  float front=max(abs(q.y-6.3)-1.12,abs(q.x)-13.);
+  float camp_yard=max(abs(q.y-2.4)-9.8,abs(q.x)-15.);
+  float wear=max(camp_yard,abs(q.y-3.8)-5.9);
+  float breakup=1.91*rough+2.25*(grain.r-.38);
+  float marks=.89*edge(min(entry,front)+breakup,.73+aa);
+  marks=max(marks,.48*edge(wear+breakup*2.,1.5+aa));
+  vec3 dirt_path=gravel*vec3(.95,.83,.69)*(.56+1.18*grain.r);
+  ground=mix(ground,dirt_path,marks);
+ }
  // Пять улиц и поперечные переулки на поверхности земли.
  if(village && p.x>4. && p.x<310. && p.y> -102. && p.y<24.){
   float blend=smoothstep(49.,81.,p.x);
@@ -118,8 +136,8 @@ void fragment() {
  base=mix(base,vec3(.88,.87,.802)*(.25+1.39*grain.r+.12*detail.g),lines*(1.-smoothstep(.15,1.1,aa)));
  vec3 surface=mix(ground,base,edge(x-4.34+.18*rough,.09+aa));
  float cloud_shadow=smoothstep(.25,.55,zone);
- surface*=mix(vec3(.89,.92,.95),vec3(1.09,1.06,1.),cloud_shadow);
- surface=mix(surface,vec3(.51,.58,.452),smoothstep(75.,1290.,distance_m)*.87);
- surface=mix(surface,vec3(.41,.49,.52),smoothstep(105.,543.,distance_m)*.15);
+ surface*=mix(vec3(.89,.93,.97),vec3(1.08,1.06,1.),cloud_shadow);
+ // Цвет дальней кромки согласован с туманом WorldEnvironment.
+ surface=mix(surface,vec3(.69,.777,.827),smoothstep(360.,1480.,distance_m));
  ALBEDO=surface;
 }

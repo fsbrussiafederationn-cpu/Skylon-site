@@ -27,9 +27,13 @@ var _alpha:=PackedColorArray()
 var _base:=Vector3.ZERO
 var _made:=false
 const ROOF_RISE:=[2.22,2.79,1.59,2.44,2.07]
+const PORCH_DEPTH:=[1.72,.97,0.]
 var damage:=preload("res://house_damage.gd").new()
 var _owner:Dictionary[AABB,int]={}
 var _shell:=false
+
+func _chimney(id:int)->Vector3:
+ return Vector3(3.12 if id%4!=3 else -2.96,3.37+ROOF_RISE[id%5]+.57,-1.58)
 
 func _key(p:Vector3)->Vector2i:
  return Vector2i(floori(p.x*.25),floori(p.z*.25))
@@ -67,12 +71,13 @@ func _face(a:Vector3,b:Vector3,c:Vector3,d:Vector3,color:Color,kind:=0):
  _p.append_array([a+_base,b+_base,c+_base,d+_base])
  _c.append_array([color,color,color,color])
  var u:=(b-a).normalized()
- var v:=(d-a).normalized()
- var x:=a.dot(u)
- var y:=a.dot(v)
+ # Проекция по плоскости грани. На вальме и фронтоне укороченная
+ # верхняя кромка остаётся в том же масштабе, что и нижняя.
+ var v:=(d-a).slide(u).normalized()
  var w:=a.distance_to(b)
- var h:=a.distance_to(d)
- _uv.append_array([Vector2(x,y),Vector2(x+w,y),Vector2(x+w,y+h),Vector2(x,y+h)])
+ var h:=(d-a).dot(v)
+ _uv.append_array([Vector2(a.dot(u),a.dot(v)),Vector2(b.dot(u),b.dot(v)),
+  Vector2(c.dot(u),c.dot(v)),Vector2(d.dot(u),d.dot(v))])
  var k:=Vector2(kind,0.)
  _types.append_array([k,k,k,k])
  _idx.append_array([n,n+1,n+2,n,n+2,n+3])
@@ -100,6 +105,24 @@ func _shadow(at:Vector3,x:Vector3,z:Vector3,alpha:=.41):
  var col:=Color(SHADOW,alpha)
  _alpha.append_array([col,col,col,col,col,col])
 
+# Рассеянная тень по краям основания. Четыре полосы рядом с контуром
+# вместо дополнительной плоскости под всем домом.
+func _contact(p:Vector3,x:Vector3,z:Vector3,alpha:=.42):
+ var center:=_base+p+UP*.039
+ var ink:=Color(SHADOW,alpha)
+ var clear:=Color(SHADOW,0.)
+ var corners:=[x+z,x-z,-x-z,z-x]
+ var blur:=minf(.86,minf(x.x,z.z)*.74+.11)
+ for i in 4:
+  var n:Vector3=corners[i]
+  var following:Vector3=corners[(i+1)%4]
+  var a:=center+n
+  var b:=center+following
+  var c:=b+following.sign()*blur
+  var e:=a+n.sign()*blur
+  _shadows.append_array([a,b,c,a,c,e])
+  _alpha.append_array([ink,ink,clear,ink,clear,clear])
+
 func _flush(limit:=0.):
  if _p.is_empty():return
  var a:=[]
@@ -116,6 +139,11 @@ func _flush(limit:=0.):
  var mat:=ShaderMaterial.new()
  mat.shader=preload("res://village.gdshader")
  mat.set_shader_parameter("house_center",_base)
+ if _base!=Vector3.ZERO:
+  var id:=houses.size()-1
+  mat.set_shader_parameter("house",true)
+  mat.set_shader_parameter("porch_depth",PORCH_DEPTH[id%3])
+  mat.set_shader_parameter("chimney",_chimney(id))
  mat.set_shader_parameter("grain",preload("res://assets/pad/asphalt.jpg"))
  mesh.surface_set_material(0,mat)
  if _base!=Vector3.ZERO:damage.surfaces.append(mat)
@@ -186,17 +214,40 @@ func _facade(normal:Vector3,r:Vector3,extent:float,open:bool,color:Color,trim:Co
    _box(jamb+normal*.093+t*.02,w*.225+UP*1.72+u*.068,trim)
   if open:
    var panel:=seat+t*1.62+normal*.18+UP*1.73
-   _box(panel,u*.76+w*.08+UP*1.76,trim,1)
+   var shutter:=trim.lerp(DARK,.2 if houses.size()%3!=0 else .47)
+   _box(panel,u*.76+w*.08+UP*1.76,shutter)
+   # Рейки и кованые петли лежат на плоскости ставни.
    for slat in 4:
-    _box(panel+normal*.037+t*(-.325+.204*slat),w*.03+UP*1.72+u*.026,trim.darkened(.24))
-   for y in [-.63,.65]:_box(panel+normal*.057+UP*float(y),u*.74+w*.052+UP*.096,trim.darkened(.4))
+    _plank(panel+normal*.048+t*(-.30+.20*slat),r*.013,UP*.86,shutter.darkened(.31))
+   for y in [-.63,.65]:
+    _plank(panel+normal*.059+UP*float(y),r*.37,UP*.048,shutter.darkened(.38))
+    _plank(panel+normal*.067+UP*float(y)-t*.24,r*.146,UP*.024,BLACK)
    _box(p+t*door+UP*1.39,depth+w*.17+UP*2.78+u*.16,TRIM)
    _box(p+t*(door+.14)+normal*.16+UP*1.38,w*.09+UP*2.77+u*.11,trim)
    _box(p+t*(extent+door)*.5+UP*.22,u*(extent-door)+UP*.44+w*.33,Color("867362"),3)
   else:
    _box(p+t*extent*.5+UP*.22,u*extent+UP*.44+w*.33,Color("867362"),3)
-  _box(p+t*(extent-.05)+UP*1.74,w*.35+u*.24+UP*3.48,trim.darkened(.29),1)
+  _box(p+t*(extent-.05)+UP*1.74,w*.35+u*.24+UP*3.48,trim.darkened(.29))
  _box(p+UP*3.34+normal*.09,u*(extent*2.+.24)+UP*.17+w*.25,TRIM,1)
+
+# Эмалированный номер у двери. Цифры остаются в меше фасада
+# и исчезают вместе со стеной в месте повреждения.
+func _address(index:int):
+ var center:=Vector3(-1.64,1.88,4.157)
+ _plank(center,EX*.235,UP*.149,Color("19383f"))
+ var masks:=[63,6,91,79,102,109,125,7,127,111]
+ var digits:=str(index+1)
+ for n in digits.length():
+  var mask:int=masks[int(digits[n])]
+  var origin:=center+EX*(n-.5*(digits.length()-1))*.17+EZ*.006
+  for i in 7:
+   if not (mask & (1<<i)):continue
+   if i in [0,3,6]:
+    var y:=.098 if i==0 else (-.098 if i==3 else 0.)
+    _plank(origin+UP*y,EX*.064,UP*.014,TRIM)
+   else:
+    var at:=origin+EX*(.052 if i<3 else -.052)+UP*(.05 if i in [1,5] else -.05)
+    _plank(at,EX*.012,UP*.05,TRIM)
 
 func _roof(color:Color,paint:Color,index:int):
  var rise:float=ROOF_RISE[index%5]
@@ -237,17 +288,33 @@ func _roof(color:Color,paint:Color,index:int):
   for j in 4:
    _box(x+UP*(4.07+j*.151),Vector3(.19,.046,1.07),WOOD)
  _box(UP*ridge,Vector3(half*2.+.1,.14,.21),color.darkened(.29))
+ # Ливневые желоба вдоль обоих скатов, трубы на противоположных углах.
+ for sign_z:int in [-1,1]:
+  var gutter:=EZ*float(sign_z)*4.57+UP*3.227
+  var iron:=Color("625e52").lerp(color,.25)
+  _box(gutter,Vector3(11.91,.094,.126),iron)
+  var drain:=EX*(5.17*sign_z)+EZ*float(sign_z)*4.25
+  _box(drain+UP*1.58,Vector3(.127,2.88,.127),iron)
+  _plank(drain+UP*3.10+EZ*(.16*sign_z),EX*.064,EZ*(.16*sign_z)+UP*.13,iron)
+  for y in [.49,1.38,2.77]:
+   _plank(drain+UP*float(y)+EZ*(.067*sign_z),EX*.083,UP*.033,BLACK)
  _box(Vector3(0,3.425,0),Vector3(10.82,.108,8.15),DARK,1,true)
  for seg in 8:
   var h:=(rise-.05)*(8-seg)*.125
   _wall(UP*(3.46+h*.5),Vector3(6.+.75*(seg+1) if hip else 10.89,h,(seg+1)*1.12))
- var cap:=ridge+.57
- var chimney_x:=3.12 if index%4!=3 else -2.96
- _box(Vector3(chimney_x,(3.7+cap)*.5,-1.58),Vector3(.74,cap-3.7,.69),BRICK,3,true)
- _box(Vector3(chimney_x,cap,-1.58),Vector3(.91,.17,.89),Color("918269"))
- _box(Vector3(chimney_x,cap+.09,-1.58),Vector3(.46,.036,.46),BLACK)
+ var cap:=_chimney(index)
+ var shaft:=cap.y-3.7
+ _box(cap-UP*shaft*.5,Vector3(.74,shaft,.69),BRICK,3,true)
+ _box(cap,Vector3(.91,.17,.89),Color("918269"))
+ _box(cap+UP*.09,Vector3(.46,.036,.46),BLACK)
+ var flashing:=cap+UP*(rise*cap.z/4.52+.028-.57)
+ _plank(flashing,EX*.56,EZ*.53+UP*(rise*.53/4.52),Color("4b4842"))
+ if index%3==0:
+  for sx in [-1.,1.]:
+   _box(cap+EX*.334*float(sx)+UP*.242,Vector3(.056,.36,.63),BLACK)
+  _box(cap+UP*.421,Vector3(.94,.065,.98),Color("514943"))
  if index%3!=2:
-  var deep:=1.72 if index%3==0 else .97
+  var deep:float=PORCH_DEPTH[index%3]
   for s in [-1.,1.]:
    var edge:=EX*float(s)
    var slope:=edge*1.07-UP*.42
@@ -256,8 +323,9 @@ func _roof(color:Color,paint:Color,index:int):
    _plank(center+EZ*deep*.661,slope,UP*.073,TRIM)
    _plank(center+EZ*deep*.562-UP*.212,slope,UP*.205,paint,1)
    var post:=edge*1.76+EZ*(4.+deep)
-   _box(post+UP*1.52,Vector3(.16,3.04,.16),TRIM,1,true)
-   _box(post+UP*.33,Vector3(.24,.66,.24),DARK,1)
+   _box(post+UP*1.52,Vector3(.16,3.04,.16),TRIM,0,true)
+   _box(post+UP*.33,Vector3(.24,.66,.24),DARK)
+   _contact(post,EX*.14,EZ*.14,.55)
   _box(Vector3(0.,3.015,4.+deep),Vector3(3.74,.19,.16),TRIM,1)
   _shadow(Vector3(0.,0.,4.+deep*.5),EX*2.,EZ*(.5*deep),.23)
 
@@ -269,10 +337,26 @@ func _furniture(index:int):
   _box(Vector3(x*3.75,3.22,0),Vector3(.24,.33,7.94),DARK,1)
   _box(Vector3(x*2.,3.22,0),Vector3(.2,.3,7.92),DARK,1)
  var carpet:=Color("954530") if index%2==0 else Color("476565")
- _plank(UP*.079,EX*1.43,EZ*2.35,carpet)
+ _plank(UP*.079,EX*1.43,EZ*2.35,carpet,5)
  for d in [-1.,1.]:
   _plank(UP*.083+EZ*2.21*float(d),EX*1.37,EZ*.048,TRIM)
   _plank(UP*.083+EX*1.29*float(d),EX*.042,EZ*2.24,TRIM)
+ # Занавески собраны вдоль косяков вне пролётного сечения.
+ if index%3!=2:
+  var linen:=Color("d8caa5") if index%3==0 else Color("8ba3a0")
+  for direction:int in [-1,1]:
+   for sx:int in [-1,1]:
+    var center:=Vector3(3.27*sx,2.77,direction*3.746)
+    _plank(center,EX*1.54,UP*.026,DARK)
+    for edge:int in [-1,1]:
+     var seam:=center+EX*edge*1.139
+     var pull:=seam+EX*edge*.111-UP*1.166
+     for pleat in 4:
+      var offset:=EX*edge*(.083*pleat)-EZ*direction*(.041*(pleat%2))
+      var shade:=linen.darkened(.16*(pleat%2))
+      var hem:=seam+offset-UP*(1.964+.023*(pleat%2))
+      _plank((seam+pull+offset*1.49)*.5,EX*.044,(pull-seam-offset*.51)*.5,shade)
+      _plank((hem+pull+offset*.49)*.5,EX*.043,(hem-pull-offset*.49)*.5,shade.darkened(.13))
  var table:=Vector3(3.45,0.,-.48)
  _box(table+UP*.94,Vector3(2.42,.14,1.27),WOOD.lightened(.12),1)
  _wall(table+UP*.52,Vector3(2.41,1.,1.26))
@@ -280,8 +364,18 @@ func _furniture(index:int):
   _box(table+EX*float(d)+UP*.5,Vector3(.14,.86,.92),WOOD,1)
   _box(table+EZ*1.03*float(d)+UP*.39,Vector3(2.,.57,.4),DARK,1,true)
   _box(table+EZ*1.03*float(d)+UP*.69,Vector3(2.16,.11,.44),WOOD,1)
- _box(table+UP*1.045,Vector3(.65,.053,.54),TRIM)
- _box(table+UP*1.105+EX*.64,Vector3(.18,.19,.16),Color("7d9576"))
+ var cloth:=Color("bdab88") if index%2==0 else Color("8a6453")
+ _plank(table+UP*1.018,EX*.43,EZ*.654,cloth)
+ for z in [-1.,1.]:
+  var drop:=table+UP*.863+EZ*float(z)*.657
+  _plank(drop,EX*.43,UP*.158,cloth.darkened(.1))
+  _plank(drop-UP*.10+EZ*float(z)*.004,EX*.43,UP*.018,carpet)
+ var pot:=table+EX*.68+UP*1.013
+ for i in 8:
+  var a:=EX.rotated(UP,TAU*i/8.)
+  var b:=EX.rotated(UP,TAU*(i+1)/8.)
+  _face(pot+a*.083,pot+b*.083,pot+b*.112+UP*.184,pot+a*.112+UP*.184,Color("98a687").darkened(.23*(1.-a.z)))
+  _face(pot+a*.112+UP*.17,pot+b*.112+UP*.17,pot+b*.001+UP*.17,pot+a*.001+UP*.17,BLACK)
  # Печь, полки и утварь.
  _box(Vector3(4.52,1.45,-3.),Vector3(1.34,2.88,1.57),Color("b8a78d"),3,true)
  _box(Vector3(4.52,.79,-2.16),Vector3(.87,.75,.14),BLACK)
@@ -290,7 +384,13 @@ func _furniture(index:int):
  for i in 4:
   _box(Vector3(-4.56,.54+i*.545,-.3),Vector3(.5,.076,1.9),WOOD)
   for j in 4:
-   _box(Vector3(-4.51,.72+i*.545,-.98+j*.46),Vector3(.19,.275,.26),[Color("af794c"),Color("899889"),TRIM][(i+j)%3])
+   var height:=.172+float((i+j+index)%4)*.06
+   var book:=Vector3(-4.51,.58+height*.5+i*.545,-.98+j*.46)
+   var shade:Color=[Color("af794c"),Color("899889"),TRIM][(i+j+index)%3]
+   _plank(book+EX*.10,EZ*.13,UP*height*.5,shade)
+   _plank(book+UP*height*.5,EZ*.13,EX*.10,shade.lightened(.08))
+   for dz in [-.13,.13]:
+    _plank(book+EZ*float(dz),EX*.10,UP*height*.5,shade.darkened(.28))
  _box(Vector3(-3.74,.34,2.91),Vector3(2.71,.56,1.31),DARK,1,true)
  _box(Vector3(-3.74,.65,2.91),Vector3(2.60,.14,1.26),Color("587470"))
  _box(Vector3(-4.66,.78,2.91),Vector3(.51,.17,.94),TRIM)
@@ -312,20 +412,24 @@ func _house(id:int,p:Vector3):
   ["dfac7d","45646f","a74938"],["e7d6bc","624c46","677572"],
   ["96ad80","fde5ac","536967"],["9daab3","5e3d31","a96749"]]
  var palette:Array=palettes[id%palettes.size()]
- var color:=Color(palette[0])
+ var color:=Color(palette[0]).lerp(Color("877e68"),.21)
  var accent:=Color(palette[1])
- var top:=Color(palette[2])
+ var top:=Color(palette[2]).lerp(Color("6a6255"),.21).darkened(.035*float(id%4))
  var kind:=0 if id%5==0 else (3 if id%4==0 else 1)
  for direction in [-1.,1.]:
   _facade(EZ*float(direction),EX,5.4,true,color,accent,kind)
   _facade(EX*float(direction),EZ,4.,false,color,accent,kind)
+ _address(id)
  _roof(top,color,id)
  _shell=false
  _furniture(id)
  for i in 4:
-  _box(Vector3(0,.034,4.52+i*.62),Vector3(2.4,.085,.57),Color("ab9880"))
+  var paving:=Color("ab9880").darkened(.045*float((id+i)%4))
+  _box(Vector3(0,.034,4.52+i*.62),Vector3(2.27,.085,.537),paving,1)
+  _shadow(Vector3(0.,0.,4.52+i*.62),EX*1.17,EZ*.31,.63)
  # Тень под свесом, тени на траве и опорные камни.
- _shadow(Vector3.ZERO,EX*5.96,EZ*4.48,.57)
+ _shadow(Vector3.ZERO,EX*5.49,EZ*4.1,.63)
+ _contact(Vector3.ZERO,EX*5.49,EZ*4.1,.58)
  _shadow(Vector3(1.33,0,-6.14),EX*5.94,Vector3(-1.32,0,1.66),.41)
  _shadow(Vector3(7.25,0,-1.69),EZ*4.41,Vector3(-1.3,0,1.69),.41)
  _flush()
@@ -353,7 +457,8 @@ func _fence(a:Vector3,b:Vector3,color:Color):
  var ext:=d.abs()
  for i in n+1:
   var p:=a+d*float(i)/n
-  _box(p+UP*.637,Vector3(.155,1.27,.155),color,1)
+  _box(p+UP*.637,Vector3(.155,1.27,.155),color)
+  _shadow(p+Vector3(.31,0.,-.48),Vector3(.08,0.,.04),Vector3(.32,0.,-.48),.43)
   _box(p+UP*1.295,Vector3(.183,.066,.183),TRIM)
  for j in 2:
   var c:=middle+UP*(.4+j*.584)
@@ -374,7 +479,14 @@ func _flowers(p:Vector3,wide:=1.52):
    var e:=loc+a*.26+UP*(size*.7)
    var leaf:=Color("598323").lerp(Color("aec041"),_rng.randf())
    _face(loc-left,loc+left,e+left*.16,e-left*.16,leaf)
-  _box(loc+UP*size,Vector3(.14,.125,.139),flower)
+  var bud:=loc+UP*size
+  _plank(loc+UP*size*.5,EX*.009,UP*size*.5,Color("597043"))
+  for axis in [EX,EZ]:
+   var out:Vector3=axis*.093
+   _face(bud-out*.3-UP*.078,bud+out*.3-UP*.078,bud+out+UP*.037,bud-out+UP*.037,flower)
+   _c[-4]=flower.darkened(.46)
+   _c[-3]=flower.darkened(.46)
+  _plank(bud+UP*.038,EX*.041,EZ*.041,Color("f1b643"))
 
 func _seat(i:int):
  var center:=houses[i]
@@ -464,10 +576,18 @@ func _yards():
  for id in houses.size():
   var p:=houses[id]
   var side:float=1. if id%2==0 else -1.
-  var c:Color=TRIM.darkened(.12) if id%3==0 else WOOD
+  var c:Color=[Color("a59876"),Color("825a3c"),Color("876f54"),Color("6c7061"),Color("68483a")][id%5]
   for s in [-1.,1.]:
    var x:=float(s)
+   var rail:=p+Vector3(x*4.065,0,6.6)
    _fence(p+Vector3(x*1.76,0,6.6),p+Vector3(x*6.37,0,6.6),c)
+   if id%4==0:
+    for k in 18:
+     var board:=rail+Vector3((k-8.5)*.24,.596,.116)
+     var level:=float((k+4)%9-4)
+     var h:=.503+.007*level*level
+     _plank(board,EX*.096,UP*h,c.darkened(.05*float(k%3)))
+     _face(board-EX*.096+UP*h,board+EX*.096+UP*h,board+EX*.01+UP*(h+.092),board-EX*.01+UP*(h+.092),c)
   _fence(p+Vector3(-6.37*side,0,6.6),p+Vector3(-6.37*side,0,-6.7),c)
   _barrel(p+Vector3(-4.83,0,5.66),Color("68796d"))
   _barrel(p+Vector3(-4.04,0,5.13),Color("904e33"))
@@ -563,8 +683,12 @@ func _tower(p:Vector3):
    _face(a+r*float(s[1]),a+t*float(s[1]),b+t*float(s[3]),b+r*float(s[3]),s[4].darkened(l),s[5])
 
 func _lamp(p:Vector3):
- _box(p+UP*2.85,Vector3(.171,5.7,.171),WOOD,1,true)
- _box(p+UP*.72,Vector3(.275,1.45,.275),Color("b2a693"),3)
+ _contact(p,EX*.149,EZ*.149,.75)
+ _box(p+UP*2.85,Vector3(.171,5.7,.171),WOOD,0,true)
+ _box(p+UP*.72,Vector3(.275,1.45,.275),Color("918c7e"))
+ for h in [1.25,4.99,5.51]:
+  _box(p+UP*float(h),Vector3(.292,.092,.292) if h<2. else Vector3(.199,.091,.199),BLACK)
+ _plank(p+Vector3(.404,5.088,0.),Vector3(.395,.36,.0),Vector3(-.033,.033,.0),BLACK)
  _box(p+Vector3(.51,5.46,0.),Vector3(1.43,.107,.099),BLACK)
  _box(p+Vector3(1.10,5.34,0),Vector3(.68,.21,.42),Color("777468"))
  _box(p+Vector3(1.10,5.22,0),Vector3(.59,.075,.36),TRIM)
@@ -583,6 +707,8 @@ func _entry():
  for side in [-1.,1.]:
   var pos:=p+EX*float(side)*1.13
   _box(pos+UP*.74,Vector3(.105,1.52,.105),Color("847e74"),0,true)
+  _contact(pos,EX*.09,EZ*.09,.77)
+  _shadow(pos+Vector3(.33,0.,-.50),EX*.082,Vector3(.34,0.,-.52),.47)
   _box(pos+UP*.59,Vector3(.153,1.19,.153),TRIM)
   _box(pos+UP*.26,Vector3(.16,.54,.16),BLACK)
  _shadow(p+Vector3(1.03,0.,-1.6),EX*1.78,Vector3(-.27,0.,.45),.60)

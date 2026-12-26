@@ -17,6 +17,7 @@ Thumbs.db
 # Сборки разработчика, подписи и настройки компьютера
 *.apk
 !extras/build/FPV_Acro_v0.7.apk
+!extras/build/FPV_Acro_v0.8.apk
 *.aab
 *.idsig
 *.keystore

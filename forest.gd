@@ -13,11 +13,15 @@ var _pool: Array[MultiMesh] = []
 var _tiles: Dictionary = {}
 var _close: Dictionary = {}
 var surface:=ShaderMaterial.new()
+var _grass:MultiMeshInstance3D
+var _grass_mat:=ShaderMaterial.new()
 
 var camp_active:=false:
  set(value):
   if camp_active==value:return
   camp_active=value
+  if surface.shader:surface.set_shader_parameter("camp",value)
+  if _grass_mat.shader:_grass_mat.set_shader_parameter("camp",value)
   # Деревья не меняются при смене режима, только фильтр видимых экземпляров.
   _center=Vector2i(-200,-200)
 
@@ -28,6 +32,7 @@ var village_active:=false:
   if village_active==value:return
   village_active=value
   if surface.shader:surface.set_shader_parameter("village",value)
+  if _grass_mat.shader:_grass_mat.set_shader_parameter("village",value)
   # Только у стартовой просеки содержимое участка зависит от режима.
   for tile:Vector2i in _tiles.keys():
    if GROVE.intersects(Rect2(Vector2(tile)*TILE,Vector2.ONE*TILE)):_tiles.erase(tile)
@@ -105,9 +110,10 @@ func _bake()->ArrayMesh:
  _shade=Faces.new()
  return mesh
 
-func _layer(capacity:int):
+func _layer(capacity:int,bark:=false):
  var mm:=MultiMesh.new()
  mm.mesh=_bake()
+ if bark:mm.mesh.surface_set_material(0,_bark_mat)
  mm.transform_format=MultiMesh.TRANSFORM_3D
  mm.use_colors=true
  mm.instance_count=capacity
@@ -126,12 +132,15 @@ func _ready():
 
  surface.shader=preload("res://landscape.gdshader")
  surface.set_shader_parameter("village",village_active)
+ surface.set_shader_parameter("camp",camp_active)
  surface.set_shader_parameter("pavement",preload("res://assets/pad/asphalt.jpg"))
  surface.set_shader_parameter("meadow",preload("res://assets/pad/grass.jpg"))
  surface.set_shader_parameter("hillsky",preload("res://assets/pad/alps.jpg"))
  plane.material=surface
  ground.mesh=plane
  add_child(ground)
+ _bark_mat.shader=preload("res://assets/pad/bark.gdshader")
+ _bark_mat.set_shader_parameter("grain",preload("res://assets/pad/grass.jpg"))
  _leaf_mat.shader=preload("res://assets/pad/foliage.gdshader")
  _shadow_mat.shader=preload("res://assets/pad/canopy_shadow.gdshader")
  var atlas:=preload("res://assets/pad/foliage.png")
@@ -140,9 +149,9 @@ func _ready():
  _rng.seed=76157
  for far in [false,true]:
   _tree(false,far)
-  _layer(3500 if far else 1000)
+  _layer(3500 if far else 1000,not far)
   _tree(true,far)
-  _layer(3500 if far else 1000)
+  _layer(3500 if far else 1000,not far)
  _verge()
  _layer(1000)
  _wheat()
@@ -153,6 +162,42 @@ func _ready():
  hut.position=BUNKER
  add_child(hut)
  tick(Vector3.ZERO)
+
+# Один вызов отрисовки только для низкого полёта и пешего режима
+# на высокой детализации. Пул не пересобирается при переходе границ.
+func _make_grass():
+ var rc:=RandomNumberGenerator.new()
+ rc.seed=504195
+ var blades:=Faces.new()
+ for i in 10:
+  var dir:=Vector3.RIGHT.rotated(Vector3.UP,2.4*i)
+  var root:=dir*rc.randf_range(.01,.17)
+  var side:=dir.cross(Vector3.UP)*rc.randf_range(.009,.018)
+  var tip:=root+dir*rc.randf_range(.018,.129)+Vector3.UP*rc.randf_range(.139,.32)
+  var green:=Color("7d9648").lerp(Color("c2ba66"),rc.randf())
+  blades.tri(root-side,root+side,tip,green)
+  blades.c[-2]=green.darkened(.47)
+  blades.c[-3]=green.darkened(.59)
+ var mesh:=ArrayMesh.new()
+ blades.apply(mesh,false)
+ _grass_mat.shader=preload("res://assets/pad/undergrowth.gdshader")
+ _grass_mat.set_shader_parameter("village",village_active)
+ _grass_mat.set_shader_parameter("camp",camp_active)
+ mesh.surface_set_material(0,_grass_mat)
+ var mm:=MultiMesh.new()
+ mm.mesh=mesh
+ mm.transform_format=MultiMesh.TRANSFORM_3D
+ mm.instance_count=1800
+ for i in mm.instance_count:
+  var p:=Vector3(rc.randf_range(-14.,14.),0.,rc.randf_range(-14.,14.))
+  var xf:=Basis(Vector3.UP,rc.randf_range(0.,TAU)).scaled(Vector3(1.,rc.randf_range(.42,1.3),1.))
+  mm.set_instance_transform(i,Transform3D(xf,p))
+ _grass=MultiMeshInstance3D.new()
+ _grass.multimesh=mm
+ _grass.custom_aabb=AABB(Vector3(-4300.,-.1,-4300.),Vector3(8600.,1.,8600.))
+ _grass.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ _grass.physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
+ add_child(_grass)
 
 func set_quality(level:int):
  _quality=clampi(level,0,3)
@@ -239,6 +284,9 @@ func _tile(tile:Vector2i)->Array:
  return items
 
 func tick(pos:Vector3):
+ var nearby:=_quality>=2 and pos.y<14.
+ if nearby and not _grass:_make_grass()
+ if _grass and _grass.visible!=nearby:_grass.visible=nearby
  var center:=Vector2i(floori(pos.x/TILE),floori(pos.z/TILE))
  if center==_center:return
  _center=center
@@ -331,6 +379,7 @@ class Cards:
 
 var _leaves:=Cards.new()
 var _cast:=Cards.new()
+var _bark_mat:=ShaderMaterial.new()
 var _leaf_mat:=ShaderMaterial.new()
 var _shadow_mat:=ShaderMaterial.new()
 func _tree(oak:bool,far:bool):
@@ -347,12 +396,17 @@ func _tree(oak:bool,far:bool):
  var shadow:=Vector3(.56,0,-.83)*height*.52
  var side:=Vector3(.83,0,.56)*width
  if far:
-  _ellipse(shadow,width*.86,height*.62,.84,5)
+  _ellipse(shadow,width*.86,height*.62,.57,5)
   _leaves.add(3 if oak else 2,v*1.2,Vector3.RIGHT*width*.83,Vector3.BACK*width*.83,.93)
   return
- _ellipse(Vector3.ZERO,width*.82,width*.86,.64)
- _cast.add(kind,shadow+Vector3.UP*.036,side,shadow,.57)
- _post(Vector3.ZERO,.21 if oak else .17,4.8,.12,Color("694d33"),5)
+ _ellipse(Vector3.ZERO,width*.78,width*.75,.47)
+ _cast.add(kind,shadow+Vector3.UP*.036,side,shadow,.43)
+ # Корневой наплыв связывает ствол с землёй. Затемнение у основания
+ # и кора накладываются только на ближние деревья.
+ var r:=.21 if oak else .17
+ var wood:=Color("796559") if oak else Color("705c4c")
+ _post(Vector3.ZERO,r*1.62,.45,r,wood.darkened(.06),6)
+ _post(Vector3.UP*.45,r,4.5,.105,wood,6)
  if oak:
   for i in 9:
    var dir:=Vector3.RIGHT.rotated(Vector3.UP,i*TAU/9.)
@@ -408,11 +462,11 @@ func _verge():
   var p:=Vector3(_rng.randf_range(-.7,.7),0,_rng.randf_range(-.6,.9))
   for j in 7:
    var d:=Vector3.RIGHT.rotated(Vector3.UP,j*TAU/7.)
-   var w:=d.cross(Vector3.UP)*.046
-   var c:=Color("465b26").lerp(Color("b3bb54"),_rng.randf())
+   var w:=d.cross(Vector3.UP)*.023
+   var c:=Color("48592b").lerp(Color("afa761"),_rng.randf())
    _body.tri(p+d*.12-w,p+d*.12+w,p+d*.33+Vector3.UP*_rng.randf_range(.17,.48),c)
   _ellipse(p,.44,.47,.45,5)
- _crown(Vector3(0,.1,0),Vector3(.43,.29,.45),Color("a7a38f"),5)
+ _crown(Vector3(0,.1,0),Vector3(.38,.19,.41),Color("7e705b"),5)
  for j in 4:
   var dir:=Vector3.RIGHT.rotated(Vector3.UP,PI*.5*j)
   _leaves.add(3,Vector3(.82,.32,.49)+dir*.28,dir.cross(Vector3.UP)*.68,Vector3.UP*.57-dir*.38,.86)

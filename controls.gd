@@ -47,6 +47,7 @@ var w:=1280.
 var h:=720.
 var ox:=0.
 var info:=false
+var help_foot:=false
 var first_lift:=false
 var styles:={}
 var fade:GradientTexture2D
@@ -133,9 +134,9 @@ func brand(x:float,y:float):
  brackets(p,19.,LIME,3.)
  line(p-Vector2(7,0),p+Vector2(7,0),LIME,2.)
  line(p-Vector2(0,7),p+Vector2(0,7),LIME,2.)
- label("FPV",x+56,y,32,WHITE)
+ label("FPV",x+56,y,34,LIME,I)
  line(Vector2(x+126,y-27),Vector2(x+126,y+1),LIGHT,2.)
- label("ЛЕСНОЙ ФРОНТ",x+144,y-2,24,WHITE)
+ label("ЛЕСНОЙ ФРОНТ",x+144,y-2,26,WHITE)
 
 func brackets(c:Vector2,d:float,tone:Color,thick:float=2.):
  for dx in [-1,1]:
@@ -144,55 +145,109 @@ func brackets(c:Vector2,d:float,tone:Color,thick:float=2.):
    line(p,p-Vector2(dx*d*.45,0),tone,thick)
    line(p,p-Vector2(0,dy*d*.45),tone,thick)
 
+func _mode_icon(k:int,p:Vector2,c:Color):
+ match k:
+  0:
+   circle(p,12.,c,2.4)
+   draw_circle(p,3.,c,true,-1,true)
+   for i in 4:
+    var d:=Vector2.RIGHT.rotated(i*PI*.5)
+    line(p+d*9,p+d*18,c,2.3)
+  1:
+   for s in [-1,1]:
+    var a:=p+Vector2(s*10,0)
+    var angle:=PI if s==-1 else 0.
+    draw_arc(a,8.,angle-2.27,angle+2.27,30,c,2.8,true)
+   for s in [-1,1]:line(p+Vector2(-5,s*6),p+Vector2(5,-s*6),c,2.8)
+  2:
+   circle(p-Vector2(3,3),11.,c,2.8)
+   line(p+Vector2(5,5),p+Vector2(16,16),c,3.8)
+   draw_circle(p-Vector2(3,3),2.7,c,true,-1,true)
+  3:
+   draw_circle(p+Vector2(4,-14),4.,c,true,-1,true)
+   for part in [[1,-7,-3,3],[-3,3,5,8],[5,8,7,17],[-3,3,-7,11],[-7,11,-14,16],[1,-7,7,1],[7,1,13,2],[1,-7,-8,-4],[-8,-4,-12,3]]:
+    line(p+Vector2(part[0],part[1]),p+Vector2(part[2],part[3]),c,3.5)
+
+func _modes(x:float,y:float,span:float):
+ var labels:=["Начать задание","Бесконечный бой","Поиск пехоты","Пеший режим"]
+ var cell:=(span-3*12.)*.25
+ for i in 4:
+  var key:String=["start","free","search","foot"][i]
+  var rc:=Rect2(x+i*(cell+12.),y,cell,80.)
+  buttons[key]=rc
+  var down:=key in fingers.values()
+  var color:=DARK if i==0 else WHITE
+  panel(rc,(Color("e49834") if down else LIME) if i==0 else (Color("32444b") if down else Color("15242aec")),8,Color.TRANSPARENT if i==0 else Color("ffffff3b"))
+  var pt:=clampi(int((cell-68.)/9.85),18,24)
+  var tw:=B.get_string_size(labels[i],HORIZONTAL_ALIGNMENT_LEFT,-1,pt).x
+  var origin:=rc.get_center()-Vector2((tw+51.)*.5,0.)
+  _mode_icon(i,origin+Vector2(17.,0.),DARK if i==0 else LIME)
+  label(labels[i],origin.x+51.,origin.y+pt*.34,pt,color)
+
 func intro():
- draw_texture_rect(fade,Rect2(0,0,w,h),false)
- var x=62.+ox
- brand(x,73.)
- icon("info",Vector2(w-156-ox,58))
- icon("settings",Vector2(w-84-ox,58))
+ var x:=maxf(57.+ox,hud.inset+14.)
+ var span:=w-2.*x
+ var vertical:=h-hud.bottom
+ var extra:=vertical-720.
+ var y:=146.+extra*.25+minf(0.,extra)*.32
+ var lower:=vertical-222.
  var id:int=game.selected
- var y:=h*.5-209.
- draw_rect(Rect2(x,y-17,6,20),LIME)
+ var primary_width:=clampf(span*.37,390.,500.)
+ var chip:=(primary_width-30.)/4.
+ brand(x,68.)
+ icon("info",Vector2(w-104-x,56))
+ icon("settings",Vector2(w-30-x,56))
+ line(Vector2(x,101),Vector2(w-x,101),Color("ffffff2c"),1.)
+ if game.record>0:
+  label("Рекорд за серию   %d"%game.record,w-x-170,64,19,WHITE,B,2)
+ draw_rect(Rect2(x,y-16,6,19),LIME)
  label("ОПЕРАЦИЯ   %02d   /   04"%(id+1),x+19,y,19,LIME)
  if game.completed&(1<<id):
-  label("ВЫПОЛНЕНО",x+252,y,17,Color("d4ecaf"))
- label(game.TITLES[id],x-3,y+75,56)
+  label("ВЫПОЛНЕНО",x+primary_width,y,17,Color("afeac9"),B,2)
+ label(game.TITLES[id],x-3,y+77,64,WHITE,I)
  label(game.TASKS[id],x,y+118,23,WHITE,R)
  for i in 4:
-  var rc:=Rect2(x+110*i,y+150,100,54)
+  var rc:=Rect2(x+(chip+10.)*i,y+145,chip,58)
   button("mission"+str(i),rc,"%02d"%(i+1),i==id,21)
   if game.completed & (1<<i):
    draw_circle(rc.end-Vector2(11,11),3,DARK if i==id else LIME)
- label("ВЫБОР ДРОНА",x,y+262,17,MUTED)
+ var by:=lower-67.+maxf(0.,-extra)*.14
+ label("ВЫБОР ДРОНА",x,by-17.,17,MUTED)
  for i in 2:
   var chosen:bool=(i==int(game.kvn))
-  var rc:=Rect2(x+220*i,y+282,210,68)
+  var rc:=Rect2(x+(primary_width+10.)*.5*i,by,(primary_width-10.)*.5,70.)
   var key:String=["fpv","kvn"][i]
   buttons[key]=rc
-  panel(rc,Color("423a23ec") if chosen else Color("101913bf"),5,LIME if chosen else Color("ffffff59"))
-  var dot:=rc.position+Vector2(29,34)
-  circle(dot,9,LIME if chosen else MUTED)
-  if chosen:draw_circle(dot,4.7,LIME,true,-1,true)
-  label(["FPV 40″","КВН"][i],dot.x+25,dot.y+8,24,LIME if chosen else WHITE)
- label("Князь Вандал Новгородский   •   1 500 м" if game.kvn else "Радиосвязь   •   Тяжёлый дрон",x+1,y+384,20,MUTED,R)
- button("start",Rect2(x,y+429,130,72),"Задание",false,20)
- button("free",Rect2(x+140,y+429,198,72),"Бесконечный бой",false,19)
- button("search",Rect2(x+348,y+429,177,72),"Поиск пехоты",false,20)
- button("foot",Rect2(x+535,y+429,180,72),"Пеший режим",true,20)
- var hx:=w-451.-ox
- label("ПОДВЕСКА",hx+4,y+339,16,WHITE)
- button("pod_prev",Rect2(hx,y+351,59,61),"‹",false,34)
- button("pod_next",Rect2(hx+327,y+351,59,61),"›",false,34)
- button("pod",Rect2(hx+64,y+351,258,61),game.SKINS[game.skin],false,18)
- draw_rect(Rect2(hx+66,y+407,254,3),[Color("6ddde0"),Color("ffc652"),Color("ff693a")][game.skin])
- if game.record>0:label("Рекорд за серию   %d"%game.record,x+2,y+536,18,MUTED)
-
- var bar:=Rect2(w-451-ox,y+434,386,62)
- panel(bar,Color("111910ce"),6,Color("ffffff55"))
- label("СТАРТ",bar.position.x+22,bar.position.y+38,16,MUTED)
+  panel(rc,Color("383021ee") if chosen else Color("12242be0"),7,LIME if chosen else Color("ffffff4c"))
+  var dot:=rc.position+Vector2(30,35)
+  circle(dot,10,LIME if chosen else MUTED)
+  if chosen:draw_circle(dot,5.,LIME,true,-1,true)
+  label(["FPV 40″","КВН"][i],dot.x+26,dot.y+9,26,LIME if chosen else WHITE)
+ label("Князь Вандал Новгородский   •   1 500 м" if game.kvn else "Радиосвязь   •   Тяжёлый дрон",x,by+106,20,MUTED,R)
+ # Both controls stay below the turntable even at a narrow aspect ratio.
+ var hx:=maxf(x+primary_width+44.,w*.47)
+ var width:=w-x-hx
+ var base:=lower+2.
+ var gap:=clampf(width*.047,19.,44.)
+ var pod_width:=maxf(304.,(width-gap)*.535)
+ var sw:=(width-gap-pod_width-7.)*.5
+ var start:=hx+pod_width+gap
+ label("ПОДВЕСКА",hx,base-17,17,WHITE)
+ for i in 3:
+  var b:=Vector2(hx+pod_width-40.+i*16.,base-23)
+  draw_circle(b,4,LIME if game.skin==i else Color("ffffff70"),true,-1,true)
+ button("pod_prev",Rect2(hx,base,57,62),"‹",false,34)
+ button("pod_next",Rect2(hx+pod_width-57,base,57,62),"›",false,34)
+ var caption:String=game.SKINS[game.skin]
+ var pt:=21
+ while pt>14 and B.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,pt).x>pod_width-140.:pt-=1
+ button("pod",Rect2(hx+62,base,pod_width-124,62),caption,false,pt)
+ draw_rect(Rect2(hx+64,base+58,pod_width-128,3),[Color("6ddde0"),Color("ffc652"),Color("ff693a")][game.skin])
+ label("СТАРТ ДРОНА",start,base-17,17,WHITE)
  for n in 2:
-  var part:=Rect2(bar.position.x+90+145*n,bar.position.y+5,141,52)
-  button("spawn"+str(n),part,["В воздухе","С земли"][n],int(game.on_ground)==n,18)
+  button("spawn"+str(n),Rect2(start+(sw+7.)*n,base,sw,62),["В воздухе","С земли"][n],int(game.on_ground)==n,20)
+ line(Vector2(x,vertical-132),Vector2(w-x,vertical-132),Color("ffffff2c"),1.)
+ _modes(x,vertical-109.,span)
 
 func osd(s:String,x:float,y:float,pt:int,c:=WHITE,align:=0):
  var width:=B.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,pt).x
@@ -399,20 +454,38 @@ func settings():
  button("close_save",Rect2(x+616,y+555,245,61),"Готово",true)
 
 func about():
- draw_rect(Rect2(0,0,w,h),Color("030d16c5"))
- var x:=w*.5-430
- var y:=h*.5-305
- panel(Rect2(x,y,860,610),Color("101c25fc"),24,Color("ffffff30"))
- label("Как летать",x+42,y+66,38,WHITE,I)
- icon("close",Vector2(x+795,y+52))
- var rows=["Левый стик   •   Газ вверх и вниз, рыскание в стороны.","Правый стик   •   Тангаж вверх и вниз, крен в стороны.","Отпусти газ — он останется на выбранном уровне.","В заданиях веди палец от текущего положения стика.","В Acro наклон сохраняется. Стартуй с земли или в воздухе.","Для поиска держи бойца в центре кадра до отметки."]
- for i in rows.size():label(rows[i],x+44,y+128+i*43,22,LIME if i<2 else WHITE,R)
- line(Vector2(x+44,y+387),Vector2(x+816,y+387),Color("ffffff35"))
- label("FPV drone  /  NOOB   •   CC BY 4.0",x+44,y+431,21,WHITE)
- label("Адаптация для игры, оптимизация сетки и текстур",x+44,y+465,19,MUTED,R)
- label("Окружение  /  Poly Haven    •    Godot Engine    •    Noto Sans Display",x+44,y+500,18,MUTED,R)
- button("credits",Rect2(x+43,y+527,351,55),"Автор и лицензия модели ↗",false,19)
- button("close_info",Rect2(x+576,y+527,240,55),"Понятно",true,20)
+ draw_rect(Rect2(0,0,w,h),Color("030d16ce"))
+ var x:=w*.5-452
+ var y:=(h-hud.bottom)*.5-310.
+ panel(Rect2(x,y,904,620),Color("101c25fc"),20,Color("ffffff30"))
+ label("Управление",x+42,y+63,37,WHITE,I)
+ icon("close",Vector2(x+847,y+50))
+ button("help_flight",Rect2(x+43,y+92,402,53),"Полёт",not help_foot,21)
+ button("help_foot",Rect2(x+459,y+92,402,53),"Пеший режим",help_foot,21)
+ var rows:=[
+  ["Левый стик","Вверх и вниз меняют газ, в стороны поворачивают дрон."],
+  ["Правый стик","Наклоняй дрон вперёд и назад или задавай крен."],
+  ["Acro","Отпусти стики. Наклон и уровень газа сохранятся."],
+  ["Старт в воздухе","Веди палец от текущего положения ручки газа."],
+  ["ARM","Выключает и включает моторы. Газ сбрасывается."],
+  ["Поиск","Для отметки ненадолго удерживай бойца в центре кадра."]]
+ if help_foot:
+  rows=[
+   ["Движение","Слева двигай стик. Кнопка с бегущей фигурой включает бег."],
+   ["Обзор","Веди пальцем по свободному месту справа."],
+   ["Наклон","Коснись значка наклона ещё раз, чтобы выпрямиться."],
+   ["Рюкзак","Открывает инвентарь и ставит игру на паузу."],
+   ["Медпункт","Стой рядом с медиком, пока не заполнится полоска."],
+   ["Запуск","Дрон стартует с рук. «К бойцу» вернёт тебя на место."]]
+ for i in rows.size():
+  var row_y:=y+191.+43.*i
+  label(rows[i][0],x+43,row_y,20,LIME)
+  label(rows[i][1],x+242,row_y,20,WHITE,R)
+ line(Vector2(x+44,y+435),Vector2(x+860,y+435),Color("ffffff35"))
+ label("FPV drone  /  NOOB   •   CC BY 4.0   •   Адаптация модели и текстур",x+44,y+472,18,WHITE)
+ label("Окружение  /  Poly Haven    •    Godot Engine    •    Noto Sans Display",x+44,y+503,18,MUTED,R)
+ button("credits",Rect2(x+43,y+534,355,55),"Автор и лицензия модели ↗",false,19)
+ button("close_info",Rect2(x+620,y+534,240,55),"Понятно",true,20)
 
 func _draw():
  buttons.clear()
@@ -496,7 +569,11 @@ func action(key:String):
   "settings","close_save":
    tab=0
    game.toggle_settings()
-  "info","close_info":info=not info
+  "info","close_info":
+   info=not info
+   help_foot=false
+   release_sticks()
+  "help_foot","help_flight":help_foot=key=="help_foot"
   "credits":OS.shell_open("https://sketchfab.com/3d-models/fpv-drone-d23bd2c197314a7db5d9e24aba91eff6")
   "close":
    if info:info=false

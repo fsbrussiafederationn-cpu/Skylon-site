@@ -32,6 +32,14 @@ func test():
  await frames(4)
  check(g.mode=="foot" and g.foot_active and p.cam.current and not g.quad.enabled and g.camp.visible,"Foot mode camera, world, grounded state")
  check(p.hp==100. and p.ammo==30 and p.mags==4 and p.grenades==4 and p.kit==1 and p.strap==1 and p.tourniquet==1,"Full initial inventory with 5 magazines")
+ # A brief stop in the aid area does not count as a completed visit.
+ p.position=g.camp.medic
+ await frames(20)
+ check(p.in_camp and p.treatment_progress>0. and p.treatment_progress<1.,"Medic starts treatment inside the tent")
+ p.position=g.camp.medic+Vector3.BACK*4.
+ await frames(2)
+ check(not p.in_camp and p.treatment_progress==0. and not p.message.contains("Лечение и пополнение"),"Leaving the tent early cancels treatment and its prompt")
+ p.reset_round()
  var normal:float=await travel(1.)
  check(normal>4. and normal<5.,"Walking speed")
  p.command("right")

@@ -1,6 +1,6 @@
-# Android · сборка версии 0.7
+# Android · сборка версии 0.8
 
-В каталоге [extras/build](../extras/build/) лежит готовая сборка **FPV_Acro_v0.7.apk**. Её можно установить поверх сборки 0.6.1, если на телефоне стоит экземпляр с той же подписью. Приложение работает офлайн.
+В каталоге [extras/build](../extras/build/) лежит готовая сборка **FPV_Acro_v0.8.apk**. Её можно установить поверх сборки 0.7, если на телефоне стоит экземпляр с той же подписью. Приложение работает офлайн.
 
 ## Что установлено в исходном проекте
 
@@ -11,7 +11,7 @@
 | Платформа | ARM64, ABI `arm64-v8a` |
 | Идентификатор | `org.fpvforest.acro` |
 | Название в меню телефона | FPV Лесной фронт |
-| Версия / код версии | 0.7 / 9 |
+| Версия / код версии | 0.8 / 10 |
 | Собранный APK | minSdk 24, targetSdk 36 |
 | Подпись пакета | APK Signature Scheme v2 и v3 |
 
@@ -45,7 +45,7 @@ aapt dump badging ../FPV_Forest_release.apk
 zipalign -c -P 16 4 ../FPV_Forest_release.apk
 ```
 
-Команды Android Build Tools должны находиться в PATH. Сравнить отпечаток сертификата можно командой `apksigner verify --print-certs extras/build/FPV_Acro_v0.7.apk`.
+Команды Android Build Tools должны находиться в PATH. Сравнить отпечаток сертификата можно командой `apksigner verify --print-certs extras/build/FPV_Acro_v0.8.apk`.
 
 ## Что проверить на Honor 400 Pro
 

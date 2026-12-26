@@ -101,25 +101,47 @@ var peak_speed := 0.0
 var quality := -1
 
 
+# Выпуски используют один и тот же файл настроек. Ошибка в одном поле
+# не должна блокировать меню или сбрасывать остальной профиль.
+func _read(cfg:ConfigFile,section:String,key:String,fallback:Variant)->Variant:
+ var value:Variant=cfg.get_value(section,key,fallback)
+ if fallback is bool:
+  return value if value is bool else fallback
+ if (value is int or value is float) and is_finite(float(value)):
+  return value
+ return fallback
+
+func _load_profile(cfg:ConfigFile,section:String)->Dictionary:
+ var profile:=DEFAULTS.duplicate()
+ for key in DEFAULTS:
+  profile[key]=_read(cfg,section,key,DEFAULTS[key])
+ for tab in Controls.SLIDERS:
+  for item in tab:
+   var key:String=item[0]
+   profile[key]=clampf(profile[key],item[2],item[3])
+ for key in ["skin","quality","fps"]:
+  var options:Array={"skin":[0,1,2],"quality":[0,1,2,3,4],"fps":[30,60,90,120]}[key]
+  if not profile[key] in options:profile[key]=DEFAULTS[key]
+ return profile
+
 func _ready() -> void:
  process_mode = Node.PROCESS_MODE_ALWAYS
  var cfg := ConfigFile.new()
  if cfg.load("user://acro.cfg") == OK:
-  for i in 2:
-   for key in DEFAULTS:
-    profiles[i][key] = cfg.get_value("kvn" if i else "pilot",key,DEFAULTS[key])
+  profiles[0]=_load_profile(cfg,"pilot")
+  profiles[1]=_load_profile(cfg,"kvn")
   if not cfg.has_section_key("free","revision"):
    for profile in profiles:
     for key in ["mission_tilt","tilt"]:
      if is_equal_approx(profile[key],19.):profile[key]=DEFAULTS[key]
-  if int(cfg.get_value("free","revision",0))<5:
+  if _read(cfg,"free","revision",0)<5:
    for profile in profiles:profile.counter=true
-  record=cfg.get_value("free","record",0)
-  on_ground = cfg.get_value("campaign","ground",false)
-  kvn = cfg.get_value("free","kvn",false)
-  best = cfg.get_value("free","best",0.0)
-  completed = cfg.get_value("campaign","completed",0)
-  selected = clampi(cfg.get_value("campaign","selected",0),0,TITLES.size()-1)
+  record=maxi(0,int(_read(cfg,"free","record",0)))
+  on_ground=_read(cfg,"campaign","ground",false)
+  kvn=_read(cfg,"free","kvn",false)
+  best=maxf(0.,_read(cfg,"free","best",0.))
+  completed=int(_read(cfg,"campaign","completed",0)) & ((1<<TITLES.size())-1)
+  selected=clampi(int(_read(cfg,"campaign","selected",0)),0,TITLES.size()-1)
  _stage()
  add_child(course)
  convoy.forest=course
@@ -213,13 +235,23 @@ func _stage() -> void:
  var env := Environment.new()
  env.background_mode = Environment.BG_SKY
  env.sky = Sky.new()
- var sky := PanoramaSkyMaterial.new()
- sky.panorama = preload("res://assets/pad/alps.jpg")
+ var sky := ShaderMaterial.new()
+ sky.shader = preload("res://horizon.gdshader")
+ sky.set_shader_parameter("hills",preload("res://assets/pad/alps.jpg"))
  env.sky.sky_material = sky
  env.sky_rotation.y = PI
  env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
  env.ambient_light_color = Color("e4edff")
- env.ambient_light_energy = 0.9
+ env.ambient_light_energy = .83
+ # Дистанционная дымка отделяет дальние деревья от переднего плана.
+ env.fog_enabled = true
+ env.fog_mode = Environment.FOG_MODE_DEPTH
+ env.fog_depth_begin = 20.
+ env.fog_depth_end = 580.
+ env.fog_depth_curve = .83
+ env.fog_density = .64
+ env.fog_light_color = Color("b0c6d3")
+ env.fog_sky_affect = .18
  var world := WorldEnvironment.new()
  world.environment = env
  add_child(world)
@@ -256,7 +288,21 @@ func _setup_quad() -> void:
  preview.fov = 46
  preview.physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
  preview.near = .015
- preview.far = 3700
+ # Ограничиваем превью отдельным объёмом над сценой. В меню больше не
+ # рисуем весь лес, а при переходе в игру панель уходит за пределы кадра.
+ preview.position=Vector3(0,7200,0)
+ preview.far=2.
+ var panel:=MeshInstance3D.new()
+ var backdrop:=QuadMesh.new()
+ backdrop.size=Vector2(2.,2.)
+ var backdrop_mat:=ShaderMaterial.new()
+ backdrop_mat.shader=preload("res://hangar.gdshader")
+ backdrop_mat.set_shader_parameter("hills",preload("res://assets/pad/alps.jpg"))
+ backdrop.material=backdrop_mat
+ panel.mesh=backdrop
+ panel.position.z=-1.85
+ panel.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ preview.add_child(panel)
  model = Model.instantiate()
  preview.add_child(model)
  models.append(model)
@@ -441,16 +487,7 @@ func intro() -> void:
 
 func describe(index:int) -> void:
  selected=posmod(index,TITLES.size())
- convoy.scenario(selected)
- var vehicle=convoy.cars[0]
- var focus:Vector3=vehicle.position
- if selected==2:
-  preview.position=focus+Vector3(-6,4.0,9.5)
- else:
-  preview.position=focus+Vector3(-5.4,3.8,-9.6)
- preview.look_at(focus+Vector3(0,1.35,0))
- preview.rotate_object_local(Vector3.UP,.23)
- course.tick(preview.position)
+ if not convoy.cars.is_empty():convoy.clear()
  save()
 
 func begin(index:int) -> void:
@@ -587,7 +624,9 @@ func _notification(what: int) -> void:
  if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
   backgrounded=true
   if mode in ["foot","flight"]:pause()
-  if is_node_ready():save()
+  if is_node_ready():
+   ui.release_sticks()
+   save()
 
 func _crash(cause:="Столкновение",burst:=true,direct:=-1,at:=Vector3.INF,surface:=Vector3.INF) -> void:
  if mode != "flight":return
@@ -844,11 +883,12 @@ func _process(dt: float) -> void:
  if mode=="intro":
   clock+=dt
   var aspect:=get_viewport().get_visible_rect().size.aspect()
-  var d:=clampf(1.09/aspect,.49,.79)
-  model.position=Vector3(d*aspect*.178,d*.067+sin(clock*1.65)*.004,-d)
+  var d:=maxf(.54,1.016/aspect)
+  d*=1.+.26*absf(sin(deg_to_rad(view_pitch)))
+  model.position=Vector3(d*aspect*.164,d*.101+sin(clock*1.65)*.004,-d)
   var azimuth:float=(218 if kvn else 146)+sin(clock*.65)*5+view_spin
   var pitch:float=(31 if kvn else 23)+view_pitch
-  model.basis=Basis(Vector3.RIGHT,deg_to_rad(pitch))*Basis(Vector3.UP,deg_to_rad(azimuth))*(.395 if kvn else .872)
+  model.basis=Basis(Vector3.RIGHT,deg_to_rad(pitch))*Basis(Vector3.UP,deg_to_rad(azimuth))*(.428 if kvn else .87)
  elif mode=="flight":
   var p:=quad.get_global_transform_interpolated().origin
   flow=lerpf(flow,smoothstep(3.,35.,ground_speed),1.-exp(-dt*5.5))

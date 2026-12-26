@@ -3,6 +3,7 @@ extends Node3D
 const DURATIONS:={"kit":2.65,"strap":2.42,"tourniquet":2.13,"reload":1.65,"throw":.94,"launch":.97}
 const CAPACITY:=30
 const EYE:=1.64
+const AID_SECONDS:=1.9
 const BODY:=[Vector3.ZERO,Vector3(.22,0,0),Vector3(-.22,0,0),Vector3(0,0,.22),Vector3(0,0,-.22)]
 var game
 var camp
@@ -45,6 +46,8 @@ var _hurt_timer:=0.
 var _wounds:=0
 var _treatment:=0.
 var _supplied:=false
+var treatment_progress:float:
+ get:return _treatment/AID_SECONDS if in_camp and not _supplied else 0.
 var _velocity:=Vector3.ZERO
 var _tilt:=0.
 var _zoom:=0.
@@ -120,8 +123,6 @@ func activate():
  effects.visible=true
  release()
  inventory=false
- _velocity=Vector3.ZERO
- _pace=0.
  _zoom=0.
  _tilt=0.
  _update_view(0.)
@@ -135,8 +136,15 @@ func deactivate():
  effects.clear()
  effects.visible=false
 
-func release():
+# После смены режима не доигрываем шаг от уже отпущенного стика.
+# При обычном отпускании стика торможение остаётся плавным в _move().
+func stop_motion():
  stick=Vector2.ZERO
+ _velocity=Vector3.ZERO
+ _pace=0.
+
+func release():
+ stop_motion()
  firing=false
  aiming=false
  sprint=false
@@ -221,6 +229,7 @@ func command(key:String):
    else:_start(key)
 
 func _start(key:String):
+ if key=="launch":stop_motion()
  inventory=false
  action=key
  progress=0.
@@ -369,14 +378,15 @@ func _aid(dt:float):
   _supplied=false
   _treatment=0.
   return
- if not in_camp:notify("Медпункт  •  Лечение и пополнение",2.)
+ # Подсказка и полоса зависят от присутствия в зоне, без таймера после выхода.
+ if not in_camp:message=""
  in_camp=true
  if _supplied and (hp<100. or limp or hurt_leg or hurt_arm):
   _supplied=false
   _treatment=0.
  if _supplied or action!="" or effects.live:return
  _treatment+=dt
- if _treatment>=1.9:
+ if _treatment>=AID_SECONDS:
   refill()
   _supplied=true
   _wounds=0

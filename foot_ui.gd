@@ -23,7 +23,7 @@ func clear():
  held.clear()
  previous.clear()
  if is_instance_valid(_player):
-  _player.stick=Vector2.ZERO
+  _player.stop_motion()
   _player.firing=false
 
 func touch(ui,player,id:int,p:Vector2,phase:int):
@@ -39,7 +39,7 @@ func touch(ui,player,id:int,p:Vector2,phase:int):
    if player.inventory:
     if panel_area.has_point(p):return
     key="dismiss"
-   elif p.x<ui.w*.42 and p.y>=ui.h*.44 and not held.values().has("stick"):
+   elif p.distance_to(ui.left_center)<=ui.radius+32. and not held.values().has("stick"):
     key="stick"
    elif not held.values().has("look"):
     key="look"
@@ -61,8 +61,10 @@ func touch(ui,player,id:int,p:Vector2,phase:int):
    clear()
    player.command("bag")
   elif ui.buttons.has(k) and ui.buttons[k].has_point(p):
-   if k in ["bag","pause","launch","kit","strap","tourniquet"]:clear()
+   var was_launching:bool=player.action=="launch"
    player.command(k)
+   # Не отбираем стик и обзор, если действие отвергнуто во время анимации.
+   if player.inventory!=_inventory or (player.action=="launch" and not was_launching):clear()
   return
  if k=="stick":
   var raw:Vector2=((p-ui.left_center)/ui.radius).limit_length()
@@ -337,9 +339,17 @@ func draw(u,p):
   _reticle(u,p,center)
  else:_bag(u,p)
  var text:String=p.message
- if text=="" and p.in_camp and not p.inventory:text="Медпункт"
+ var healing:=false
+ if text=="" and p.in_camp and not p.inventory:
+  healing=p.treatment_progress>0. and p.action=="" and not p.effects.live
+  text="Медпункт  •  Лечение и пополнение" if healing else "Медпункт"
  if not text.is_empty():
   var y:=panel_area.end.y+38 if p.inventory else 139.
   var width:float=u.B.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,21).x+42
-  u.panel(Rect2(center.x-width*.5,y-30,width,43),PANEL,8)
+  u.panel(Rect2(center.x-width*.5,y-30,width,53 if healing else 43),PANEL,8)
   u.label(text,center.x,y,21,MINT if p.in_camp else PALE,u.B,1)
+  if healing:
+   var track:=Rect2(center.x-width*.5+21.,y+9.,width-42.,4.)
+   u.draw_rect(track,EDGE)
+   track.size.x*=p.treatment_progress
+   u.draw_rect(track,MINT)

@@ -203,6 +203,10 @@ static func meshes()->Dictionary:
 func _part(parent:Node3D,mesh:Mesh,at:Vector3)->MeshInstance3D:
  var part:=MeshInstance3D.new()
  part.mesh=mesh
+ # На старте за 600 м от деревни отдельные детали модели меньше пикселя.
+ # Отсечение влияет только на рендер, логика и поза сохраняются.
+ part.visibility_range_end=320.
+ part.visibility_range_end_margin=12.
  part.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  parent.add_child(part)
  part.position=at

@@ -232,7 +232,7 @@ func draw(ui):
   for n in lcol.size():serif(ui,lcol[n],lx,y0+n*inc,21)
   serif(ui,"Нить: %.0f м"%maxf(0,g.SPOOL_LENGTH-g.distance_flown),lx,y0+4*inc,19,WHITE)
   for n in rcol.size():serif(ui,rcol[n],rx,y0+n*inc,21,WHITE,2)
-  serif(ui,"FPS: %d"%hz,cx,height-58.,22,WHITE,1)
+  if g.settings.counter:serif(ui,"FPS: %d"%hz,cx,height-58.,22,WHITE,1)
   var labels:=["БПЛА","Пульт","НСУ","Запись","Вкл. тепл.","Станд.","Тепл. Загр."]
   var offset:=edge
   var gap:=clampf((ui.w-2*edge)*.034,24.,58.)
@@ -258,5 +258,6 @@ func draw(ui):
  elif g.settings.markers:
   ui.mark_vehicles()
   if g.mission<0:serif(ui,"Счёт  %d   /   Рекорд  %d"%[g.destroyed,g.record],cx,124,19,WHITE,1)
-  elif g.flight_seconds>=90.:serif(ui,"Осталось  %d с"%(120-now),cx,124,20,WHITE,1)
+ if g.mission>=0 and g.flight_seconds>=90.:
+  serif(ui,"Осталось  %d с"%(120-now),cx,124,20,Color("ffb859") if now>=110 else WHITE,1)
  if g.kvn:horizon_osd(ui,Vector2(cx,cy))
