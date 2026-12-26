@@ -1,0 +1,29 @@
+# Godot создаёт эти файлы заново при импорте.
+.godot/
+.import/
+android/build/
+android/plugins/.gradle/
+.mono/
+export_credentials.cfg
+.override.cfg
+*.tmp
+*.bak
+*.blend[0-9]*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/settings.local.json
+# Сборки разработчика, подписи и настройки компьютера
+*.apk
+!extras/build/FPV_Acro_v0.7.apk
+*.aab
+*.idsig
+*.keystore
+*.jks
+*.pem
+*.p12
+*.key
+local.properties
+.env
+.env.*

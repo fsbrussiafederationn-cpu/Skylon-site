@@ -1,0 +1,125 @@
+shader_type spatial;
+render_mode unshaded, cull_back;
+uniform sampler2D pavement : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D meadow : source_color, repeat_enable, filter_linear_mipmap;
+uniform sampler2D hillsky : source_color, repeat_enable, filter_linear_mipmap;
+uniform bool enhanced=true;
+uniform bool village=false;
+varying vec2 world;
+
+float edge(float d, float aa) {
+ return 1.0-smoothstep(-aa,aa,d);
+}
+void vertex() {
+ world = (MODEL_MATRIX * vec4(VERTEX,1.0)).xz;
+}
+void fragment() {
+ vec2 p = world;
+ float distance_m = length(vec3(p.x,0.,p.y)-CAMERA_POSITION_WORLD);
+ float aa = max(.001,.58*length(fwidth(p)));
+ // Дороги и берега совпадают с функциями в forest.gd.
+ float v = max(abs(p.y+30.)-130.,0.);
+ float road = sign(p.y+30.)*(25.*(1.-cos(v*.008))+6.*(cos(v*.02)-1.));
+ float dx = p.x-road;
+ float x = abs(dx);
+ float dirt = abs(dx-65.-9.*(1.-cos(v*.019)));
+ float junction = abs(mod(p.y+102.-.28*dx+172.5,345.)-172.5);
+ float river = abs(dx+67.+18.*sin(.026*p.y)+6.*sin(.054*p.y))-11.5-2.*sin(.049*p.y);
+ // Покрытия. Смешиваем масштабы и повороты для маскировки повторов.
+ vec3 grain = texture(pavement,p*.31).rgb;
+ vec3 tar = texture(pavement, mat2(vec2(.8,.6),vec2(-.6,.8))*p*.075).rgb;
+ vec3 grass = texture(meadow,p*.082).rgb;
+ vec3 patch = texture(meadow,mat2(vec2(.6,.8),vec2(-.8,.6))*p*.009).rgb;
+ vec3 detail = texture(meadow,p*.375).rgb;
+ float zone=texture(meadow,p*.002).g;
+ float rough = 2.4*(grass.g-.405)+.52*(detail.g-.405);
+ vec3 ground=grass*vec3(.95,1.128,.65) *(.69+.72*patch.g) *(.47+1.25*detail.g);
+ ground=mix(ground,vec3(.405,.46,.255),.17);
+ ground=mix(ground,vec3(.525,.52,.256)*(.53+detail.g),smoothstep(.41,.70,patch.r)*.61);
+ ground *= mix(vec3(.82,.93,.91), vec3(1.24,1.11,1.),smoothstep(.325,.52,zone));
+ float clusters=sin(p.x*.066+sin(p.y*.075))+sin(p.y*.048+p.x*.018)+sin(p.x*.026-p.y*.02);
+ float woods=smoothstep(-1.,.04,clusters+rough*2.9);
+ float high=smoothstep(80.,290.,distance_m);
+ vec3 hills=mix(vec3(.44,.505,.245),vec3(.236,.36,.176),woods)*(.67+.79*zone);
+ ground=mix(ground,hills,high*.78);
+ // Просёлок, колеи и пересечения.
+ float track=min(dirt,max(junction,max(-dx,dx-131.)));
+ float pieces=sin(.61*p.y)*.048+sin(.133*p.y)*.11+.18*rough;
+ float ruts=edge(abs(track-1.+pieces)-.3,.22+aa);
+ float bed=edge(track-2.27,.39+aa)*ruts;
+ float dust=edge(abs(track-1.6+pieces)-.21,aa+.38);
+ vec3 soil=vec3(.7,.538,.37) * (.40+.50*grain.g+.52*detail.g) * (.94+.07*rough-.24*bed+.13*dust);
+ soil*=1.-.17*smoothstep(.33,.56,grass.r)*ruts;
+ vec3 gravel=vec3(.72,.675,.594)*(.29+grain.r+.625*detail.r);
+ float margin=rough*1.27+.32*pieces;
+ ground=mix(ground,soil,edge(track-3.+margin,.46+aa)*(.98-.38*edge(track-.42+rough*.29,aa+.39)));
+ // Пять улиц и поперечные переулки на поверхности земли.
+ if(village && p.x>4. && p.x<310. && p.y> -102. && p.y<24.){
+  float blend=smoothstep(49.,81.,p.x);
+  float east=smoothstep(119.,138.,p.x);
+  float cobbles=min(abs(p.y-9.-east*1.5),abs(p.y+13.));
+  cobbles=min(cobbles,abs(p.y+mix(36.,34.,blend)+east*1.5));
+  cobbles=min(cobbles,abs(p.y+mix(60.5,53.,blend)+east*5.5));
+  float lane=min(max(abs(p.x-32.),-p.y-95.),max(abs(p.x-98.),-p.y-76.));
+  float avenues=min(abs(p.x-160.),min(abs(p.x-220.),abs(p.x-282.)));
+  lane=min(lane,max(avenues,-p.y-80.));
+  float crossdist=max(cobbles,max(7.-p.x,p.x-302.));
+  float backstreet=max(abs(p.y+80.),max(158.-p.x,p.x-284.));
+  // Доводим диагональный просёлок до четвёртого переулка.
+  float fork=max(abs(p.y+66.-7.5*smoothstep(126.,143.,p.x)),max(128.-p.x,p.x-143.));
+  crossdist=min(crossdist,min(backstreet,fork));
+  float market=max(abs(p.x-190.)-7.,abs(p.y+20.)-8.);
+  float mill=max(abs(p.x-251.)-6.,abs(p.y+48.)-12.);
+  float sh=max(p.y-13.,0.);
+  float rd=max(min(lane-2.27,crossdist-1.42),sh-5.);
+  rd=min(rd,min(market,mill));
+  float rut=abs(lane-1.05+pieces*.51);
+  float wheels=edge(min(rut,abs(crossdist-.85-pieces*.49))-.25,.12+aa);
+  float shoulder=edge(rd+.84*margin,.34+aa);
+  float dustgate=smoothstep(.04,.77,grain.g);
+  vec3 sand=vec3(.764,.607,.403)*(.51+.57*grain.g+.43*detail.r+.26*rough);
+  sand*=1.-.17*wheels+.08*dustgate-.09*edge(lane-.44,.32);
+  ground=mix(ground,sand,shoulder*(1.-smoothstep(3.,7.,sh+rough)));
+ }
+ float stop=edge(junction-3.,aa+.84)*step(.0,dx);
+ ground=mix(ground,gravel,edge(x-5.77+margin,.42+aa)*(1.-stop));
+ // Река с песчаными берегами, тёмным фарватером и рябью.
+ if(river<5.){
+ vec2 wave=textureLod(pavement,vec2(p.x*.27,p.y*1.52+TIME*.09),clamp(log2(aa*770.),0.,9.)).rg;
+ vec3 water=mix(vec3(.125,.295,.335),vec3(.28,.47,.435),smoothstep(-6.,1.,river+rough));
+ water+=.011*sin(.37*p.y+.2*p.x)+.34*(wave.r-.38)+.021*rough;
+ water=mix(water,vec3(.64,.79,.89),.53*pow(clamp(1.-CAMERA_POSITION_WORLD.y/max(distance_m,.01),0.,1.),4.));
+ if(enhanced) {
+  vec2 chop=textureLod(pavement,vec2(p.x*.095+p.y*.081+TIME*.049,p.y*.41-TIME*.089),clamp(log2(aa*440.),0.,9.)).gr;
+  vec3 norm=normalize(vec3(.32*(chop.x-.36),1.,.51*(chop.y-.36)+.24*(wave.x-.39)));
+  vec3 view_dir=normalize(vec3(p.x,0.,p.y)-CAMERA_POSITION_WORLD);
+  vec3 mirror=reflect(view_dir,norm);
+  vec2 polar=vec2(atan(mirror.z,mirror.x)/TAU+.5,acos(clamp(mirror.y,-1.,1.))/PI);
+  vec3 mountains=textureLod(hillsky,polar,3.).rgb;
+  float fres=clamp(1.+view_dir.y,0.,1.);
+  float fade=1.-smoothstep(54.,128.,distance_m);
+  water=mix(water,mountains,(.21+.53*fres*fres)*(.14+.86*fade));
+  vec3 light=normalize(vec3(-.56,.75,.83));
+  float shine=max(dot(mirror,light),.0);
+  water+=vec3(.93,.89,.73)*(.4*pow(shine,55.)+.69*pow(shine,425.));
+  water+=edge(abs(river+.12+rough*.47+.23*chop.y)-.035,aa+.08)*.23;
+ }
+ ground=mix(ground,soil*1.22,edge(river-2.6+rough*2.,.75+aa));
+ ground=mix(ground,water,edge(river+rough*.5,.1+aa));
+ }
+ // Асфальт с потёртой разметкой и обочинами.
+ vec3 base=(.42*grain+.58*tar)*vec3(.748,.785,.803);
+ base*=1.-.10*edge(abs(abs(x-2.08)-.97)-.21,.28+aa);
+ float seam=edge(abs(x-4.25+.085*rough)-.10,aa+.04);
+ base *= 1.-.30*seam;
+ base *= 1.-.073*edge(abs(abs(x-2.02)-.89)-.14,aa+.14);
+ float broken=max(x-.082,abs(mod(p.y+4.,8.)-4.)-1.6);
+ float lines=max(edge(broken,aa),edge(abs(x-3.98)-.079,aa)*(1.-stop));
+ base=mix(base,vec3(.88,.87,.802)*(.25+1.39*grain.r+.12*detail.g),lines*(1.-smoothstep(.15,1.1,aa)));
+ vec3 surface=mix(ground,base,edge(x-4.34+.18*rough,.09+aa));
+ float cloud_shadow=smoothstep(.25,.55,zone);
+ surface*=mix(vec3(.89,.92,.95),vec3(1.09,1.06,1.),cloud_shadow);
+ surface=mix(surface,vec3(.51,.58,.452),smoothstep(75.,1290.,distance_m)*.87);
+ surface=mix(surface,vec3(.41,.49,.52),smoothstep(105.,543.,distance_m)*.15);
+ ALBEDO=surface;
+}

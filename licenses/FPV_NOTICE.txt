@@ -1,0 +1,9 @@
+«FPV drone» — NOOB
+https://sketchfab.com/NOOBik_01
+https://sketchfab.com/3d-models/fpv-drone-d23bd2c197314a7db5d9e24aba91eff6
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+Изменения для тренировочного режима:
+удалены внешний груз и его крепления, изменены размер и ориентация модели,
+оптимизированы сетки и текстуры, выделены оси вращения четырёх пропеллеров.
