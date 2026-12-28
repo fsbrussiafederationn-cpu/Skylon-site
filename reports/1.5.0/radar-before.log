@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Display] Full HD (1600, 720) cap=60 interpolation=true
+[Flight] Су-57  bots=20  start=(221.0, 0.12, 1380.0)
+[Layout] real (1600, 720) logical (1600.0, 720.0) radar [P: (1374.0, 90.0), S: (204.0, 204.0)] map [P: (1234.0, 156.0), S: (128.0, 128.0)]
+[Plot] draw calls with fixture 665.0, without 645.0, delta 20.0
+[Plot] draw calls at 20 planes 702.0
+[Plot] draw calls at 20 planes and 47 streaks 838.0
+[Plot] 3600 refreshes, 20 planes and 47 moving icons, collect only, mean 101.0175 us, nodes 3455 -> 3455
+[Plot] Android pack GL test 26 checks, 0 failures

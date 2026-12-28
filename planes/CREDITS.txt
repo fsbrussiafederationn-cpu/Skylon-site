@@ -1,0 +1,41 @@
+Позывной • 3D aircraft credits
+
+F-15E Strike Eagle - Fighter Jet - Free
+bohmerang (https://sketchfab.com/bohmerang)
+https://sketchfab.com/3d-models/f-15e-strike-eagle-fighter-jet-free-fff7d75490474e9b964d90cc031c8d01
+CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)
+Adapted for Позывной under the same license. Reoriented and rescaled, separated and rigged control surfaces and landing gear, replaced materials and optimized textures, simplified geometry with baked color for distant aircraft.
+
+Sukhoi Su-57 Felon - Fighter Jet - Free
+bohmerang (https://sketchfab.com/bohmerang)
+https://sketchfab.com/3d-models/sukhoi-su-57-felon-fighter-jet-free-59995d6f34ba4bb7990195be3a745fc5
+CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)
+Adapted for Позывной under the same license. Reoriented and rescaled, separated and rigged control surfaces and landing gear, replaced materials and optimized textures, simplified geometry with baked color for distant aircraft.
+
+Сornhusker
+ПГГПУ (https://sketchfab.com/vrpspu)
+https://sketchfab.com/3d-models/ornhusker-497b8e54761f418495222bfb74effb91
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Adapted for Позывной under the same license. Reoriented and rescaled, separated and rigged control surfaces and landing gear, replaced materials and optimized textures, simplified geometry with baked color for distant aircraft.
+
+Version 0.4.0 material adaptation, under the same licenses above:
+skin0.webp and skin1.webp retain the 4096 x 4096 base colors from the
+original GLBs at their native resolution, re-encoded as WebP. The original
+jet tangent normals and material channels are combined into surface0.webp
+and surface1.webp at 2048 x 2048. surface2.webp uses the biplane's original
+fuselage normals at 1024 x 1024. The biplane's largest base color stays at
+its native 2048 x 2048. The game switches detail per visible pilot aircraft.
+
+Sukhoi Su-27
+Rhine_Lab_Muelsyse (https://sketchfab.com/Rhine_Lab_Muelsyse)
+https://sketchfab.com/3d-models/sukhoi-su-27-b5580567a2e747a1b7db47cfd8d8ecc7
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+
+Sukhoi SU-35 Fighter Jet
+Muhamad Mirza Arrafi (https://sketchfab.com/nazidefenseforceofficial)
+https://sketchfab.com/3d-models/sukhoi-su-35-fighter-jet-ec06a0fefc3c44489aafbe9ed129b97d
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+
+Both models adapted for Позывной. Reoriented and scaled, simplified mesh,
+new control and wheel pivots, new material setup and finishes, compressed
+textures and vertex-colour LOD variants for flight traffic and parking.

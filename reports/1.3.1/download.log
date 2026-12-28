@@ -1,0 +1,11 @@
+Current file linked in HTML
+HTTP/1.1 200 OK
+HTTP/2 200 
+content-type: application/vnd.android.package-archive
+content-length: 92688097
+content-disposition: attachment; filename="Pozyvnoy-1.3.1.apk"
+1f17db79a80bfa518ca87cc105cdb5c25e208493fb494e6bab34da98d529f36c  checked.apk
+Range status 206 size 1000
+Pozyvnoy-1.2.1.apk status 200
+Pozyvnoy-1.3.0.apk status 200
+Server and local APK identical

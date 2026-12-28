@@ -1,0 +1,35 @@
+Android 15, SDK 35, x86_64, ARM64 translation
+
+Installing Pozyvnoy-1.3.1.apk on emulator-5610
+package:com.pozyvnoy.valley versionCode:13 uid:10210 firstInstallTime=2026-12-15 14:11:57 ARM64 OK
+Installing Pozyvnoy-1.4.2.apk on emulator-5610
+package:com.pozyvnoy.valley versionCode:16 uid:10210 firstInstallTime=2026-12-15 14:11:57 ARM64 OK
+Both providers registered by Android
+
+Installing Pozyvnoy-1.3.1.apk on emulator-5610 from local storage
+package:com.pozyvnoy.valley versionCode:13 uid:10211 firstInstallTime=2026-12-15 14:14:27 ARM64 OK
+Installing Pozyvnoy-1.4.0.apk on emulator-5610 from local storage
+package:com.pozyvnoy.valley versionCode:14 uid:10211 firstInstallTime=2026-12-15 14:14:27 ARM64 OK
+Installing Pozyvnoy-1.4.2.apk on emulator-5610 from local storage
+package:com.pozyvnoy.valley versionCode:16 uid:10211 firstInstallTime=2026-12-15 14:14:27 ARM64 OK
+Both providers registered by Android
+
+1.3.1 versionCode=13 uid=10209 firstInstallTime=2026-12-15 14:00:18 lastUpdateTime=2026-12-15 14:00:18
+1.4.1 versionCode=15 uid=10209 firstInstallTime=2026-12-15 14:00:18 lastUpdateTime=2026-12-15 14:07:04
+1.4.2 versionCode=16 uid=10209 firstInstallTime=2026-12-15 14:00:18 lastUpdateTime=2026-12-15 14:10:16
+
+ContentProvider Authorities in 1.4.2
+  [com.pozyvnoy.valley.fileprovider]:
+  Provider{com.pozyvnoy.valley/androidx.core.content.FileProvider}
+  [com.pozyvnoy.valley.androidx-startup]:
+  Provider{com.pozyvnoy.valley/androidx.startup.InitializationProvider}
+
+PackageManager and PackageInstallerSession
+I/PackageManager(  628): Integrity check passed for file:///data/app/vmdl1159611595.tmp
+W/PackageManager(  628): Skipping provider name com.pozyvnoy.valley.fileprovider (in package com.pozyvnoy.valley): name already used by com.pozyvnoy.valley
+D/PackageInstallerSession(  628): Marking session 1159611595 as applied
+I/PackageManager(  628): Integrity check passed for file:///data/app/vmdl323908453.tmp
+W/PackageManager(  628): Skipping provider name com.pozyvnoy.valley.fileprovider (in package com.pozyvnoy.valley): name already used by com.pozyvnoy.valley
+D/PackageInstallerSession(  628): Marking session 323908453 as applied
+I/PackageManager(  628): Integrity check passed for file:///data/app/vmdl976888227.tmp
+D/PackageInstallerSession(  628): Marking session 976888227 as applied

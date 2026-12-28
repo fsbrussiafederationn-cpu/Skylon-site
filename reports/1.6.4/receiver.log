@@ -1,0 +1,5 @@
+Linux headless, release resources. Synthetic time steps, no frame rate measurement.
+[Budget] 30 Hz, 18000 ticks, nodes delta 0, resources delta 0, buses delta 0, wall us/tick 7.09
+[Budget] 60 Hz, 36000 ticks, nodes delta 0, resources delta 0, buses delta 0, wall us/tick 4.025
+[Budget] 120 Hz, 72000 ticks, nodes delta 0, resources delta 0, buses delta 0, wall us/tick 2.962
+[Budget] 126000 steady ticks and 128 repetitions, 270 checks, 0 failures

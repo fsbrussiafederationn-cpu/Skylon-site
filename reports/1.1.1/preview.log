@@ -1,0 +1,10 @@
+--------------------------------------------------------------------------------
+Done recording movie at path: /dev/shm/p6/b7/feature.avi
+276 frames at 24 FPS (movie length: 00:00:11:12), recorded in 00:01:24 (13% of real-time speed).
+CPU render time: 49.42 seconds (average: 179.04 ms/frame)
+GPU render time: 0.00 seconds (average: 0.00 ms/frame)
+Encoding time: 4.71 seconds (average: 17.07 ms/frame)
+--------------------------------------------------------------------------------
+stream,h264,1280,720,10.750000
+stream,aac,10.785000
+Mon Dec 14 05:13:45 UTC 2026

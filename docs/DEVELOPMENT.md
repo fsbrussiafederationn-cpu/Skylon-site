@@ -1,0 +1,78 @@
+# Карта проекта для разработчика
+
+[Назад к игре](../README.md) · [Инструкции для Codex](../AGENTS.md) · [Памятка пилота](pilot-guide-1.6.4.pdf) · [Проверки 1.6.4](../reports/1.6.4.md)
+
+## Первая рабочая копия
+
+```bash
+git clone --branch skylon --single-branch https://github.com/fsbrussiafederationn-cpu/Skylon-site.git Pozyvnoy
+cd Pozyvnoy
+git branch --show-current
+godot --version
+godot --headless --import
+```
+
+Если Codex уже открыл корень игры, начинайте с проверки текущей ветки. Версия движка для этой ревизии — Godot 4.7.2 Standard. Зависимости игры хранятся в Git, включая сцены, текстуры, звук, шрифты, рельеф и траектории. Для запуска после клонирования не требуется подключать Git LFS, получать архивы или запускать генераторы.
+
+Запуск с графикой — `godot --path .` или F5 в редакторе. Стартовый экран — меню пилота. Для отдельного осмотра рельефа откройте `survey.tscn` и нажмите F6. Сцена `valley.tscn` содержит мир без игровой камеры и HUD.
+
+## Как проходит вылет
+
+1. [main.tscn](../main.tscn) запускает [main.gd](../main.gd). Функция `_ready()` восстанавливает профиль и подключает интерфейс.
+2. [lobby/screen.gd](../lobby/screen.gd) обрабатывает меню и ангар. В [sortie/plan.gd](../sortie/plan.gd) собраны выбор модулей, пресеты и прогресс исследований.
+3. В `main.gd` функция `launch()` подключает нужные системы для текущего режима. В `_physics_process()` обновляется симуляция, в `_follow()` — камера. При проверке обращайте внимание на обучение, паузу и возобновление вылета.
+4. После завершения через `_finish()` и при возврате через `to_menu()` проверяйте повторный старт. Награда за одну попытку не должна выдаваться повторно.
+
+## Где вносить изменения
+
+В последнем столбце указаны имена скриптов в [verification](../verification). Для имени `flight` запускайте `flight_test.gd`. Для `physics_stress.gd` используйте полное имя.
+
+| Задача | Точки входа | Проверки |
+|---|---|---|
+| Модели и лётные параметры 17 машин | `fleet/catalog.gd`, `planes/aircraft.gd`, `fleet/rotors/model.gd`, `sortie/airframe.gd` | `fleet`, `new_jets`, `parts` |
+| Тяга, крен, посадка, вертолёты | `flight/player.gd`, `physics/dynamics.gd`, `fleet/controls/rotor.gd`, `physics/suspension.gd`, `planes/tyres.gd` | `flight`, `rotor_flight`, `dynamics`, `tyres`, `physics_stress.gd` |
+| Сенсорное управление и камера | `flight/hud.gd`, `flight/controls.gd`, `flight/layout_editor.gd`, `main.gd`, `next/mobile.gd` | `view_gesture`, `controls`, `layout` |
+| Приборы, карта и мини-радар | `cockpit/`, `flight/chart.gd`, `systems/minimap.gd`, `flight/contact_labels.gd` | `avionics`, `minimap`, `map_input`, `contact` |
+| Трафик и боты | `flight/traffic.gd`, `systems/rival_play.gd`, `systems/match_rules.gd`, `traffic/` | `traffic`, `bots`, `rivals` |
+| Оружие, боезапас, захват и повреждения | `systems/pulse.gd`, `systems/stock.gd`, `systems/focus.gd`, `flight/comet.gd`, `sortie/live.gd`, `sortie/systems.gd` | `stock`, `pulse`, `focus`, `comet`, `systems` |
+| Район 20 баз, эффекты и обслуживание | `systems/arena.gd`, `systems/compound.gd`, `sortie/frontier.gd`, `airfield/turnaround.gd`, `airfield/ground_drive.gd` | `arena`, `blast`, `turnaround`, `ground_drive` |
+| Пять регионов, рельеф и лес | `maps/registry.gd`, `maps/regions.gd`, `terrain/terrain.gd`, `forest/`, `weather/` | `maps`, `relief`, `airport_forest`, `scenery` |
+| Школа и демонстрации | `physics/academy.gd`, `physics/syllabus.gd`, `physics/instruction.gd`, `physics/instructor.gd`, `physics/example.gd`, `physics/examples/` | `school`, `instructor`, `aerobatics` |
+| Задания, сопровождение и маршруты | `missions/catalog.gd`, `missions/director.gd`, `missions/airbridge/`, `flight/navigation.gd` | `missions`, `airbridge`, `navigation` |
+| Звук двигателя, переговоры, «Рита» | `sound/audio.gd`, `sound/radio.gd`, `sound/rita.gd`, `sound/rita_bank.gd`, `sound/rita/` | `audio_loop`, `radio`, `mixer`, `rita`, `rita_fleet`, `rita_budget` |
+| Карьера, магазин и статистика | `career/profiles.gd`, `career/pilot.gd`, `fleet/shop.gd`, `flight/records.gd`, `main.gd` | `update`, `career`, `fleet_upgrade`, `promo`, `records` |
+| Производительность и температура | `flight/graphics.gd`, `systems/governor.gd`, `systems/air_effects.gd` | `governor`, `mobile_limits`, `air_effects` |
+
+## Профили и единицы измерения
+
+- В Godot одна единица длины равна метру. Вперёд относительно модели направлена ось −Z, вверх +Y, вправо +X. Скорость симуляции измеряется в м/с, в интерфейсе по умолчанию показываются км/ч. Поля каталога с суффиксом `_KMH` уже заданы в км/ч.
+- В [fleet/catalog.gd](../fleet/catalog.gd) индекс модели сохраняется как ID. `kind` обозначает один из трёх исходных профилей управления. Выбранную модель определяет `vehicle_id()`. При расширении каталога проверяйте параллельные таблицы и учебные записи.
+- [career/profiles.gd](../career/profiles.gd) выбирает один из трёх локальных профилей через `user://pilot.slot`. Для первого профиля файлы находятся в `user://`, для двух остальных — в `user://pilots/1/` и `user://pilots/2/`. Основной файл — `pilot.cfg`, резервный — `pilot.prev.cfg`. Перенос выполняется через `pilot-transfer.pzpilot`.
+- В `main.gd` список `FIELDS` относится к секции `pilot`. Отдельно записываются статистика, настройки `tablet/preferences` и `sortie/profile`. При добавлении полей задавайте безопасные значения по умолчанию и проверяйте профиль предыдущей версии.
+
+## Воспроизводимые проверки
+
+На Linux после импорта можно выполнить выборочные тесты в отдельных каталогах.
+
+```bash
+set -e
+for test in update view_gesture rita_fleet mixer; do
+    XDG_DATA_HOME="$(mktemp -d)" godot --headless --script "res://verification/${test}_test.gd"
+done
+```
+
+Полный прогон — `bash verification/check.sh`. В снимке 1.6.4 это 91 файл `*_test.gd` и дополнительный `physics_stress.gd`. Для сравнения приложены [результаты исходной версии](../reports/1.6.4/suite.log). Отдельно проверяйте визуальные изменения, сенсорный ввод, звук и нагрев на телефоне. Частота 60 Гц в физике сама по себе не подтверждает 60 FPS.
+
+### Что проверить вручную
+
+1. Открыть ангар, сменить борт и вернуться в меню. Кнопка «В бой» должна позволить выбрать режим и карту.
+2. В учебном полёте выполнить два свайпа обзора. После второго камера сохраняет угол 20 секунд без новых касаний и плавно возвращается, если выбран автоматический возврат. Двойное касание центрирует камеру, когда этот жест включён.
+3. В микшере отключить «Риту» и убедиться, что переговоры остаются доступны. Включить её повторно. [События для 45 звуков](../reports/1.6.4/events.md) и [пример экрана](../reports/1.6.4/mixer-on.png).
+4. Посмотреть учебный пример, завершить попытку и заново открыть профиль. Проверить XP, G, покупки, звёзды и раскладку управления.
+5. Сравнить производительность на одном маршруте при одинаковой графике. Указать устройство, выбранный лимит и длительность проверки.
+
+## Android и материалы
+
+Для сборки следуйте [разделу README](../README.md#сборка-и-проверка-android). Базовый пакет `com.pozyvnoy.valley`, версия 1.6.4, код 23, ABI `arm64-v8a`. В 1.6.4 подготовка шаблона, адресов провайдеров, выравнивание и подпись идут отдельными шагами. Подписывать обновление нужно прежним ключом владельца. Тестовые APK и ключи в ветку не входят.
+
+Публичный исходный код не меняет лицензии сторонних материалов. См. [самолёты](../planes/CREDITS.txt), [вертолёты](../fleet/rotors/CREDITS.txt), [рельеф](../planes/TERRAIN.txt), [звук](../sound/SOURCES.txt), [шрифты и значки](../fonts/) и [источники в README](../README.md#источники). Отчёты в `reports/` описывают соответствующие версии игры.

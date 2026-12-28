@@ -1,0 +1,13 @@
+Boot completed Mon Dec 14 02:11:08 UTC 2026
+1
+15
+x86_64,arm64-v8a
+package: name='com.pozyvnoy.valley' versionCode='3' versionName='0.3.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+native-code: 'arm64-v8a'
+Success
+    primaryCpuAbi=arm64-v8a
+    versionCode=3 minSdk=24 targetSdk=36
+    versionName=0.3.0
+      firstInstallTime=2026-12-14 02:17:46
+12-14 02:19:23.718  3330  3330 V GodotActivity: Creating new Godot fragment instance.
+12-14 02:19:46.395  3330  3330 V Godot   : Godot native layer initialization completed: true

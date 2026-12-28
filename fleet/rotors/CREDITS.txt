@@ -1,0 +1,31 @@
+Позывной • 3D-модели вертолётов для игры
+
+Исходная визуальная модель AH-64 создана в Blender автором mgg8 (Aviation Gazetteer)
+при помощи ИИ и опубликована под CC0 1.0.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+AH-64 — визуальный вариант Westland WAH-64D Apache AH Mk.1
+https://airmuseums.co.uk/hangar/ah-64-apache-and-ah-1-cobra
+https://sketchfab.com/3d-models/d52dfce9eed74c14b602fca5869fea56
+SHA-256 GLB b785f65f1f72ee481da19c17fa515251eb138cb4934f265bca2b2bbfc7f6e0c2
+
+Для AH-64 смоделированы новые окраска и материалы. Сетка упрощена для мобильных устройств.
+Винты и колёса выделены в отдельные группы для анимации. Размеры и вид условны.
+
+Ми-28НМ — Mil Mi-28NM Havoc © VTX
+https://sketchfab.com/VTX_car
+https://sketchfab.com/3d-models/mil-mi-28nm-havoc-45781f565fa646d9bfddc8e6b5d3627e
+SHA-256 GLB 1ce90a4d1d7454817df98435ea6d6d72f8fba6ef6f96ad0dfebde5499b7eb817
+Модель предоставлена автором игры. Для «Позывного» адаптированы масштаб, ориентация,
+материалы и сетка, добавлены лопасти несущего винта, выделены колёса и винты.
+Исходная модель и её адаптация mi.scn распространяются по лицензии CC BY-NC-SA 4.0.
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+Только некоммерческое использование, с указанием авторства и сохранением лицензии.
+
+ENARXIS (Hermes 2025 rocket for CRC) © Project Hermes (projecthermesuop).
+https://sketchfab.com/projecthermesuop
+https://sketchfab.com/3d-models/enarxis-hermes-2025-rocket-for-crc-7d2b8c9633274029a37c1d73e640db5c
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Источник предоставлен автором игры. Для мобильного рендера уменьшено количество полигонов,
+изменены масштаб, ориентация и цвет. Добавлены декоративные полосы и подсветка.
+SHA-256 GLB dea6322fc14365125799bcb941b827b56c43f1062b54769e3b4fdc8455a220d4

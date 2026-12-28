@@ -1,0 +1,52 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+t=0 quadrants=[5, 4, 5, 6] occupied=16/16 spread_m=(26500.0, 26500.0) within_3km_base=0
+t=240 quadrants=[5, 4, 5, 6] occupied=16/16 spread_m=(25081.08, 24835.45) within_3km_base=1
+Traffic test seed=1 duration_s=240 elapsed_ms=2249 extent_m=13754.048828125 minimum_AGL_m=286.743527495861 min_cells=16 min_span_m=(23490.32, 22865.26) max_near_base=3 contact_frames=4495 closest_bots_m=295.975860595703 closest_player_m=957.529846191406 errors=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+t=0 quadrants=[6, 5, 4, 5] occupied=16/16 spread_m=(26500.0, 26500.0) within_3km_base=1
+t=240 quadrants=[5, 4, 4, 7] occupied=16/16 spread_m=(22534.89, 24652.7) within_3km_base=2
+Traffic test seed=10000004 duration_s=240 elapsed_ms=2072 extent_m=14324.103515625 minimum_AGL_m=295.733887875081 min_cells=15 min_span_m=(22072.1, 22045.59) max_near_base=2 contact_frames=4743 closest_bots_m=481.327667236328 closest_player_m=695.517333984375 errors=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+t=0 quadrants=[4, 6, 5, 5] occupied=16/16 spread_m=(26500.0, 26500.0) within_3km_base=0
+t=240 quadrants=[6, 4, 5, 5] occupied=16/16 spread_m=(23778.73, 24849.05) within_3km_base=0
+Traffic test seed=103 duration_s=240 elapsed_ms=2093 extent_m=14029.0517578125 minimum_AGL_m=277.616483598948 min_cells=16 min_span_m=(22578.92, 23003.53) max_near_base=2 contact_frames=4702 closest_bots_m=296.685943603516 closest_player_m=407.035797119141 errors=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+t=0 quadrants=[5, 4, 5, 6] occupied=16/16 spread_m=(26500.0, 26500.0) within_3km_base=0
+t=240 quadrants=[4, 4, 6, 6] occupied=16/16 spread_m=(24869.83, 24261.43) within_3km_base=1
+Traffic test seed=11001 duration_s=240 elapsed_ms=2030 extent_m=13563.974609375 minimum_AGL_m=281.376157649358 min_cells=16 min_span_m=(23621.45, 22282.2) max_near_base=2 contact_frames=5112 closest_bots_m=340.429351806641 closest_player_m=773.208129882812 errors=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+t=0 quadrants=[5, 5, 4, 6] occupied=16/16 spread_m=(26500.0, 26500.0) within_3km_base=0
+t=240 quadrants=[4, 5, 6, 5] occupied=16/16 spread_m=(25190.89, 23441.27) within_3km_base=1
+Traffic test seed=19231 duration_s=240 elapsed_ms=2367 extent_m=13764.57421875 minimum_AGL_m=317.109144788981 min_cells=16 min_span_m=(23128.1, 21904.01) max_near_base=2 contact_frames=5574 closest_bots_m=269.835052490234 closest_player_m=405.768920898438 errors=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+t=0 quadrants=[5, 5, 6, 4] occupied=16/16 spread_m=(26500.0, 26500.0) within_3km_base=0
+t=240 quadrants=[5, 6, 5, 4] occupied=16/16 spread_m=(24101.85, 24406.01) within_3km_base=1
+Traffic test seed=20261214 duration_s=240 elapsed_ms=2106 extent_m=14456.3779296875 minimum_AGL_m=312.20497485896 min_cells=16 min_span_m=(22163.37, 22911.52) max_near_base=2 contact_frames=6590 closest_bots_m=286.365753173828 closest_player_m=722.789001464844 errors=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+t=0 quadrants=[5, 5, 5, 5] occupied=16/16 spread_m=(26500.0, 26500.0) within_3km_base=0
+t=240 quadrants=[5, 5, 5, 5] occupied=16/16 spread_m=(24282.02, 25979.66) within_3km_base=1
+Traffic test seed=77 duration_s=240 elapsed_ms=2273 extent_m=13811.279296875 minimum_AGL_m=259.53003040726 min_cells=16 min_span_m=(21749.98, 22949.54) max_near_base=3 contact_frames=5787 closest_bots_m=309.714691162109 closest_player_m=744.985961914062 errors=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+t=0 quadrants=[5, 6, 4, 5] occupied=16/16 spread_m=(26500.0, 26500.0) within_3km_base=0
+t=240 quadrants=[4, 5, 5, 6] occupied=16/16 spread_m=(22779.29, 24333.45) within_3km_base=2
+Traffic test seed=90909 duration_s=240 elapsed_ms=3130 extent_m=13458.0576171875 minimum_AGL_m=181.879999574026 min_cells=16 min_span_m=(22779.29, 22080.9) max_near_base=2 contact_frames=6639 closest_bots_m=622.991943359375 closest_player_m=303.554229736328 errors=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+Traffic test 720 s, elapsed=6276ms; flights=20 extent=13492.9765625 minimum AGL=144.999883411328 contacts=10178 closest bots=221.879608154297 closest player=337.393951416016

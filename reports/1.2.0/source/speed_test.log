@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Speed] k0 altitude 10000 throttle 0.70 -> 916.9 km/h
+[Speed] k0 altitude 10000 throttle 1.00 -> 2654.9 km/h
+[Speed] k0 altitude 500 throttle 1.00 -> 1309.9 km/h
+[Speed] k0 altitude 5500 throttle 1.00 -> 1915.3 km/h
+[Speed] k0 altitude 10000 throttle 1.00 -> 2654.9 km/h
+[Speed] k1 altitude 10000 throttle 0.70 -> 1800.0 km/h
+[Speed] k1 altitude 10000 throttle 1.00 -> 2600.0 km/h
+[Speed] k1 altitude 500 throttle 1.00 -> 1250.0 km/h
+[Speed] k1 altitude 5500 throttle 1.00 -> 1857.5 km/h
+[Speed] k1 altitude 10000 throttle 1.00 -> 2600.0 km/h
+[Speed] k2 altitude 600 throttle 0.70 -> 185.0 km/h
+[Speed] k2 altitude 600 throttle 1.00 -> 236.0 km/h
+[Speed] k2 altitude 600 throttle 1.00 -> 236.0 km/h
+[Speed] 68 checks, 0 failures

@@ -1,0 +1,68 @@
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+Seams 760 max_gap_m=0.0001220703125
+Physics samples 400 max_error_m=0.00156311035153
+Trees 115591
+[Map] checks=121263 errors=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Takeoff 0 t=5.71666666666667 speed=67.1849614628102 m traveled=178.7880859375 pitch=10.2118840939277
+Climbed k=0 p=(0.0, 183.0738, 609.1531) speed=126.485504949815 pitch=19.3086415969234 stalled=false
+Turn k=0 p=(32.34222, 321.5278, 218.1622) speed=150.742757145956 pitch=19.7400081562721 roll=44.3071903943612 heading=10.5787259212283
+Stall 0 speed=51.5007082038994 pitch=18.4025911047184
+Recovery 0 p=(634.3712, 3858.54, -4999.602) speed=168.659675151599 pitch=35.0095903806518 stalled=false crashed=false
+landed? (0.0, 0.12, 919.224) (0.0, 0.0, -63.64443) false false
+Takeoff 1 t=4.25 speed=60.0161210221044 m traveled=119.202758789062 pitch=9.65771181995987
+Climbed k=1 p=(0.0, 228.3852, 700.809) speed=128.193165221672 pitch=24.9014842620029 stalled=false
+Turn k=1 p=(38.02974, 408.6633, 317.687) speed=154.999709243165 pitch=25.3362074588453 roll=47.3313321410121 heading=11.9892662957129
+Stall 1 speed=45.656295530661 pitch=23.9712818887401
+Recovery 1 p=(770.5726, 4365.581, -4385.958) speed=162.42647077677 pitch=55.1278178522426 stalled=false crashed=false
+landed? (0.0, 0.12, 968.6308) (0.0, 0.0, -56.82495) false false
+Takeoff 2 t=5.96666666666667 speed=31.0751847583551 m traveled=89.33447265625 pitch=10.2951635582898
+Climbed k=2 p=(0.0, 76.53699, 1074.887) speed=39.618878189894 pitch=22.3358902246676 stalled=false
+Turn k=2 p=(25.45977, 123.3142, 966.6635) speed=41.6000002814951 pitch=22.9187877249949 roll=40.9075627349637 heading=30.7435841481725
+Stall 2 speed=21.9893986412841 pitch=20.5141985679721
+Recovery 2 p=(301.2245, 2667.044, -305.1126) speed=64.2027466964781 pitch=26.6111838823735 stalled=false crashed=false
+landed? (0.0, 0.12, 1177.91) (0.0, 0.0, -27.19234) false false
+36 checks; 0 failed
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+0 true pitch range -7.77591151874199 70.2839012702173 worst delta 1.51594479819358 roll=87.7741624870661 err=0.00000023841858
+0 false pitch range -88.7846908389065 88.655497457455 worst delta 1.63518293235078 roll=179.999613885728 err=0.00000023841858
+1 true pitch range -13.1134964922312 70.5914654497908 worst delta 2.27520474130977 roll=93.9427648944665 err=0.00000023841858
+1 false pitch range -89.7823941189727 88.6282647975345 worst delta 2.41832281763093 roll=179.946737203273 err=0.00000023841858
+2 true pitch range -58.2403380951464 68.4833778970424 worst delta 1.33705904890148 roll=79.4122545589652 err=0.00000035762787
+2 false pitch range -87.8988523690188 87.7776248233895 worst delta 1.42546389487625 roll=179.997376419152 err=0.00000035762787
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+Traffic test 240 s, elapsed=3833ms; flights=20 extent=13857.0322265625 minimum AGL=254.102208693822 contacts=12245 closest bots=146.024139404297 closest player=520.267700195312
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Flight] F-15E  bots=20  start=(221.0, 0.12, 1380.0)
+[Flight] Manual control (0.0, 0.12, 1348.0)
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Flight] Су-57  bots=20  start=(221.0, 0.12, 1380.0)
+[Flight] Manual control (0.0, 0.12, 1348.0)
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Flight] Cornhusker  bots=20  start=(221.0, 0.12, 1380.0)
+[Flight] Manual control (0.0, 0.12, 1348.0)
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Flight] F-15E  bots=0  start=(221.0, 0.12, 1380.0)
+[Flight] Manual control (0.0, 0.12, 1348.0)
+[TEST] 69 checks, 0 failures
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Flight] F-15E  bots=20  start=(221.0, 0.12, 1380.0)
+[Flight] Manual control (0.0, 0.12, 1348.0)
+Run F-15E / end / Победа в долине  flight=20.8833333333334 s  path=3492 m  score=5  warnings=2  closest tag=630.393920898438
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Flight] Су-57  bots=20  start=(221.0, 0.12, 1380.0)
+[Flight] Manual control (0.0, 0.12, 1348.0)
+Run Су-57 / end / Победа в долине  flight=20.8833333333334 s  path=3630 m  score=5  warnings=1  closest tag=623.0556640625
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Flight] Cornhusker  bots=20  start=(221.0, 0.12, 1380.0)
+[Flight] Manual control (0.0, 0.12, 1348.0)
+Run Cornhusker / end / Победа в долине  flight=20.8833333333334 s  path=1133 m  score=5  warnings=1  closest tag=815.5087890625
+[Round] 3 wins out of 3

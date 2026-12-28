@@ -1,0 +1,92 @@
+physics_stress:0 0 [Stress] 64800 ticks, 0 failures
+rita:0 0 [RI-65] 513 checks, 45 recordings, failures 0
+radio:0 0 [Radio] 57 checks, failures 0
+mixer:0 0 [Mixer] 273 checks, 0 failures
+view_gesture:0 0 [View] 827 checks, failures 0
+dynamics:0 0 [Dynamics] 336 checks, 0 failures
+avionics:0 0 [Avionics] 70 checks, 0 failures
+aero:0 0 [Academy] 61 checks, 0 failures
+soundscape:0 0 [Field] 259 checks, 0 failures
+theatre:0 0 [Theatre] 24620 passed, 0 failed
+sortie_ui:0 0 [SortieUI] 10 checks, 0 failures
+instructor:0 0 [Instructor] 1127 checks, 0 errors
+mobile_limits:0 0 [Mobile limits] 2249 checks, 0 errors
+aerobatics:0 0 [Aerobatics] 29 checks, 0 failures
+air_effects:0 0 [Air FX] 32 checks, 0 failures
+air_plot:0 0 [Plot] 219 checks, 0 failures
+airbridge:0 0 [Airbridge] 175 checks, failures 0
+airport_forest:0 0 [Airport] 335 checks, 0 errors
+arena:0 0 Arena checks: 5754 failures: 0 full rounds: 10
+audio_loop:0 0 [WAV] 26 loops, 12100126 output frames, 131 checks, 0 failures
+blast:0 0 [Blast] 34 checks, 0 failures
+bots:0 0 [Bots] 60 checks, 0 failures
+career_style:0 0 [Career UI] 740 checks, 0 failures
+career:0 0 [Career] 72 checks, 0 failures
+championship:0 0 [Championship] 85 checks, 0 failures
+clip_time:0 0 [Clip time] 5845 checks, 0 failures
+coastal:0 0 [Coast] checks=203 errors=0
+cockpit:0 0 Cockpit checks: 180 failures: 0
+comet:0 0 [Comet] 68 checks, 0 failures
+contact:0 0 [Contacts] 712 checks, 0 failures
+controls:0 0 [Controls] 16 checks, 0 failures
+course:0 0 [Trial] 1440 checks, 0 failures
+crossing:0 0 [Traverse] failures=0
+demo:0 0 [Demo] 38 checks, 0 failures
+expedition:0 0 [Contracts] 128 checks, 0 failed, max label 27
+fleet:0 0 [Fleet] 40 checks, 0 failures
+fleet_upgrade:0 0 [Upgrade] 13 checks, 0 failures
+flight:0 0 [TEST] 74 checks, 0 failures
+focus:0 0 [Focus] 18 checks, 0 failures
+governor:0 0 [Governor] checks=2293 errors=0
+ground_drive:0 0 [Ground drive] 13 checks, 0 failures
+ground_maps:0 0 Map run errors 0
+ground:0 0 [Ground] 245 checks, 0 failures
+hangar:0 0 [Hangar] 111 checks, 0 failures
+instruments:0 0 [Instruments] 54 checks, 0 failures
+layout:0 0 [Layout] 717 checks, 0 failures
+map_input:0 0 [Map input] 26 passed, 0 failed
+map:0 0 [Map] checks=121263 errors=0
+maps:0 0 regions checks=14737 errors=0
+marks:0 0 [Marks] 6 checks, 0 failures
+minimap:0 0 [Minimap] 50 passed, 0 failed
+missions:0 0 [MISSIONS] 150 scripted runs, 9 approaches, 3 races, 3 pair flights. Failures = 0
+mobile:0 0 [Mobile UI] 21 checks, 0 failures
+navigation:0 0 [Navigation] 46 checks, 0 failures
+new_jets:0 0 [New jets] 25 checks, 0 failures
+paint:0 0 647 ok
+parts:0 0 AIRCRAFT PARTS: 83 checks, 0 failures
+physics:0 0 51 checks, 0 failed
+pilot6:0 0 [Pilot 6] 55 checks, 0 failures
+preview:0 0 [Clip display] 150 checks, 0 failures
+promo:0 0 [Promo] 14 checks, 0 failures
+pulse:0 0 [Arcade shots] 60 checks, 0 failures
+ramp:0 0 [Flight line] 448 checks, 0 errors
+records:0 0 [Records] 71 checks, 0 failures
+relief:0 0 [Relief] checks=7770 errors=0
+replay:0 0 [Replay] 270 checks, 0 failures
+rivals:0 0 [Rivals] 16 checks, 0 failures
+rotor_attitude:0 0 [RotorAttitude] 188 checks, 0 failures
+rotor_flight:0 0 [Fleet] 69 checks, 0 failed
+round:0 0 [Spectator] 785 frames
+scenarios:0 0 [Weather] 72 passed, 0 failed
+scenery:0 0 [Scenery] 115 passed, 0 failed
+school:0 0 [School] 218 checks, 0 errors
+showroom:0 0 [Showroom] 15 checks, 0 failures
+sonic:0 0 [Sonic] 24 checks, 0 failures
+speed:0 0 [Speed] 68 checks, 0 failures
+speedfeel:0 0 [Speedfeel] 171 checks, 0 failures
+stock:0 0 [Stock] 93 checks, 0 failures
+story:0 0 [STORY] tests=100 errors=0 render=false
+systems:0 0 [Systems] 148 passed, 0 failed
+tablet:0 0 Tablet and gestures checks: 392 failures: 0
+traffic:0 0 Traffic test seed=20261214 duration_s=240 elapsed_ms=3126 extent_m=28682.357421875 minimum_AGL_m=161.8431
+trial:0 0 [Trial] 225 checks, 0 failures
+turnaround:0 0 [Turnaround] 31 checks, 0 failures
+tyres:0 0 [Tyres] 3536 checks, 0 errors
+update:0 0 [Update] 61 checks, 0 failures
+visual_fx:0 0 [visual_fx] checks 41 failures 0
+vortices:0 0 [Wing vortices] 45 checks, 0 failed
+wing:0 0 [Wing] 151 checks, 0 failures
+world6:0 0 [World6] 29 checks, 0 failures
+rita_fleet:0 0 [Fleet-RI] 481 checks, 17 aircraft, 0 failures
+rita_budget:0 0 [Budget] 126000 steady ticks and 128 repetitions, 270 checks, 0 failures

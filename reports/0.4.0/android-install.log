@@ -1,0 +1,25 @@
+Mon Dec 14 02:56:14 UTC 2026
+84ea11458b7531b2aa239e57ae1c5f922d78498e4ebf8ec56e90822225671799  /dev/shm/p4/Pozyvnoy-0.4.0.apk
+package: name='com.pozyvnoy.valley' versionCode='4' versionName='0.4.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+native-code: 'arm64-v8a'
+/dev/shm/p4/Pozyvnoy-0.4.0.apk: 1 file pushed, 0 skipped. 26.8 MB/s (71342894 bytes in 2.536s)
+Mon Dec 14 02:56:21 UTC 2026
+1
+15
+x86_64,arm64-v8a
+Mon Dec 14 02:56:24 UTC 2026
+Success
+Mon Dec 14 03:01:13 UTC 2026
+package:/data/app/~~GKghjhR5luUfJ7dlV1C7Lw==/com.pozyvnoy.valley-8L8pvC-QrZDfbswFSF7BcA==/base.apk
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.pozyvnoy.valley/com.godot.game.GodotAppLauncher }
+Mon Dec 14 03:01:21 UTC 2026
+    primaryCpuAbi=arm64-v8a
+    versionCode=4 minSdk=24 targetSdk=36
+    versionName=0.4.0
+      firstInstallTime=2026-12-14 03:01:04
+Mon Dec 14 03:01:30 UTC 2026
+Mon Dec 14 03:01:55 UTC 2026
+Mon Dec 14 03:02:37 UTC 2026
+4422
+Mon Dec 14 03:03:22 UTC 2026
+4422

@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://weather/vapor.gdshader" id="1_vapor"]
+[ext_resource type="Texture2D" path="res://weather/mist.png" id="2_mist"]
+[ext_resource type="Script" path="res://weather/clouds.gd" id="3_script"]
+
+[sub_resource type="ShaderMaterial" id="Vapor"]
+shader = ExtResource("1_vapor")
+shader_parameter/density = ExtResource("2_mist")
+
+[node name="AlpineWeather" type="MultiMeshInstance3D"]
+script = ExtResource("3_script")
+material_override = SubResource("Vapor")
+cast_shadow = 0
+gi_mode = 0

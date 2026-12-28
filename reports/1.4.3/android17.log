@@ -1,0 +1,25 @@
+Tue Dec 15 18:57:49 2026 SDK system-images;android-37.0;google_apis;x86_64 https://dl.google.com/android/repository/sys-img/google_apis/x86_64-37.0_r08.zip bytes 2143899425
+Tue Dec 15 18:59:19 2026 SDK checksum verified a266cfbcf4d6c769b166c0af4d68eff0e4f4a5e3 SHA-256 75ed072b88f9bb7edde0e3d22427deddbdad8be168b058a79269b55de40f6f25 11 files.
+Android Emulator, stock Google APIs system image. adb install --no-incremental --no-streaming -r
+Tue Dec 15 19:00:37 2026 Waiting for Android 17
+Tue Dec 15 19:09:23 2026 Android 17 API 37 ABI x86_64,arm64-v8a page size 4096
+Tue Dec 15 19:09:45 2026 Installing Pozyvnoy-1.3.1.apk SHA-256 1f17db79a80bfa518ca87cc105cdb5c25e208493fb494e6bab34da98d529f36c
+Tue Dec 15 19:25:01 2026 Package manager Pozyvnoy-1.3.1.apk: 1 file pushed, 0 skipped. 2.4 MB/s (92688097 bytes in 37.464s)
+Performing Push Install
+Success
+Tue Dec 15 19:25:18 2026 package:com.pozyvnoy.valley versionCode:13 uid:10234 versionName=1.3.1 firstInstallTime=2026-12-15 19:05:04 ARM64 OK
+Tue Dec 15 19:25:18 2026 Android package verified 1.3.1 using initial install
+Tue Dec 15 19:25:19 2026 Installing Pozyvnoy-1.4.0.apk SHA-256 02385e2f327ad990f19fc6eeb2d30e5a41cea2cf6b7ed383ec8b503deaf6b71a
+Tue Dec 15 19:35:52 2026 Package manager Pozyvnoy-1.4.0.apk: 1 file pushed, 0 skipped. 4.4 MB/s (92998437 bytes in 20.123s)
+Performing Push Install
+Success
+Tue Dec 15 19:36:10 2026 package:com.pozyvnoy.valley versionCode:14 uid:10234 versionName=1.4.0 firstInstallTime=2026-12-15 19:05:04 ARM64 OK
+Tue Dec 15 19:36:10 2026 Android package verified 1.4.0 using update
+Tue Dec 15 19:36:11 2026 Installing Pozyvnoy-1.4.3.apk SHA-256 7d19996d21297f05c45bd436d1edb0024c04748ea5c503f9e0045bbe1f3ee6b5
+Tue Dec 15 19:44:30 2026 Package manager Pozyvnoy-1.4.3.apk: 1 file pushed, 0 skipped. 4.8 MB/s (91183515 bytes in 18.210s)
+Performing Push Install
+Success
+Tue Dec 15 19:44:43 2026 package:com.pozyvnoy.valley versionCode:17 uid:10234 versionName=1.4.3 firstInstallTime=2026-12-15 19:05:04 ARM64 OK
+Tue Dec 15 19:44:43 2026 Android package verified 1.4.3 using update
+Tue Dec 15 19:44:43 2026 Both Android 17 providers registered
+Tue Dec 15 19:44:43 2026 Android 17 package test complete

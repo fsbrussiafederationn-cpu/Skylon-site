@@ -1,0 +1,321 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[   0% ] first_scan_filesystem | Scanning file structure...
+[  16% ] first_scan_filesystem | Loading global class names...
+[  33% ] first_scan_filesystem | Verifying GDExtensions...
+[  50% ] first_scan_filesystem | Creating autoload scripts...
+[  66% ] first_scan_filesystem | Initializing plugins...
+[  83% ] first_scan_filesystem | Starting file scan...
+[ DONE ] first_scan_filesystem
+
+[   0% ] loading_editor_layout | Started Loading editor (5 steps)
+[   0% ] loading_editor_layout | Loading editor layout...
+[  16% ] loading_editor_layout | Loading docks...
+[ DONE ] loading_editor_layout
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+Seams 760 max_gap_m=0.0001220703125
+Physics samples 400 max_error_m=0.00156311035153
+Trees 115591
+[Map] checks=121263 errors=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Takeoff 0 t=5.71666666666667 speed=67.1849614628102 m traveled=178.7880859375 pitch=10.2118840939277
+Climbed k=0 p=(0.0, 249.1713, 681.785) speed=112.485336303711 pitch=29.6185722069185 stalled=false
+Turn k=0 p=(28.27536, 425.7882, 366.226) speed=129.205795288086 pitch=28.4880566765794 roll=44.4008824178418 heading=10.8451044115543
+Stall 0 speed=48.6340637207031 pitch=27.4013821306602
+Recovery 0 p=(530.0118, 3352.107, -2978.53) speed=153.495178222656 pitch=36.19934887472 stalled=false crashed=false
+landed? (0.0, 0.12, 924.5012) (0.0, 0.0, -62.75828) false false
+Takeoff 1 t=4.25 speed=60.0161210221044 m traveled=119.202758789062 pitch=9.65771181995987
+Climbed k=1 p=(0.0, 279.4599, 771.3452) speed=114.707717895508 pitch=34.1680458636474 stalled=false
+Turn k=1 p=(31.59941, 486.1278, 462.3726) speed=133.697662353516 pitch=32.9678093918738 roll=47.2409748914834 heading=11.8987427504952
+Stall 1 speed=43.054126739502 pitch=31.8401785215815
+Recovery 1 p=(622.8506, 3802.533, -2500.317) speed=141.98127746582 pitch=59.3813282613692 stalled=false crashed=false
+landed? (0.0, 0.12, 972.8233) (0.0, 0.0, -56.15738) false false
+Takeoff 2 t=5.96666666666667 speed=31.0751847583551 m traveled=89.33447265625 pitch=10.2951626905456
+Climbed k=2 p=(0.0, 89.87939, 1101.199) speed=33.5046768188477 pitch=29.6345993886341 stalled=false
+Turn k=2 p=(23.51839, 137.0986, 1017.564) speed=33.6186065673828 pitch=26.0336661565822 roll=40.9408221265571 heading=35.0348716010268
+Stall 2 speed=21.5026302337646 pitch=21.5402461621426
+Recovery 2 p=(266.0498, 2681.076, 22.93753) speed=48.7258911132812 pitch=34.4632526333082 stalled=false crashed=false
+landed? (0.0, 0.12, 1177.953) (0.0, 0.0, -27.23689) false false
+51 checks, 0 failed
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+0 mode=0 pitch range -89.5322812373568 89.5134172879403 worst delta 1.88429444553313 roll=179.999850350864 err=0.00000023841858
+0 mode=1 pitch range -88.4323956152823 88.4401547026052 worst delta 1.89258522796847 roll=179.968725341472 err=0.00000023841858
+0 mode=2 pitch range -88.6922406672885 88.4306488711829 worst delta 2.21027696305963 roll=179.938487180568 err=0.00000023841858
+1 mode=0 pitch range -89.4699199576314 89.4564333705321 worst delta 2.61763392747083 roll=179.999964530446 err=0.00000023841858
+1 mode=1 pitch range -89.9184353119314 88.3706918724273 worst delta 2.61733489325123 roll=179.99186171765 err=0.00000035762787
+1 mode=2 pitch range -88.4549029641857 88.3421158963441 worst delta 3.31930182222718 roll=179.904972934187 err=0.00000023841858
+2 mode=0 pitch range -89.4185178101408 89.3104457457385 worst delta 1.64282452664985 roll=179.999969813191 err=0.00000023841858
+2 mode=1 pitch range -87.7802684274056 88.0666967940124 worst delta 1.65043079606431 roll=179.978477018289 err=0.00000023841858
+2 mode=2 pitch range -88.0266201526606 87.992306418945 worst delta 1.71691617761033 roll=179.990075503736 err=0.00000023841858
+[Stress] 64800 ticks, 0 failures
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Profile 0  loop 360.0 deg / 16.65 s  unwanted roll 0.000 deg
+Profile 0  roll 360.7 deg  held inverted 180.0 deg
+Profile 0  bell 0.11 m/s minimum, 13.48 m/s backwards
+Profile 0  somersault 360.7 deg / 5.13 s  max displacement 150.6 m
+Profile 0  yaw 180.6 deg / 3.75 s  max displacement 175.0 m
+Profile 0  leaf -17.5 to 17.9 deg  sides=6  stalled descent 15.6 s  drop 193.0 m
+Profile 1  loop 360.1 deg / 12.70 s  unwanted roll 0.000 deg
+Profile 1  roll 361.0 deg  held inverted 180.0 deg
+Profile 1  bell 0.07 m/s minimum, 13.39 m/s backwards
+Profile 1  somersault 361.2 deg / 3.07 s  max displacement 99.9 m
+Profile 1  yaw 180.6 deg / 2.35 s  max displacement 105.4 m
+Profile 1  leaf -25.4 to 26.1 deg  sides=6  stalled descent 15.6 s  drop 184.7 m
+Profile 2  loop 360.4 deg / 13.53 s  unwanted roll 0.000 deg
+Profile 2  roll 361.5 deg  held inverted 180.0 deg
+Profile 2  bell 0.24 m/s minimum, 13.72 m/s backwards
+Profile 2  somersault 360.4 deg / 8.43 s  max displacement 160.0 m
+Profile 2  yaw 180.1 deg / 6.97 s  max displacement 174.4 m
+Profile 2  leaf -13.8 to 14.2 deg  sides=6  stalled descent 16.0 s  drop 246.2 m
+[Aerobatics] 29 checks, 0 failures
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+AIRCRAFT PARTS: 83 checks, 0 failures
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+Independence test max_drift_m=0.0
+t=0 quadrants=[5, 5, 6, 4] occupied=16/16 spread_m=(26500.0, 26500.0) within_3km_base=0
+t=240 quadrants=[5, 6, 5, 4] occupied=16/16 spread_m=(24101.85, 24406.01) within_3km_base=1
+Traffic test seed=20261214 duration_s=240 elapsed_ms=2147 extent_m=14456.3779296875 minimum_AGL_m=312.20497485896 min_cells=16 min_span_m=(22163.37, 22911.52) max_near_base=2 contact_frames=6590 closest_bots_m=286.365753173828 closest_player_m=722.789001464844 errors=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] F-15E  bots=20  start=(221.0, 0.12, 1380.0)
+[Flight] Manual control (0.0, 0.12, 1348.0)
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] Су-57  bots=20  start=(221.0, 0.12, 1380.0)
+[Flight] Manual control (0.0, 0.12, 1348.0)
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] Cornhusker  bots=20  start=(221.0, 0.12, 1380.0)
+[Flight] Manual control (0.0, 0.12, 1348.0)
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] F-15E  bots=0  start=(221.0, 0.12, 1380.0)
+[Flight] Manual control (0.0, 0.12, 1348.0)
+[TEST] 74 checks, 0 failures
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] F-15E  bots=20  start=(221.0, 0.12, 1380.0)
+[Flight] Manual control (0.0, 0.12, 1348.0)
+Run F-15E / end / Победа в долине  flight=21.8666666666667 s  path=4382 m  score=5  warnings=0  closest tag=500.0
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] Су-57  bots=20  start=(221.0, 0.12, 1380.0)
+[Flight] Manual control (0.0, 0.12, 1348.0)
+Run Су-57 / end / Победа в долине  flight=21.8666666666667 s  path=4506 m  score=5  warnings=1  closest tag=500.0
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] Cornhusker  bots=20  start=(221.0, 0.12, 1380.0)
+[Flight] Manual control (0.0, 0.12, 1348.0)
+Run Cornhusker / end / Победа в долине  flight=21.8666666666667 s  path=1698 m  score=5  warnings=1  closest tag=500.0
+[Round] 3 wins out of 3
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] Су-57  bots=0  start=(-10000.0, 3950.0, -10000.0)
+[Camera] max change per frame 0.525 degrees
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] Су-57  bots=0  start=(10000.0, 3950.0, -10000.0)
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] Су-57  bots=0  start=(10000.0, 3950.0, 10000.0)
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] Cornhusker  bots=0  start=(-10000.0, 3950.0, 10000.0)
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] F-15E  bots=20  start=(221.0, 0.12, 1380.0)
+[Flight] Manual control (0.0, 0.12, 1348.0)
+[Update] 55 checks, 0 failures
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] Су-57  bots=0  start=(-10000.0, 3950.0, -10000.0)
+[Traverse] Су-57 start=1 distance=37806 m  max displacement/frame=6.0725040435791 m  min AGL=1365.50509215593 m  center=true border=true back=true
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] Cornhusker  bots=0  start=(10000.0, 3950.0, -10000.0)
+[Traverse] Cornhusker start=2 distance=36527 m  max displacement/frame=1.60174858570099 m  min AGL=1480.22930328448 m  center=true border=true back=true
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] F-15E  bots=0  start=(10000.0, 3950.0, 10000.0)
+[Traverse] F-15E start=3 distance=37882 m  max displacement/frame=6.34004831314087 m  min AGL=518.1640625 m  center=true border=true back=true
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] Су-57  bots=0  start=(-10000.0, 3950.0, 10000.0)
+[Traverse] Су-57 start=4 distance=37806 m  max displacement/frame=6.0725040435791 m  min AGL=984.063197906812 m  center=true border=true back=true
+[Traverse] failures=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Turn] 0 (-1.0, 0.0) angle 360.71947075556 detected 1.0
+[Turn] 0 (1.0, 0.0) angle -360.719459443059 detected 1.0
+[Turn] 0 (0.0, 1.0) angle 360.080904543957 detected 1.0
+[Turn] 0 (0.0, -1.0) angle -360.25133912143 detected 1.0
+[Turn] 1 (-1.0, 0.0) angle 360.985243221222 detected 1.0
+[Turn] 1 (1.0, 0.0) angle -360.985288684669 detected 1.0
+[Turn] 1 (0.0, 1.0) angle 360.005426484657 detected 1.0
+[Turn] 1 (0.0, -1.0) angle -360.153797229913 detected 1.0
+[Turn] 2 (-1.0, 0.0) angle 361.515654007638 detected 1.0
+[Turn] 2 (1.0, 0.0) angle -361.515631462678 detected 1.0
+[Turn] 2 (0.0, 1.0) angle 360.314028742071 detected 1.0
+[Turn] 2 (0.0, -1.0) angle -360.113230925499 detected 1.0
+[Touchdown] 331 frames  (0.0, 0.0, 721.9257) (0.0, 0.0, -92.63611)
+[Medals] ["Над горами", "Бочка", "Петля", "Колокол", "Три крыла", "Первый взлёт", "Посадка", "Маршрут"] / ["Бочка", "Петля", "Бочка", "Бочка", "Бочка", "Бочка", "Бочка", "Петля", "Петля", "Колокол", "Бочка", "Бочка", "Бочка", "Бочка", "Бочка", "Петля", "Петля", "Колокол", "Бочка", "Бочка", "Бочка"]
+[Turn] 1 (0.0, 1.0) angle 360.005426484657 detected 1.0
+[Records] 50 checks, 0 failures
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Trial] length 20779.8 m, minimum clearance of 285 m corridor 112.0 m
+[Trial] aircraft 0 throttle 0.5 passed 12 max error 34.72 minimum AGL 386.77 time 86.84
+[Trial] aircraft 0 throttle 1.0 passed 12 max error 53.44 minimum AGL 346.36 time 63.41
+[Trial] aircraft 1 throttle 0.5 passed 12 max error 40.55 minimum AGL 402.52 time 88.34
+[Trial] aircraft 1 throttle 1.0 passed 12 max error 45.42 minimum AGL 367.56 time 63.88
+[Trial] aircraft 2 throttle 0.5 passed 12 max error 12.83 minimum AGL 398.93 time 317.71
+[Trial] aircraft 2 throttle 1.0 passed 12 max error 16.35 minimum AGL 399.69 time 216.63
+[Trial] 225 checks, 0 failures
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Route] Горный слалом 12 ворот · 20,8 км
+[Trial] length 20779.8 m, minimum clearance of ring corridor 110.3 m
+[Trial] aircraft 0 throttle 0.5 passed 12 max error 34.72 minimum AGL 386.77 time 86.84
+[Trial] aircraft 0 throttle 1.0 passed 12 max error 53.44 minimum AGL 346.36 time 63.41
+[Trial] aircraft 1 throttle 0.5 passed 12 max error 40.55 minimum AGL 402.52 time 88.34
+[Trial] aircraft 1 throttle 1.0 passed 12 max error 45.42 minimum AGL 367.56 time 63.88
+[Trial] aircraft 2 throttle 0.5 passed 12 max error 12.83 minimum AGL 398.93 time 317.71
+[Trial] aircraft 2 throttle 1.0 passed 12 max error 16.35 minimum AGL 399.69 time 216.63
+[Route] Школа пилота 6 ворот · 9,1 км
+[Trial] length 9071.9 m, minimum clearance of ring corridor 486.9 m
+[Trial] aircraft 0 throttle 0.5 passed 6 max error 7.73 minimum AGL 1137.98 time 39.41
+[Trial] aircraft 0 throttle 1.0 passed 6 max error 14.33 minimum AGL 1122.70 time 29.39
+[Trial] aircraft 1 throttle 0.5 passed 6 max error 10.01 minimum AGL 1136.66 time 40.48
+[Trial] aircraft 1 throttle 1.0 passed 6 max error 14.15 minimum AGL 1131.23 time 29.58
+[Trial] aircraft 2 throttle 0.5 passed 6 max error 3.08 minimum AGL 1135.28 time 146.43
+[Trial] aircraft 2 throttle 1.0 passed 6 max error 4.32 minimum AGL 1135.41 time 97.40
+[Route] Озёрный спринт 8 ворот · 6,5 км
+[Trial] length 6535.1 m, minimum clearance of ring corridor 119.5 m
+[Trial] aircraft 0 throttle 0.5 passed 8 max error 14.80 minimum AGL 266.19 time 29.67
+[Trial] aircraft 0 throttle 1.0 passed 8 max error 40.31 minimum AGL 252.95 time 22.98
+[Trial] aircraft 1 throttle 0.5 passed 8 max error 11.89 minimum AGL 269.67 time 30.60
+[Trial] aircraft 1 throttle 1.0 passed 8 max error 15.63 minimum AGL 261.29 time 23.06
+[Trial] aircraft 2 throttle 0.5 passed 8 max error 4.70 minimum AGL 271.80 time 104.95
+[Trial] aircraft 2 throttle 1.0 passed 8 max error 6.51 minimum AGL 271.61 time 71.08
+[Route] Северный гребень 13 ворот · 23,8 км
+[Trial] length 23753.0 m, minimum clearance of ring corridor 321.3 m
+[Trial] aircraft 0 throttle 0.5 passed 13 max error 26.00 minimum AGL 855.38 time 97.84
+[Trial] aircraft 0 throttle 1.0 passed 13 max error 28.65 minimum AGL 857.47 time 70.48
+[Trial] aircraft 1 throttle 0.5 passed 13 max error 28.71 minimum AGL 851.32 time 99.71
+[Trial] aircraft 1 throttle 1.0 passed 13 max error 32.31 minimum AGL 855.68 time 71.17
+[Trial] aircraft 2 throttle 0.5 passed 13 max error 8.98 minimum AGL 841.79 time 375.25
+[Trial] aircraft 2 throttle 1.0 passed 13 max error 11.65 minimum AGL 840.60 time 246.88
+[Route] Обратный слалом 12 ворот · 20,8 км
+[Trial] length 20779.8 m, minimum clearance of ring corridor 110.3 m
+[Trial] aircraft 0 throttle 0.5 passed 12 max error 38.30 minimum AGL 377.55 time 93.99
+[Trial] aircraft 0 throttle 1.0 passed 12 max error 40.50 minimum AGL 348.34 time 65.77
+[Trial] aircraft 1 throttle 0.5 passed 12 max error 39.23 minimum AGL 388.82 time 94.66
+[Trial] aircraft 1 throttle 1.0 passed 12 max error 45.96 minimum AGL 369.17 time 66.02
+[Trial] aircraft 2 throttle 0.5 passed 12 max error 10.45 minimum AGL 398.16 time 453.18
+[Trial] aircraft 2 throttle 1.0 passed 12 max error 14.90 minimum AGL 397.96 time 243.94
+[Route] Игла 11 ворот · 14,7 км
+[Trial] length 14670.9 m, minimum clearance of ring corridor 279.4 m
+[Trial] aircraft 0 throttle 0.5 passed 11 max error 16.11 minimum AGL 431.20 time 58.28
+[Trial] aircraft 0 throttle 1.0 passed 11 max error 52.39 minimum AGL 430.32 time 44.10
+[Trial] aircraft 1 throttle 0.5 passed 11 max error 20.91 minimum AGL 423.24 time 59.86
+[Trial] aircraft 1 throttle 1.0 passed 11 max error 31.77 minimum AGL 424.21 time 44.52
+[Trial] aircraft 2 throttle 0.5 passed 11 max error 7.84 minimum AGL 417.53 time 189.22
+[Trial] aircraft 2 throttle 1.0 passed 11 max error 9.75 minimum AGL 417.98 time 140.40
+[Trial] 1440 checks, 0 failures
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Contracts] aircraft=0 cumulative failures=0
+[Contracts] aircraft=1 cumulative failures=0
+[Contracts] aircraft=2 cumulative failures=0
+[Contracts] 128 checks, 0 failed, max label 27
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Navigation] 46 checks, 0 failures
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Weather] 72 passed, 0 failed
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Capture] mute: 0.0 / open: 0.17329528927803
+[Mixer] 11 original layers, 488186 bytes PCM
+[Mixer] 201 checks, 0 failures
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+0 0 details 19 glass 1
+0 1 details 19 glass 1
+0 2 details 19 glass 1
+0 3 details 19 glass 1
+0 2 details 19 glass 1
+0 1 details 19 glass 1
+0 0 details 19 glass 1
+1 0 details 23 glass 2
+1 1 details 23 glass 2
+1 2 details 23 glass 2
+1 3 details 23 glass 2
+1 2 details 23 glass 2
+1 1 details 23 glass 2
+1 0 details 23 glass 2
+2 0 details 1 glass 0
+2 1 details 1 glass 0
+2 2 details 1 glass 0
+2 3 details 1 glass 0
+2 2 details 1 glass 0
+2 1 details 1 glass 0
+2 0 details 1 glass 0
+647 ok
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Layout] 717 checks, 0 failures
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Instruments] 54 checks, 0 failures
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Replay] 159 checks, 0 failures
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Controls] 16 checks, 0 failures
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Display] 4K (3840, 2160) cap=120 interpolation=true
+[Flight] Су-57  bots=0  start=(4150.0, 1930.0, -9200.0)
+[Display] HD (1280, 720) cap=120 interpolation=true
+[Display] HD (1280, 720) cap=60 interpolation=true
+[Display] 4K (3840, 2160) cap=60 interpolation=true
+[Display] 4K (3840, 2160) cap=120 interpolation=true
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Display] 4K (3840, 2160) cap=120 interpolation=true
+[Flight] Су-57  bots=0  start=(4150.0, 1930.0, -9200.0)
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Display] 4K (3840, 2160) cap=120 interpolation=true
+[Flight] Cornhusker  bots=0  start=(4150.0, 1930.0, -9200.0)
+[Career] 72 checks, 0 failures
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] F-15E  bots=0  start=(-10000.0, 3950.0, -10000.0)
+[Mobile UI] 19 checks, 0 failures

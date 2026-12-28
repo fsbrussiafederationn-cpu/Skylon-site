@@ -1,0 +1,28 @@
+pilot
+Restore ARM64 1.4.2 over same-version x86_64 control on isolated AVD
+Tue Dec 15 15:19:12 UTC 2026
+Success
+package:com.pozyvnoy.valley versionCode:16 uid:10211
+  [com.pozyvnoy.valley.fileprovider]:
+  [com.pozyvnoy.valley.androidx-startup]:
+    primaryCpuAbi=arm64-v8a
+    versionCode=16 minSdk=24 targetSdk=36
+    versionName=1.4.2
+    lastUpdateTime=2026-12-15 14:28:49
+      firstInstallTime=2026-12-15 14:14:27
+Upgrade 1.4.2 to 1.4.3
+Tue Dec 15 15:20:24 UTC 2026
+Pozyvnoy-1.4.3.apk: 1 file pushed, 0 skipped. 6.7 MB/s (91183515 bytes in 13.059s)
+Performing Push Install
+Success
+package:com.pozyvnoy.valley versionCode:17 uid:10211
+  [com.pozyvnoy.valley.fileprovider]:
+  [com.pozyvnoy.valley.androidx-startup]:
+    primaryCpuAbi=arm64-v8a
+    versionCode=17 minSdk=24 targetSdk=36
+    versionName=1.4.3
+    lastUpdateTime=2026-12-15 14:30:21
+      firstInstallTime=2026-12-15 14:14:27
+Providers, ARM64 ABI, UID and firstInstallTime verified. Launching shipped build.
+Tue Dec 15 15:23:59 UTC 2026
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.pozyvnoy.valley/com.godot.game.GodotAppLauncher }

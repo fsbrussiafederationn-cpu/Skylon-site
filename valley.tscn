@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://terrain/terrain.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://airfield/airfield.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://forest/forest.tscn" id="3"]
+[ext_resource type="Sky" path="res://weather/sky.tres" id="4"]
+[ext_resource type="PackedScene" path="res://weather/clouds.tscn" id="5"]
+
+[sub_resource type="Environment" id="Day"]
+background_mode = 2
+sky = ExtResource("4")
+ambient_light_source = 2
+ambient_light_color = Color(0.50,0.65,0.84,1)
+ambient_light_energy = 0.58
+ambient_light_sky_contribution = 0.0
+reflected_light_source = 1
+fog_enabled = true
+fog_light_color = Color(0.61,0.735,0.87,1)
+fog_light_energy = 1.0
+fog_density = 0.000036
+fog_sky_affect = 0.0
+fog_aerial_perspective = 0.2
+fog_sun_scatter = 0.22
+
+[node name="AlpineValley" type="Node3D"]
+
+[node name="Day" type="WorldEnvironment" parent="."]
+environment = SubResource("Day")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.4435,-1.8241,0)
+light_color = Color(1,0.914,0.81,1)
+light_energy = 1.37
+shadow_enabled = true
+shadow_bias = 0.06
+shadow_normal_bias = 1.5
+directional_shadow_mode = 1
+directional_shadow_split_1 = 0.28
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 620.0
+
+[node name="Terrain" parent="." instance=ExtResource("1")]
+[node name="Airfield" parent="." instance=ExtResource("2")]
+[node name="Forest" parent="." instance=ExtResource("3")]
+[node name="Clouds" parent="." instance=ExtResource("5")]
+
+[node name="Markers" type="Node3D" parent="."]
+[node name="Threshold36" type="Marker3D" parent="Markers"]
+position = Vector3(0,0.12,1499)
+[node name="Threshold18" type="Marker3D" parent="Markers"]
+position = Vector3(0,0.12,-1499)
+rotation = Vector3(0,3.14159265,0)
+[node name="RunwayStart" type="Marker3D" parent="Markers"]
+position = Vector3(0,0.12,1420)
+[node name="Parking" type="Marker3D" parent="Markers"]
+position = Vector3(190,0.12,780)

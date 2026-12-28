@@ -1,0 +1,47 @@
+# Godot imports and editor state
+.godot/
+.import/
+.export/
+export_credentials.cfg
+*.translation
+*.tmp
+*.tmp.*
+*.godot-tmp
+
+# Android build output and local signing material
+/build/
+/dist/
+/android/build/
+/android/.gradle/
+*.apk
+*.aab
+*.apks
+*.apk.idsig
+*.idsig
+*.pck
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+local.properties
+keystore.properties
+.env
+.env.*
+
+# Local profiles and developer caches. Historical QA logs in reports/ are intentional.
+*.pzpilot
+user_data/
+__pycache__/
+*.py[cod]
+.venv/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+pilot.cfg
+pilot.prev.cfg
+pilot.cfg.new
+pilot.slot
+pilot.slot.new

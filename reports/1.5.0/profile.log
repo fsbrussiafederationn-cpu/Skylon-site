@@ -1,0 +1,20 @@
+Pozyvnoy-1.4.3.apk 1.4.3 17 7d19996d21297f05c45bd436d1edb0024c04748ea5c503f9e0045bbe1f3ee6b5
+Distinct Android provider authorities OK
+lib/arm64-v8a/libc++_shared.so ARM64 ELF alignment OK (16 KiB)
+lib/arm64-v8a/libgodot_android.so ARM64 ELF alignment OK (16 KiB)
+Pozyvnoy-1.5.0.apk 1.5.0 18 3fa2c7df8b65ffe6328ac6aa3286bf32047f958cd88e00709e3e521e06da5c12
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Profile] 1.4.3 / write
+[Profile] write 4 checks, 0 failures
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Profile] 1.5.0 / migrate
+[Profile] migrate 15 checks, 0 failures
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Profile] 1.5.0 / reopen
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] Су-35  bots=20  start=(221.0, 0.12, 1380.0)
+[Profile] reopen 16 checks, 0 failures

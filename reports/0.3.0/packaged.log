@@ -1,0 +1,45 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Flight] F-15E  bots=20  start=(221.0, 0.12, 1380.0)
+[Flight] Manual control (0.0, 0.12, 1348.0)
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Flight] Су-57  bots=20  start=(221.0, 0.12, 1380.0)
+[Flight] Manual control (0.0, 0.12, 1348.0)
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Flight] Cornhusker  bots=20  start=(221.0, 0.12, 1380.0)
+[Flight] Manual control (0.0, 0.12, 1348.0)
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Flight] F-15E  bots=0  start=(221.0, 0.12, 1380.0)
+[Flight] Manual control (0.0, 0.12, 1348.0)
+[TEST] 74 checks, 0 failures
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Flight] F-15E  bots=20  start=(221.0, 0.12, 1380.0)
+[Flight] Manual control (0.0, 0.12, 1348.0)
+Run F-15E / end / Победа в долине  flight=21.8666666666667 s  path=4382 m  score=5  warnings=0  closest tag=500.0
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Flight] Су-57  bots=20  start=(221.0, 0.12, 1380.0)
+[Flight] Manual control (0.0, 0.12, 1348.0)
+Run Су-57 / end / Победа в долине  flight=21.8666666666667 s  path=4506 m  score=5  warnings=0  closest tag=500.0
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Flight] Cornhusker  bots=20  start=(221.0, 0.12, 1380.0)
+[Flight] Manual control (0.0, 0.12, 1348.0)
+Run Cornhusker / end / Победа в долине  flight=21.8666666666667 s  path=1698 m  score=5  warnings=1  closest tag=500.0
+[Round] 3 wins out of 3
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Flight] Су-57  bots=0  start=(-10000.0, 3950.0, -10000.0)
+[Camera] max change per frame 0.525 degrees
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Flight] Су-57  bots=0  start=(10000.0, 3950.0, -10000.0)
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Flight] Су-57  bots=0  start=(10000.0, 3950.0, 10000.0)
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Flight] Cornhusker  bots=0  start=(-10000.0, 3950.0, 10000.0)
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Flight] F-15E  bots=20  start=(221.0, 0.12, 1380.0)
+[Flight] Manual control (0.0, 0.12, 1348.0)
+[Update] 55 checks, 0 failures

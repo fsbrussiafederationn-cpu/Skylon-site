@@ -1,0 +1,49 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 24 FPS...
+WARNING: Current available space on disk is low (284.5 MiB). MovieWriter will fail during movie recording if the disk runs out of available space.
+     at: begin (servers/movie_writer/movie_writer.cpp:117)
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Display] HD (1280, 720) cap=60 interpolation=true
+[Flight] Су-57  bots=0  start=(-10000.0, 3950.0, -10000.0)
+MODEL 1 frame 1
+frame 0 score 0 state flight
+frame 24 score 0 state flight
+frame 48 score 0 state flight
+frame 72 score 0 state flight
+frame 96 score 0 state flight
+frame 120 score 0 state flight
+END 1 frame 133
+[Region] Острова tiles=400 tris=500000
+[Display] HD (1280, 720) cap=60 interpolation=true
+[Flight] Cornhusker  bots=0  start=(-10000.0, 3950.0, -10000.0)
+MODEL 2 frame 135
+frame 0 score 0 state flight
+frame 24 score 0 state flight
+frame 48 score 0 state flight
+frame 72 score 0 state flight
+frame 96 score 0 state flight
+END 2 frame 233
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Display] HD (1280, 720) cap=60 interpolation=true
+[Flight] F-15E  bots=0  start=(-10000.0, 3950.0, -10000.0)
+MODEL 0 frame 235
+frame 0 score 0 state flight
+frame 24 score 0 state flight
+frame 48 score 0 state flight
+frame 72 score 0 state flight
+frame 96 score 0 state flight
+frame 120 score 1 state flight
+frame 144 score 1 state flight
+WARNING: [Physics interpolation] Interpolated Camera3D triggered from outside physics process: "/root/Pozyvnoy/FlightSurface/AlpineValley/@Camera3D@1839" (possibly benign).
+     at: _notification (scene/3d/camera_3d.cpp:218)
+frame 168 score 1 state flight
+END 0 frame 404
+--------------------------------------------------------------------------------
+Done recording movie at path: /dev/shm/p5/reel.avi
+414 frames at 24 FPS (movie length: 00:00:17:06), recorded in 00:01:27 (19% of real-time speed).
+CPU render time: 29.41 seconds (average: 71.04 ms/frame)
+GPU render time: 0.00 seconds (average: 0.00 ms/frame)
+Encoding time: 7.34 seconds (average: 17.73 ms/frame)
+--------------------------------------------------------------------------------

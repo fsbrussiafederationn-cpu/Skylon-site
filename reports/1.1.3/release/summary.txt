@@ -1,0 +1,18 @@
+Scenario / return code / errors
+arena_test 0 0
+blast_test 0 0
+flight_test 0 0
+ground_maps_test 0 0
+ground_test 0 0
+instruments_test 0 0
+layout_test 0 0
+minimap_test 0 0
+missions_test 0 0
+mobile_test 0 0
+physics_test 0 0
+preview_test 0 0
+pulse_test 0 0
+records_test 0 0
+round_test 0 0
+systems_test 0 0
+visual_fx_test 0 0

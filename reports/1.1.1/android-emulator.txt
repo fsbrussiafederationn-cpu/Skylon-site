@@ -1,0 +1,19 @@
+Android 15 x86_64 с поддержкой arm64-v8a. Сценарий обновления не завершён.
+Mon Dec 14 04:37:57 UTC 2026
+d58821eb9a60b7206797b38dc2c319211e0638cf67415db1e922af5fc2488cb6  ../../p5/Pozyvnoy-1.0.0.apk
+package: name='com.pozyvnoy.valley' versionCode='5' versionName='1.0.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+native-code: 'arm64-v8a'
+../../p5/Pozyvnoy-1.0.0.apk: 1 file pushed, 0 skipped. 4.1 MB/s (78300905 bytes in 18.103s)
+Mon Dec 14 04:39:44 UTC 2026
+cmd: Failure calling service package: Broken pipe (32)
+Mon Dec 14 04:55:50 UTC 2026
+cmd: Failure calling service package: Broken pipe (32)
+Mon Dec 14 04:57:28 UTC 2026
+cmd: Can't find service: package
+Mon Dec 14 04:57:33 UTC 2026
+Mon Dec 14 04:58:24 UTC 2026
+I/ActivityManager( 3997): System now ready
+Terminated
+Mon Dec 14 04:59:48 UTC 2026
+cmd: Failure calling service package: Broken pipe (32)
+Mon Dec 14 05:01:09 UTC 2026

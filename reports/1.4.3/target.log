@@ -1,0 +1,85 @@
+Running audio_loop_test
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[WAV] 26 loops, 12100126 output frames, 131 checks, 0 failures
+Running mixer_test
+
+[Capture] mute: 0.0 / open: 0.17254947125912
+[Mixer] 23 original layers, 646002 bytes PCM
+[Mixer] 273 checks, 0 failures
+Running soundscape_test
+
+[Field] 45 sound layers, 0 intercom calls, 1287930 bytes PCM
+[Field] active peak 0.36540773510933, muted 0.0
+[Field] 259 checks, 0 failures
+Running cockpit_test
+Cockpit 0 / 7 surfaces, 12200 mesh triangles plus glazing and panel
+Cockpit 1 / 7 surfaces, 11328 mesh triangles plus glazing and panel
+Cockpit 2 / 7 surfaces, 11668 mesh triangles plus glazing and panel
+Cockpit checks: 180 failures: 0
+Running view_gesture_test
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] Су-57  bots=0  start=(-10000.0, 3950.0, -10000.0)
+[View] 445 checks, failures 0
+Running radio_test
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Airbridge] ["Вереск", "Вальден"] start 0.0 / 500000.0
+[Flight] Су-57  bots=0  start=(-67.47595, 3182.625, 128.139)
+[Radio] 57 checks, failures 0
+Running airbridge_test
+[Region] Острова tiles=400+300 tris=1040000 60000 x 60000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] Су-57  bots=0  start=(221.0, 0.12, 1380.0)
+[Airbridge] 175 checks, failures 0
+Running rotor_attitude_test
+airframe 4 stick (-1.0, 0.0) 360° elapsed 3.08 s
+airframe 4 stick (0.0, -1.0) 360° elapsed 4.22 s
+airframe 4 stick (0.0, 1.0) 360° elapsed 4.22 s
+[RotorAttitude] 188 checks, 0 failures
+Running update_test
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] F-15E  bots=20  start=(221.0, 0.12, 1380.0)
+[Flight] Manual control (0.0, 0.12, 1348.0)
+[Update] 55 checks, 0 failures
+Running flight_test
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] F-15E  bots=0  start=(221.0, 0.12, 1380.0)
+[Flight] Manual control (0.0, 0.12, 1348.0)
+[TEST] 74 checks, 0 failures
+Running mobile_test
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] F-15E  bots=0  start=(-10000.0, 3950.0, -10000.0)
+[Mobile UI] 21 checks, 0 failures
+Running hangar_test
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Hangar] checked objectives [0, 4, 8, 11, 14, 16, 1, 3, 6, 2, 5, 7, 9, 13, 17, 10, 12, 15]
+[Hangar] 111 checks, 0 failures
+Running controls_test
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Controls] 16 checks, 0 failures
+Running fleet_test
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Fleet] 40 checks, 0 failures
+Running arena_test
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] F-15E  bots=0  start=(-10000.0, 3950.0, -10000.0)
+Arena checks: 581 failures: 0 full rounds: 10
+Running promo_test
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Promo] 14 checks, 0 failures
+Running layout_test
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Layout] 717 checks, 0 failures
+Running records_test
+[Touchdown] 332 frames  (0.0, 0.0, 722.0093) (0.0, 0.0, -92.03848)
+[Medals] ["Над горами", "Бочка", "Петля", "Колокол", "Маршрут", "Три крыла", "Первый взлёт", "Посадка"] / ["Бочка", "Петля", "Бочка", "Бочка", "Бочка", "Бочка", "Бочка", "Петля", "Петля", "Колокол", "Бочка", "Бочка", "Бочка", "Бочка", "Бочка", "Петля", "Петля", "Колокол", "Бочка", "Бочка", "Бочка"]
+[Turn] 1 (0.0, 1.0) angle 360.10930911292 detected 1.0
+[Records] 65 checks, 0 failures

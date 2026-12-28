@@ -1,0 +1,13 @@
+12-14 04:22:11.896  4415  4415 V Godot   : Godot native layer initialization completed: true
+12-14 04:23:30.758  4415  4415 V Godot   : Godot native layer setup completed
+12-14 04:23:40.328  4415  4679 I godot   : Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+12-14 04:28:43.963  4415  4679 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-14 04:28:43.963  4415  4679 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-14 04:28:44.487  4415  4679 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-14 04:28:44.487  4415  4679 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-14 04:28:44.792  4415  4679 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-14 04:28:44.792  4415  4679 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-14 04:28:45.226  4415  4679 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-14 04:28:45.226  4415  4679 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-14 04:28:45.382  4415  4679 E godot   : WARNING: shader failed to compile, unable to bind shader.
+12-14 04:28:48.659  4415  4679 I godot   : OpenGL API OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1) - Compatibility - Using Device: Google (Google Inc.) - Android Emulator OpenGL ES Translator (Go

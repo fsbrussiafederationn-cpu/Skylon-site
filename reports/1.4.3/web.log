@@ -1,0 +1,9 @@
+HTTP/1.1 200 OK
+HTTP/2 200
+content-type: application/vnd.android.package-archive
+content-length: 91183515
+accept-ranges: bytes
+content-disposition: attachment; filename="Pozyvnoy-1.4.3.apk"
+etag: "7d19996d21297f05c45bd436d1edb0024c04748ea5c503f9e0045bbe1f3ee6b5"
+Server and local APK identical
+7d19996d21297f05c45bd436d1edb0024c04748ea5c503f9e0045bbe1f3ee6b5  Pozyvnoy-1.4.3.apk

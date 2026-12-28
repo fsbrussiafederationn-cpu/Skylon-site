@@ -1,0 +1,55 @@
+Pozyvnoy-1.4.3.apk 1.4.3 17 7d19996d21297f05c45bd436d1edb0024c04748ea5c503f9e0045bbe1f3ee6b5
+Pozyvnoy-1.6.4.apk 1.6.4 23 9ab654e206534b71942f6db5a576dcbf2f3ad7abcf74c7ef7ab073e09ee6492e
+[Profile] 1.4.3 / write
+[Profile] write 4 checks, 0 failures
+[Profile] 1.6.4 / migrate
+[Profile] migrate 21 checks, 0 failures
+[Profile] 1.6.4 / reopen
+[Profile] reopen 24 checks, 0 failures
+
+Pozyvnoy-1.5.0.apk 1.5.0 18 3fa2c7df8b65ffe6328ac6aa3286bf32047f958cd88e00709e3e521e06da5c12
+Pozyvnoy-1.6.4.apk 1.6.4 23 9ab654e206534b71942f6db5a576dcbf2f3ad7abcf74c7ef7ab073e09ee6492e
+[Profile] 1.5.0 / write
+[Profile] write 5 checks, 0 failures
+[Profile] 1.6.4 / migrate
+[Profile] migrate 18 checks, 0 failures
+[Profile] 1.6.4 / reopen
+[Profile] reopen 24 checks, 0 failures
+
+Pozyvnoy-1.6.0.apk 1.6.0 19 2ea7cf8dbd23ca2e72ed0d8f5145e6cd3951bb21d095cd42fc80bc4dcba29df3
+Pozyvnoy-1.6.4.apk 1.6.4 23 9ab654e206534b71942f6db5a576dcbf2f3ad7abcf74c7ef7ab073e09ee6492e
+[Profile] 1.6.0 / write
+[Profile] write 5 checks, 0 failures
+[Profile] 1.6.4 / migrate
+[Profile] migrate 18 checks, 0 failures
+[Profile] 1.6.4 / reopen
+[Profile] reopen 24 checks, 0 failures
+
+Pozyvnoy-1.6.1.apk 1.6.1 20 e2da25b66da8842de4c670bdadb49592e5e28ead02510f4151dab8c53e369063
+Pozyvnoy-1.6.4.apk 1.6.4 23 9ab654e206534b71942f6db5a576dcbf2f3ad7abcf74c7ef7ab073e09ee6492e
+[Profile] 1.6.1 / write
+[Profile] write 5 checks, 0 failures
+[Profile] 1.6.4 / migrate
+[Profile] migrate 18 checks, 0 failures
+[Profile] 1.6.4 / reopen
+[Profile] reopen 24 checks, 0 failures
+
+Pozyvnoy-1.6.2.apk 1.6.2 21 d02862d6387929b08e6d60c23640acaae3a47ea02a9b530b0c5c538e30049003
+Pozyvnoy-1.6.4.apk 1.6.4 23 9ab654e206534b71942f6db5a576dcbf2f3ad7abcf74c7ef7ab073e09ee6492e
+[Profile] 1.6.2 / write
+[Profile] write 5 checks, 0 failures
+[Profile] 1.6.4 / migrate
+[Profile] migrate 18 checks, 0 failures
+[Profile] 1.6.4 / reopen
+[Profile] reopen 24 checks, 0 failures
+
+Pozyvnoy-1.6.3.apk 1.6.3 22 a0ca1f5cd30bb563c6d501edc06e093a4a8688cd84e3156d00e9429f74c2492f
+Pozyvnoy-1.6.4.apk 1.6.4 23 9ab654e206534b71942f6db5a576dcbf2f3ad7abcf74c7ef7ab073e09ee6492e
+[Profile] 1.6.3 / write
+[Profile] write 5 checks, 0 failures
+[Profile] 1.6.4 / migrate
+[Profile] migrate 18 checks, 0 failures
+[Profile] 1.6.4 / reopen
+[Profile] reopen 24 checks, 0 failures
+
+Six direct upgrades in the profile test. 284 checks.

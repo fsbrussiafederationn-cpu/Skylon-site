@@ -1,0 +1,76 @@
+map_test
+physics_test
+DONE physics_test 0 0
+physics_stress
+DONE physics_stress 0 0
+aerobatics_test
+DONE map_test 0 0
+parts_test
+DONE aerobatics_test 0 0
+traffic_test
+DONE parts_test 0 0
+flight_test
+DONE traffic_test 0 0
+round_test
+DONE flight_test 0 0
+update_test
+DONE round_test 0 0
+crossing_test
+DONE update_test 0 0
+records_test
+DONE records_test 0 0
+trial_test
+DONE trial_test 0 0
+course_test
+DONE course_test 0 0
+expedition_test
+DONE crossing_test 0 0
+navigation_test
+DONE navigation_test 0 0
+scenarios_test
+DONE expedition_test 0 0
+mixer_test
+DONE scenarios_test 0 0
+paint_test
+DONE mixer_test 0 0
+layout_test
+DONE layout_test 0 0
+instruments_test
+DONE instruments_test 0 0
+replay_test
+DONE paint_test 0 0
+DONE replay_test 0 0
+controls_test
+career_test
+DONE controls_test 0 0
+mobile_test
+DONE mobile_test 0 0
+maps_test
+DONE maps_test 0 0
+bots_test
+DONE career_test 0 0
+dynamics_test
+DONE bots_test 0 0
+scenery_test
+DONE dynamics_test 0 0
+missions_test
+DONE scenery_test 0 0
+cockpit_test
+DONE missions_test 0 0
+minimap_test
+DONE minimap_test 0 0
+arena_test
+DONE cockpit_test 0 0
+map_input_test
+DONE arena_test 0 0
+governor_test
+DONE map_input_test 0 0
+soundscape_test
+DONE soundscape_test 0 0
+hangar_test
+DONE governor_test 0 0
+systems_test
+DONE hangar_test 0 0
+pulse_test
+DONE pulse_test 0 0
+DONE systems_test 0 0

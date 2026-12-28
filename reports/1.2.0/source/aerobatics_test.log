@@ -1,0 +1,21 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Profile 0  loop 360.0 deg / 19.52 s  unwanted roll 0.000 deg
+Profile 0  roll 360.7 deg  held inverted 180.0 deg
+Profile 0  bell 0.08 m/s minimum, 13.36 m/s backwards
+Profile 0  somersault 360.8 deg / 5.13 s  max displacement 143.7 m
+Profile 0  yaw 180.9 deg / 3.75 s  max displacement 171.5 m
+Profile 0  leaf -17.1 to 17.8 deg  sides=6  stalled descent 16.0 s  drop 208.1 m
+Profile 1  loop 360.3 deg / 14.22 s  unwanted roll 0.000 deg
+Profile 1  roll 361.0 deg  held inverted 180.0 deg
+Profile 1  bell 0.05 m/s minimum, 13.29 m/s backwards
+Profile 1  somersault 361.1 deg / 3.07 s  max displacement 99.3 m
+Profile 1  yaw 180.4 deg / 2.35 s  max displacement 107.8 m
+Profile 1  leaf -25.6 to 26.3 deg  sides=6  stalled descent 15.1 s  drop 174.5 m
+Profile 2  loop 360.2 deg / 17.98 s  unwanted roll 0.000 deg
+Profile 2  roll 361.5 deg  held inverted 180.0 deg
+Profile 2  bell 0.46 m/s minimum, 13.40 m/s backwards
+Profile 2  somersault 360.1 deg / 8.40 s  max displacement 155.1 m
+Profile 2  yaw 180.1 deg / 6.83 s  max displacement 164.6 m
+Profile 2  leaf -13.8 to 14.2 deg  sides=6  stalled descent 16.0 s  drop 269.7 m
+[Aerobatics] 29 checks, 0 failures

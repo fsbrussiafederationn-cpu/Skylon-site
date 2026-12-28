@@ -1,0 +1,37 @@
+Cold start on software CPU and GPU translation. The first host log monitor timed out. The same game process remained running. A second check used an uninterrupted host log capture and waited for the rendered frame.
+Tue Dec 15 16:06:12 2026 Waiting for Android
+Tue Dec 15 16:30:15 2026 Boot complete 15 x86_64,arm64-v8a
+Tue Dec 15 16:30:40 2026 Installing signed 1.4.3 from scratch on own emulator
+Pozyvnoy-1.4.3.apk: 1 file pushed, 0 skipped. 3.4 MB/s (91183515 bytes in 25.508s)
+Tue Dec 15 17:01:18 2026 Installed package:com.pozyvnoy.valley versionCode:17 uid:10209
+Watching Godot process 4925
+Godot startup timed out
+Watching Godot process 4925
+Checking same process using uninterrupted logcat capture after device log rollover.
+12-15 16:27:34.876 I/godot   ( 4925): Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+12-15 16:28:26.924 I/godot   ( 4925): OpenGL API OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947)) - Compatibility - Using Device: Google (Google Inc. (Google)) - Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+12-15 16:43:19.286 V/Godot   ( 4925): OnGodotSetupCompleted
+12-15 16:44:34.624 V/Godot   ( 4925): OnGodotMainLoopStarted
+Android seconds after game loop start 62.4
+Framebuffer 800 480 2641
+Android seconds after game loop start 95.4
+Framebuffer 800 480 2641
+Android seconds after game loop start 111.4
+Framebuffer 800 480 2641
+Android seconds after game loop start 128.4
+Framebuffer 800 480 2641
+Android seconds after game loop start 146.4
+Framebuffer 800 480 2641
+Android seconds after game loop start 163.4
+Framebuffer 800 480 2641
+Android seconds after game loop start 181.4
+Framebuffer 800 480 2641
+Android seconds after game loop start 201.4
+Framebuffer 800 480 2641
+Android seconds after game loop start 222.4
+Framebuffer 800 480 526687
+mCurrentFocus=Window{c5ddf54 u0 com.pozyvnoy.valley/com.godot.game.GodotAppLauncher}
+Process stable. Review the menu screenshot: menu.png 800 480
+Complete 4925
+
+SHA256 menu.png f2fcdc24f8e7d41671936c85f70309c0ca42fffad06b0af913e2cacf2e691cda

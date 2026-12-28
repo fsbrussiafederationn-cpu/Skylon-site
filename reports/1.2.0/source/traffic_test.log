@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+Independence test max_drift_m=0.0
+t=0 quadrants=[5, 4, 6, 5] occupied=16/16 spread_m=(56500.0, 56500.0) within_3km_base=0
+t=240 quadrants=[4, 5, 7, 4] occupied=16/16 spread_m=(53117.2, 53964.72) within_3km_base=0
+Traffic test seed=20261214 duration_s=240 elapsed_ms=2495 extent_m=28682.357421875 minimum_AGL_m=161.84318237306 min_cells=16 min_span_m=(44852.52, 45725.96) max_near_base=1 contact_frames=3442 closest_bots_m=963.827392578125 closest_player_m=210.245193481445 errors=0

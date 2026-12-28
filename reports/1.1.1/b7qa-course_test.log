@@ -1,0 +1,52 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Route] Горный слалом 12 ворот · 20,8 км
+[Trial] length 20779.8 m, minimum clearance of ring corridor 110.3 m
+[Trial] aircraft 0 throttle 0.5 passed 12 max error 34.72 minimum AGL 386.77 time 86.84
+[Trial] aircraft 0 throttle 1.0 passed 12 max error 53.44 minimum AGL 346.36 time 63.41
+[Trial] aircraft 1 throttle 0.5 passed 12 max error 40.55 minimum AGL 402.52 time 88.34
+[Trial] aircraft 1 throttle 1.0 passed 12 max error 45.42 minimum AGL 367.56 time 63.88
+[Trial] aircraft 2 throttle 0.5 passed 12 max error 12.83 minimum AGL 398.93 time 317.71
+[Trial] aircraft 2 throttle 1.0 passed 12 max error 16.35 minimum AGL 399.69 time 216.63
+[Route] Школа пилота 6 ворот · 9,1 км
+[Trial] length 9071.9 m, minimum clearance of ring corridor 486.9 m
+[Trial] aircraft 0 throttle 0.5 passed 6 max error 7.73 minimum AGL 1137.98 time 39.41
+[Trial] aircraft 0 throttle 1.0 passed 6 max error 14.33 minimum AGL 1122.70 time 29.39
+[Trial] aircraft 1 throttle 0.5 passed 6 max error 10.01 minimum AGL 1136.66 time 40.48
+[Trial] aircraft 1 throttle 1.0 passed 6 max error 14.15 minimum AGL 1131.23 time 29.58
+[Trial] aircraft 2 throttle 0.5 passed 6 max error 3.08 minimum AGL 1135.28 time 146.43
+[Trial] aircraft 2 throttle 1.0 passed 6 max error 4.32 minimum AGL 1135.41 time 97.40
+[Route] Озёрный спринт 8 ворот · 6,5 км
+[Trial] length 6535.1 m, minimum clearance of ring corridor 119.5 m
+[Trial] aircraft 0 throttle 0.5 passed 8 max error 14.80 minimum AGL 266.19 time 29.67
+[Trial] aircraft 0 throttle 1.0 passed 8 max error 40.31 minimum AGL 252.95 time 22.98
+[Trial] aircraft 1 throttle 0.5 passed 8 max error 11.89 minimum AGL 269.67 time 30.60
+[Trial] aircraft 1 throttle 1.0 passed 8 max error 15.63 minimum AGL 261.29 time 23.06
+[Trial] aircraft 2 throttle 0.5 passed 8 max error 4.70 minimum AGL 271.80 time 104.95
+[Trial] aircraft 2 throttle 1.0 passed 8 max error 6.51 minimum AGL 271.61 time 71.08
+[Route] Северный гребень 13 ворот · 23,8 км
+[Trial] length 23753.0 m, minimum clearance of ring corridor 321.3 m
+[Trial] aircraft 0 throttle 0.5 passed 13 max error 26.00 minimum AGL 855.38 time 97.84
+[Trial] aircraft 0 throttle 1.0 passed 13 max error 28.65 minimum AGL 857.47 time 70.48
+[Trial] aircraft 1 throttle 0.5 passed 13 max error 28.71 minimum AGL 851.32 time 99.71
+[Trial] aircraft 1 throttle 1.0 passed 13 max error 32.31 minimum AGL 855.68 time 71.17
+[Trial] aircraft 2 throttle 0.5 passed 13 max error 8.98 minimum AGL 841.79 time 375.25
+[Trial] aircraft 2 throttle 1.0 passed 13 max error 11.65 minimum AGL 840.60 time 246.88
+[Route] Обратный слалом 12 ворот · 20,8 км
+[Trial] length 20779.8 m, minimum clearance of ring corridor 110.3 m
+[Trial] aircraft 0 throttle 0.5 passed 12 max error 38.30 minimum AGL 377.55 time 93.99
+[Trial] aircraft 0 throttle 1.0 passed 12 max error 40.50 minimum AGL 348.34 time 65.77
+[Trial] aircraft 1 throttle 0.5 passed 12 max error 39.23 minimum AGL 388.82 time 94.66
+[Trial] aircraft 1 throttle 1.0 passed 12 max error 45.96 minimum AGL 369.17 time 66.02
+[Trial] aircraft 2 throttle 0.5 passed 12 max error 10.45 minimum AGL 398.16 time 453.18
+[Trial] aircraft 2 throttle 1.0 passed 12 max error 14.90 minimum AGL 397.96 time 243.94
+[Route] Игла 11 ворот · 14,7 км
+[Trial] length 14670.9 m, minimum clearance of ring corridor 279.4 m
+[Trial] aircraft 0 throttle 0.5 passed 11 max error 16.11 minimum AGL 431.20 time 58.28
+[Trial] aircraft 0 throttle 1.0 passed 11 max error 52.39 minimum AGL 430.32 time 44.10
+[Trial] aircraft 1 throttle 0.5 passed 11 max error 20.91 minimum AGL 423.24 time 59.86
+[Trial] aircraft 1 throttle 1.0 passed 11 max error 31.77 minimum AGL 424.21 time 44.52
+[Trial] aircraft 2 throttle 0.5 passed 11 max error 7.84 minimum AGL 417.53 time 189.22
+[Trial] aircraft 2 throttle 1.0 passed 11 max error 9.75 minimum AGL 417.98 time 140.40
+[Trial] 1440 checks, 0 failures

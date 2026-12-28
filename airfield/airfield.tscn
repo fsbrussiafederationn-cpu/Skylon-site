@@ -1,0 +1,305 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://airfield/Glass.res" id="1_h5mwx"]
+[ext_resource type="ArrayMesh" path="res://airfield/Structures.res" id="2_q0k8y"]
+[ext_resource type="ArrayMesh" path="res://airfield/Markers.res" id="3_wy18l"]
+[ext_resource type="ArrayMesh" path="res://airfield/Lights.res" id="4_7m6fg"]
+[ext_resource type="Shader" path="res://airfield/runway.gdshader" id="5_runway"]
+[ext_resource type="Shader" path="res://airfield/pavement.gdshader" id="5_j5k6s"]
+[ext_resource type="Texture2D" path="res://airfield/aggregate.png" id="6_blpui"]
+[ext_resource type="Texture2D" path="res://airfield/Runway.png" id="7_cujoo"]
+[ext_resource type="ArrayMesh" path="res://airfield/Runway.res" id="8_1mdjg"]
+[ext_resource type="Texture2D" path="res://airfield/Apron.png" id="9_1pugs"]
+[ext_resource type="ArrayMesh" path="res://airfield/Apron.res" id="10_i0nsy"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_28alf"]
+size = Vector3(65, 1, 3060)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_y0470"]
+size = Vector3(29, 1, 2810)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5mais"]
+size = Vector3(93, 1, 36)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pumc6"]
+size = Vector3(93, 1, 36)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_46kqw"]
+size = Vector3(93, 1, 36)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rwimu"]
+size = Vector3(93, 1, 36)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ihi0x"]
+size = Vector3(93, 1, 36)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xl0oy"]
+size = Vector3(266, 1, 583)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_q0feo"]
+size = Vector3(266, 1, 269)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_m1asb"]
+size = Vector3(266, 1, 514)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3ll8o"]
+size = Vector3(75, 24.88, 86)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_aac4g"]
+size = Vector3(75, 26.2, 90)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gf84u"]
+size = Vector3(92, 33.44, 118)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rj5lf"]
+size = Vector3(65, 21.76, 72)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bkkm1"]
+size = Vector3(70, 25.88, 86)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_exo20"]
+size = Vector3(74, 28.76, 97)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4cmjj"]
+size = Vector3(57, 15.33, 195)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_smgrb"]
+size = Vector3(42, 11.33, 61)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wcer5"]
+size = Vector3(22, 8, 44)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tdha6"]
+size = Vector3(22, 8, 44)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_byclu"]
+size = Vector3(22, 8, 44)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7cagj"]
+size = Vector3(22, 8, 44)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_355vk"]
+size = Vector3(30, 14, 30)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_diaqx"]
+size = Vector3(30, 14, 30)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4bhh6"]
+size = Vector3(30, 14, 30)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0jxhe"]
+size = Vector3(30, 14, 30)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_upbff"]
+size = Vector3(23, 56, 23)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ub3pb"]
+size = Vector3(2, 77, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qpd4e"]
+size = Vector3(2, 53, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nlmka"]
+size = Vector3(2, 40, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fkwe5"]
+size = Vector3(2, 12, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_inww0"]
+size = Vector3(2, 12, 2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_k1tnl"]
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+metallic = 0.29
+roughness = 0.22
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ry00d"]
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+metallic = 0.09
+roughness = 0.62
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_v5upj"]
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+metallic = 0.09
+roughness = 0.62
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_iacow"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_se2dx"]
+render_priority = 0
+shader = ExtResource("5_runway")
+shader_parameter/markings = ExtResource("7_cujoo")
+shader_parameter/aggregate = ExtResource("6_blpui")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0hy74"]
+render_priority = 0
+shader = ExtResource("5_j5k6s")
+shader_parameter/markings = ExtResource("9_1pugs")
+shader_parameter/aggregate = ExtResource("6_blpui")
+
+[node name="Airfield" type="Node3D" unique_id=1112504390]
+
+[node name="Airstrip" type="StaticBody3D" parent="." unique_id=97011820]
+
+[node name="Runway36" type="CollisionShape3D" parent="Airstrip" unique_id=1749507806]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.38, 0)
+shape = SubResource("BoxShape3D_28alf")
+
+[node name="Taxiway" type="CollisionShape3D" parent="Airstrip" unique_id=1427394311]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 140, -0.38, 0)
+shape = SubResource("BoxShape3D_y0470")
+
+[node name="Link" type="CollisionShape3D" parent="Airstrip" unique_id=971940102]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79, -0.38, 1380)
+shape = SubResource("BoxShape3D_5mais")
+
+[node name="Link2" type="CollisionShape3D" parent="Airstrip" unique_id=788593171]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79, -0.38, 640)
+shape = SubResource("BoxShape3D_pumc6")
+
+[node name="Link3" type="CollisionShape3D" parent="Airstrip" unique_id=2119786644]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79, -0.38, -230)
+shape = SubResource("BoxShape3D_46kqw")
+
+[node name="Link4" type="CollisionShape3D" parent="Airstrip" unique_id=1665897103]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79, -0.38, -940)
+shape = SubResource("BoxShape3D_rwimu")
+
+[node name="Link5" type="CollisionShape3D" parent="Airstrip" unique_id=712094433]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79, -0.38, -1380)
+shape = SubResource("BoxShape3D_ihi0x")
+
+[node name="Stands" type="CollisionShape3D" parent="Airstrip" unique_id=2042184039]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 287.5, -0.38, 598.5)
+shape = SubResource("BoxShape3D_xl0oy")
+
+[node name="Stands2" type="CollisionShape3D" parent="Airstrip" unique_id=206915262]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 287.5, -0.38, 39.5)
+shape = SubResource("BoxShape3D_q0feo")
+
+[node name="Stands3" type="CollisionShape3D" parent="Airstrip" unique_id=866812650]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 287.5, -0.38, -407)
+shape = SubResource("BoxShape3D_m1asb")
+
+[node name="Building" type="CollisionShape3D" parent="Airstrip" unique_id=1250164143]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 357.5, 12.44, 773)
+shape = SubResource("BoxShape3D_3ll8o")
+
+[node name="Building2" type="CollisionShape3D" parent="Airstrip" unique_id=18183670]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 357.5, 13.1, 655)
+shape = SubResource("BoxShape3D_aac4g")
+
+[node name="Building3" type="CollisionShape3D" parent="Airstrip" unique_id=376934504]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 366, 16.72, 402)
+shape = SubResource("BoxShape3D_gf84u")
+
+[node name="Building4" type="CollisionShape3D" parent="Airstrip" unique_id=596987475]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 367.5, 10.88, -210)
+shape = SubResource("BoxShape3D_rj5lf")
+
+[node name="Building5" type="CollisionShape3D" parent="Airstrip" unique_id=710051501]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 370, 12.94, -345)
+shape = SubResource("BoxShape3D_bkkm1")
+
+[node name="Building6" type="CollisionShape3D" parent="Airstrip" unique_id=1615982127]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 372, 14.38, -476)
+shape = SubResource("BoxShape3D_exo20")
+
+[node name="Building7" type="CollisionShape3D" parent="Airstrip" unique_id=1087086325]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 370, 7.665, 34)
+shape = SubResource("BoxShape3D_4cmjj")
+
+[node name="Building8" type="CollisionShape3D" parent="Airstrip" unique_id=357576778]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 367, 5.665, 881)
+shape = SubResource("BoxShape3D_smgrb")
+
+[node name="Building9" type="CollisionShape3D" parent="Airstrip" unique_id=266073935]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 427, 4, 762)
+shape = SubResource("BoxShape3D_wcer5")
+
+[node name="Building10" type="CollisionShape3D" parent="Airstrip" unique_id=1137572406]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 430, 4, -179)
+shape = SubResource("BoxShape3D_tdha6")
+
+[node name="Building11" type="CollisionShape3D" parent="Airstrip" unique_id=588963705]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 425, 4, 419)
+shape = SubResource("BoxShape3D_byclu")
+
+[node name="Building12" type="CollisionShape3D" parent="Airstrip" unique_id=991559510]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 418, 4, -330)
+shape = SubResource("BoxShape3D_7cagj")
+
+[node name="Building13" type="CollisionShape3D" parent="Airstrip" unique_id=584733137]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 354, 7, -589)
+shape = SubResource("BoxShape3D_355vk")
+
+[node name="Building14" type="CollisionShape3D" parent="Airstrip" unique_id=1100645153]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 354, 7, -629)
+shape = SubResource("BoxShape3D_diaqx")
+
+[node name="Building15" type="CollisionShape3D" parent="Airstrip" unique_id=757428803]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 400, 7, -589)
+shape = SubResource("BoxShape3D_4bhh6")
+
+[node name="Building16" type="CollisionShape3D" parent="Airstrip" unique_id=277441008]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 400, 7, -629)
+shape = SubResource("BoxShape3D_0jxhe")
+
+[node name="Building17" type="CollisionShape3D" parent="Airstrip" unique_id=359868451]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 280, 28, 878)
+shape = SubResource("BoxShape3D_upbff")
+
+[node name="Building18" type="CollisionShape3D" parent="Airstrip" unique_id=723321662]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 280, 38.5, 878)
+shape = SubResource("BoxShape3D_ub3pb")
+
+[node name="Building19" type="CollisionShape3D" parent="Airstrip" unique_id=606923426]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 243, 26.5, 932)
+shape = SubResource("BoxShape3D_qpd4e")
+
+[node name="Building20" type="CollisionShape3D" parent="Airstrip" unique_id=806998526]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 411, 20, -56)
+shape = SubResource("BoxShape3D_nlmka")
+
+[node name="Building21" type="CollisionShape3D" parent="Airstrip" unique_id=1369711094]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62, 6, 1200)
+shape = SubResource("BoxShape3D_fkwe5")
+
+[node name="Building22" type="CollisionShape3D" parent="Airstrip" unique_id=1737180352]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 6, -1225)
+shape = SubResource("BoxShape3D_inww0")
+
+[node name="Glass" type="MeshInstance3D" parent="." unique_id=25340513]
+material_override = SubResource("StandardMaterial3D_k1tnl")
+cast_shadow = 0
+mesh = ExtResource("1_h5mwx")
+
+[node name="Structures" type="MeshInstance3D" parent="." unique_id=875064023]
+material_override = SubResource("StandardMaterial3D_ry00d")
+mesh = ExtResource("2_q0k8y")
+
+[node name="Markers" type="MeshInstance3D" parent="." unique_id=792807833]
+material_override = SubResource("StandardMaterial3D_v5upj")
+cast_shadow = 0
+mesh = ExtResource("3_wy18l")
+
+[node name="Lights" type="MeshInstance3D" parent="." unique_id=225977435]
+material_override = SubResource("StandardMaterial3D_iacow")
+cast_shadow = 0
+mesh = ExtResource("4_7m6fg")
+
+[node name="Runway" type="MeshInstance3D" parent="." unique_id=1377900740]
+material_override = SubResource("ShaderMaterial_se2dx")
+cast_shadow = 0
+mesh = ExtResource("8_1mdjg")
+
+[node name="Apron" type="MeshInstance3D" parent="." unique_id=390341924]
+material_override = SubResource("ShaderMaterial_0hy74")
+cast_shadow = 0
+mesh = ExtResource("10_i0nsy")

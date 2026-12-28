@@ -1,0 +1,6 @@
+package: name='com.pozyvnoy.valley' versionCode='4' versionName='0.4.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+native-code: 'arm64-v8a'
+Verifies
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Signer #1 certificate SHA-256 digest: c182b470d8d27996a4e4fc973f659a1b82e4fcc1fbd4ebcef95b8cd85a0cf5bb

@@ -1,0 +1,84 @@
+aerobatics_test OK [Aerobatics] 29 checks, 0 failures
+air_effects_test OK [Air FX] 32 checks, 0 failures
+air_plot_test OK [Plot] 219 checks, 0 failures
+aero_test OK [Academy] 61 checks, 0 failures
+airport_forest_test OK [Airport] 335 checks, 0 errors
+airbridge_test OK [Airbridge] 175 checks, failures 0
+audio_loop_test OK [WAV] 26 loops, 12100126 output frames, 131 checks, 0 failures
+blast_test OK [Blast] 34 checks, 0 failures
+bots_test OK [Bots] 60 checks, 0 failures
+career_style_test OK [Career UI] 740 checks, 0 failures
+career_test OK [Career] 72 checks, 0 failures
+arena_test OK Arena checks: 581 failures: 0 full rounds: 10
+clip_time_test OK [Clip time] 5845 checks, 0 failures
+coastal_test OK [Coast] checks=203 errors=0
+cockpit_test OK Cockpit checks: 180 failures: 0
+championship_test OK [Championship] 85 checks, 0 failures
+comet_test OK [Comet] 68 checks, 0 failures
+controls_test OK [Controls] 16 checks, 0 failures
+contact_test OK [Contacts] 712 checks, 0 failures
+course_test OK [Trial] 1440 checks, 0 failures
+demo_test OK [Demo] 38 checks, 0 failures
+dynamics_test OK [Dynamics] 336 checks, 0 failures
+expedition_test OK [Contracts] 128 checks, 0 failed, max label 27
+fleet_test OK [Fleet] 40 checks, 0 failures
+crossing_test OK [Traverse] failures=0
+fleet_upgrade_test OK [Upgrade] 13 checks, 0 failures
+focus_test OK [Focus] 18 checks, 0 failures
+flight_test OK [TEST] 74 checks, 0 failures
+governor_test OK [Governor] checks=2275 errors=0
+ground_drive_test OK [Ground drive] 13 checks, 0 failures
+ground_test OK [Ground] 245 checks, 0 failures
+hangar_test OK [Hangar] 111 checks, 0 failures
+instruments_test OK [Instruments] 54 checks, 0 failures
+layout_test OK [Layout] 717 checks, 0 failures
+ground_maps_test OK Map run errors 0
+map_test OK [Map] checks=121263 errors=0
+map_input_test OK [Map input] 26 passed, 0 failed
+marks_test OK [Marks] 6 checks, 0 failures
+minimap_test OK [Minimap] 50 passed, 0 failed
+maps_test OK regions checks=14737 errors=0
+missions_test OK [MISSIONS] 150 scripted runs, 9 approaches, 3 races, 3 pair flights. Failures = 0
+mixer_test OK [Mixer] 273 checks, 0 failures
+navigation_test OK [Navigation] 46 checks, 0 failures
+mobile_test OK [Mobile UI] 21 checks, 0 failures
+new_jets_test OK [New jets] 25 checks, 0 failures
+paint_test OK 647 ok
+physics_test OK 51 checks, 0 failed
+parts_test OK AIRCRAFT PARTS: 83 checks, 0 failures
+pilot6_test OK [Pilot 6] 55 checks, 0 failures
+preview_test OK [Clip display] 126 checks, 0 failures
+promo_test OK [Promo] 14 checks, 0 failures
+pulse_test OK [Arcade shots] 60 checks, 0 failures
+radio_test OK [Radio] 57 checks, failures 0
+records_test OK [Records] 67 checks, 0 failures
+ramp_test OK [Flight line] 448 checks, 0 errors
+relief_test OK [Relief] checks=7770 errors=0
+replay_test OK [Replay] 250 checks, 0 failures
+rotor_attitude_test OK [RotorAttitude] 188 checks, 0 failures
+rotor_flight_test OK [Fleet] 63 checks, 0 failed
+rivals_test OK [Rivals] 16 checks, 0 failures
+scenarios_test OK [Weather] 72 passed, 0 failed
+scenery_test OK [Scenery] 115 passed, 0 failed
+school_test OK [School] 181 checks, 0 errors
+round_test OK [Spectator] 785 frames
+sonic_test OK [Sonic] 24 checks, 0 failures
+showroom_test OK [Showroom] 15 checks, 0 failures
+soundscape_test OK [Field] 259 checks, 0 failures
+speed_test OK [Speed] 68 checks, 0 failures
+speedfeel_test OK [Speedfeel] 133 checks, 0 failures
+stock_test OK [Stock] 73 checks, 0 failures
+systems_test OK [Systems] 97 passed, 0 failed
+tablet_test OK Tablet and gestures checks: 392 failures: 0
+story_test OK [STORY] tests=100 errors=0 render=false
+trial_test OK [Trial] 225 checks, 0 failures
+traffic_test OK Traffic test seed=20261214 duration_s=240 elapsed_ms=2781 extent_m=28682.357421875 minimum_AGL_m=161.84318237306 min_cells=16 min_span_m=(44852.
+tyres_test OK [Tyres] 2704 checks, 0 errors
+turnaround_test OK [Turnaround] 31 checks, 0 failures
+view_gesture_test OK [View] 445 checks, failures 0
+update_test OK [Update] 60 checks, 0 failures
+vortices_test OK [Wing vortices] 45 checks, 0 failed
+visual_fx_test OK [visual_fx] checks 35 failures 0
+wing_test OK [Wing] 137 checks, 0 failures
+physics_stress OK [Stress] 64800 ticks, 0 failures
+world6_test OK [World6] 29 checks, 0 failures

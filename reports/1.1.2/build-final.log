@@ -1,0 +1,28 @@
+package: name='com.pozyvnoy.valley' versionCode='8' versionName='1.1.2' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+sdkVersion:'24'
+targetSdkVersion:'36'
+application-label:'Позывной'
+native-code: 'arm64-v8a'
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/dev/shm/p2/tmp
+Verifies
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Signer #1 certificate SHA-256 digest: c182b470d8d27996a4e4fc973f659a1b82e4fcc1fbd4ebcef95b8cd85a0cf5bb
+ZIP alignment OK
+lib/arm64-v8a/libc++_shared.so LOAD alignments [16384, 16384, 16384]
+lib/arm64-v8a/libgodot_android.so LOAD alignments [16384, 16384, 16384]
+assets/terrain/backdrop.bin OK
+assets/terrain/ridge.bin OK
+assets/terrain/zone1.bin OK
+assets/terrain/zone2.bin OK
+assets/terrain/zone3.bin OK
+assets/terrain/zone4.bin OK
+assets/planes/CREDITS.txt OK
+assets/planes/TERRAIN.txt OK
+assets/fonts/Godot.txt OK
+assets/fonts/Lucide.txt OK
+assets/fonts/OFL.txt OK
+assets/sound/SOURCES.txt OK
+632 ZIP entries, CRC passed
+28fe884d4181b7417ce05cb5116ba360d58d4ce49064059eaa54081328c50a68  /dev/shm/p6/b8/Pozyvnoy-1.1.2.apk
+GLSL 16 + 3 audio variations verified, voice files absent

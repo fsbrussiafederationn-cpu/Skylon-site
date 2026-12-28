@@ -1,0 +1,11 @@
+Pozyvnoy-1.3.1.apk 1.3.1 13 1f17db79a80bfa518ca87cc105cdb5c25e208493fb494e6bab34da98d529f36c
+Distinct Android provider authorities OK
+lib/arm64-v8a/libc++_shared.so ARM64 ELF alignment OK (16 KiB)
+lib/arm64-v8a/libgodot_android.so ARM64 ELF alignment OK (16 KiB)
+Pozyvnoy-1.4.3.apk 1.4.3 17 7d19996d21297f05c45bd436d1edb0024c04748ea5c503f9e0045bbe1f3ee6b5
+Preflight passed. Signing certificate SHA-256 c182b470d8d27996a4e4fc973f659a1b82e4fcc1fbd4ebcef95b8cd85a0cf5bb
+Installing Pozyvnoy-1.3.1.apk on emulator-5610
+package:com.pozyvnoy.valley versionCode:13 uid:10212 firstInstallTime=2026-12-15 14:41:26 ARM64 OK
+Installing Pozyvnoy-1.4.3.apk on emulator-5610
+package:com.pozyvnoy.valley versionCode:17 uid:10212 firstInstallTime=2026-12-15 14:41:26 ARM64 OK
+Both providers registered by Android

@@ -1,0 +1,31 @@
+package: name='com.pozyvnoy.valley' versionCode='23' versionName='1.6.4' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+sdkVersion:'24'
+targetSdkVersion:'36'
+application-label:'Позывной'
+native-code: 'arm64-v8a'
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Signer #1 certificate SHA-256 digest: c182b470d8d27996a4e4fc973f659a1b82e4fcc1fbd4ebcef95b8cd85a0cf5bb
+API 24 signature OK
+API 28 signature OK
+API 33 signature OK
+API 35 signature OK
+API 36 signature OK
+API 37 signature OK
+Alignment 16KB OK
+No errors detected in compressed data of Pozyvnoy-1.6.4.apk.
+103578859 bytes
+741ab9a48994516153c56c82f8f19764  Pozyvnoy-1.6.4.apk
+9ab654e206534b71942f6db5a576dcbf2f3ad7abcf74c7ef7ab073e09ee6492e  Pozyvnoy-1.6.4.apk
+45 audio clips verified against source imports, 822639 bytes
+Game scripts included. No packaged test code or signing material.
+Pozyvnoy-1.6.3.apk 1.6.3 22 a0ca1f5cd30bb563c6d501edc06e093a4a8688cd84e3156d00e9429f74c2492f
+Distinct Android provider authorities OK
+lib/arm64-v8a/libc++_shared.so ARM64 ELF alignment OK (16 KiB)
+lib/arm64-v8a/libgodot_android.so ARM64 ELF alignment OK (16 KiB)
+Pozyvnoy-1.6.4.apk 1.6.4 23 9ab654e206534b71942f6db5a576dcbf2f3ad7abcf74c7ef7ab073e09ee6492e
+Preflight passed. Signing certificate SHA-256 c182b470d8d27996a4e4fc973f659a1b82e4fcc1fbd4ebcef95b8cd85a0cf5bb
+Private Drive read-back: byte size, SHA-256 and MD5 match.

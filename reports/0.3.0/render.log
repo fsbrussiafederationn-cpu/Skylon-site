@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+Capture deployed calls=377.0 verts=359517.0
+Capture raised calls=269.0 verts=204491.0
+Capture vertical calls=173.0 verts=135151.0
+Capture inverted calls=174.0 verts=105301.0
+Capture loop calls=469.0 verts=500977.0
+Capture guide0 calls=388.0 verts=498088.0
+Capture guide1 calls=388.0 verts=498096.0
+Capture guide2 calls=388.0 verts=498120.0
+Capture guide3 calls=388.0 verts=498116.0
+Capture guide4 calls=388.0 verts=498144.0

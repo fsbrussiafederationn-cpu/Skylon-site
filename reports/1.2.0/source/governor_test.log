@@ -1,0 +1,22 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Governor] 64 temperature/detail/rate combinations across 7 displays
+[Cooling] tier=0 thermal=-1 memory=false reason=
+[Cooling] tier=0 thermal=0 memory=false reason=
+[Cooling] tier=1 thermal=2 memory=false reason=Охлаждение
+[Cooling] tier=0 thermal=0 memory=false reason=
+[Governor] Android power service doubles, memory pressure and cooling hold
+[Governor] frame adaptation, recovery thresholds, HUD sample retention
+[Governor] display sampler driver=headless with deterministic dt
+[Governor] menu, 3D viewport redraw, pause, results, preview and background modes
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Display] Full HD (1920, 1080) cap=120 interpolation=true
+[Flight] F-15E  bots=0  start=(-10000.0, 3950.0, -10000.0)
+[Display] 4K (3840, 2160) cap=120 interpolation=true
+[Display] QHD (2304, 1296) cap=60 interpolation=true
+[Display] Full HD (1536, 864) cap=45 interpolation=true
+[Display] HD (922, 518) cap=30 interpolation=true
+[Display] 4K (3840, 2160) cap=120 interpolation=true
+[Display] HD (922, 518) cap=30 interpolation=true
+[Governor] real menu, hangar, presets, flight world, chart, preview and profile persistence
+[Governor] checks=2275 errors=0

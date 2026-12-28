@@ -1,0 +1,18 @@
+Source: /workspace/Pozyvnoy   Variant: release    Godot 4.7.2.stable.official.ed1daf0bf
+ARM64 template verified. One GLSL array limit changed. SDK untouched.
+Importing resources
+Exporting Android project
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Signer #1 certificate SHA-256 digest: c182b470d8d27996a4e4fc973f659a1b82e4fcc1fbd4ebcef95b8cd85a0cf5bb
+package: name='com.pozyvnoy.valley' versionCode='15' versionName='1.4.1' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+native-code: 'arm64-v8a'
+application-label:'Позывной'
+sdkVersion:'24'
+targetSdkVersion:'36'
+lib/arm64-v8a/libc++_shared.so ELF alignments [16384, 16384, 16384]
+lib/arm64-v8a/libgodot_android.so ELF alignments [16384, 16384, 16384]
+772 entries. CRC, GLSL 16, signing secrets excluded, scripts/scenes/terrain and licenses verified.
+Android build verified
+036eb1d26d2c1e2f797b20433ee0c5431fa1976cf79be5f7b1721caeb0cc7db2  Pozyvnoy-1.4.1.apk
+91183515 bytes

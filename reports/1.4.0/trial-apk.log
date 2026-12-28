@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+[Display] Full HD (1440, 656) cap=60 interpolation=true
+[Airbridge] ["Вереск", "Вальден"] start 0.0 / 500000.0
+[Flight] Су-57  bots=0  start=(-67.47595, 3182.625, 128.139)
+[View] downward swipe (0.0, 0.887982)  basis (0.085218, -0.86105, -0.50133)
+[View] upward swipe (0.0, -0.551972)  basis (0.134086, 0.391726, -0.910259)

@@ -1,0 +1,10 @@
+12-15 14:31:17.494  8682  8716 I godot   : Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+12-15 14:31:34.837  8682  8716 I godot   : OpenGL API OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1) - Compatibility - Using Device: Google (Google Inc.) - Android Emulator OpenGL ES Translator (Google SwiftShader)
+12-15 14:36:17.236  8682  8716 V Godot   : OnGodotSetupCompleted
+12-15 14:36:46.647  8682  8716 V Godot   : OnGodotMainLoopStarted
+12-15 14:37:03.259  8682  8725 W AudioTrack: restartIfDisabled(17): releaseBuffer() track 0x747a47490d60 disabled due to previous underrun, restarting
+Watching Godot process 8682
+Main loop started. Checking stability for 60 Android seconds.
+Process stable. Review the menu screenshot: audio/menu.png 800 480
+
+Android 15, SwiftShader, no hardware acceleration. No audio output or performance evaluation.

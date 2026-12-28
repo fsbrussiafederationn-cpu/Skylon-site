@@ -1,0 +1,22 @@
+package: name='com.pozyvnoy.valley' versionCode='4' versionName='0.4.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+sdkVersion:'24'
+targetSdkVersion:'36'
+application-label:'Позывной'
+native-code: 'arm64-v8a'
+Verifies
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Signer #1 certificate SHA-256 digest: c182b470d8d27996a4e4fc973f659a1b82e4fcc1fbd4ebcef95b8cd85a0cf5bb
+ZIP alignment OK
+lib/arm64-v8a/libc++_shared.so LOAD alignments [16384, 16384, 16384]
+lib/arm64-v8a/libgodot_android.so LOAD alignments [16384, 16384, 16384]
+assets/terrain/backdrop.bin OK
+assets/terrain/ridge.bin OK
+assets/planes/CREDITS.txt OK
+assets/planes/TERRAIN.txt OK
+assets/fonts/Godot.txt OK
+assets/fonts/Lucide.txt OK
+assets/fonts/OFL.txt OK
+assets/sound/SOURCES.txt OK
+403 ZIP entries, CRC passed
+84ea11458b7531b2aa239e57ae1c5f922d78498e4ebf8ec56e90822225671799  ../Pozyvnoy-0.4.0.apk

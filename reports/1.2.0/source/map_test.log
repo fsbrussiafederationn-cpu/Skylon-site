@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+Seams 760 max_gap_m=0.0001220703125
+Physics samples 400 max_error_m=0.00156311035153
+Trees 115591
+[Map] checks=121263 errors=0

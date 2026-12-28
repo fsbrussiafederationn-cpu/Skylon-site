@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://valley.tscn" id="1"]
+[ext_resource type="Script" path="res://view/free_camera.gd" id="2"]
+[ext_resource type="Script" path="res://view/controls.gd" id="3"]
+
+[node name="Survey" type="Node3D"]
+[node name="Map" parent="." instance=ExtResource("1")]
+[node name="Camera" type="Camera3D" parent="."]
+position = Vector3(-1,44,1800)
+rotation = Vector3(0.065,0,0)
+near = 0.5
+far = 54000.0
+current = true
+script = ExtResource("2")
+
+[node name="Overlay" type="CanvasLayer" parent="."]
+[node name="Controls" type="Control" parent="Overlay"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3")

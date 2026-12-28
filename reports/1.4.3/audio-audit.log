@@ -1,0 +1,37 @@
+26 unchanged original PCM blocks and loop periods. One duplicate 16-bit frame per loop.
+1.4.2 ARM64 translation: AudioTrack SIGSEGV, PCM offset 72000, frame 36000. Only matching loop: pad.
+1.4.2 x86_64 native control: AudioTrack SIGSEGV, PCM offset 72000, frame 36000. Only matching loop: pad.
+1.4.3 menu pad: last index 36000, size 72002 bytes, frame 36000 repeats frame 0.
+Godot 4.7.2 source: https://github.com/godotengine/godot/blob/4.7.2-stable/scene/resources/audio_stream_wav.cpp#L247-L359
+
+sound/buffet.tres: 44100 frames, 88200 -> 88202 bytes, SHA-256 of unchanged PCM 1271c5f0fde9f83943b6aebf3396a5f9dd7cb45cb4b668cb996aa08eaa046f6b
+sound/field/bearings.tres: 12000 frames, 24000 -> 24002 bytes, SHA-256 of unchanged PCM 373691cdce22a9e5eb8ee372563e43003839506c5451334907e7184f8e63d837
+sound/field/bracing.tres: 12000 frames, 24000 -> 24002 bytes, SHA-256 of unchanged PCM 6a2568e5197fd0c55a03fad9fe925c964abdb47ace08b76db32f51a2e0b45ede
+sound/field/cabin.tres: 12000 frames, 24000 -> 24002 bytes, SHA-256 of unchanged PCM cc6d7e0471ab632629c7ff4e000e8b7c908deff1d91841ce87e77001c7246df3
+sound/field/core0.tres: 12000 frames, 24000 -> 24002 bytes, SHA-256 of unchanged PCM bb0dac562fa4cb10547f1d26191deea7d7279a7cbf2a1fb32535711acc1ca1e6
+sound/field/core1.tres: 12000 frames, 24000 -> 24002 bytes, SHA-256 of unchanged PCM 74b292ab97489777342bbceddfc7d14426ea2b20d60116cc1f2b8e01c5e08898
+sound/field/core2.tres: 12000 frames, 24000 -> 24002 bytes, SHA-256 of unchanged PCM bd2171a1b8cab1c2b3d4604a15950e7e79d4f51f239adb29554b20e5e5d5c1da
+sound/field/drops.tres: 24000 frames, 48000 -> 48002 bytes, SHA-256 of unchanged PCM 44565383761efc0724ddaa47dd0198e92549cd934bb8e8a0346b0d045881bdc2
+sound/field/dust.tres: 14400 frames, 28800 -> 28802 bytes, SHA-256 of unchanged PCM 28f4a4ca8c8f96f649fa843deb542095fe07753b3e33202e23025101ec50fee5
+sound/field/fuel.tres: 12000 frames, 24000 -> 24002 bytes, SHA-256 of unchanged PCM 774ecd4b5a27d571fd1a4bec44687d20e2d1c55e59b669a42d172a982ac3fb02
+sound/field/gust.tres: 24000 frames, 48000 -> 48002 bytes, SHA-256 of unchanged PCM 080ed16b3177947de8dc472aca2a4f2657e457c6ca63795d03c3140beab85853
+sound/field/jet.tres: 12000 frames, 24000 -> 24002 bytes, SHA-256 of unchanged PCM 32d5992adbad3aa0f0a34fd4baddaa17fff151acfedd562cb5948d8251522a39
+sound/field/metal_rain.tres: 19200 frames, 38400 -> 38402 bytes, SHA-256 of unchanged PCM 92489f386f45621d0ba3faf70fbb019951e38db6fa2758b6ce464fc7fccbaf16
+sound/field/pad.tres: 36000 frames, 72000 -> 72002 bytes, SHA-256 of unchanged PCM fec759cac44b313477cb944b3df2e26deb4fc42e224bc040ccbd9585f7247a52
+sound/field/propeller.tres: 12000 frames, 24000 -> 24002 bytes, SHA-256 of unchanged PCM 2e40c1d77f25e7fd8ebdc815f50f34f4d382e212b9f23207ae6533d64f30d685
+sound/field/rails.tres: 24000 frames, 48000 -> 48002 bytes, SHA-256 of unchanged PCM ce7ae63c3d1e6c3c0911cb52c1390642d85024b317f38bfb49d2917ed05b05a1
+sound/field/skid.tres: 12000 frames, 24000 -> 24002 bytes, SHA-256 of unchanged PCM 3ec0a776f3dc382f058ab6ad357bb38f7e7997bd9c5d6cfa0388a6642649221a
+sound/field/snow.tres: 24000 frames, 48000 -> 48002 bytes, SHA-256 of unchanged PCM 749e9c0893bcbabb9a97d817e495b57d38070dc81501675770893fa33021edd2
+sound/field/spray.tres: 12000 frames, 24000 -> 24002 bytes, SHA-256 of unchanged PCM e54811e2f19be226d950b602b99efdf78042f241576abbe7f1be0c507029ee1c
+sound/field/surf.tres: 24000 frames, 48000 -> 48002 bytes, SHA-256 of unchanged PCM 13e7bd2edf7f44dc59ff462356593364dc6293ffdf3a8e8f6020d95c2643a6e1
+sound/field/town.tres: 24000 frames, 48000 -> 48002 bytes, SHA-256 of unchanged PCM 22d7821c4f304926d373813a37d89f8f1547452ba334a6b72875183c33875f6d
+sound/field/whistle.tres: 12000 frames, 24000 -> 24002 bytes, SHA-256 of unchanged PCM 5371c602c300f6dffe216cab30936af12e04c0c4cbb9d1684eab3c628c209658
+sound/friction.tres: 44100 frames, 88200 -> 88202 bytes, SHA-256 of unchanged PCM b17638c88f30a4b0ba108898aeeecf893452cf4f2e03fdfaaee312c8d8a4f1fe
+sound/pump.tres: 22050 frames, 44100 -> 44102 bytes, SHA-256 of unchanged PCM 0cadf6b782bf0152687a76d0d6a1902d7e83f36d079f725f0446b95e25349d0d
+sound/rush.tres: 44100 frames, 88200 -> 88202 bytes, SHA-256 of unchanged PCM 4d4d42e3c1bcd9a1aac3448ffd1aa10df3f4dc14199c58f41a385b95bb48332a
+sound/screw.tres: 22050 frames, 44100 -> 44102 bytes, SHA-256 of unchanged PCM cfa59e3b14dd7c9f3e39de54ecd0d8ac0444d77db95848dee7fef097df959e52
+
+1.4.2 (guard check only)
+[WAV] 26 loops, 0 output frames, 27 checks, 26 failures
+1.4.3
+[WAV] 26 loops, 12100126 output frames, 131 checks, 0 failures

@@ -1,0 +1,9 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Pilots] extent=28326.90234375 min AGL=323.015727233885 nearest=2099.95263671875 min cells=16 peak local=2 figures=[0, 1, 2, 3] visits=true completed=true storm=true
+[Civil] phases=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] laps=1 go-around=1 max_step=0.99220550060272 angle=0.02111538127065 min=0.11999999731779 airline span=11800.0
+[Wing] pattern 1 min separation 49.2698249816895
+[Wing] pattern 2 min separation 37.2846794128418
+[Wing] pattern 3 min separation 45.4777145385742
+[Bots] 60 checks, 0 failures

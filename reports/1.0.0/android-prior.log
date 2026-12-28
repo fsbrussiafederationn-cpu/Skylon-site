@@ -1,0 +1,9 @@
+Mon Dec 14 03:59:26 UTC 2026
+84ea11458b7531b2aa239e57ae1c5f922d78498e4ebf8ec56e90822225671799  Pozyvnoy-0.4.0.apk
+package: name='com.pozyvnoy.valley' versionCode='4' versionName='0.4.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+native-code: 'arm64-v8a'
+Pozyvnoy-0.4.0.apk: 1 file pushed, 0 skipped. 3.9 MB/s (71342894 bytes in 17.440s)
+Mon Dec 14 04:01:08 UTC 2026
+Success
+Mon Dec 14 04:13:42 UTC 2026
+package:base.apk

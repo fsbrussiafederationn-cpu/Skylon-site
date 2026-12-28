@@ -1,0 +1,19 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+motor=0 menu n=20480 RMS=0.067 peak=0.231
+motor=0 runway n=20480 RMS=0.106 peak=0.507
+motor=0 flight n=16384 RMS=0.126 peak=0.466
+motor=0 end n=16384 RMS=0.107 peak=0.449
+motor=1 menu n=16384 RMS=0.065 peak=0.222
+motor=1 runway n=16896 RMS=0.101 peak=0.343
+motor=1 flight n=16384 RMS=0.132 peak=0.541
+motor=1 end n=16384 RMS=0.127 peak=0.449
+motor=2 menu n=20480 RMS=0.07 peak=0.265
+motor=2 runway n=20480 RMS=0.099 peak=0.359
+motor=2 flight n=20480 RMS=0.116 peak=0.466
+motor=2 end n=20480 RMS=0.118 peak=0.449
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+combined FX + motor 0 n=40960 RMS=0.133 peak=0.659
+combined FX + motor 1 n=40960 RMS=0.134 peak=0.645
+combined FX + motor 2 n=40960 RMS=0.133 peak=0.663

@@ -1,0 +1,18 @@
+--- 1.4.1
++++ 1.4.2
+@@ -1,6 +1,6 @@
+ N: android=http://schemas.android.com/apk/res/android
+   E: manifest (line=2)
+-    A: android:versionCode(0x0101021b)=(type 0x10)0xf
+-    A: android:versionName(0x0101021c)="1.4.1" (Raw: "1.4.1")
++    A: android:versionCode(0x0101021b)=(type 0x10)0x10
++    A: android:versionName(0x0101021c)="1.4.2" (Raw: "1.4.2")
+     A: android:installLocation(0x010102b7)=(type 0x10)0x0
+     A: android:compileSdkVersion(0x01010572)=(type 0x10)0x24
+@@ -74,5 +74,5 @@
+         A: android:name(0x01010003)="androidx.startup.InitializationProvider" (Raw: "androidx.startup.InitializationProvider")
+         A: android:exported(0x01010010)=(type 0x12)0x0
+-        A: android:authorities(0x01010018)="com.pozyvnoy.valley.fileprovider" (Raw: "com.pozyvnoy.valley.fileprovider")
++        A: android:authorities(0x01010018)="com.pozyvnoy.valley.androidx-startup" (Raw: "com.pozyvnoy.valley.androidx-startup")
+         E: meta-data (line=84)
+           A: android:name(0x01010003)="androidx.profileinstaller.ProfileInstallerInitializer" (Raw: "androidx.profileinstaller.ProfileInstallerInitializer")

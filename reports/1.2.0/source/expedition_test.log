@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Contracts] aircraft=0 cumulative failures=0
+[Contracts] aircraft=1 cumulative failures=0
+[Contracts] aircraft=2 cumulative failures=0
+[Contracts] 128 checks, 0 failed, max label 27

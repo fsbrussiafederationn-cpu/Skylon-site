@@ -1,0 +1,27 @@
+Pozyvnoy-0.4.0.apk
+HTTP/1.1 200 OK
+HTTP/2 200 
+content-type: application/vnd.android.package-archive
+content-length: 71342894
+content-disposition: attachment; filename="Pozyvnoy-0.4.0.apk"
+etag: "84ea11458b7531b2aa239e57ae1c5f922d78498e4ebf8ec56e90822225671799"
+Range 206 2048
+Byte range OK
+HTTP/1.1 200 OK
+HTTP/2 200 
+content-type: application/vnd.android.package-archive
+content-length: 56967695
+content-disposition: attachment; filename="Pozyvnoy-0.3.0.apk"
+etag: "bff466fac9009e1d904c5f710e8150780907a8043ec2a238a48065a9670f65f2"
+Range 206 2048
+Byte range OK
+HTTP/1.1 200 OK
+HTTP/2 200 
+content-type: application/vnd.android.package-archive
+content-length: 55381854
+content-disposition: attachment; filename="Pozyvnoy-0.2.1.apk"
+etag: "d86dc1f18cf9060e28e296fc52f9fa77c0a39382fbe30031b0f27a5891f0d016"
+Range 206 2048
+Byte range OK
+84ea11458b7531b2aa239e57ae1c5f922d78498e4ebf8ec56e90822225671799  -
+Full public download byte identical

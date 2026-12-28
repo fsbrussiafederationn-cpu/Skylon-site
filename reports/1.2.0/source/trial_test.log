@@ -1,0 +1,11 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Trial] length 20779.8 m, minimum clearance of 285 m corridor 112.0 m
+[Trial] aircraft 0 throttle 0.5 passed 12 max error 35.64 minimum AGL 399.31 time 100.56
+[Trial] aircraft 0 throttle 1.0 passed 12 max error 51.92 minimum AGL 347.19 time 63.64
+[Trial] aircraft 1 throttle 0.5 passed 12 max error 40.19 minimum AGL 402.36 time 89.96
+[Trial] aircraft 1 throttle 1.0 passed 12 max error 45.09 minimum AGL 368.36 time 64.25
+[Trial] aircraft 2 throttle 0.5 passed 12 max error 10.26 minimum AGL 398.46 time 416.90
+[Trial] aircraft 2 throttle 1.0 passed 12 max error 11.38 minimum AGL 398.95 time 323.25
+[Trial] 225 checks, 0 failures

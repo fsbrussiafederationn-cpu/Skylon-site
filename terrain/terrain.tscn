@@ -1,0 +1,52 @@
+[gd_scene load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://terrain/terrain.gd" id="1"]
+[ext_resource type="Shader" path="res://terrain/ground.gdshader" id="2"]
+[ext_resource type="Texture2D" path="res://terrain/alpine.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://terrain/grain.png" id="4"]
+[ext_resource type="Shader" path="res://terrain/lake.gdshader" id="5"]
+[ext_resource type="Texture2D" path="res://weather/summit.jpg" id="6"]
+
+[ext_resource type="Texture2D" path="res://terrain/alpine_rock.jpg" id="7"]
+[ext_resource type="Texture2D" path="res://terrain/alpine_occlusion.jpg" id="8"]
+[ext_resource type="Texture2D" path="res://terrain/bed.res" id="9"]
+[ext_resource type="Texture2D" path="res://terrain/ridges.res" id="10"]
+
+[ext_resource type="Texture2D" path="res://terrain/cliff.jpg" id="11"]
+[ext_resource type="Texture2D" path="res://terrain/cliff_normal.jpg" id="12"]
+[ext_resource type="Texture2D" path="res://terrain/cliff_ao.jpg" id="13"]
+
+[ext_resource type="Texture2D" path="res://terrain/strata.jpg" id="14"]
+[ext_resource type="Texture2D" path="res://terrain/strata_normal.jpg" id="15"]
+
+[sub_resource type="ShaderMaterial" id="Land"]
+shader = ExtResource("2")
+shader_parameter/cliff = ExtResource("11")
+shader_parameter/strata = ExtResource("14")
+shader_parameter/strata_n = ExtResource("15")
+shader_parameter/cliff_n = ExtResource("12")
+shader_parameter/cliff_ao = ExtResource("13")
+shader_parameter/biomes = ExtResource("3")
+shader_parameter/rock = ExtResource("7")
+shader_parameter/cavity = ExtResource("8")
+shader_parameter/flecks = ExtResource("4")
+
+[sub_resource type="ShaderMaterial" id="Water"]
+shader = ExtResource("5")
+shader_parameter/waves = ExtResource("4")
+shader_parameter/clouds = ExtResource("6")
+shader_parameter/bed = ExtResource("9")
+shader_parameter/ridges = ExtResource("10")
+
+[sub_resource type="PlaneMesh" id="LakeMesh"]
+material = SubResource("Water")
+size = Vector2(5000, 12500)
+
+[node name="Terrain" type="Node3D"]
+script = ExtResource("1")
+land = SubResource("Land")
+
+[node name="Lake" type="MeshInstance3D" parent="."]
+position = Vector3(-2500, -12, 250)
+cast_shadow = 0
+mesh = SubResource("LakeMesh")

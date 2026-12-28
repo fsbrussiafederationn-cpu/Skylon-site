@@ -1,0 +1,80 @@
+Running airbridge_test
+[Region] Острова tiles=400+300 tris=1040000 60000 x 60000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] Су-57  bots=0  start=(221.0, 0.12, 1380.0)
+[Airbridge] 175 checks, failures 0
+Running rotor_attitude_test
+airframe 4 stick (-1.0, 0.0) 360° elapsed 3.08 s
+airframe 4 stick (0.0, -1.0) 360° elapsed 4.22 s
+airframe 4 stick (0.0, 1.0) 360° elapsed 4.22 s
+[RotorAttitude] 188 checks, 0 failures
+Running view_gesture_test
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] Су-57  bots=0  start=(-10000.0, 3950.0, -10000.0)
+[View] 445 checks, failures 0
+Running radio_test
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Airbridge] ["Вереск", "Вальден"] start 0.0 / 500000.0
+[Flight] Су-57  bots=0  start=(-67.47595, 3182.625, 128.139)
+[Radio] 57 checks, failures 0
+Running instruments_test
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Instruments] 54 checks, 0 failures
+Running rotor_flight_test
+[Prop] 8 270.0 km/h
+[Prop] 9 185.0 km/h
+[Prop] 10 360.0 km/h
+[Fleet] 63 checks, 0 failed
+Running flight_test
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] F-15E  bots=0  start=(221.0, 0.12, 1380.0)
+[Flight] Manual control (0.0, 0.12, 1348.0)
+[TEST] 74 checks, 0 failures
+Running promo_test
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Promo] 14 checks, 0 failures
+Running fleet_test
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Fleet] 40 checks, 0 failures
+Running cockpit_test
+Cockpit 0 / 7 surfaces, 12200 mesh triangles plus glazing and panel
+Cockpit 1 / 7 surfaces, 11328 mesh triangles plus glazing and panel
+Cockpit 2 / 7 surfaces, 11668 mesh triangles plus glazing and panel
+Cockpit checks: 177 failures: 0
+Running speedfeel_test
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Speedfeel] 113 checks, 0 failures
+Running tablet_test
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] F-15E  bots=0  start=(0.0, 850.0, 3600.0)
+Tablet and gestures checks: 374 failures: 0
+Running layout_test
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Layout] 717 checks, 0 failures
+Running mobile_test
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] F-15E  bots=0  start=(-10000.0, 3950.0, -10000.0)
+[Mobile UI] 21 checks, 0 failures
+Running arena_test
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] F-15E  bots=0  start=(-10000.0, 3950.0, -10000.0)
+Arena checks: 581 failures: 0 full rounds: 10
+Running preview_test
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Display] Full HD (1280, 720) cap=60 interpolation=true
+[Flight] Су-57  bots=0  start=(221.0, 0.12, 1380.0)
+[Clip display] 126 checks, 0 failures
+Running update_test
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] F-15E  bots=20  start=(221.0, 0.12, 1380.0)
+[Flight] Manual control (0.0, 0.12, 1348.0)
+[Update] 55 checks, 0 failures

@@ -1,0 +1,13 @@
+Index 200 noindex, nofollow, noarchive
+APK 200 application/vnd.android.package-archive 103578859
+Resume 206 bytes 8192-16383/103578859
+Verified mobile download 103578859 9ab654e206534b71942f6db5a576dcbf2f3ad7abcf74c7ef7ab073e09ee6492e
+Pozyvnoy-1.6.3.apk 200 102774015
+Pozyvnoy-1.6.2.apk 200 102774015
+Public home still on 1.6.3
+No access by filename
+Fresh connection, status 200 from 0 through 8388607 of 103578859
+Fresh connection, status 206 from 8388608 through 68157439 of 103578859
+Fresh connection, status 206 from 68157440 through 103578858 of 103578859
+Final APK after 2 disconnections: SHA256, size and ZIP entries OK.
+Compared resumed download with signed release APK: identical

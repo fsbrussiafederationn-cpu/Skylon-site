@@ -1,0 +1,14 @@
+Mon Dec 14 03:59:26 UTC 2026
+d58821eb9a60b7206797b38dc2c319211e0638cf67415db1e922af5fc2488cb6  Pozyvnoy-1.0.0.apk
+package: name='com.pozyvnoy.valley' versionCode='5' versionName='1.0.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+native-code: 'arm64-v8a'
+Pozyvnoy-1.0.0.apk: 1 file pushed, 0 skipped. 4.3 MB/s (78300905 bytes in 17.253s)
+Mon Dec 14 04:01:08 UTC 2026
+Success
+Mon Dec 14 04:20:37 UTC 2026
+package:base.apk
+    primaryCpuAbi=arm64-v8a
+    versionCode=5 minSdk=24 targetSdk=36
+    versionName=1.0.0
+      firstInstallTime=2026-12-14 04:13:24
+Mon Dec 14 04:20:46 UTC 2026

@@ -1,0 +1,16 @@
+shot home (1280.0, 720.0)
+shot plan (1280.0, 720.0)
+shot escort (1280.0, 720.0)
+shot operations (1280.0, 720.0)
+shot hangar (1280.0, 720.0)
+[Display] Full HD (1440, 656) cap=60 interpolation=true
+[View] downward swipe (0.0, 0.887982)  basis (0.085218, -0.86105, -0.50133)
+[View] upward swipe (0.0, -0.551972)  basis (0.134086, 0.391726, -0.910259)
+home OK
+plan OK
+escort OK
+hangar OK
+operations OK
+boarding OK
+swipe-up OK
+swipe-down OK

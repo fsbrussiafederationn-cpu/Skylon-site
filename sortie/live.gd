@@ -1,0 +1,332 @@
+extends Node3D
+## Single owner for per-flight state. No aircraft or effects survive _clear().
+const Fleet=preload("res://fleet/catalog.gd")
+const Plan=preload("res://sortie/plan.gd")
+const Kit=preload("res://cockpit/shell.gd")
+const RADARS:=["Обзор 360°","Сектор","Сопровождение"]
+const DEFENCE:=["Тепловые","Диполи","Смешанные"]
+const TONE:=Color("8eeccb")
+const AMBER:=Color("ffbb79")
+const ALERT:=Color("ff795f")
+var rig=preload("res://sortie/rig.gd").new()
+var health=preload("res://sortie/systems.gd").new()
+var eyes=preload("res://sortie/optics.gd").new()
+var game
+var cfg:Dictionary
+var vehicle:=0
+var state_hint:=""
+var threat_type:=0
+var fired_type:=0
+var thermal:=12
+var chaff:=12
+var repeated:=0
+var rwr:=0.
+var bearing:=0.
+var source:Node3D
+var tracking:Node3D
+var option:=0
+var scenario
+var _strips:MeshInstance3D
+var _strip_duration:=0.
+var _water_held:=0.
+var _next_scan:=0.
+var _illumination:=false
+var _thermal_contacts:Array[Node3D]=[]
+var _on_strip:=0.
+var _announce:=0.
+var _configured:=false
+var dry:=false
+
+func setup(g,continuing:bool):
+    game=g
+    cfg=g.sortie.active
+    vehicle=g.vehicle_id()
+    g.player.deck_mode=g.sortie.current.get("deck",false)
+    health.setup(g,continuing)
+    rig.setup(g)
+    # Carrier and sea starts relocate the player and reset its flight profile.
+    g.player._profile=health.tuned
+    if g.traffic:_make_dipoles()
+    eyes.setup(g)
+    if not g.sortie.current.is_empty():
+        scenario=preload("res://sortie/scenario.gd").new()
+        scenario.setup(g)
+    g.hud._layout()
+    g.hud.draw.connect(_hud)
+    _configured=true
+    if g.sortie.current.size()>0:g._follow(.15)
+    print("[Sortie] ",vehicle," set ",g.sortie.slot(vehicle)+1," radar ",cfg.radar," view ",cfg.view," mission ",g.sortie.current.get("type","solo"))
+
+func _make_dipoles():
+    var kit=Kit.new()
+    var rng:=RandomNumberGenerator.new()
+    rng.seed=8764
+    for i in 74:
+        var p:=Vector3(rng.randf_range(-4.,4.),rng.randf_range(-2.,2.),rng.randf_range(-1.,5.))
+        kit.beam(p,p+Vector3(.32,.44,.55).rotated(Vector3.UP,i*1.6),.089,.046,Color("d3f0ff"))
+    var mat:=StandardMaterial3D.new()
+    mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+    mat.vertex_color_use_as_albedo=true
+    mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+    _strips=kit.finished(self,"Dipoles",mat)
+    _strips.hide()
+
+func guidance()->int:
+    if cfg.seek!=2:return cfg.seek
+    return game.craft.wing.count%2 if game.craft.wing else 0
+
+func guidance_name()->String:
+    return Plan.MISSILES[guidance()]
+
+func can_track(other:Node3D)->bool:
+    if not other:return false
+    if game.focus_ring and other==game.focus_ring.current and cfg.radar==2:return true
+    if cfg.radar==1:
+        var d:Vector3=game.player.to_local(other.position)
+        return d.z<0. and absf(d.x)<-d.z*.89
+    return cfg.radar!=2 or not is_instance_valid(tracking) or other==tracking
+
+func radar_range()->float:
+    var span:float=9000. if cfg.radar==1 else 6000.
+    return span*(.35+.65*health.parts[2]*.01)
+
+func radar_show(other:Node3D)->bool:
+    if health._jammed:return false
+    if cfg.radar==2:return other==tracking
+    return can_track(other)
+
+func enter_scan(other:Node3D)->bool:
+    if guidance()!=1:return true
+    if health._jammed:return false
+    return can_track(other) and game.player.position.distance_squared_to(other.position)<=radar_range()*radar_range()
+
+func on_warning(actor:Node3D):
+    _illumination=false
+    source=actor
+    threat_type=repeated%2
+    repeated+=1
+    rwr=3.5
+    _announce=0.
+    _direction()
+    game._say("Пуск   /   "+("ИК  ·  тепловые ловушки" if threat_type==0 else "РЛ  ·  диполи"))
+
+func _direction():
+    if is_instance_valid(source):
+        var d:Vector3=game.player.to_local(source.position)
+        bearing=atan2(d.x,-d.z)
+
+func _defend():
+    var g=game
+    if g.free_flight or g.flare_cd>0. or g.phase!="flight":return
+    var use_flare:bool=cfg.counter!=1 and thermal>0
+    var use_dipole:bool=cfg.counter!=0 and chaff>0
+    if not use_flare and not use_dipole:
+        g._say("Запас помех исчерпан")
+        return
+    if use_flare:
+        thermal-=1
+        g.sparks.embers.open(g.player,true)
+    if use_dipole and _strips:
+        chaff-=1
+        _strips.global_transform=g.player.global_transform
+        _strips.position+=g.player.basis.z*5.
+        _strip_duration=3.3
+        _strips.show()
+        _strips.reset_physics_interpolation()
+    g.sound.cue("flare")
+    g.flare_cd=8. if use_flare and use_dipole else 4.5
+    if g.warning<=0.:return
+    if (threat_type==0 and use_flare) or (threat_type==1 and use_dipole):
+        g.sparks.break_reply()
+        g.warning=0.
+        rwr=0.
+        g.alert_time=randf_range(9.,16.)
+        g._say("Захват сорван   /   "+("Тепловые" if threat_type==0 else "Диполи"))
+    else:g._say("Нужны "+("тепловые ловушки" if threat_type==0 else "диполи"))
+
+func action(key:String)->bool:
+    if not _configured:return false
+    var g=game
+    if rig.action(key):return true
+    match key:
+        "systems":
+            g.action("pause")
+            if g.screen:g.screen._click("ops_live")
+        "camera":
+            if not eyes.strict:return false
+            eyes.head=Vector2.ZERO
+            g.hud.center_view()
+            g._say("Обзор по центру   /   только кабина")
+        "watch":
+            if not eyes.strict:return false
+            g._say("Доступен только вид из кабины")
+        "flare":_defend()
+        "gear":
+            if health.gear_fault:g._say("Шасси повреждены")
+            elif g.player.afloat:g._say("Для выхода на сушу взлети с воды")
+            else:return false
+        "flap":
+            if not health.flap_fault:return false
+            g._say("Закрылки повреждены")
+        "visor":
+            if Fleet.jet(vehicle):
+                cfg.visor=1-cfg.visor
+                g._say("Нашлемный прицел" if cfg.visor else "Прицел по курсу")
+        "optic":
+            if not health._jammed:eyes.cycle()
+            g._say(Plan.OPTICS[eyes.glasses] if not health._jammed else "Отказ электрики")
+        "radar":
+            cfg.radar=(cfg.radar+1)%3
+            tracking=null
+            g._say(RADARS[cfg.radar])
+        "counter":
+            cfg.counter=(cfg.counter+1)%3
+            g._say(DEFENCE[cfg.counter])
+        "extinguish":g._say(health.extinguish())
+        "jettison":g._say(health.dump(true))
+        "drain":g._say(health.dump(false))
+        "quick":
+            var act:String=quick()
+            if act!="":action(act)
+        _:return false
+    return true
+
+func quick()->String:
+    if health.burning:return "extinguish"
+    if vehicle==13:return "hook" if rig.approach or game.gear_down else "wing"
+    if vehicle==14:return "vector"
+    if rig.chute and not game.player.airborne and game.player.speed>6. and (not rig.chute_spent or rig.chute_open):return "chute"
+    if vehicle==15 and game.traffic:return "turret"
+    if game.traffic:return "radar"
+    return "optic"
+
+func _quick_name(key:String)->String:
+    match key:
+        "wing":return "КРЫЛО"
+        "hook":return "ГАК  ↓" if rig.hook_down else "ГАК"
+        "extinguish":return "ТУШИТЬ"
+        "chute":return "ОТЦЕПИТЬ" if rig.chute_open else "ПАРАШЮТ"
+        "vector":return "МАРШ" if rig.vector_mode else "ВВП"
+        "turret":return "ТУРЕЛЬ"
+        "radar":return ["ОБЗОР","СЕКТОР","ЦЕЛЬ"][cfg.radar]
+    return ["НОЧЬ","ОПТИКА","ТЕПЛО"][eyes.glasses]
+
+func _scan(dt:float):
+    # Expensive line-of-sight queries run at 6 Hz, never in the HUD draw callback.
+    _next_scan-=dt
+    if _next_scan>0.:return
+    _next_scan=.16
+    var g=game
+    var prev:=_illumination
+    var other=g.nearest
+    _illumination=false
+    if not health._jammed and g.player.airborne and g.warning<=0. and g.alert_time<2.8 and is_instance_valid(other) and other.visible and other.get_child_count()>0:
+        var rack=other.get_child(0).get("wing")
+        if rack and rack.count>0 and g._seen_by(other,g.player):
+            source=other
+            _illumination=true
+            if not prev:g.sound.cue("chime",.26,.94)
+    _thermal_contacts.clear()
+    if eyes.glasses==2 and not health._jammed:
+        for bot in g.traffic.bots:
+            if bot.visible and g.player.position.distance_squared_to(bot.position)<1500.*1500. and g._seen_by(g.camera,bot):
+                _thermal_contacts.append(bot)
+                if _thermal_contacts.size()==6:break
+
+func step(dt:float):
+    var g=game
+    var p=g.player
+    if eyes.strict and g.distance_mode!=2:g.distance_mode=2
+    rig.tick(dt)
+    if g.phase=="end":return
+    if g.traffic:
+        _scan(dt)
+        if _illumination and g.warning<=0.:_direction()
+        if cfg.radar==2:
+            if g.focus_ring.ready:tracking=g.focus_ring.current
+            if tracking and (not tracking.visible or p.position.distance_squared_to(tracking.position)>radar_range()*radar_range()):tracking=null
+        if _strip_duration>0.:
+            _strip_duration=maxf(.0,_strip_duration-dt)
+            var life:=3.3-_strip_duration
+            _strips.position+=Vector3.DOWN*dt*4.6
+            _strips.scale=Vector3.ONE*(.36+life*3.2)
+            _strips.transparency=smoothstep(1.75,3.3,life)
+            if _strip_duration==0.:_strips.hide()
+        if g.warning>0.:
+            rwr=g.warning
+            _direction()
+            _announce-=dt
+            if _announce<=0.:
+                _announce=.24+rwr*.17
+                g.sound.cue("chime",.34,1.3+(3.5-rwr)*.16)
+        else:rwr=0.
+    if not p.airborne and p.speed<.35 and g._at_base(p.position):
+        _on_strip+=dt
+        if _on_strip>=4.:
+            thermal=12
+            chaff=12
+    else:_on_strip=0.
+    if p.afloat:
+        _water_held+=dt
+        if g.sortie.current.get("water",false) and _water_held>3. and p.speed<11. and not dry:
+            dry=true
+            g.score=1
+            g._finish("Приводнение выполнено",true)
+            return
+    else:_water_held=0.
+    if health._jammed and eyes.glasses!=0:
+        eyes.glasses=0
+        eyes.apply()
+    if scenario:scenario.tick(dt)
+
+func _hud():
+    var g=game
+    if not _configured or g.paused or g.phase not in ["flight","runway"] or not is_instance_valid(g.hud) or g.hidden_ui:return
+    var h=g.hud
+    var box:Rect2=h.system_tray
+    if box.has_area():
+        var l:=Rect2(box.position,Vector2(box.size.x*.47,box.size.y))
+        var right:=Rect2(l.end.x+6.,box.position.y,box.size.x-l.size.x-6.,box.size.y)
+        h._plate(l,h.EDGE,false)
+        h._text("БОРТ",l.get_center(),16,h.WHITE)
+        var key:=quick()
+        h._plate(right,ALERT if health.burning else h.EDGE,false)
+        h._text(_quick_name(key),right.get_center(),14,ALERT if health.burning else AMBER)
+    if rig._point_in>0.:
+        var k:Vector2=rig.cursor
+        h.draw_arc(k,17.,0.,TAU,24,TONE,2.,true)
+        h.draw_circle(k,2.7,TONE)
+    if (rwr>0. or _illumination) and g.traffic:
+        var d:=Vector2(sin(bearing),-cos(bearing))
+        var c:Vector2=h.size*.5+d*137.
+        var side:=d.orthogonal()
+        var color:=ALERT if rwr>0. and int(rwr*5.)%2==0 else AMBER
+        h.draw_line(c+d*13.,c+side*11.,color,3.,true)
+        h.draw_line(c+d*13.,c-side*11.,color,3.,true)
+        if rwr>0.:h._text("%s %.1f"%["ИК" if threat_type==0 else "РЛ",rwr],c-d*18.,16,color)
+        else:h._text("ОБЛУЧЕНИЕ",c-d*22.,14,color)
+    if cfg.visor and g.traffic and not eyes.strict:
+        h.draw_arc(h.size*.5,24.,.15,TAU-.15,36,TONE,1.3,true)
+    if rig.approach and not eyes.strict:
+        var t:Vector3=rig.approach.PLAN-Vector3(6.5,0.,-73.)
+        if not h.looking and not Input.is_key_pressed(KEY_V):
+            # Share the reserved lower strip with free-look. Leave the wings,
+            # touchdown point and the sight line clear throughout the approach.
+            var c:Vector2=h._reserved[4].get_center()
+            var meters:float=t.distance_to(g.player.position)
+            var remaining:String="%.1f км"%(meters*.001) if meters>=1000. else "%d м"%roundi(meters)
+            var hook:String="ТРОС ЗАЦЕПЛЕН" if rig.hooked else ("ГАК ОПУЩЕН" if rig.hook_down else "ГАК ПОДНЯТ")
+            var tone:Color=TONE if rig.hook_down else AMBER
+            h._plate(Rect2(c-Vector2(158.,20.),Vector2(316.,40.)),h.EDGE,false)
+            h._text("ПАЛУБА  %s    /    %s"%[remaining,hook],c,16,tone)
+        if g.camera.to_local(t).z<-.5:
+            var point:Vector2=g.camera.unproject_position(t)/Vector2(g.camera.get_viewport().size)*h.size
+            h.draw_arc(point,11.,0.,TAU,24,TONE,2.,true)
+    if eyes.glasses==2 and g.traffic:
+        for bot in _thermal_contacts:
+            if is_instance_valid(bot) and bot.visible and g.camera.to_local(bot.position).z<-.5:
+                var point:Vector2=g.camera.unproject_position(bot.position)/Vector2(g.camera.get_viewport().size)*h.size
+                var scale:=clampf(4600./maxf(1.,g.player.position.distance_to(bot.position)),3.,12.)
+                h.draw_line(point-Vector2.RIGHT*scale,point+Vector2.RIGHT*scale,Color("fffff1c0"),2.4,true)
+                h.draw_line(point-Vector2.DOWN*scale*.72,point+Vector2.DOWN*scale*.72,Color("fffffff5"),2.,true)
+    if scenario:scenario.paint(h)

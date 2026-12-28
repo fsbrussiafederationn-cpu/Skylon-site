@@ -1,0 +1,32 @@
+[Fleet-RI] F-15E rotate 67.0 m/s, low and slow, landing, fuel, silence. Failures so far 0
+[Fleet-RI] Су-57 rotate 60.0 m/s, low and slow, landing, fuel, silence. Failures so far 0
+[Fleet-RI] Cornhusker rotate 31.0 m/s, low and slow, landing, fuel, silence. Failures so far 0
+[Fleet-RI] AH-64 rotate 15.0 m/s, hover and sink, landing, fuel, silence. Failures so far 0
+[Fleet-RI] Ми-28НМ rotate 15.0 m/s, hover and sink, landing, fuel, silence. Failures so far 0
+[Fleet-RI] Тайга rotate 32.0 m/s, low and slow, landing, fuel, silence. Failures so far 0
+[Fleet-RI] Шмель rotate 29.0 m/s, low and slow, landing, fuel, silence. Failures so far 0
+[Fleet-RI] Искра rotate 35.0 m/s, low and slow, landing, fuel, silence. Failures so far 0
+[Fleet-RI] Полярник rotate 27.0 m/s, low and slow, landing, fuel, silence. Failures so far 0
+[Fleet-RI] Клевер rotate 23.0 m/s, low and slow, landing, fuel, silence. Failures so far 0
+[Fleet-RI] Сапсан rotate 38.0 m/s, low and slow, landing, fuel, silence. Failures so far 0
+[Fleet-RI] Су-27 rotate 64.0 m/s, low and slow, landing, fuel, silence. Failures so far 0
+[Fleet-RI] Су-35 rotate 58.0 m/s, low and slow, landing, fuel, silence. Failures so far 0
+[Fleet-RI] F-14A rotate 61.0 m/s, low and slow, landing, fuel, silence. Failures so far 0
+[Fleet-RI] Як-38 rotate 46.0 m/s, low and slow, landing, fuel, silence. Failures so far 0
+[Fleet-RI] B-17G rotate 43.0 m/s, low and slow, landing, fuel, silence. Failures so far 0
+[Fleet-RI] PBY-5A rotate 34.0 m/s, low and slow, landing, fuel, silence. Failures so far 0
+[Fleet-RI] 481 checks, 17 aircraft, 0 failures
+
+Master bus, controlled sequence in the game engine.
+PLAYBACK 0.017 
+PLAYBACK 0.432 PullUp
+PLAYBACK 2.483 PullUp
+PLAYBACK 4.532 Climb
+PLAYBACK 6.049 Climb
+PLAYBACK 7.372 
+PLAYBACK 8.606 Missile3OClockHigh
+PLAYBACK 10.330 
+PLAYBACK 12.079 LeftEngineFire
+PLAYBACK 14.388 
+SAMPLE RATE 44100.0 FRAMES 638976 LOST 0
+HEARD ["PullUp", "PullUp", "Climb", "Climb", "Missile3OClockHigh", "LeftEngineFire"]

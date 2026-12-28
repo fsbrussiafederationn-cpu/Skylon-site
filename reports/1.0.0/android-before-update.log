@@ -1,0 +1,6 @@
+pilot-040
+    primaryCpuAbi=arm64-v8a
+    versionCode=4 minSdk=24 targetSdk=36
+    versionName=0.4.0
+    lastUpdateTime=2026-12-14 04:13:24
+      firstInstallTime=2026-12-14 04:13:24

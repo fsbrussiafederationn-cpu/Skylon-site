@@ -1,0 +1,8 @@
+During package replacement Android also logged these resource warnings. App info subsequently resolved the label and icon. See info17.png.
+12-15 19:07:16.667 W/PackageManager(  659): Failure retrieving resources for com.pozyvnoy.valley
+12-15 19:08:27.488 W/PackageManager( 2083): Failure retrieving resources for com.pozyvnoy.valley
+12-15 19:09:19.639 W/PackageManager( 2083): Failure retrieving resources for com.pozyvnoy.valley
+Tue Dec 15 19:10:48 GMT 2026
+17
+37
+package:com.pozyvnoy.valley versionCode:17 uid:10234

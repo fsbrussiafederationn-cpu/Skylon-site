@@ -1,0 +1,7 @@
+Пакет, код, версия, режим сборки, SHA-256 сертификата
+com.pozyvnoy.valley  10  1.2.0  debug  c182b470d8d27996a4e4fc973f659a1b82e4fcc1fbd4ebcef95b8cd85a0cf5bb
+com.pozyvnoy.valley  11  1.2.1  debug  c182b470d8d27996a4e4fc973f659a1b82e4fcc1fbd4ebcef95b8cd85a0cf5bb
+com.pozyvnoy.valley  12  1.3.0  debug  c182b470d8d27996a4e4fc973f659a1b82e4fcc1fbd4ebcef95b8cd85a0cf5bb
+com.pozyvnoy.valley  13  1.3.1  debug  c182b470d8d27996a4e4fc973f659a1b82e4fcc1fbd4ebcef95b8cd85a0cf5bb
+com.pozyvnoy.valley  14  1.4.0  debug  c182b470d8d27996a4e4fc973f659a1b82e4fcc1fbd4ebcef95b8cd85a0cf5bb
+com.pozyvnoy.valley  15  1.4.1  release  c182b470d8d27996a4e4fc973f659a1b82e4fcc1fbd4ebcef95b8cd85a0cf5bb

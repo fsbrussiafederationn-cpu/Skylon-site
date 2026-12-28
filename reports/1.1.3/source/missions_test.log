@@ -1,0 +1,18 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Final 0 9 won=true crashed=false pos=(0.0, 0.12, 793.1522) vel=(0.0, 0.0, -0.729162)
+Final 0 16 won=true crashed=false pos=(0.0, 0.12, 793.1522) vel=(0.0, 0.0, -0.729162)
+Final 0 22 won=true crashed=false pos=(0.0, 0.12, 901.3981) vel=(0.0, 0.0, -0.892588)
+Race 0 true 44.3166666666654 / 78.6145607838669 index 3 pos (1177.582, 1450.0, -7200.0)
+Wing 0 true distance (22.0, 7.0, -100.4697)
+Final 1 9 won=true crashed=false pos=(0.0, 0.12, 813.8533) vel=(0.0, 0.0, -0.915809)
+Final 1 16 won=true crashed=false pos=(0.0, 0.12, 813.8533) vel=(0.0, 0.0, -0.915809)
+Final 1 22 won=true crashed=false pos=(0.0, 0.12, 935.4674) vel=(0.0, 0.0, -0.926511)
+Race 1 true 45.0833333333321 / 87.7862595419847 index 3 pos (1176.29, 1450.0, -7200.0)
+Wing 1 true distance (22.0, 7.0, -80.8418)
+Final 2 9 won=true crashed=false pos=(0.0, 0.12, 985.9813) vel=(0.0, 0.0, -0.614324)
+Final 2 16 won=true crashed=false pos=(0.0, 0.12, 985.9813) vel=(0.0, 0.0, -0.614324)
+Final 2 22 won=true crashed=false pos=(0.0, 0.12, 1151.627) vel=(0.0, 0.0, -0.893639)
+Race 2 true 144.316666666674 / 169.908889436099 index 3 pos (1175.343, 1450.0, -7200.0)
+Wing 2 true distance (22.0, 7.0, -152.29)
+[MISSIONS] 150 scripted runs, 9 approaches, 3 races, 3 pair flights. Failures = 0

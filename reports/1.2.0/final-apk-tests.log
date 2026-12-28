@@ -1,0 +1,75 @@
+Running flight_test
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] F-15E  bots=0  start=(221.0, 0.12, 1380.0)
+[Flight] Manual control (0.0, 0.12, 1348.0)
+[TEST] 74 checks, 0 failures
+Running mobile_test
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] F-15E  bots=0  start=(-10000.0, 3950.0, -10000.0)
+[Mobile UI] 21 checks, 0 failures
+Running hangar_test
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Hangar] checked objectives [0, 4, 8, 11, 14, 16, 1, 3, 6, 2, 5, 7, 9, 13, 17, 10, 12, 15]
+[Hangar] 111 checks, 0 failures
+Running showroom_test
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Showroom] 15 checks, 0 failures
+Running career_style_test
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Career UI] 740 checks, 0 failures
+Running speed_test
+[Speed] k2 altitude 600 throttle 0.70 -> 185.0 km/h
+[Speed] k2 altitude 600 throttle 1.00 -> 236.0 km/h
+[Speed] k2 altitude 600 throttle 1.00 -> 236.0 km/h
+[Speed] 68 checks, 0 failures
+Running vortices_test
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Wing vortices] 45 checks, 0 failed
+Running crossing_test
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] Су-57  bots=0  start=(-10000.0, 3950.0, 10000.0)
+[Traverse] Су-57 start=4 distance=59259 m  max displacement/frame=6.83576917648315 m  min AGL=1082.76636497974 m  center=true border=true back=true
+[Traverse] failures=0
+Running update_test
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] F-15E  bots=20  start=(221.0, 0.12, 1380.0)
+[Flight] Manual control (0.0, 0.12, 1348.0)
+[Update] 55 checks, 0 failures
+Running scenery_test
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Scenery] 115 passed, 0 failed
+Running maps_test
+Seams 760 max_gap_m=0.0
+[District] 4 outer tiles=300 ray delta=0.00107981363962 seam samples=61200 gap=0.00000000000756
+region=4 batches=24 sites={ "Запад": (-4080.0, 0.0, 540.0), "Залив": (8220.0, 0.0, 9060.0), "Виадук": (5900.888, 102.0, -2320.0), "Шпиль": (4018.0, 3.066667, -2826.0), "Арена": (2960.0, 6.270833, 1970.0), "Порт": (10420.0, 7.0, 7020.0), "Экспресс": (3428.0, 40.0, -3150.0), "Створки": (4640.0, 10.0, -5100.0), "Новый город": (21480.0, 36.0, -18600.0), "Руины форта": (-23280.0, 152.0, 21240.0), "Старая обсерватория": (-21720.0, 219.0, -23160.0), "Виадук Восток": (24600.0, 15.875, 20880.0) }
+regions checks=14734 errors=0
+Running map_input_test
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Display] HD (1280, 720) cap=30 interpolation=true
+[Flight] F-15E  bots=0  start=(-10000.0, 3950.0, -10000.0)
+[Map input] 26 passed, 0 failed
+Running minimap_test
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Minimap] 50 passed, 0 failed
+Running navigation_test
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Navigation] 46 checks, 0 failures
+Running expedition_test
+[Contracts] aircraft=0 cumulative failures=0
+[Contracts] aircraft=1 cumulative failures=0
+[Contracts] aircraft=2 cumulative failures=0
+[Contracts] 128 checks, 0 failed, max label 27
+Running pilot6_test
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Display] HD (1280, 720) cap=60 interpolation=true
+[Flight] F-15E  bots=0  start=(10000.0, 3950.0, -10000.0)
+[Pilot 6] 55 checks, 0 failures

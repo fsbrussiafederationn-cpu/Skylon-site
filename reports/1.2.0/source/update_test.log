@@ -1,0 +1,20 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] Су-57  bots=0  start=(-10000.0, 3950.0, -10000.0)
+[Camera] max change per frame 0.442 degrees
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] Су-57  bots=0  start=(10000.0, 3950.0, -10000.0)
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] Су-57  bots=0  start=(10000.0, 3950.0, 10000.0)
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] Cornhusker  bots=0  start=(-10000.0, 3950.0, 10000.0)
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] F-15E  bots=20  start=(221.0, 0.12, 1380.0)
+[Flight] Manual control (0.0, 0.12, 1348.0)
+[Update] 55 checks, 0 failures

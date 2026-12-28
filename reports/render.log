@@ -1,0 +1,21 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+[Valley] 400 tiles, 1205000 triangles, 30000 x 30000 m
+[Flight] Су-57  bots=20  start=(221.0, 0.12, 1380.0)
+Capture taxi calls=217.0 verts=712133.0
+taxi p=(109.1916, 0.12, 1380.0) speed=23.439540273508 nearest=Traffic_04:<Node3D#105344143701>
+Capture out calls=208.0 verts=642597.0
+[Flight] Manual control (0.0, 0.12, 1348.0)
+runway p=(0.0, 0.12, 1348.0) speed=0.0 nearest=Traffic_04:<Node3D#105344143701>
+Capture runway calls=379.0 verts=877725.0
+runway p=(0.0, 0.12, 1224.749) speed=61.0077601145013 nearest=Traffic_04:<Node3D#105344143701>
+flight p=(0.0, 21.47117, 1092.229) speed=84.5367081123677 nearest=Traffic_04:<Node3D#105344143701>
+flight p=(0.0, 84.23381, 890.8638) speed=109.822020781947 nearest=Traffic_05:<Node3D#105428029786>
+Capture climb calls=382.0 verts=784427.0
+flight p=(96.35748, 260.5674, 339.0308) speed=155.936192399481 nearest=Traffic_05:<Node3D#105428029786>
+flight p=(107.0541, 270.7375, 308.3703) speed=158.0097563245 nearest=Traffic_05:<Node3D#105428029786>
+Capture air calls=357.0 verts=692934.0
+flight p=(143.662, 302.8625, 212.5567) speed=164.273766068621 nearest=Traffic_04:<Node3D#105344143701>
+Capture pause calls=264.0 verts=685278.0
+Capture return calls=182.0 verts=35479.0

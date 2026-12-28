@@ -1,0 +1,150 @@
+extends RefCounted
+## A small course-up inset for this round. Uses the same scene positions and
+## team palette as the labels. No extra world, texture, sensors or camera.
+const Cards=preload("res://flight/contact_labels.gd")
+const SPAN:=6000.
+const MAX_AIR:=24
+const MAX_CLIPS:=60
+const WARM:=Color("ffdc6b")
+const DIAL=preload("res://flight/instruments/dial.svg")
+const JET=preload("res://flight/instruments/silhouette.svg")
+const STREAK=preload("res://flight/instruments/streak.svg")
+const LABELS:=["С","В","Ю","З"]
+const BLIP:=Color("77ff9f")
+const FRONT:=Color("59ff8a")
+const TRAIL:=Color("28f567")
+const ART_SCALE:=.831
+const FACE:=204.
+var center:=Vector2.ZERO
+var scale:=0.
+var _origin:=Vector2.ZERO
+var _turn:=0.
+var _at:=PackedVector2Array()
+var _paper:=PackedColorArray()
+var _span:=SPAN
+var aircraft:=0
+var tokens:=0
+var _direction:=PackedFloat32Array()
+var _sweep:=ArrayMesh.new()
+
+# Static quads for an arbitrary number of identical glyphs. The same
+# three draw calls cover a single aircraft and a busy rotorcraft round.
+var _planes:=MultiMesh.new()
+var _clips:=MultiMesh.new()
+var _lights:=MultiMesh.new()
+
+func _quad(batch:MultiMesh,count:int,box:Rect2):
+    var corners:=PackedVector2Array([box.position,Vector2(box.end.x,box.position.y),box.end,Vector2(box.position.x,box.end.y)])
+    var data:=[]
+    data.resize(Mesh.ARRAY_MAX)
+    data[Mesh.ARRAY_VERTEX]=corners
+    data[Mesh.ARRAY_TEX_UV]=PackedVector2Array([Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN])
+    data[Mesh.ARRAY_INDEX]=PackedInt32Array([0,1,2,2,3,0])
+    var shape:=ArrayMesh.new()
+    shape.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data)
+    batch.transform_format=MultiMesh.TRANSFORM_2D
+    batch.use_colors=batch!=_lights
+    batch.mesh=shape
+    batch.instance_count=count
+    batch.visible_instance_count=0
+
+func _init():
+    _quad(_planes,MAX_AIR,Rect2(-11,-11,22,22))
+    _quad(_clips,MAX_CLIPS,Rect2(-7,-6,14,24))
+    _quad(_lights,MAX_CLIPS,Rect2(-1.6,-3.6,3.2,3.2))
+    _at.resize(MAX_AIR+MAX_CLIPS)
+    _paper.resize(_at.size())
+    _direction.resize(_at.size())
+    # One translucent fan, baked once. Only its 2D transform changes.
+    var pos:=PackedVector2Array()
+    var colors:=PackedColorArray()
+    for i in 28:
+        var w:=float(i)/28.
+        var v:=float(i+1)/28.
+        pos.append(Vector2.ZERO)
+        pos.append(Vector2.RIGHT.rotated(-1.51*w))
+        pos.append(Vector2.RIGHT.rotated(-1.51*v))
+        colors.append(Color(FRONT,.068))
+        colors.append(Color(TRAIL,.51*pow(1.-w,2.1)))
+        colors.append(Color(TRAIL,.51*pow(1.-v,2.1)))
+    var data:=[]
+    data.resize(Mesh.ARRAY_MAX)
+    data[Mesh.ARRAY_VERTEX]=pos
+    data[Mesh.ARRAY_COLOR]=colors
+    _sweep.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data)
+
+func _sample(actor:Node3D,tint:Color,plane:bool):
+    var flat:=Vector2(actor.position.x,actor.position.z)-_origin
+    var d:=flat.length()
+    if d>_span:return
+    var index:=aircraft+tokens
+    # Open up the very small distances around the centre of a phone screen.
+    var local:=flat.rotated(_turn)
+    var unit:=local.normalized() if d>.001 else Vector2.UP
+    var radius:=lerpf(18. if plane else 5.,scale-8.,sqrt(d/_span))
+    _at[index]=center+unit*radius
+    _direction[index]=atan2(-actor.basis.z.x,actor.basis.z.z)+_turn
+    _paper[index]=tint
+    if plane:aircraft+=1
+    else:tokens+=1
+
+func capture(g,box:Rect2):
+    center=box.get_center()
+    scale=box.size.x*.5*ART_SCALE
+    _turn=-g.player.heading
+    _origin=Vector2(g.player.position.x,g.player.position.z)
+    aircraft=0
+    tokens=0
+    var ops=g.sortie.live if g.get("sortie") else null
+    _span=ops.radar_range() if ops else SPAN
+    if is_instance_valid(g.traffic):
+        for other in g.traffic.bots:
+            if aircraft>=MAX_AIR:break
+            if ops and not ops.radar_show(other):continue
+            if other.visible and other.get_meta("round_hp",3)>0:
+                _sample(other,Cards.ENEMY if other.get_meta("team",1)==1 else Cards.FRIEND,true)
+    if is_instance_valid(g.sparks):
+        if g.sparks.token.visible:_sample(g.sparks.token,WARM,false)
+        if g.sparks.response.visible:_sample(g.sparks.response,Color("ff9f4f"),false)
+    if g.comet_view:
+        for slot in g.comet_view._slots:
+            if tokens>=MAX_CLIPS:break
+            if slot.visible:_sample(slot,WARM,false)
+
+func paint(h,box:Rect2):
+    capture(h.game,box)
+    var c:=center
+    var r:=scale
+    h.draw_texture_rect(DIAL,box,false)
+    var a:float=fposmod(h.game.clock*1.95,TAU)-.63
+    if not h._option6("reduced",false):
+        h.draw_mesh(_sweep,null,Transform2D(a,Vector2.ONE*r,0.,c))
+        var edge:=c+Vector2.RIGHT.rotated(a)*r
+        h.draw_line(c,edge,Color(FRONT,.21),5.,true)
+        h.draw_line(c,edge,Color(FRONT,.95),1.6,true)
+        h.draw_circle(edge,1.9,BLIP,true,-1.,true)
+    for i in 4:
+        var north:=c+Vector2.UP.rotated(_turn+i*PI*.5)*(r-10.)
+        h._bearing(LABELS[i],north,13,Color("d4ffdd") if i==0 else Color("94e6ac"))
+    _update_batches()
+    if aircraft:h.draw_multimesh(_planes,JET)
+    if tokens:
+        h.draw_multimesh(_clips,STREAK)
+        h.draw_multimesh(_lights,null)
+    h.draw_set_transform(c)
+    h.draw_texture_rect(JET,Rect2(-13,-13,26,26),false,Color("e9fff0"))
+    h.draw_set_transform(Vector2.ZERO)
+
+func _update_batches():
+    for i in aircraft:
+        _planes.set_instance_transform_2d(i,Transform2D(_direction[i],_at[i]))
+        _planes.set_instance_color(i,_paper[i])
+    for j in tokens:
+        var i:=aircraft+j
+        var tr:=Transform2D(_direction[i],_at[i])
+        _clips.set_instance_transform_2d(j,tr)
+        _clips.set_instance_color(j,_paper[i])
+        _lights.set_instance_transform_2d(j,tr)
+    _planes.visible_instance_count=aircraft
+    _clips.visible_instance_count=tokens
+    _lights.visible_instance_count=tokens

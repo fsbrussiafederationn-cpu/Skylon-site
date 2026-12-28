@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Relief] region=0 normals=917600 matched=42499 steep=434219 outcrops=60044 GL=true max_anchor_error_m=0.00547281902618
+[Region] Арктика tiles=400+300 tris=1040000 60000 x 60000 m
+[Relief] region=1 normals=557900 matched=36299 steep=195365 outcrops=40644 GL=true max_anchor_error_m=0.00428365072776
+[Region] Пустыня tiles=400+300 tris=1040000 60000 x 60000 m
+[Relief] region=2 normals=557900 matched=36299 steep=93188 outcrops=40927 GL=true max_anchor_error_m=0.00435791015536
+[Region] Острова tiles=400+300 tris=1040000 60000 x 60000 m
+[Relief] region=3 normals=557900 matched=36299 steep=22897 outcrops=7324 GL=true max_anchor_error_m=0.00122578938931
+[Region] Мегаполис tiles=400+300 tris=1040000 60000 x 60000 m
+[Relief] region=4 normals=557900 matched=36299 steep=116573 outcrops=30976 GL=true max_anchor_error_m=0.00219930013304
+[Relief] checks=7770 errors=0

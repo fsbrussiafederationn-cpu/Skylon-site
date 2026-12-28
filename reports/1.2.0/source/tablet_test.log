@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Panel aero 4 menu
+Panel world 4 menu
+Panel pilot 8 menu
+Panel races 5 menu
+Panel story 4 menu
+Panel sonic 2 menu
+Panel mobile 4 menu
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] F-15E  bots=0  start=(-10000.0, 3950.0, -10000.0)
+Panel aero 4 pause
+Panel world 4 pause
+Panel pilot 5 pause
+Panel races 5 pause
+Panel story 4 pause
+Panel sonic 2 pause
+Panel mobile 4 pause
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] F-15E  bots=0  start=(0.0, 850.0, 3600.0)
+Tablet and gestures checks: 372 failures: 0

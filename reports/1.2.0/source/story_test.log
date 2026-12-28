@@ -1,0 +1,67 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[story] launching 0
+[Region] Арктика tiles=400+300 tris=1040000 60000 x 60000 m
+[Display] HD (1280, 720) cap=60 interpolation=true
+[Flight] Cornhusker  bots=0  start=(-4080.0, 34.0, 2660.0)
+[story] ferry (-4080.0, 0.12, 1667.673) Почта доставлена на Полюс
+[story] launching 2
+[Region] Арктика tiles=400+300 tris=1040000 60000 x 60000 m
+[Display] HD (1280, 720) cap=60 interpolation=true
+[Flight] Cornhusker  bots=0  start=(8220.0, 108.0, 11570.0)
+[story] launching 1
+[Region] Арктика tiles=400+300 tris=1040000 60000 x 60000 m
+[Display] HD (1280, 720) cap=60 interpolation=true
+[Flight] Cornhusker  bots=0  start=(-300.0, 247.0, -2600.0)
+[story] launching 3
+[Region] Арктика tiles=400+300 tris=1040000 60000 x 60000 m
+[Display] HD (1280, 720) cap=60 interpolation=true
+[Flight] Cornhusker  bots=0  start=(-4294.0, 247.0, 2595.0)
+[story] launching 4
+[Region] Арктика tiles=400+300 tris=1040000 60000 x 60000 m
+[Display] HD (1280, 720) cap=60 interpolation=true
+[Flight] Cornhusker  bots=0  start=(60.0, 300.0, -5800.0)
+[story] launching 5
+[Region] Арктика tiles=400+300 tris=1040000 60000 x 60000 m
+[Display] HD (1280, 720) cap=60 interpolation=true
+[Flight] Cornhusker  bots=0  start=(0.0, 136.0, 4460.0)
+[story] launching 6
+[Region] Арктика tiles=400+300 tris=1040000 60000 x 60000 m
+[Display] HD (1280, 720) cap=60 interpolation=true
+[Flight] Cornhusker  bots=0  start=(-4400.0, 252.0, 3020.0)
+[story] launching 7
+[Region] Арктика tiles=400+300 tris=1040000 60000 x 60000 m
+[Display] HD (1280, 720) cap=60 interpolation=true
+[Flight] Cornhusker  bots=0  start=(-373.0, 240.0, -3720.0)
+[story] launching 8
+[Region] Арктика tiles=400+300 tris=1040000 60000 x 60000 m
+[Display] HD (1280, 720) cap=60 interpolation=true
+[Flight] Cornhusker  bots=0  start=(7870.0, 252.0, 11470.0)
+[story] launching 3
+[Region] Арктика tiles=400+300 tris=1040000 60000 x 60000 m
+[Display] HD (1280, 720) cap=60 interpolation=true
+[Flight] Cornhusker  bots=0  start=(7936.0, 247.0, 11415.0)
+[story] launching 5
+[Region] Арктика tiles=400+300 tris=1040000 60000 x 60000 m
+[Display] HD (1280, 720) cap=60 interpolation=true
+[Flight] Cornhusker  bots=0  start=(0.0, 136.0, 4460.0)
+[Region] Арктика tiles=400+300 tris=1040000 60000 x 60000 m
+[Display] HD (1280, 720) cap=60 interpolation=true
+[Flight] Cornhusker  bots=0  start=(-373.0, 240.0, -3720.0)
+[Region] Арктика tiles=400+300 tris=1040000 60000 x 60000 m
+[Display] HD (1280, 720) cap=60 interpolation=true
+[Flight] Cornhusker  bots=0  start=(-303.0, 228.1, -5535.0)
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Display] HD (1280, 720) cap=60 interpolation=true
+[Flight] Cornhusker  bots=0  start=(221.0, 0.12, 1380.0)
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Display] HD (1280, 720) cap=60 interpolation=true
+[Flight] Cornhusker  bots=0  start=(221.0, 0.12, 1380.0)
+[Flight] Manual control (0.0, 0.12, 1348.0)
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Display] HD (1280, 720) cap=60 interpolation=true
+[Flight] Cornhusker  bots=0  start=(0.0, 0.12, 1348.0)
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Display] HD (1280, 720) cap=60 interpolation=true
+[Flight] Cornhusker  bots=0  start=(221.0, 0.12, 1380.0)
+[STORY] tests=100 errors=0 render=false

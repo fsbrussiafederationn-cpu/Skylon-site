@@ -1,0 +1,29 @@
+package:com.pozyvnoy.valley versionCode:18 uid:10209 firstInstallTime=2026-12-19 00:26:22 ARM64 OK
+package:com.pozyvnoy.valley versionCode:20 uid:10209 firstInstallTime=2026-12-19 00:26:22 ARM64 OK
+INSTALL VERIFIED
+Main loop started. Checking stability for 60 Android seconds.
+package:com.pozyvnoy.valley versionCode:20 uid:10209 firstInstallTime=2026-12-19 00:26:22 ARM64 + providers OK
+package:com.pozyvnoy.valley versionCode:21 uid:10209 firstInstallTime=2026-12-19 00:26:22 ARM64 + providers OK
+INSTALL VERIFIED 18 -> 20 -> 21
+package:com.pozyvnoy.valley versionCode:21 uid:10209 firstInstallTime=2026-12-19 00:26:22 ARM64 + providers OK
+package:com.pozyvnoy.valley versionCode:22 uid:10209 firstInstallTime=2026-12-19 00:26:22 ARM64 + providers OK
+INSTALL VERIFIED 18 -> 20 -> 21 -> 22
+Main loop started. Checking stability for 60 Android seconds.
+Renderer: I/godot   ( 3405): OpenGL API OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947)) - Compatibility - Using Device: Google (Google Inc. (Google)) - Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+Process stable.
+MENU VERIFIED 1.6.3
+package:com.pozyvnoy.valley versionCode:22 uid:10209 firstInstallTime=2026-12-19 00:26:22 ARM64 + providers OK
+package:com.pozyvnoy.valley versionCode:23 uid:10209 firstInstallTime=2026-12-19 00:26:22 ARM64 + providers OK
+INSTALL VERIFIED 18 -> 20 -> 21 -> 22 -> 23
+Main loop started. Checking stability for 60 Android seconds.
+Renderer: I/godot   ( 4897): OpenGL API OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947)) - Compatibility - Using Device: Google (Google Inc. (Google)) - Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+Process stable.
+MENU VERIFIED 1.6.4
+
+Android 15, released 1.6.4, 960x540, process 4897
+Settings > Mixer. RITA on, ATC on: mixer-on.png
+Tap RITA. RITA off, ATC on: mixer-off.png
+Tap RITA. RITA on, ATC on: mixer-restored.png
+The emulator ran with -no-audio. Actual mixed audio was recorded in Godot on Linux.
+OpenGL ES startup warning: Failed to load cached shader, recompiling.
+A first menu frame and subsequent settings views rendered successfully.

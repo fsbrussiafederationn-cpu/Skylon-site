@@ -1,0 +1,19 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] Су-57  bots=0  start=(-10000.0, 3950.0, -10000.0)
+[Traverse] Су-57 start=1 distance=59259 m  max displacement/frame=6.83576917648315 m  min AGL=1365.6532043616 m  center=true border=true back=true
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] Cornhusker  bots=0  start=(10000.0, 3950.0, -10000.0)
+[Traverse] Cornhusker start=2 distance=57458 m  max displacement/frame=1.09364712238312 m  min AGL=1480.72619870107 m  center=true border=true back=true
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] F-15E  bots=0  start=(10000.0, 3950.0, 10000.0)
+[Traverse] F-15E start=3 distance=59335 m  max displacement/frame=7.10974740982056 m  min AGL=518.252389526368 m  center=true border=true back=true
+[Valley] 400+300 terrain tiles, 1745000 triangles, 60000 x 60000 m
+[Display] Full HD (1920, 1080) cap=60 interpolation=true
+[Flight] Су-57  bots=0  start=(-10000.0, 3950.0, 10000.0)
+[Traverse] Су-57 start=4 distance=59259 m  max displacement/frame=6.83576917648315 m  min AGL=1082.76636497974 m  center=true border=true back=true
+[Traverse] failures=0

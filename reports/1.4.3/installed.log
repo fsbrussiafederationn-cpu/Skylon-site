@@ -1,0 +1,24 @@
+12-15 19:05:08.444 W/PackageManager(  659): Skipping provider name com.pozyvnoy.valley.fileprovider (in package com.pozyvnoy.valley): name already used by com.pozyvnoy.valley
+12-15 19:05:13.038 I/PackageManager(  659): installation completed for package:com.pozyvnoy.valley.
+12-15 19:07:10.303 W/PackageManager(  659): Skipping provider name com.pozyvnoy.valley.fileprovider (in package com.pozyvnoy.valley): name already used by com.pozyvnoy.valley
+12-15 19:07:11.425 I/PackageManager(  659): installation completed for package:com.pozyvnoy.valley.
+12-15 19:09:12.691 I/PackageManager(  659): installation completed for package:com.pozyvnoy.valley.
+
+[com.pozyvnoy.valley.fileprovider]:
+[com.pozyvnoy.valley.androidx-startup]:
+primaryCpuAbi=arm64-v8a
+versionCode=17 minSdk=24 targetSdk=36
+versionName=1.4.3
+
+Single installed base APK confirmed. Reading bytes through adb.
+Android 17 installed base.apk identical to release. Bytes 91183515 SHA-256 7d19996d21297f05c45bd436d1edb0024c04748ea5c503f9e0045bbe1f3ee6b5
+Launcher resolves: com.pozyvnoy.valley/com.godot.game.GodotAppLauncher
+
+Full public download identical to release. Bytes 91183515 SHA-256 7d19996d21297f05c45bd436d1edb0024c04748ea5c503f9e0045bbe1f3ee6b5
+HTTP/1.1 200 OK
+HTTP/2 200
+content-type: application/vnd.android.package-archive
+content-length: 91183515
+accept-ranges: bytes
+content-disposition: attachment; filename="Pozyvnoy-1.4.3.apk"
+etag: "7d19996d21297f05c45bd436d1edb0024c04748ea5c503f9e0045bbe1f3ee6b5"
