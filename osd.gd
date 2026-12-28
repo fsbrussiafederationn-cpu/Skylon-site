@@ -29,6 +29,7 @@ var readouts:={}
 var exclusion:Array[Rect2]=[]
 
 var kvn_style:=false
+var vampire:=preload("res://vampire_osd.gd").new()
 
 # Земная вертикаль в осях корпуса. При крене вправо горизонт поднимается
 # вправо. При подъёме носа линия уходит вниз. Угол установки камеры
@@ -147,6 +148,7 @@ func stick(ui,p:Vector2,v:Vector2,gas:bool):
   keycap(ui,"restart",Rect2(p.x+4,y,bw,54),"К бойцу" if ui.game.foot_active else "Новый",18)
  else:
   if ui.game.heavy:
+   if ui.game.settings.vampire_osd and vampire.panel_top:return
    keycap(ui,"hover",Rect2(p.x-89,p.y-r-100,178,82),"В Acro" if ui.game.lift.held and not ui.game.lift.flying else "Зависнуть",22)
   else:keycap(ui,"acro",Rect2(p.x-77,p.y-r-100,154,82),"Acro",25)
 
@@ -185,14 +187,20 @@ func draw(ui):
  horizon.clear()
  exclusion.clear()
  kvn_style=g.kvn
+ if g.heavy and g.lift.map_visible:
+  if g.mode=="flight":g.lift.draw_map(ui)
+  return
+ var instruments:bool=g.heavy and g.settings.vampire_osd
+ if instruments:vampire.draw(ui)
+ else:vampire.cards.clear()
  stick(ui,ui.left_center,ui.left,true)
  stick(ui,ui.right_center,ui.right,false)
- keycap(ui,"pause",Rect2(ui.w-maxf(32.,edge)-116.,31.,116.,54.),"Пауза",18)
- if g.settings.counter:serif(ui,"%d FPS"%hz,edge,20,16)
+ if not instruments:
+  keycap(ui,"pause",Rect2(ui.w-maxf(32.,edge)-116.,31.,116.,54.),"Пауза",18)
+  if g.heavy:keycap(ui,"hud_switch",Rect2(ui.w-maxf(32.,edge)-209.,31.,84.,54.),"OSD",18)
+  if g.settings.counter:serif(ui,"%d FPS"%hz,edge,20,16)
  if g.heavy:
-  # Только кнопки и игровая информация, без имитации экрана оператора.
   g.lift.draw(ui)
-  if g.lift.map_visible:return
  elif not g.kvn:
   signal_icon(ui,Vector2(edge+17,56),g.signal_level,true)
   pix(ui,"2:%03d"%g.lq,edge+52,46,1.06,0,24.)

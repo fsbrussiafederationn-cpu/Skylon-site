@@ -1,9 +1,10 @@
-# Ресурсы версии 0.10
+# Ресурсы версии 0.11
 
 | Содержимое | Каталог или файл | Источник и условия |
 |---|---|---|
 | Обычный FPV, модель и карты материалов | [fpv.glb](../assets/models/drones/fpv.glb) | «FPV drone», NOOB, CC BY 4.0. [Источник и изменения](../licenses/FPV_NOTICE.txt) |
 | КВН, модель и материалы | [kvn.glb](../assets/models/drones/kvn.glb) | Модель создана по фотографии для этого проекта. [Исходник Blender](../extras/blender/kvn.blend) |
+| Приборы Vampire | [Отрисовка в Godot](../vampire_osd.gd) | Компоновка по [фотографии пульта в Focus](https://focus.ua/static/storage/originals/1/1b/c71fa41bbee5a45ed5ac816c5194b1b1.jpg). Подписи и значения в игре описаны в [обзоре 0.11](UPDATE-011.md). |
 | Гексакоптер Vampire | [Оригинал от Karosio](../assets/models/air/source/vampire_babayaga.glb) и [адаптация](../assets/models/air/vampire.glb) | 16 254 треугольника, шесть винтов, четыре подвески. [CC BY-NC-SA 4.0, только для некоммерческого использования](../licenses/Airframes.txt) |
 | Новые предметы лагеря, руины, пни и бурелом | [assets/front](../assets/front/) | Семь моделей Poly Haven и снимок кирпичной кладки под CC0. [Источники и изменения](../licenses/Front.txt) |
 | Миномёт и опоры КВН | [mortar.gd](../mortar.gd), [main.gd](../main.gd) | Авторские игровые 3D-модели на основе [gear_model.gd](../gear_model.gd) |

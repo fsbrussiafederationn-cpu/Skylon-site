@@ -8,6 +8,18 @@ var pilot_yaw := 0.0
 var pilot_initial := 0.0
 var kvn_initial := 0.0
 
+var attitudes_drawn := 0
+
+# На дисплее Godot проверяет триангуляцию даже при вертикальном пикировании.
+# scripts/test.sh отклоняет весь набор при любой ошибке рендера.
+func draw_vampire_angles():
+    var ui = game.ui
+    for pitch in [-90., -89., -80., -77., -72., -70., -45., 0., 45., 70., 72., 77., 80., 89., 90.]:
+        for roll in 24:
+            var body := Basis.from_euler(Vector3(deg_to_rad(pitch), .5, deg_to_rad(15. * roll)))
+            ui.hud.vampire._horizon(ui, Vector2(70., 70.), 40., body)
+            attitudes_drawn += 1
+
 func _initialize():
     call_deferred("test")
 
@@ -239,6 +251,10 @@ func test():
     await altitude_and_camera()
     await crash_and_home()
     await kvn_test()
+    game.ui.draw.connect(draw_vampire_angles, CONNECT_ONE_SHOT)
+    game.ui.queue_redraw()
+    await frames(3)
+    check(attitudes_drawn == 360, "Vampire horizon full pitch and roll sweep")
     await frames(30)
     game.queue_free()
     await frames(3)

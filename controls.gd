@@ -438,7 +438,8 @@ func settings():
   var note:="4K  •  Рендер 3840 × 2160. Если FPS падает, выбери «Высокая»." if game.quality==4 else "Режим 4K повышает нагрузку на телефон. Для плавной игры начни с «Высокой»."
   label(note,x+43,y+514,18,MUTED,R)
  if tab==1:
-  button("nose",Rect2(x+527,y+23,241,53),"Корпус в кадре",game.settings.nose,19)
+  if game.heavy:button("hud_switch",Rect2(x+527,y+23,241,53),"Приборы OSD",game.settings.vampire_osd,19)
+  else:button("nose",Rect2(x+527,y+23,241,53),"Корпус в кадре",game.settings.nose,19)
 
  for i in SLIDERS[tab].size():
   var item=SLIDERS[tab][i]
@@ -555,6 +556,13 @@ func action(key:String):
  match key:
   "author":OS.shell_open("https://sketchfab.com/3d-models/vampire-uav-babayaga-f49e65781b32465c86841617e82fcae7")
   "vampire":game.select_profile(2)
+  "route_map":
+   if game.heavy and game.mode=="flight":game.lift.open_map()
+  "hud_switch":
+   if game.heavy:
+    game.settings.vampire_osd=not game.settings.vampire_osd
+    game.save()
+    queue_redraw()
   "thermal":game.heat(not game.heat_on)
   "park":game.park()
   "kvn","fpv":game.select_drone(key=="kvn")
@@ -620,7 +628,7 @@ func touch(id:int,point:Vector2,phase:int):
   elif game.mode=="intro" and not info and not "spin" in fingers.values():
    fingers[id]="spin"
    last_drag=pos
-  elif game.mode=="flight" and game.armed:
+  elif game.mode=="flight" and game.armed and not game.lift.flying:
    if (pos-left_center).abs()[(pos-left_center).abs().max_axis_index()]<radius+32 and not "left" in fingers.values():fingers[id]="left"
    if (pos-right_center).abs()[(pos-right_center).abs().max_axis_index()]<radius+32 and not "right" in fingers.values():fingers[id]="right"
  if not fingers.has(id):return
@@ -684,7 +692,10 @@ func _input(e):
   if e.keycode==KEY_ESCAPE:
    if info:info=false
    else:game.back()
-  elif not game.in_settings and not info and not game.workshop.opened and not game.lift.map_visible:
+  elif not game.in_settings and not info and not game.workshop.opened:
+   if game.mode=="flight" and game.lift.map_visible:
+    if e.keycode in [KEY_SPACE,KEY_ENTER]:game.pause()
+    return
    if e.keycode==KEY_R:game.retry()
    if e.keycode in [KEY_SPACE,KEY_ENTER]:
     if game.mode=="flight":game.pause()
@@ -695,7 +706,7 @@ func _input(e):
    if e.keycode==KEY_TAB:game.toggle_settings()
 
 func sample_keys(dt:float):
- if not game.armed or game.lift.map_visible:return
+ if not game.armed or game.lift.map_visible or game.lift.flying:return
  if not "left" in fingers.values():
   var gas:=int(Input.is_physical_key_pressed(KEY_W))-int(Input.is_physical_key_pressed(KEY_S))
   left.y=clampf(left.y+gas*dt*.48,0.,1.)

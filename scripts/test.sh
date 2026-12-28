@@ -52,7 +52,7 @@ fi
 suites=(
   session_test terrain_test flight_test campaign traffic endless osd_test layout_test horizon_test
   forest_start_test village_test scouts_test hiding_test fall_test blast_test
-  scene_test damage_test camp_test player_test foot_round_test audio_test scenery_test workshop_test
+  scene_test damage_test camp_test player_test foot_round_test audio_test scenery_test workshop_test vampire_test
 )
 if [[ $graphics == yes ]]; then suites+=(touch_test foot_touch_test); fi
 

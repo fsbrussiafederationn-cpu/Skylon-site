@@ -1,8 +1,16 @@
-# FPV Лесной фронт · 0.10
+# FPV Лесной фронт · 0.11
 
 Игра от первого лица для Android на **Godot 4.7.2 и GDScript**. В пешем режиме можно дойти до лагеря, запустить выбранный дрон с позиции персонажа и вернуться к нему с тем же снаряжением. Для отдельных вылетов доступны четыре задания, бесконечный режим с транспортом и поиск в деревне.
 
-**[Скачать APK · 51,3 МБ](https://raw.githubusercontent.com/fsbrussiafederationn-cpu/Skylon-site/fpv-forest/extras/build/FPV_Acro_v0.10.apk)** · [Весь проект ZIP](https://github.com/fsbrussiafederationn-cpu/Skylon-site/archive/refs/heads/fpv-forest.zip) · [Руководство 0.9 PDF](docs/FPV-Forest-0.9.pdf) · [Видео 0.9](https://raw.githubusercontent.com/fsbrussiafederationn-cpu/Skylon-site/fpv-forest/extras/Gameplay-0.9.mp4)
+**[Скачать APK · 51,3 МБ](https://raw.githubusercontent.com/fsbrussiafederationn-cpu/Skylon-site/fpv-forest/extras/build/FPV_Acro_v0.11.apk)** · [Весь проект ZIP](https://github.com/fsbrussiafederationn-cpu/Skylon-site/archive/refs/heads/fpv-forest.zip) · [Руководство 0.9 PDF](docs/FPV-Forest-0.9.pdf) · [Видео 0.9](https://raw.githubusercontent.com/fsbrussiafederationn-cpu/Skylon-site/fpv-forest/extras/Gameplay-0.9.mp4)
+
+## Экран Vampire в 0.11
+
+[Видео переключения приборов в полёте · 8 с](https://raw.githubusercontent.com/fsbrussiafederationn-cpu/Skylon-site/fpv-forest/extras/Gameplay-0.11.mp4)
+
+Связь у Vampire сохраняется за препятствиями и на всей карте. Кнопка **OSD** рядом с паузой скрывает и возвращает приборы. Расположение восстановлено по фотографии пульта, подписи и показания игровые. [Как проверить приборы и что видно на фотографии](docs/UPDATE-011.md).
+
+![Vampire в полёте](docs/screens/011/flight.jpg)
 
 ## Что изменилось в 0.10
 
@@ -16,7 +24,7 @@
 |---|---|
 | ![Медпункт](docs/screens/010/camp.jpg) | ![Оснащение КВН](docs/screens/010/shop.jpg) |
 
-**Ограничения.** Vampire использует модель Karosio под [CC BY-NC-SA 4.0](licenses/Airframes.txt) и обработанную запись другого гексакоптера. Вместо неподтверждённого OSD оставлены игровые кнопки. Отдельной модели ТМ-64 нет. Matrice 4T и ROI пока закрыты. [Материалы и источники](docs/ASSETS.md).
+**Ограничения.** Vampire использует модель Karosio под [CC BY-NC-SA 4.0](licenses/Airframes.txt) и обработанную запись другого гексакоптера. Отдельной модели ТМ-64 нет. Matrice 4T и ROI пока закрыты. [Материалы и источники](docs/ASSETS.md).
 
 ## Как запустить
 
@@ -41,7 +49,7 @@ godot --editor .
 | Разобраться в структуре проекта | [Документ по версии 0.9](docs/FPV-Forest-0.9.pdf) |
 | Продолжить разработку в Claude | [Текст для первого сообщения](docs/PROMPT_FOR_CLAUDE.txt) и [CLAUDE.md](CLAUDE.md) |
 | Собрать приложение и проверить подпись | [Экспорт Android](docs/ANDROID.md) |
-| Запустить проверки | [Скрипт тестов](scripts/test.sh) и [результаты версии 0.10](docs/TESTS.md) |
+| Запустить проверки | [Скрипт тестов](scripts/test.sh) и [результаты версии 0.11](docs/TESTS.md) |
 | Найти модели, звук, шрифты и лицензии | [Каталог ресурсов](docs/ASSETS.md) |
 | Сверить файлы сборки | [Контрольные суммы SHA-256](extras/SHA256SUMS) |
 
@@ -72,7 +80,7 @@ bash scripts/test.sh --headless
 bash scripts/test.sh
 ```
 
-Первая команда выполняет 23 набора без дисплея. Вторая запускает все 25, включая два сенсорных. Для неё нужен дисплей с OpenGL или Xvfb. При проверке версии 0.10 в Godot прошли 779 проверок. Показатели FPS на снимках относятся к компьютеру. На физическом Honor 400 Pro производительность пока не измерялась.
+Первая команда выполняет 24 набора без дисплея. Вторая запускает все 26, включая два сенсорных. Для неё нужен дисплей с OpenGL или Xvfb. При проверке версии 0.11 в Godot прошло 810 проверок. Показатели FPS на снимках относятся к компьютеру. На физическом Honor 400 Pro производительность пока не измерялась.
 
 ## Состав и права
 

@@ -173,7 +173,7 @@ func step(dt:float):
     var height:=1.45 if return_pad else deck
     p.y=move_toward(p.y,height,dt*9.)
     if absf(p.y-height)<.01:
-     flying=false
+     set_hold()
      flash("Площадка H" if return_pad else "Точка достигнута")
   elif not map_visible:
    body.rotation.y-=g.ui.left.x*dt*1.9
@@ -252,6 +252,7 @@ func draw_map(u):
  var target:=map_pos(mark)
  u.brackets(target,15.,gold,2.4)
  u.label("Маршрут",x,y+60,35,white,u.I)
+ u.button("pause",Rect2(x+231,y+19,121,54),"Пауза",false,19)
  u.label("Коснись точки на карте",x,y+101,19,u.MUTED)
  u.label("X   %d       Z   %d"%[roundi(mark.x),roundi(mark.y)],x,y+150,25,gold)
  u.label("Одна клетка   %d м"%roundi(span*.1),x,y+186,18,u.MUTED,u.R)
@@ -262,9 +263,6 @@ func draw_map(u):
  u.button("map_close",Rect2(x,y+491,352,60),"Закрыть",false,20)
 
 func draw(u):
- if map_visible:
-  draw_map(u)
-  return
  var x:float=u.w*.5
  var base:float=u.h-u.hud.bottom-21.
  u.button("drop",Rect2(x-98,base-77,196,77),"Сброс   × %d"%rounds,rounds>0 and falling<=0. and loading==0.,23)

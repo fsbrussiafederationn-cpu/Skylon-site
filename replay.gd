@@ -53,9 +53,9 @@ func clear():
  head=0
  count=0
 
-func capture(quad,fleet):
+func capture(quad,fleet,speed_override:float=-1.):
  pilot[head]=quad.global_transform
- controls[head]=Vector2(quad.throttle,quad.linear_velocity.length())
+ controls[head]=Vector2(quad.throttle,speed_override if speed_override>=0. else quad.linear_velocity.length())
  for i in fleet.cars.size():
   var k:int=head*2+i
   vehicles[k]=fleet.cars[i].transform

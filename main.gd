@@ -37,7 +37,10 @@ var voltage:=24.6
 var pitch_angle:float:
  get:return rad_to_deg(asin(clampf(-quad.global_basis.z.y,-1.,1.)))
 var link_on:bool:
- get:return distance_flown<SPOOL_LENGTH
+ get:
+  if heavy:return true
+  if kvn:return distance_flown<SPOOL_LENGTH
+  return signal_level>.001
 var lq:int:
  get:return roundi(signal_level*100.)
 var rssi:int:
@@ -48,7 +51,7 @@ const DEFAULTS = {
  "roll":420.0, "pitch":420.0, "yaw":280.0, "expo":0.30,
  "sens":1.0, "tilt":34.0, "mission_tilt":34.0, "fps":60.0, "quality":2.0, "counter":true, "markers":false, "skin":0, "search_tilt":10., "nose":true, "volume":.75,
  "fov":115.0, "boost":13.0, "lens":.075,
- "radius":114., "opacity":.88, "offset_x":0., "offset_y":0., "dead":.055
+ "radius":114., "opacity":.88, "offset_x":0., "offset_y":0., "dead":.055, "vampire_osd":true
 }
 var profiles := [DEFAULTS.duplicate(),DEFAULTS.duplicate(),DEFAULTS.duplicate()]
 var settings:Dictionary
@@ -391,8 +394,8 @@ func _tilt():
  if parked:
   pov.rotation_degrees.x=0.
   return
- if heavy:
-  pov.rotation_degrees.x=-89. if lift.downward else (-14. if lift.held else settings.search_tilt)
+ if heavy and (lift.downward or lift.held):
+  pov.rotation_degrees.x=-89. if lift.downward else -14.
   return
  var tilt:float=settings.mission_tilt if mission>=0 else settings.tilt
  pov.rotation_degrees.x=settings.search_tilt if mission==SEARCH else tilt
@@ -630,7 +633,6 @@ func _launch(spawn:Vector3,velocity:float,yaw:float,hand:=false):
   ground_speed=velocity
   flow=smoothstep(3.,35.,velocity)
  last_position=quad.position
- replay.capture(quad,convoy)
  home=Vector3(quad.position.x,course.ground_y(quad.position),quad.position.z)
  _tilt()
  model.visible=false
@@ -642,7 +644,10 @@ func _launch(spawn:Vector3,velocity:float,yaw:float,hand:=false):
   model.loadout(lift.rounds,lift.capacity==5)
   if not on_ground or hand:
    lift.set_hold()
+   ground_speed=0.
+   flow=0.
    _tilt()
+ replay.capture(quad,convoy,lift.speed if lift.held else -1.)
  ui.queue_redraw()
 
 func retry() -> void:
@@ -971,7 +976,7 @@ func _physics_process(dt: float) -> void:
  flight_seconds+=dt
  var p:=quad.position
  convoy.drive(dt,p)
- replay.capture(quad,convoy)
+ replay.capture(quad,convoy,lift.speed if lift.held else -1.)
  var clearance:=p.y-course.ground_y(p)
  peak_height=maxf(peak_height,clearance-.061)
  var v:=quad.linear_velocity
@@ -1015,7 +1020,13 @@ func _physics_process(dt: float) -> void:
  mah=minf(BATTERY_MAH,mah+dt*current_amps/3.6)
  battery=maxf(0.,1.-mah/BATTERY_MAH)
  voltage=19.8+4.8*battery
- if kvn:
+ if heavy:
+  # Условие игрового профиля Vampire. Игнорируем радиотени и дальность.
+  signal_level=1.
+  occlusion=0.
+  lost_time=0.
+  los_count=0
+ elif kvn:
   if distance_flown>=SPOOL_LENGTH:_crash("Катушка закончилась",false)
  else:
   var dist:=p.distance_to(home)
@@ -1046,7 +1057,7 @@ func _optics() -> void:
  nose.visible=not heavy and not heat_on and settings.nose and mode in ["flight","pause","impact"]
  if nose.visible:nose.update_view(pov,kvn,skin)
  var streak:float=flow*clampf(settings.boost/13.,0.,1.) if quality>0 else 0.
- var noise := 0. if kvn else 1.-signal_level
+ var noise := 0. if kvn or heavy else 1.-signal_level
  glass.visible = mode!="intro" and (heat_on or settings.lens>.001 or noise>.001 or streak>.005)
  lens.set_shader_parameter("distortion",settings.lens)
  lens.set_shader_parameter("noise_level",noise)
