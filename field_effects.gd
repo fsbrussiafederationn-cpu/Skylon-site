@@ -11,7 +11,27 @@ var _smoke:=0.
 var _hit:=MeshInstance3D.new()
 var _spark:=0.
 var _audio:={}
-var _rng:=RandomNumberGenerator.new()
+# Each entry is a field recording or an edit of one. No synthesized fallback.
+const RECORDINGS = {
+ "step":[
+  preload("res://assets/audio/step1.wav"),preload("res://assets/audio/step2.wav"),
+  preload("res://assets/audio/step3.wav"),preload("res://assets/audio/step4.wav"),
+  preload("res://assets/audio/step5.wav"),preload("res://assets/audio/step6.wav")
+ ],
+ "cloth":[
+  preload("res://assets/audio/cloth1.wav"),preload("res://assets/audio/cloth2.wav"),
+  preload("res://assets/audio/cloth3.wav")
+ ],
+ "shot":[
+  preload("res://assets/audio/shot1.wav"),preload("res://assets/audio/shot2.wav"),
+  preload("res://assets/audio/shot3.wav")
+ ],
+ "click":[preload("res://assets/audio/click.wav")],
+ "reload":[preload("res://assets/audio/reload.ogg")],
+ "boom":[preload("res://assets/audio/boom.ogg")],
+ "mortar":[preload("res://assets/audio/mortar.ogg")],
+ "mortar_load":[preload("res://assets/audio/mortar_load.ogg")]
+}
 
 func setup(p):
  player=p
@@ -30,43 +50,27 @@ func setup(p):
  sphere.material=mat
  _hit.mesh=sphere
  add_child(_hit)
- for k in ["shot","cloth","click","step","boom"]:
+ for key in RECORDINGS:
   var speaker:=AudioStreamPlayer.new()
   speaker.max_polyphony=4
-  match k:
-   "boom":speaker.stream=game.OUTDOOR_HIT
-   "shot":speaker.stream=game.scouts._snap()
-   _:speaker.stream=_sample(k)
-  _audio[k]=speaker
+  var clips:Array=RECORDINGS[key]
+  if clips.size()==1:
+   speaker.stream=clips[0]
+  else:
+   var alternatives:=AudioStreamRandomizer.new()
+   alternatives.playback_mode=AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS
+   alternatives.random_pitch=1.025
+   for clip in clips:
+    alternatives.add_stream(-1,clip)
+   speaker.stream=alternatives
+  _audio[key]=speaker
   add_child(speaker)
  clear()
-
-func _sample(key:String)->AudioStreamWAV:
- var length:=int(22050*(.34 if key=="cloth" else .18))
- var wav:=AudioStreamWAV.new()
- wav.mix_rate=22050
- wav.format=AudioStreamWAV.FORMAT_16_BITS
- var data:=PackedByteArray()
- data.resize(length*2)
- var low:=0.
- for i in length:
-  var n:=_rng.randf_range(-1.,1.)
-  low=lerpf(low,n,.125)
-  var t:=i/22050.
-  var x:=0.
-  match key:
-   "cloth":x=(low*.54+n*.068)*pow(sin(PI*i/length),2.)*(.6+.34*sin(t*53.))
-   "step":x=(low*.94+.22*sin(t*(640.-t*1250.)))*exp(-23.*t)+n*.06*exp(-32.*absf(t-.06))
-   "click":x=(n*.46+sin(t*4422.)*.26)*exp(-88.*t)+(.28*n+.21*sin(t*6807.))*exp(-145.*absf(t-.069))
-  data.encode_s16(i*2,roundi(clampf(x,-1.,1.)*31000))
- wav.data=data
- return wav
 
 func sound(key:String,strength:float):
  if game.settings.volume<.001:return
  var s:AudioStreamPlayer=_audio[key]
  s.volume_linear=game.settings.volume*strength
- s.pitch_scale=_rng.randf_range(.91,1.08)*(.72 if key=="shot" else 1.)
  s.play()
 
 func clear():

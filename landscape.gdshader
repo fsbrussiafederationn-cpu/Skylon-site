@@ -101,13 +101,16 @@ void fragment() {
  float margin=rough*1.27+.32*pieces;
  ground=mix(ground,soil,edge(track-3.+margin,.46+aa)*(.98-.38*edge(track-.42+rough*.29,aa+.39)));
  // Вытоптанная тропинка от леса к настилу и вокруг палаток.
- if(camp && p.y>609. && p.y<665. && abs(p.x-67.)<20.){
+ if(camp && p.y>606. && p.y<665. && abs(p.x-64.)<28.){
   vec2 q=p-vec2(67.,628.);
   float path=abs(q.x+.34*sin(q.y*.74)+.18*sin(q.y*1.35));
   float entry=max(path-1.09,max(q.y-30.,-q.y-7.));
-  float front=max(abs(q.y-6.3)-1.12,abs(q.x)-13.);
-  float camp_yard=max(abs(q.y-2.4)-9.8,abs(q.x)-15.);
-  float wear=max(camp_yard,abs(q.y-3.8)-5.9);
+  float front=max(abs(q.y-6.3)-1.12,abs(q.x)-19.);
+  front=min(front,max(abs(q.y+6.6)-1.28,abs(q.x)-19.));
+  front=min(front,max(abs(q.x+14.7)-1.24,abs(q.y+3.)-12.));
+  front=min(front,max(abs(q.x-9.)-1.42,abs(q.y+10.)-6.));
+  float camp_yard=max(abs(q.y)-16.,abs(q.x+3.)-23.);
+  float wear=camp_yard;
   float breakup=1.91*rough+2.25*(grain.r-.38);
   float marks=.89*edge(min(entry,front)+breakup,.73+aa);
   marks=max(marks,.48*edge(wear+breakup*2.,1.5+aa));

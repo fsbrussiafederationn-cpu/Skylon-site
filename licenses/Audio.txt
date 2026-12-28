@@ -1,23 +1,92 @@
-Звуки моторов и воздушного потока
+Записи звука для FPV Forest, версия 0.10
 
-В основе звука моторов лежат запись «FPV Drone Flight 3» и эффект,
-созданный с помощью Sound. Для двух вариантов применены разная
-эквализация, зацикливание и изменение скорости воспроизведения.
-
-Звук воздушного потока создан с помощью Sound. Для воспроизведения
-на телефоне убран низкочастотный гул, усилены средние частоты
-и плавно соединены начало и конец записи.
-
-«FPV Drone Flight 3» — qubodup, Freesound, CC0 1.0.
-https://freesound.org/people/qubodup/sounds/854466/
+В assets/audio входят 28 игровых файлов из 17 записей Freesound.
+У всех исходных записей авторы указали Creative Commons Zero 1.0.
 https://creativecommons.org/publicdomain/zero/1.0/
 
-Автор записи в исходном видео — Brandon Dorrill.
+Применены нарезка, фильтрация, выравнивание громкости, сведение
+и плавная стыковка петель. В игре меняются громкость и скорость
+воспроизведения. Названия файлов ниже относятся к assets/audio.
+
+МОТОРЫ И ВЕТЕР
+
+motor_sport.wav — simeonradivoev, «Mini Quadcopter Flying Loop».
+https://freesound.org/people/simeonradivoev/sounds/383852/
+
+motor_light.wav — qubodup, «FPV Drone Flight 3».
+https://freesound.org/people/qubodup/sounds/854466/
+Автор исходной съёмки — Brandon Dorrill.
 https://www.dvidshub.net/video/1004667/maneuver-battle-lab-quarterly-drone-race-epkh
 
-Эффекты взрыва и двигателя техники созданы с помощью Sound.
+Для обычного FPV и КВН используются звуковые аналоги. Точная
+модель аппарата в игре и на записи различается. У Matrice 4T
+и ROI звуковая дорожка мотора свободна до получения подтверждённых
+записей с правом распространения. Воздушный поток и окружение
+звучат независимо от наличия записи двигателя.
 
-В версии 0.6 звуки boom.ogg и boom_room.ogg заново сведены из
-исходного эффекта и двух новых слоёв Sound. Атака и эхо
-синхронизированы с эффектом в Godot, отдельно обработаны отражения
-в домах и на открытом воздухе. В сцене нет фоновой музыки.
+motor_vampire.ogg — Torror, «Hexacopter drone flight short», CC0.
+https://freesound.org/people/Torror/sounds/264854/
+Запись другого гексакоптера. Модель Vampire на записи не подтверждена.
+Фрагмент 6,794–9,289 с замедлен до 61%, выделены нижние гармоники,
+выровнена громкость и плавно соединены края. Звук меняется с газом.
+В extras/Vampire-0.10.mp3 записан выход игрового микшера Godot.
+
+air.ogg — ветер в окне автомобиля и порывы в кронах деревьев.
+FunWithSound, «Car Strong Wind Noise.mp3».
+https://freesound.org/people/FunWithSound/sounds/439242/
+Yoyodaman234, «medium heavy wind gusts 1».
+https://freesound.org/people/Yoyodaman234/sounds/331222/
+
+ЛЕС И МАШИНЫ
+
+forest.ogg — стереопетля на 47,2 секунды. В ней также использован
+ветер Yoyodaman234 из предыдущего пункта.
+KieranKeegan, «Summer forest ambiance with birds/wind&leaves throughout».
+https://freesound.org/people/KieranKeegan/sounds/434564/
+sonidosreales245, «ForestDay_BW.66.wav».
+https://freesound.org/people/sonidosreales245/sounds/517042/
+
+engine.ogg — двигатель дизельного фургона.
+soundjoao, «Motor Loop 2.wav».
+https://freesound.org/people/soundjoao/sounds/325810/
+
+ШАГИ И СНАРЯЖЕНИЕ
+
+step1.wav — step6.wav — шаги по лесной подстилке и траве.
+SamuelGremaud, «WALKING IN FOREST - 5».
+https://freesound.org/people/SamuelGremaud/sounds/547469/
+falcospizaetus, «SlowStepsOnGrass10».
+https://freesound.org/people/falcospizaetus/sounds/489956/
+
+cloth1.wav — cloth3.wav — движение ткани.
+zazz.sound.design, «Cloth Rustle 6.wav».
+https://freesound.org/people/zazz.sound.design/sounds/435293/
+
+click.wav — механический щелчок.
+TampaJoey, «ChamberRound.wav».
+https://freesound.org/people/TampaJoey/sounds/588732/
+
+reload.ogg — запись работы со страйкбольными репликами.
+serøutōnin--deprivəd, «AK-47 Assault Rifle being unloaded and reloaded».
+https://freesound.org/people/ser%C3%B8ut%C5%8Dnin--depriv%C9%99d/sounds/674742/
+
+ВЫСТРЕЛЫ И РАЗРЫВЫ
+
+boom.ogg, boom_room.ogg, distant1.ogg — distant3.ogg и основной
+звук shot1.wav — shot3.wav взяты из одной стереозаписи.
+Разрывы на улице и в помещении различаются выбранными фрагментами,
+частотной обработкой и длиной затухания.
+The_Sound_Side, «Real explosions Real gunshots.wav».
+https://freesound.org/people/The_Sound_Side/sounds/262436/
+
+scout.wav и второй слой shot1.wav — shot3.wav.
+Tito Lahaye, «22multpl.wav».
+https://freesound.org/people/Tito%20Lahaye/sounds/319401/
+
+mortar.ogg — qubodup, «120mm Mortar Shell Shot 2».
+https://freesound.org/people/qubodup/sounds/854478/
+mortar_load.ogg — qubodup, «Mortar Shell Loading Slide 3».
+https://freesound.org/people/qubodup/sounds/854481/
+Обе записи извлечены автором из видео Hector Tinoco,
+«1st Battalion, 1-151 Infantry Regiment Train at Camp Atterbury
+(B-Roll Package)», 18 апреля 2026 года.

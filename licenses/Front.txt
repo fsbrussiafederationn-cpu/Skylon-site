@@ -1,0 +1,21 @@
+Resources in assets/front. All Poly Haven originals are CC0 1.0.
+https://polyhaven.com/license
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Photo-based 3D meshes and albedo maps
+https://polyhaven.com/a/old_military_compressor  Brian Speight
+https://polyhaven.com/a/old_military_crate       Jack Mavar
+https://polyhaven.com/a/metal_jerrycan           Sean Buckley
+https://polyhaven.com/a/concrete_road_barrier    Amal Kumar
+https://polyhaven.com/a/tree_stump_01            Rob Tuytel
+https://polyhaven.com/a/dead_tree_trunk          Rob Tuytel
+https://polyhaven.com/a/dead_tree_trunk_02       Jenelle van Heerden and Rico Cilliers
+
+Photography and textures
+https://polyhaven.com/a/broken_brick_wall        Amal Kumar
+
+The .res files are Godot 4 ArrayMesh resources derived from the 1k glTF
+releases. Separate parts of a single object were joined. Meshes were centered,
+welded, simplified in Blender 4.3.2 and exported with normals and UVs.
+The albedo textures are the 1k JPG originals. In-game imports for props use
+mipmaps and 512 px maximum size. Materials and lighting are game-specific.

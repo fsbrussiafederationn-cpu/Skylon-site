@@ -10,6 +10,10 @@ var camp
 var cam:=Camera3D.new()
 var hands
 var effects
+var mortar:=preload("res://mortar.gd").new()
+var stride:=0.
+var lateral:=0.
+var _gaze:=Vector2.ZERO
 var hp:=100.
 var ammo:=CAPACITY
 var mags:=4
@@ -70,12 +74,19 @@ func setup(world,base):
  effects=load("res://field_effects.gd").new()
  game.add_child(effects)
  effects.setup(self)
+ game.add_child(mortar)
+ mortar.setup(self)
 
 func reset_round():
+ mortar.reset()
  walked=0.
  respawn(false)
 
 func respawn(at_camp:=true):
+ mortar.stow()
+ stride=0.
+ lateral=0.
+ _gaze=Vector2.ZERO
  effects.clear()
  position=camp.medic if at_camp else game.course.SEARCH_START*Vector3(1.,0.,1.)
  yaw=0.
@@ -130,6 +141,7 @@ func activate():
  game.course.tick(position)
 
 func deactivate():
+ mortar.stow()
  release()
  inventory=false
  visible=false
@@ -154,6 +166,10 @@ func release():
 
 func look(delta:Vector2):
  if inventory:return
+ if mortar.active:
+  mortar.drag(delta)
+  return
+ _gaze=(_gaze+delta*.007).limit_length()
  var factor:=lerpf(.0046,.0023,_zoom)
  yaw=wrapf(yaw-delta.x*factor,-PI,PI)
  pitch=clampf(pitch-delta.y*factor,-1.34,1.32)
@@ -162,9 +178,15 @@ func key_event(event:InputEventKey):
  if not event.pressed or event.echo:return
  var key:=event.physical_keycode if event.physical_keycode else event.keycode
  if key==KEY_ESCAPE:
-  if _mouse:release()
+  if mortar.active:mortar.stow()
+  elif _mouse:release()
   elif inventory:command("bag")
   else:game.pause()
+  return
+ if mortar.active:
+  if key in [KEY_SPACE,KEY_CTRL]:mortar.fire()
+  if key==KEY_TAB:mortar.stow()
+  if key==KEY_P:game.pause()
   return
  if key==KEY_M and not inventory:
   _mouse=not _mouse
@@ -186,6 +208,23 @@ func command(key:String):
  if game.mode!="foot":return
  if key=="pause":
   game.pause()
+  return
+ if mortar.active:
+  match key:
+   "mortar":mortar.stow()
+   "mortar_fire":mortar.fire()
+   "mortar_view":
+    mortar.local_view=not mortar.local_view
+    mortar.focus()
+   "zoom_map":
+    mortar.zoomed=not mortar.zoomed
+    mortar.focus()
+   "nearer","further":
+    mortar.reach=clampf(mortar.reach+(-25. if key=="nearer" else 25.),12.,mortar.LIMIT)
+    mortar.focus()
+  return
+ if key=="mortar" and inventory and action=="":
+  mortar.toggle()
   return
  if key=="bag":
   if not action.is_empty():return
@@ -220,7 +259,7 @@ func command(key:String):
    elif effects.live:notify("Подожди взрыва")
    else:_start(key)
   "launch":
-   if effects.live:notify("Подожди взрыва")
+   if effects.live or mortar.delay>0.:notify("Подожди взрыва")
    elif not can_launch():notify("Недостаточно места для старта")
    else:_start(key)
   "kit","strap","tourniquet":
@@ -238,7 +277,7 @@ func _start(key:String):
  aiming=false
  lean=0
  message=""
- effects.sound("cloth" if key in ["kit","strap","tourniquet"] else "click",.5)
+ effects.sound("reload" if key=="reload" else ("cloth" if key in ["kit","strap","tourniquet"] else "click"),.5)
 
 func _animate_action(dt:float):
  progress=minf(progress+dt/float(DURATIONS[action]),1.)
@@ -318,6 +357,9 @@ func _move(dt:float):
  var travel:=position.distance_to(before)
  walked+=travel
  _pace=lerpf(_pace,clampf(travel/dt/5.5,0.,1.),1.-exp(-dt*13.))
+ var stepping:=smoothstep(.2,.8,_pace)
+ stride=lerpf(stride,stepping if run and action=="" and not firing else 0.,1.-exp(-dt*9.))
+ lateral=lerpf(lateral,dir.x*_pace,1.-exp(-dt*8.))
  _phase+=travel*(2.5 if run else 3.17)
  _step+=travel
  if _step>(1.95 if run else 1.53):
@@ -327,9 +369,10 @@ func _move(dt:float):
 func _update_view(dt:float):
  _zoom=move_toward(_zoom,1. if aiming else 0.,dt*5.6)
  _tilt=move_toward(_tilt,lean,dt*6.6)
- var sway:=_pace*.026*sin(_phase)
- var bob:=_pace*.034*sin(_phase*2.)
- var roll:=-_tilt*.245+sway*.38
+ _gaze=_gaze.lerp(Vector2.ZERO,1.-exp(-dt*10.))
+ var sway:=_pace*(.021+.009*stride)*sin(_phase)
+ var bob:=_pace*(.026+.011*stride)*sin(_phase*2.-.32)
+ var roll:=-_tilt*.245+sway*.38-lateral*.025
  if limp:
   var dip:=pow(maxf(0.,sin(_phase)),3.)*_pace
   bob-=dip*.125
@@ -342,6 +385,7 @@ func _update_view(dt:float):
  cam.position=head+side
  cam.rotation=Vector3(pitch+kick*.017,yaw,roll)
  cam.fov=68.-18.*_zoom
+ hands.motion(stride,lateral,_gaze,_tilt)
  hands.pose(action,progress,leg,_pace,_phase,kick,_zoom,limp)
 
 func _fire():
@@ -407,17 +451,19 @@ func tick(dt:float):
  hitmark=maxf(0.,hitmark-dt*4.3)
  _notice-=dt
  if _notice<=0.:message=""
- _move(dt)
+ mortar.tick(dt)
+ if not mortar.active:
+  _move(dt)
+  game.course.tick(position)
  _aid(dt)
- game.course.tick(position)
  if not in_camp:hp=maxf(0.,hp-bleed*dt)
  if hp<=0.:
   game.player_down()
   return
  if action!="":_animate_action(dt)
- elif firing or Input.is_physical_key_pressed(KEY_CTRL):_fire()
+ elif not mortar.active and (firing or Input.is_physical_key_pressed(KEY_CTRL)):_fire()
  if game.mode!="foot":return
- _update_view(dt)
+ if not mortar.active:_update_view(dt)
  effects.tick(dt)
  if game.mode!="foot":return
  var npc=game.scouts

@@ -198,8 +198,9 @@ func intro():
  icon("info",Vector2(w-104-x,56))
  icon("settings",Vector2(w-30-x,56))
  line(Vector2(x,101),Vector2(w-x,101),Color("ffffff2c"),1.)
+ button("store",Rect2(w-x-435,26,276,60),"Магазин    ·    %d кр."%game.workshop.credits,false,21)
  if game.record>0:
-  label("Рекорд за серию   %d"%game.record,w-x-170,64,19,WHITE,B,2)
+  label("Рекорд   %d"%game.record,w-x-458,64,19,WHITE,B,2)
  draw_rect(Rect2(x,y-16,6,19),LIME)
  label("ОПЕРАЦИЯ   %02d   /   04"%(id+1),x+19,y,19,LIME)
  if game.completed&(1<<id):
@@ -213,17 +214,20 @@ func intro():
    draw_circle(rc.end-Vector2(11,11),3,DARK if i==id else LIME)
  var by:=lower-67.+maxf(0.,-extra)*.14
  label("ВЫБОР ДРОНА",x,by-17.,17,MUTED)
- for i in 2:
-  var chosen:bool=(i==int(game.kvn))
-  var rc:=Rect2(x+(primary_width+10.)*.5*i,by,(primary_width-10.)*.5,70.)
-  var key:String=["fpv","kvn"][i]
+ var cw:=(primary_width-18.)/3.
+ for i in 3:
+  var chosen:bool=i==game.drone_id
+  var rc:=Rect2(x+(cw+9.)*i,by,cw,70.)
+  var key:String=["fpv","kvn","vampire"][i]
   buttons[key]=rc
   panel(rc,Color("383021ee") if chosen else Color("12242be0"),7,LIME if chosen else Color("ffffff4c"))
-  var dot:=rc.position+Vector2(30,35)
-  circle(dot,10,LIME if chosen else MUTED)
-  if chosen:draw_circle(dot,5.,LIME,true,-1,true)
-  label(["FPV 40″","КВН"][i],dot.x+26,dot.y+9,26,LIME if chosen else WHITE)
- label("Князь Вандал Новгородский   •   1 500 м" if game.kvn else "Радиосвязь   •   Тяжёлый дрон",x,by+106,20,MUTED,R)
+  label(game.airframes.NAMES[i],rc.get_center().x,by+43,22,LIME if chosen else WHITE,B,1)
+  if chosen:draw_rect(Rect2(rc.position.x+12,rc.end.y-5,cw-24,3),LIME)
+ var caption_drone:="Радиосвязь   •   Тяжёлый дрон"
+ if game.kvn:caption_drone="КВН   •   %.1f км"%float(game.SPOOL_LENGTH/1000.)+("   •   Опоры" if game.workshop.legs else "")+("   •   ИК" if game.workshop.thermal else "")
+ if game.heavy:caption_drone="Баба Яга   •   Гексакоптер"+("   •   Маршрут" if game.workshop.nav else "")
+ if game.heavy and game.lift.capacity==5:caption_drone="ТМ-64    •    Без внешней модели"
+ label(caption_drone,x,by+106,20,MUTED,R)
  # Both controls stay below the turntable even at a narrow aspect ratio.
  var hx:=maxf(x+primary_width+44.,w*.47)
  var width:=w-x-hx
@@ -233,12 +237,13 @@ func intro():
  var sw:=(width-gap-pod_width-7.)*.5
  var start:=hx+pod_width+gap
  label("ПОДВЕСКА",hx,base-17,17,WHITE)
- for i in 3:
-  var b:=Vector2(hx+pod_width-40.+i*16.,base-23)
-  draw_circle(b,4,LIME if game.skin==i else Color("ffffff70"),true,-1,true)
+ var count:=6 if game.heavy else 3
+ for i in count:
+  var b:=Vector2(hx+pod_width+8.-(count-i)*16.,base-23)
+  draw_circle(b,4,LIME if (game.lift.capacity if game.heavy else game.skin)==i else Color("ffffff70"),true,-1,true)
  button("pod_prev",Rect2(hx,base,57,62),"‹",false,34)
  button("pod_next",Rect2(hx+pod_width-57,base,57,62),"›",false,34)
- var caption:String=game.SKINS[game.skin]
+ var caption:String=game.lift.LOADS[game.lift.capacity] if game.heavy else game.SKINS[game.skin]
  var pt:=21
  while pt>14 and B.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,pt).x>pod_width-140.:pt-=1
  button("pod",Rect2(hx+62,base,pod_width-124,62),caption,false,pt)
@@ -324,7 +329,7 @@ func camera_cut():
   var start:=Vector2(w*.5-143,110)
   line(start,start+Vector2(286,0),Color("191d1ecc"),5.)
   line(start,start+Vector2(286*frac,0),LIME,4.)
-  var name_drone:="КВН" if game.kvn else "FPV 40″"
+  var name_drone:String=game.drone_name
   osd(name_drone+"    •    %d км/ч"%roundi(game.replay.airspeed*3.6),100+ox,h-87,19)
  elif game.impact_time>.35:
   panel(Rect2(w*.5-185,h-123,370,60),GLASS,4)
@@ -389,7 +394,7 @@ func menu():
  if paused:
   var name_mode:String=game.TITLES[game.mission] if game.mission>=0 else ("Поиск пехоты" if game.mission==game.SEARCH else "Бесконечный бой")
   if game.foot_active:name_mode="Вылет бойца"
-  label(name_mode+"    /    "+("КВН" if game.kvn else "FPV 40″"),x+252,y+105,21,MUTED,R,1)
+  label(name_mode+"    /    "+(game.drone_name),x+252,y+105,21,MUTED,R,1)
   if game.mission==-1:label("Счёт   %d     •     Рекорд   %d"%[game.destroyed,game.record],x+252,y+399,18,LIME,B,1)
  else:
   if search:
@@ -414,7 +419,7 @@ func settings():
  var y:=h*.5-327
  panel(Rect2(x,y,904,654),Color("171e1bfa"),24,Color("ffffff30"))
  label("Настройки",x+42,y+63,37,WHITE,I)
- label("КВН" if game.kvn else "FPV 40″",x+271,y+61,24,LIME,I)
+ label(game.drone_name,x+271,y+61,24,LIME,I)
  icon("close",Vector2(x+839,y+52))
  for i in 4:
   button("tab"+str(i),Rect2(x+42+207*i,y+96,199,56),["Полёт","Камера","Стики","Игра"][i],tab==i,21)
@@ -483,7 +488,8 @@ func about():
   label(rows[i][1],x+242,row_y,20,WHITE,R)
  line(Vector2(x+44,y+435),Vector2(x+860,y+435),Color("ffffff35"))
  label("FPV drone  /  NOOB   •   CC BY 4.0   •   Адаптация модели и текстур",x+44,y+472,18,WHITE)
- label("Окружение  /  Poly Haven    •    Godot Engine    •    Noto Sans Display",x+44,y+503,18,MUTED,R)
+ label("Vampire UAV  /  Karosio   •   CC BY-NC-SA 4.0   •   Адаптация FPV Forest",x+44,y+503,18,MUTED,R)
+ button("author",Rect2(x+412,y+534,196,55),"Vampire ↗",false,19)
  button("credits",Rect2(x+43,y+534,355,55),"Автор и лицензия модели ↗",false,19)
  button("close_info",Rect2(x+620,y+534,240,55),"Понятно",true,20)
 
@@ -509,7 +515,10 @@ func _draw():
  elif game.mode in ["replay","observer","impact","down"]:camera_cut()
  elif game.mode=="result":debrief()
  elif game.mode!="crash":flight()
- if info:
+ if game.workshop.opened:
+  buttons.clear()
+  game.workshop.draw(self)
+ elif info:
   buttons.clear()
   about()
  elif game.in_settings:
@@ -521,6 +530,13 @@ func _draw():
   else:menu()
 
 func action(key:String):
+ if game.workshop.opened or key=="store":
+  release_sticks()
+  game.workshop.handle(key,game)
+  return
+ if game.heavy and game.mode=="flight" and key in ["level","hover","drop","down_cam","route","cancel_nav","pad","map_go","map_close","map_zoom","map_full"]:
+  game.lift.action(key)
+  return
  if key.begins_with("mission"):
   game.describe(int(key.substr(7)))
   return
@@ -537,6 +553,10 @@ func action(key:String):
   release_sticks()
   return
  match key:
+  "author":OS.shell_open("https://sketchfab.com/3d-models/vampire-uav-babayaga-f49e65781b32465c86841617e82fcae7")
+  "vampire":game.select_profile(2)
+  "thermal":game.heat(not game.heat_on)
+  "park":game.park()
   "kvn","fpv":game.select_drone(key=="kvn")
   "spawn0","spawn1":
    game.on_ground=key=="spawn1"
@@ -546,8 +566,8 @@ func action(key:String):
   "foot":game.begin_foot()
   "respawn":game.respawn_player()
   "search_result":game.finish_search()
-  "pod","pod_next":game.choose_skin(game.skin+1)
-  "pod_prev":game.choose_skin(game.skin-1)
+  "pod","pod_next":game.cycle_part(1)
+  "pod_prev":game.cycle_part(-1)
   "arm":game.toggle_arm()
   "acro":
    tab=0
@@ -591,7 +611,9 @@ func touch(id:int,point:Vector2,phase:int):
   for key in buttons:
    if buttons[key].has_point(pos):
     fingers[id]=key
+    if key=="chart":game.lift.point(pos)
     return
+  if game.workshop.opened or (game.lift.map_visible and game.mode=="flight"):return
   if game.in_settings:
    for i in tracks:
     if tracks[i].has_point(pos):fingers[id]=i
@@ -610,7 +632,9 @@ func touch(id:int,point:Vector2,phase:int):
   elif k=="right":right=Vector2.ZERO
   elif buttons.has(k) and buttons[k].has_point(pos):action(k)
   return
- if k is int:
+ if k is String and k=="chart":
+  if game.lift.map_box.has_point(pos):game.lift.point(pos)
+ elif k is int:
   if not tracks.has(k):return
   var s=SLIDERS[tab][k]
   var t:=clampf((pos.x-tracks[k].position.x-15.)/(tracks[k].size.x-30.),0,1)
@@ -660,7 +684,7 @@ func _input(e):
   if e.keycode==KEY_ESCAPE:
    if info:info=false
    else:game.back()
-  elif not game.in_settings and not info:
+  elif not game.in_settings and not info and not game.workshop.opened and not game.lift.map_visible:
    if e.keycode==KEY_R:game.retry()
    if e.keycode in [KEY_SPACE,KEY_ENTER]:
     if game.mode=="flight":game.pause()
@@ -671,7 +695,7 @@ func _input(e):
    if e.keycode==KEY_TAB:game.toggle_settings()
 
 func sample_keys(dt:float):
- if not game.armed:return
+ if not game.armed or game.lift.map_visible:return
  if not "left" in fingers.values():
   var gas:=int(Input.is_physical_key_pressed(KEY_W))-int(Input.is_physical_key_pressed(KEY_S))
   left.y=clampf(left.y+gas*dt*.48,0.,1.)

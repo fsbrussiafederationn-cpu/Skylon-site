@@ -63,11 +63,13 @@ func _cell(p:Vector3)->Vector2i:
 func ground_y(p:Vector3)->float:
  return terrain.height(p)
 
+var scenery
 func blocked(p:Vector3)->bool:
  if p.y>101.:return false
  var clearance:=p.y-ground_y(p)
  if clearance<0.:return true
  if clearance>23.:return false
+ if scenery!=null and scenery.blocked(p):return true
  var b:=p-BUNKER
  if absf(b.x)<5.2 and absf(b.z)<4. and b.y<3.1:return true
  if b.x>5. and b.x<21. and absf(absf(b.z-2.5)-1.72)<.95 and b.y<1.5:return true
@@ -248,6 +250,27 @@ func _grove(tile:Vector2i,items:Array):
     var light:=_rng.randf_range(.78,1.)
     items.append([kind,xf,Color(light*.91,light,light*.93)])
 
+# Строения и поваленные деревья резервируют небольшие участки при старте.
+# Фильтр работает по координатам уже сгенерированных деревьев, сохраняя
+# прежний порядок генератора для всех остальных мест.
+var _reserved:Dictionary={}
+func reserve_ground(area:Rect2):
+ var a:=Vector2i((area.position/TILE).floor())
+ var b:=Vector2i((area.end/TILE).floor())
+ for x in range(a.x,b.x+1):
+  for z in range(a.y,b.y+1):
+   var key:=Vector2i(x,z)
+   if not _reserved.has(key):_reserved[key]=[]
+   _reserved[key].append(area)
+   _tiles.erase(key)
+ _center=Vector2i(-200,-200)
+
+func _outside_reserve(entry:Array,areas:Array)->bool:
+ var p:Vector3=entry[1].origin
+ for area:Rect2 in areas:
+  if area.has_point(Vector2(p.x,p.z)):return false
+ return true
+
 func _tile(tile:Vector2i)->Array:
  var items:=[]
  _rng.seed=(tile.x*73471)^(234121*tile.y)^1447417
@@ -297,6 +320,7 @@ func _tile(tile:Vector2i)->Array:
      items.append([5,xf,Color(light*.91,light,light)])
  if village_active and GROVE.intersects(Rect2(Vector2(tile)*TILE,Vector2.ONE*TILE)):
   _grove(tile,items)
+ if _reserved.has(tile):items=items.filter(_outside_reserve.bind(_reserved[tile]))
  for entry:Array in items:
   var xf:Transform3D=entry[1]
   xf.origin.y=ground_y(xf.origin)
@@ -332,7 +356,7 @@ func tick(pos:Vector3):
      if far or _quality==0:continue
     elif far:k+=2
     var xf:Transform3D=entry[1]
-    if camp_active and absf(xf.origin.x-67.)<16.6 and xf.origin.z>618. and xf.origin.z<644.:continue
+    if camp_active and absf(xf.origin.x-64.)<25.5 and xf.origin.z>608. and xf.origin.z<648.:continue
     if village_active:
      if xf.origin.x>7. and xf.origin.x<312. and xf.origin.z>=-87. and xf.origin.z<21.:continue
      if xf.origin.x>24. and xf.origin.x<40. and xf.origin.z>=21. and xf.origin.z<33.:continue

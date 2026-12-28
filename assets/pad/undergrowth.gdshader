@@ -15,9 +15,9 @@ float clearing(vec2 p) {
  if(village && p.x>7. && p.x<313. && p.y> -92. && p.y<24.)d=-1.;
  if(p.x>8. && p.x<42. && p.y> -127. && p.y< -112.)d=-1.;
  if(village && abs(p.x-67.)<1.6 && abs(p.y-650.)<2.)d=-1.;
- if(camp && p.y>612. && p.y<662.) {
+ if(camp && p.y>608. && p.y<662.) {
   vec2 q=abs(p-vec2(67.,628.));
-  d=min(d,max(q.x-16.,q.y-10.));
+  d=min(d,max(abs(p.x-64.)-24.,q.y-18.));
   d=min(d,q.x-1.47);
  }
  return smoothstep(-.05,.64,d);

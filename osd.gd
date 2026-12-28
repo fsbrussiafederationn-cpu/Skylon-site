@@ -146,7 +146,9 @@ func stick(ui,p:Vector2,v:Vector2,gas:bool):
   keycap(ui,"arm",Rect2(p.x-bw-4,y,bw,54),"ARM" if ui.game.armed else "ARM · OFF",18)
   keycap(ui,"restart",Rect2(p.x+4,y,bw,54),"К бойцу" if ui.game.foot_active else "Новый",18)
  else:
-  keycap(ui,"acro",Rect2(p.x-77,p.y-r-100,154,82),"Acro",25)
+  if ui.game.heavy:
+   keycap(ui,"hover",Rect2(p.x-89,p.y-r-100,178,82),"В Acro" if ui.game.lift.held and not ui.game.lift.flying else "Зависнуть",22)
+  else:keycap(ui,"acro",Rect2(p.x-77,p.y-r-100,154,82),"Acro",25)
 
 func signal_icon(ui,p:Vector2,level:float,link:bool):
  for pass_id in 2:
@@ -187,7 +189,11 @@ func draw(ui):
  stick(ui,ui.right_center,ui.right,false)
  keycap(ui,"pause",Rect2(ui.w-maxf(32.,edge)-116.,31.,116.,54.),"Пауза",18)
  if g.settings.counter:serif(ui,"%d FPS"%hz,edge,20,16)
- if not g.kvn:
+ if g.heavy:
+  # Только кнопки и игровая информация, без имитации экрана оператора.
+  g.lift.draw(ui)
+  if g.lift.map_visible:return
+ elif not g.kvn:
   signal_icon(ui,Vector2(edge+17,56),g.signal_level,true)
   pix(ui,"2:%03d"%g.lq,edge+52,46,1.06,0,24.)
   var x:float=ui.buttons.pause.position.x-20.
@@ -239,7 +245,14 @@ func draw(ui):
   for i in labels.size():
    serif(ui,labels[i],offset,height-10.,18,GREEN if i!=6 else GREY)
    offset+=FACE.get_string_size(labels[i],HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+gap
- if not g.armed:
+ if g.kvn:
+  if g.workshop.thermal:
+   var label:="Тепло 4K" if g.workshop.thermal==7 else "Тепло"
+   ui.button("thermal",Rect2(cx-220.,height-154.,139.,61.),"Цвет" if g.heat_on else label,g.heat_on,20)
+  if g.workshop.legs:
+   var land:bool=g.quad.position.y-g.course.ground_y(g.quad.position)<=3. and g.quad.linear_velocity.length()<=4.
+   ui.button("park",Rect2(cx+81.,height-154.,139.,61.),"Взлететь" if g.parked else ("Посадка" if land else "≤ 3 м"),g.parked or land,20)
+ if not g.armed and not g.parked:
   serif(ui,"DISARMED",cx,cy+63,24,Color("ffba69"),1)
  if g.mission==g.SEARCH:
   var sc=g.scouts

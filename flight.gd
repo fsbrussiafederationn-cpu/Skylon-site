@@ -5,6 +5,7 @@ signal crashed
 const START := Transform3D(Basis.IDENTITY, Vector3(0, 0.061, 0))
 const HOVER_THROTTLE := 0.40
 var light_frame := false
+var heavy_frame := false
 const AIR_RESISTANCE := 0.024
 
 var throttle: float = 0.0
@@ -46,6 +47,7 @@ func reset_flight() -> void:
     reset_physics_interpolation()
 
 func drag_factor() -> float:
+    if heavy_frame:return .023
     return 0.0145 if light_frame else 0.017
 
 func airborne(at:Vector3,speed:float,yaw:float) -> void:
@@ -79,12 +81,12 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
     # Регулятор скорости вращения в осях корпуса. Горизонт не участвует.
     var target := Vector3(-command.y, -command.z, -command.x)
     var spin := attitude.transposed() * state.angular_velocity
-    var response := 1.0 - exp(-dt / (0.047 if light_frame else 0.081))
-    var yaw_response := 1.0 - exp(-dt / (0.072 if light_frame else 0.115))
+    var response := 1.0 - exp(-dt / (.15 if heavy_frame else 0.047 if light_frame else 0.081))
+    var yaw_response := 1.0 - exp(-dt / (.19 if heavy_frame else 0.072 if light_frame else 0.115))
     spin += (target - spin) * Vector3(response, yaw_response, response)
     state.angular_velocity = attitude * spin
 
-    _motor += (clampf(throttle, 0.0, 1.0) - _motor) * (1.0 - exp(-dt / (0.055 if light_frame else 0.088)))
+    _motor += (clampf(throttle, 0.0, 1.0) - _motor) * (1.0 - exp(-dt / (.16 if heavy_frame else 0.055 if light_frame else 0.088)))
     var gravity := state.total_gravity
     var thrust := attitude.y * (gravity.length() * _motor / HOVER_THROTTLE)
     var velocity := state.linear_velocity + (gravity + thrust) * dt

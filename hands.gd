@@ -164,6 +164,19 @@ func _bend(glove:MeshInstance3D,amount:float):
  if not is_equal_approx(glove.get_blend_shape_value(0),amount):
   glove.set_blend_shape_value(0,amount)
 
+var _run:=0.
+var _side:=0.
+var _follow:=Vector2.ZERO
+var _corner:=0.
+var _breath:=0.
+
+func motion(run:float,side:float,follow:Vector2,corner:float):
+ _run=run
+ _side=side
+ _follow=follow
+ _corner=corner
+ _breath=fmod(_breath+get_physics_process_delta_time()*1.85,TAU)
+
 func pose(action:String,t:float,leg:bool,moving:float,phase:float,kick:float,aim:float,limp:bool):
  if gun==null:return
  var care:=action in ["kit","strap","tourniquet"]
@@ -215,6 +228,16 @@ func pose(action:String,t:float,leg:bool,moving:float,phase:float,kick:float,aim
   var rot:=Basis(Y,.21*(1.-aim))*Basis(X,.066*(1.-aim)+kick*.057-change*.6)*Basis(Z,-.048*(1.-aim)-.95*pull)
   var origin:=Vector3(159,-220,-322).lerp(Vector3(0,-136,-340),aim)+bob
   origin+=Vector3(0,-change*650.,kick*24.)+Vector3(-64,127,-154)*pull
+  # Отдача, запаздывание рук при смене взгляда и перекат с пятки на носок.
+  var relaxed:=(1.-aim)*(1.-pull)*(1.-change)
+  var run:=_run*relaxed
+  var heel:=sin(phase-.48)
+  var step:=cos(phase*2.-.72)
+  origin+=Vector3(-19.*_side-22.*_follow.x,4.*sin(_breath)+17.*_follow.y,4.*cos(_breath))*relaxed
+  origin+=Vector3(-21.+heel*24.,17.*step-18.,68.+12.*heel)*run
+  rot=rot*Basis(Y,(.43+.06*heel)*run+relaxed*(.033*_side-.04*_follow.x))
+  rot=rot*Basis(X,(-.21+.047*step)*run+relaxed*(.008*sin(_breath)+_follow.y*.047))
+  rot=rot*Basis(Z,.28*run+relaxed*(.055*_corner+.051*_side+.021*heel*movement))
   gun.transform=Transform3D(rot,origin)
   right.transform=gun.transform*Transform3D(Basis(X,-.18),-Y*41.)
   left.transform=gun.transform*Transform3D(Basis(X,.78),Vector3(0,19,-323))

@@ -240,5 +240,8 @@ func test():
     await crash_and_home()
     await kvn_test()
     await frames(30)
+    game.queue_free()
+    await frames(3)
+    OS.delay_msec(300)
     print("Failures: ", failed)
     quit(1 if failed else 0)

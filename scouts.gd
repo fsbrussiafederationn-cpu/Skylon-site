@@ -229,30 +229,7 @@ func _setup_effects():
   _ends.append(Vector3.ZERO)
 
 func _snap()->AudioStreamWAV:
- # Короткий синтезированный игровой эффект с двумя затухающими отражениями.
- var rng:=RandomNumberGenerator.new()
- rng.seed=528876
- var rate:=22050
- var data:=PackedByteArray()
- var samples:=PackedFloat32Array()
- var low:=0.
- var length:=int(rate*.32)
- data.resize(length*2)
- samples.resize(length)
- for i in length:
-  var noise:=rng.randf_range(-1.,1.)
-  var t:=float(i)/rate
-  low=lerpf(low,noise,.18)
-  var value:=.76*noise*exp(-t*135.)+low*1.9*exp(-t*24.)+.54*sin(t*893.+2.5*sin(t*82.))*exp(-t*46.)
-  samples[i]=value
-  if i>1032:value+=samples[i-1032]*.24
-  if i>2448:value+=samples[i-2448]*.13
-  data.encode_s16(i*2,roundi(clampf(value,-1.,1.)*29500.))
- var wav:=AudioStreamWAV.new()
- wav.mix_rate=rate
- wav.format=AudioStreamWAV.FORMAT_16_BITS
- wav.data=data
- return wav
+ return preload("res://assets/audio/scout.wav")
 
 func _fire(i:int,player:Vector3):
  var p:Vector3=actors[i].emitter()

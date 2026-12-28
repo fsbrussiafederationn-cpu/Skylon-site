@@ -39,6 +39,9 @@ func touch(ui,player,id:int,p:Vector2,phase:int):
    if player.inventory:
     if panel_area.has_point(p):return
     key="dismiss"
+   elif player.mortar.active:
+    if "look" in held.values():return
+    key="look"
    elif p.distance_to(ui.left_center)<=ui.radius+32. and not held.values().has("stick"):
     key="stick"
    elif not held.values().has("look"):
@@ -206,7 +209,7 @@ func _draw_controls(u,p,edge:float,base:float):
  u.panel(launch,INK,9,Color("ffce779a"))
  _glyph(u,"launch",launch.position+Vector2(35,30),HONEY)
  u.label("Запуск",launch.position.x+70,45,19,HONEY)
- u.label("КВН" if p.game.kvn else "FPV 40″",launch.position.x+70,66,16,PALE,u.R)
+ u.label(p.game.drone_name,launch.position.x+70,66,16,PALE,u.R)
  var stick:=Vector2(edge+131,base-145)
  u.left_center=stick
  u.radius=92.
@@ -291,7 +294,11 @@ func _bag(u,p):
  var stock:="АК-12    %d патр.      /      Магазины    %d  (1 в оружии)      /      Гранаты    %d"%[p.ammo,p.mags+1,p.grenades]
  u.line(pos+Vector2(30,391),pos+Vector2(828,391),Color("ffffff38"),1.)
  u.label(stock,x+30,y+430,21,PALE)
- u.label("В медпункте можно вылечиться и пополнить запас.",x+30,y+469,19,MINT,u.R)
+ var owned:bool=p.mortar.carried
+ var ready:bool=owned or p.mortar.near_base
+ var status:="Миномёт в рюкзаке" if owned else ("Склад лагеря" if ready else "Доступен в лагере")
+ u.label(status+"    ·    %d / 60"%p.mortar.stock,x+30,y+473,19,MINT if ready else MUTED,u.R)
+ u.button("mortar",Rect2(x+514,y+443,314,52),"Установить миномёт" if owned else "Взять миномёт",ready,20)
 
 func _reticle(u,p,center:Vector2):
  if p.action=="":
@@ -327,6 +334,9 @@ func draw(u,p):
  if p.flash>0.:
   u.draw_rect(screen,Color(.77,.10,.03,p.flash*.17))
   u.draw_rect(screen,Color(.97,.15,.06,p.flash*.7),false,24.)
+ if p.mortar.active:
+  p.mortar.draw(u)
+  return
  if not p.inventory:
   _health(u,p,Vector2(edge,21))
   var s=p.game.scouts

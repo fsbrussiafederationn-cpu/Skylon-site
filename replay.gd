@@ -75,9 +75,9 @@ func start(fleet,index:int,eye:Camera3D,kvn:bool,source:Node3D):
  subject=source.duplicate(0) as Node3D
  add_child(subject)
  subject.transform=Transform3D.IDENTITY
- subject.scale=Vector3.ONE*(1.12 if kvn else 1.90)
+ subject.scale=Vector3.ONE*(1.12 if kvn else 1.2 if source.has_method("loadout") else 1.90)
  subject.visible=true
- for n in ["Prop_FL","Prop_FR","Prop_RL","Prop_RR"]:
+ for n in ["Prop_FL","Prop_FR","Prop_RL","Prop_RR","Prop_ML","Prop_MR"]:
   var prop:=subject.find_child(n,true,false) as Node3D
   if prop!=null:rotors.append(prop)
  show()

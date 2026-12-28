@@ -3,7 +3,22 @@ const Flight = preload("res://flight.gd")
 const Controls = preload("res://controls.gd")
 const Model = preload("res://assets/models/drones/fpv.glb")
 const KVN = preload("res://assets/models/drones/kvn.glb")
-const SPOOL_LENGTH := 1500.0
+var workshop:=preload("res://workshop.gd").new()
+var airframes:=preload("res://airframes.gd").new()
+var lift:=preload("res://lift.gd").new()
+var thermal:=preload("res://thermal.gd").new()
+var drone_id:=0
+var drone_name:String:
+ get:return airframes.NAMES[drone_id]
+var heavy:bool:
+ get:return drone_id==airframes.HEAVY
+var SPOOL_LENGTH:float:
+ get:return workshop.remaining
+var parked:=false
+var heat_on:=false
+var supports:=Node3D.new()
+var field_time:=0.
+var rewarded:=0
 const SEARCH:=-2
 const SKINS:=["ОФСП 1.7","Гранатомётный","Зажигательно-фугасный"]
 const BATTERY_MAH:=3300.
@@ -35,7 +50,7 @@ const DEFAULTS = {
  "fov":115.0, "boost":13.0, "lens":.075,
  "radius":114., "opacity":.88, "offset_x":0., "offset_y":0., "dead":.055
 }
-var profiles := [DEFAULTS.duplicate(),DEFAULTS.duplicate()]
+var profiles := [DEFAULTS.duplicate(),DEFAULTS.duplicate(),DEFAULTS.duplicate()]
 var settings:Dictionary
 var kvn := false
 var quad := Flight.new()
@@ -126,10 +141,14 @@ func _load_profile(cfg:ConfigFile,section:String)->Dictionary:
 
 func _ready() -> void:
  process_mode = Node.PROCESS_MODE_ALWAYS
+ workshop.read()
+ lift.g=self
  var cfg := ConfigFile.new()
  if cfg.load("user://acro.cfg") == OK:
   profiles[0]=_load_profile(cfg,"pilot")
   profiles[1]=_load_profile(cfg,"kvn")
+  profiles[2]=_load_profile(cfg,"vampire")
+  lift.configure(clampi(int(_read(cfg,"vampire","capacity",4)),0,5))
   if not cfg.has_section_key("free","revision"):
    for profile in profiles:
     for key in ["mission_tilt","tilt"]:
@@ -139,11 +158,16 @@ func _ready() -> void:
   record=maxi(0,int(_read(cfg,"free","record",0)))
   on_ground=_read(cfg,"campaign","ground",false)
   kvn=_read(cfg,"free","kvn",false)
+  drone_id=int(_read(cfg,"free","drone",int(kvn)))
+  if not airframes.available(drone_id):drone_id=int(kvn)
   best=maxf(0.,_read(cfg,"free","best",0.))
   completed=int(_read(cfg,"campaign","completed",0)) & ((1<<TITLES.size())-1)
   selected=clampi(int(_read(cfg,"campaign","selected",0)),0,TITLES.size()-1)
  _stage()
  add_child(course)
+ course.scenery=preload("res://war_scenery.gd").new()
+ add_child(course.scenery)
+ course.scenery.setup(course)
  convoy.forest=course
  add_child(convoy)
  add_child(blast)
@@ -170,22 +194,41 @@ func _ready() -> void:
  ui.game = self
  overlay.add_child(ui)
  ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
- select_drone(kvn,false)
+ select_profile(drone_id,false)
  intro()
 
 func select_drone(use_kvn:bool, persist:=true) -> void:
- if mode!="intro":return
- kvn=use_kvn
- settings=profiles[int(kvn)]
+ select_profile(int(use_kvn),persist)
+
+func select_profile(id:int,persist:=true)->bool:
+ if mode!="intro" or not airframes.available(id) or id>=models.size():return false
+ drone_id=id
+ kvn=id==1
+ settings=profiles[id]
  for m in models:m.visible=false
- model=models[int(kvn)]
+ model=models[id]
  model.visible=true
- pods[int(kvn)].fit(kvn,skin)
  quad.light_frame=kvn
+ quad.heavy_frame=heavy
+ audio.profile=id
  view_spin=0
  view_pitch=0
  apply_settings()
  if persist:save()
+ return true
+
+func refresh_parts():
+ supports.visible=workshop.legs
+ if heavy:model.loadout(1 if lift.capacity==5 else lift.capacity,lift.capacity==5)
+ elif not pods.is_empty():pods[int(kvn)].fit(kvn,skin)
+
+func cycle_part(step:int):
+ if mode!="intro":return
+ if heavy:
+  lift.configure(lift.capacity+step)
+  refresh_parts()
+  save()
+ else:choose_skin(skin+step)
 
 func choose_skin(index:int):
  if mode!="intro":return
@@ -194,14 +237,15 @@ func choose_skin(index:int):
  save()
 
 func toggle_arm():
- if mode!="flight":return
+ if mode!="flight" or parked:return
+ if heavy and lift.held:lift.manual()
  armed=not armed
  ui.clear()
  quad.throttle=0.
  quad.axes=Vector3.ZERO
 
 func apply_settings() -> void:
- if mode=="intro" and not pods.is_empty():pods[int(kvn)].fit(kvn,skin)
+ if mode=="intro":refresh_parts()
  if scouts!=null:scouts.volume=settings.volume
  quad.rates = Vector3(settings.roll, settings.pitch, settings.yaw)
  quad.expo = settings.expo
@@ -219,9 +263,11 @@ func apply_settings() -> void:
 
 func save() -> void:
  var cfg := ConfigFile.new()
- for i in 2:
+ for i in profiles.size():
   for key in DEFAULTS:
-   cfg.set_value("kvn" if i else "pilot",key,profiles[i][key])
+   cfg.set_value(airframes.SECTIONS[i],key,profiles[i][key])
+ cfg.set_value("free","drone",drone_id)
+ cfg.set_value("vampire","capacity",lift.capacity)
  cfg.set_value("free","best",best)
  cfg.set_value("free","record",record)
  cfg.set_value("free","revision",5)
@@ -313,6 +359,17 @@ func _setup_quad() -> void:
   var pod:=preload("res://pod.gd").new()
   m.add_child(pod)
   pods.append(pod)
+ yellow.add_child(supports)
+ for side in [-1,1]:
+  var frame:=preload("res://gear_model.gd").new()
+  for z in [-100.,100.]:
+   frame.tube(Vector3(side*85.,-16,z),Vector3(side*143.,-168.,z),7.,Color("3d4544"))
+   frame.tube(Vector3(side*143.,-162.,z),Vector3(side*143.,-185.,z),10.,Color("c69f35"))
+  frame.tube(Vector3(side*143.,-180.,-157),Vector3(side*143.,-180.,157),9.,Color("151d21"))
+  var rail:=frame.mesh()
+  rail.scale=Vector3.ONE*.001
+  supports.add_child(rail)
+ airframes.append_models(preview,models)
  var fill := DirectionalLight3D.new()
  fill.rotation_degrees = Vector3(-32,145,5)
  fill.light_color = Color("c2dffe")
@@ -331,10 +388,21 @@ func _trim(at:Vector3,extent:Vector3,tint:Color) -> void:
  model.add_child(detail)
 
 func _tilt():
+ if parked:
+  pov.rotation_degrees.x=0.
+  return
+ if heavy:
+  pov.rotation_degrees.x=-89. if lift.downward else (-14. if lift.held else settings.search_tilt)
+  return
  var tilt:float=settings.mission_tilt if mission>=0 else settings.tilt
  pov.rotation_degrees.x=settings.search_tilt if mission==SEARCH else tilt
 
 func _reset() -> void:
+ heat(false)
+ parked=false
+ lift.cancel()
+ workshop.opened=false
+ field_time=0.
  replay.clear()
  relaunch=0.
  if peak_height>best:
@@ -386,10 +454,18 @@ func _location(search:bool):
 func on_foot()->bool:
  return foot_active and (mode in ["foot","dead"] or (mode=="pause" and paused_from=="foot"))
 
+func _camp():
+ course.camp_active=true
+ if camp==null:
+  camp=load("res://camp.gd").new()
+  add_child(camp)
+ camp.show()
+
 func _leave_foot():
+ course.camp_active=false
+ if camp!=null:camp.hide()
  if not foot_active:return
  foot_active=false
- course.camp_active=false
  player.deactivate()
  camp.hide()
  if pilot_body!=null:pilot_body.hide()
@@ -406,10 +482,10 @@ func begin_foot():
  village.damage.clear()
  scouts.reset()
  convoy.clear()
- course.camp_active=true
- if camp==null:
-  camp=load("res://camp.gd").new()
-  add_child(camp)
+ _camp()
+ lift.reset_stock()
+ rewarded=0
+ if player==null:
   player=load("res://player.gd").new()
   add_child(player)
   player.setup(self,camp)
@@ -424,6 +500,7 @@ func begin_foot():
 
 func player_down():
  if mode!="foot":return
+ player.mortar.stow()
  mode="dead"
  player.hp=0.
  player.release()
@@ -476,6 +553,7 @@ func intro() -> void:
  nose.visible=false
  preview.make_current()
  model.visible = true
+ refresh_parts()
  glass.visible = false
  describe(selected)
 
@@ -488,6 +566,9 @@ func begin(index:int) -> void:
  _leave_foot()
  replay.clear()
  mission=index
+ rewarded=0
+ lift.reset_stock()
+ if heavy:_camp()
  destroyed=0
  launches=0
  total_time=0.
@@ -540,7 +621,7 @@ func sortie() -> void:
 
 func _launch(spawn:Vector3,velocity:float,yaw:float,hand:=false):
  if on_ground and not hand:
-  quad.position=Vector3(spawn.x,Flight.START.origin.y,spawn.z)
+  quad.position=Vector3(spawn.x,course.ground_y(spawn)+Flight.START.origin.y,spawn.z)
   quad.rotation.y=yaw
   quad.reset_physics_interpolation()
  else:
@@ -557,12 +638,18 @@ func _launch(spawn:Vector3,velocity:float,yaw:float,hand:=false):
  pov.make_current()
  _optics()
  quad.enabled=true
+ if heavy:
+  model.loadout(lift.rounds,lift.capacity==5)
+  if not on_ground or hand:
+   lift.set_hold()
+   _tilt()
  ui.queue_redraw()
 
 func retry() -> void:
  if mode=="intro":begin(selected)
  elif mode in ["replay","observer","impact","down"]:skip_view()
  elif foot_active:return_to_player()
+ elif heavy:sortie()
  elif mission<0:sortie()
  elif mission==3 and convoy.remaining()==1:sortie()
  else:begin(mission)
@@ -603,7 +690,10 @@ func toggle_settings() -> void:
 
 func back() -> void:
  if not is_instance_valid(ui):return
- if ui.info:ui.info=false
+ if workshop.opened:workshop.opened=false
+ elif ui.info:ui.info=false
+ elif mode=="flight" and lift.map_visible:lift.map_visible=false
+ elif mode=="foot" and player.mortar.active:player.mortar.stow()
  elif in_settings:toggle_settings()
  elif mode=="foot" and player.inventory:player.command("bag")
  elif mode in ["foot","flight"]:pause()
@@ -624,6 +714,8 @@ func _notification(what: int) -> void:
 
 func _crash(cause:="Столкновение",burst:=true,direct:=-1,at:=Vector3.INF,surface:=Vector3.INF) -> void:
  if mode != "flight":return
+ heat(false)
+ lift.clear_mesh()
  reason=cause
  quad.enabled=false
  ui.clear()
@@ -643,6 +735,7 @@ func _crash(cause:="Столкновение",burst:=true,direct:=-1,at:=Vector3
  hit_at=quad.position if at==Vector3.INF else at
  # Одно событие на удар. Учёт попаданий не зависит от того, смотрят ли показ.
  last_hits=scouts.blast_at(hit_at,direct)
+ reward_search()
  # Укрытие учитывается до того, как стена осыплется.
  var opening:=Vector3.ZERO
  if surface!=Vector3.INF and village.break_surface(surface):
@@ -696,6 +789,9 @@ func finish_search():
   total_time+=flight_seconds
   total_path+=distance_flown
  get_tree().paused=false
+ reward_search()
+ lift.clear_mesh()
+ heat(false)
  mode="result"
  quad.enabled=false
  ui.clear()
@@ -718,6 +814,9 @@ func _fireball(house:=false):
 func hit(i:int) -> void:
  if mode!="flight":return
  quad.enabled=false
+ heat(false)
+ lift.clear_mesh()
+ workshop.earn(120)
  hit_index=i
  hit_at=convoy.cars[i].position
  total_time+=flight_seconds
@@ -778,15 +877,97 @@ func finish_view():
  mode="result"
  ui.clear()
 
+func reward_search():
+ if mission==SEARCH and scouts.eliminated>rewarded:
+  workshop.earn((scouts.eliminated-rewarded)*60)
+  rewarded=scouts.eliminated
+
+func field_burst(at:Vector3):
+ hit_at=at
+ field_time=3.0
+ last_hits=0
+ var house:=false
+ if mission==SEARCH:
+  last_hits=scouts.blast_at(at)
+  reward_search()
+  house=village.break_surface(at)
+ else:
+  for i in convoy.cars.size():
+   if convoy.burnt[i] or at.distance_to(convoy.cars[i].position)>4.:continue
+   convoy.wreck(i)
+   last_hits+=1
+   workshop.earn(120)
+   if mission<0:
+    destroyed+=1
+    record=maxi(record,destroyed)
+    convoy.replace_wreck(i)
+   elif convoy.remaining()==0:
+    completed|=1<<mission
+    hit_index=i
+    total_time+=flight_seconds
+    total_path+=distance_flown
+    mode="result"
+    quad.enabled=false
+    ui.clear()
+   save()
+   break
+ _fireball(house)
+
+func heat(active:bool):
+ heat_on=active and kvn and workshop.thermal>0 and mode=="flight"
+ if heat_on:thermal.update(self)
+ else:thermal.clear()
+ ultra.enable(quality==4 or (heat_on and workshop.thermal==7))
+ lens.set_shader_parameter("thermal",heat_on)
+ lens.set_shader_parameter("basic",workshop.thermal==6)
+
+func park():
+ if not kvn or not workshop.legs or mode!="flight":return
+ if parked:
+  parked=false
+  _tilt()
+  armed=true
+  quad.airborne(quad.position,0.,quad.rotation.y)
+  quad.enabled=true
+  ui.left.y=.40
+  return
+ var p:=quad.position
+ var y:=course.ground_y(p)
+ if p.y-y>3.0 or quad.linear_velocity.length()>4.:return
+ for i in 12:
+  var probe:=Vector3(p.x,lerpf(y+.18,p.y,i/11.),p.z)
+  if course.blocked(probe) or (mission==SEARCH and village.blocked(probe)) or (foot_active and camp.blocked(probe)):return
+ parked=true
+ _tilt()
+ armed=false
+ quad.enabled=false
+ quad.linear_velocity=Vector3.ZERO
+ quad.angular_velocity=Vector3.ZERO
+ quad.position.y=y+.18
+ quad.rotation=Vector3(0,quad.rotation.y,0)
+ ui.clear()
+
 func _physics_process(dt: float) -> void:
+ if field_time>0. and mode in ["flight","foot"] and not (mode=="foot" and player.inventory):
+  field_time-=dt
+  blast.tick(dt)
+  if mission==SEARCH:
+   village.damage.tick(dt)
+   if mode=="flight":scouts.aftermath(dt)
+  if field_time<=0.:blast.clear()
  if mode=="foot":
   if not player.inventory:total_time+=dt
   player.tick(dt)
+  reward_search()
   return
  if mode!="flight":return
  ui.sample_keys(dt)
  quad.axes=Vector3(ui.right.x,ui.right.y,ui.left.x) if armed else Vector3.ZERO
  quad.throttle=ui.left.y if armed else 0.
+ if heavy:
+  lift.step(dt)
+  if mode!="flight":return
+  _tilt()
  flight_seconds+=dt
  var p:=quad.position
  convoy.drive(dt,p)
@@ -794,17 +975,23 @@ func _physics_process(dt: float) -> void:
  var clearance:=p.y-course.ground_y(p)
  peak_height=maxf(peak_height,clearance-.061)
  var v:=quad.linear_velocity
- ground_speed=Vector2(v.x,v.z).length()
+ ground_speed=Vector2(v.x,v.z).length() if not lift.held else Vector2(p.x-last_position.x,p.z-last_position.z).length()/dt
  peak_speed=maxf(peak_speed,ground_speed)
  distance_flown+=last_position.distance_to(p)
  var touched:=convoy.contact(last_position,p)
+ if heavy and mission!=SEARCH and camp.blocked(p):
+  _crash("Столкновение")
+  return
  if mission==SEARCH:
+  if scouts.eliminated>=scouts.total:
+   finish_search()
+   return
   # Подшаги нужны для узких стен, когда между двумя тактами дрон
   # пролетает дальше толщины доски.
   var steps:=maxi(1,ceili(p.distance_to(last_position)/.14))
   for step in range(1,steps+1):
    var surface:=last_position.lerp(p,float(step)/steps)
-   if village.blocked(surface) or (foot_active and camp.blocked(surface)):
+   if village.blocked(surface) or (course.camp_active and camp.blocked(surface)):
     _crash("Столкновение",true,-1,last_position.lerp(p,float(step-1)/steps),surface)
     return
   var direct:int=scouts.contact(last_position,p)
@@ -856,24 +1043,26 @@ func _optics() -> void:
   return
  var zoom:float=settings.boost*flow
  pov.fov = minf(143.,settings.fov+zoom)
- nose.visible=settings.nose and mode in ["flight","pause","impact"]
+ nose.visible=not heavy and not heat_on and settings.nose and mode in ["flight","pause","impact"]
  if nose.visible:nose.update_view(pov,kvn,skin)
  var streak:float=flow*clampf(settings.boost/13.,0.,1.) if quality>0 else 0.
  var noise := 0. if kvn else 1.-signal_level
- glass.visible = mode!="intro" and (settings.lens>.001 or noise>.001 or streak>.005)
+ glass.visible = mode!="intro" and (heat_on or settings.lens>.001 or noise>.001 or streak>.005)
  lens.set_shader_parameter("distortion",settings.lens)
  lens.set_shader_parameter("noise_level",noise)
  lens.set_shader_parameter("flow",streak)
 
 func _process(dt: float) -> void:
  if not is_instance_valid(ui):return
+ var height:=maxf(0.,quad.position.y-course.ground_y(quad.position)) if mode=="flight" else 0.
+ audio.ambience(dt,not backgrounded and mode in ["foot","flight","replay","observer","down"] and not (mode=="foot" and player.inventory),settings.volume,height)
  if backgrounded:
   audio.tick(dt,false,0.,0.,kvn,settings.volume)
   convoy.sound(dt,false,quad.position,settings.volume)
   return
  var playback:=mode=="replay"
  var audible:=mode=="flight" or playback
- audio.tick(dt,audible and (armed or playback),replay.throttle if playback else quad.throttle,replay.airspeed if playback else quad.linear_velocity.length(),kvn,settings.volume*(.65 if playback else 1.))
+ audio.tick(dt,audible and (armed or playback),replay.throttle if playback else quad.throttle,replay.airspeed if playback else (lift.speed if heavy and lift.held else quad.linear_velocity.length()),kvn,settings.volume*(.65 if playback else 1.))
  convoy.sound(dt,audible,replay.position if playback else quad.position,settings.volume)
  if mode=="intro":
   clock+=dt
@@ -881,9 +1070,9 @@ func _process(dt: float) -> void:
   var d:=maxf(.54,1.016/aspect)
   d*=1.+.26*absf(sin(deg_to_rad(view_pitch)))
   model.position=Vector3(d*aspect*.164,d*.101+sin(clock*1.65)*.004,-d)
-  var azimuth:float=(218 if kvn else 146)+sin(clock*.65)*5+view_spin
-  var pitch:float=(31 if kvn else 23)+view_pitch
-  model.basis=Basis(Vector3.RIGHT,deg_to_rad(pitch))*Basis(Vector3.UP,deg_to_rad(azimuth))*(.428 if kvn else .87)
+  var azimuth:float=(130 if heavy else 218 if kvn else 146)+sin(clock*.65)*5+view_spin
+  var pitch:float=(16 if heavy else 31 if kvn else 23)+view_pitch
+  model.basis=Basis(Vector3.RIGHT,deg_to_rad(pitch))*Basis(Vector3.UP,deg_to_rad(azimuth))*(.354 if heavy else .428 if kvn else .87)
  elif mode=="flight":
   var p:=quad.get_global_transform_interpolated().origin
   flow=lerpf(flow,smoothstep(3.,35.,ground_speed),1.-exp(-dt*5.5))

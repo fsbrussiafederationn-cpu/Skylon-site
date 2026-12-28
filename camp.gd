@@ -1,96 +1,16 @@
-extends Node3D
+extends "res://field_mesh.gd"
 ## Союзная стоянка. Свободный сквозной проход идёт по оси Z через
 ## палатку с медиком. Снаружи и внутри используется одна сетка преград.
-const R:=Vector3.RIGHT
-const U:=Vector3.UP
-const Z:=Vector3.BACK
-const MOSS:=Color("51583c")
-const LIGHT:=Color("f6f1db")
-const CANVAS:=Color("b19c71")
-const WOOD:=Color("896446")
-const POLE:=Color("473e32")
-const TEAL:=Color("007352")
-const MINT:=Color("3fa37e")
-const STEEL:=Color("697877")
-const DARK:=Color("242e2b")
-const LAMP:=Color("fff1b7")
+const PAD:=Vector3(76.,0.,616.)
 const MEDIC:=Vector3(67.,0.,628.)
 const FONT=preload("res://assets/fonts/NotoSansDisplay-Bold.ttf")
-const Figure=preload("res://scout_model.gd")
 var medic:=MEDIC
-var _rng:=RandomNumberGenerator.new()
-var _solids:Dictionary={}
 var _face:=Node3D.new()
-var _points:=PackedVector3Array()
-var _color:=PackedColorArray()
-var _uv:=PackedVector2Array()
-var _index:=PackedInt32Array()
-var _shadows:=PackedVector3Array()
-var _opacity:=PackedColorArray()
-
-func _cell(p:Vector3)->Vector2i:
- return Vector2i(floori(p.x*.5),floori(p.z*.5))
-
-func _solid(p:Vector3,size:Vector3):
- var bounds:=AABB(p-size*.5,size).grow(.06)
- var a:=_cell(bounds.position)
- var b:=_cell(bounds.end)
- for i in range(a.x,b.x+1):
-  for j in range(a.y,b.y+1):
-   var key:=Vector2i(i,j)
-   if not _solids.has(key):_solids[key]=[]
-   _solids[key].append(bounds)
 
 func blocked(world:Vector3)->bool:
  var p:=world-medic
- if p.y>6.4 or absf(p.x)>16. or p.z< -8. or p.z>16.:return false
- for box:AABB in _solids.get(_cell(p),[]):
-  if box.has_point(p):return true
- return false
-
-func _quad(a:Vector3,b:Vector3,c:Vector3,d:Vector3,color:Color):
- var i:=_points.size()
- _points.append_array([a,b,c,d])
- _color.append_array([color,color,color,color])
- var u:=(b-a).normalized()
- var v:=(d-a).normalized()
- for x in [a,b,c,d]:_uv.append(Vector2(u.dot(x),v.dot(x)))
- _index.append_array([i,i+1,i+2,i,i+2,i+3])
-
-func _panel(p:Vector3,r:Vector3,u:Vector3,t:Color):
- _quad(p-r-u,p+r-u,p+r+u,p-r+u,t)
-
-func _box(p:Vector3,size:Vector3,t:Color,solid:=false):
- var x:=size.x*.5*R
- var y:=size.y*.5*U
- var z:=size.z*.5*Z
- _panel(p+z,x,y,t)
- _panel(p-z,x,y,t.darkened(.31))
- _panel(p+x,z,y,t.darkened(.21))
- _panel(p-x,z,y,t.darkened(.08))
- _panel(p+y,x,z,t.lightened(.11))
- _panel(p-y,x,z,t.darkened(.48))
- if solid:_solid(p,size)
-
-func _line(a:Vector3,b:Vector3,r:float,t:Color,sides:=5):
- var aim:=(b-a).normalized()
- var normal:=aim.cross(R if absf(aim.x)<.8 else Z).normalized()*r
- for i in sides:
-  var n:=normal.rotated(aim,TAU*i/sides)
-  var m:=normal.rotated(aim,TAU*(i+1)/sides)
-  _quad(a+n,b+n,b+m,a+m,t.darkened(.16+.16*(n.x-n.y*.7-n.z*.4)/r))
-  _quad(a,a+n,a+m,a,t.darkened(.2))
-  _quad(b,b+n,b+m,b,t.lightened(.05))
-
-func _shade(p:Vector3,w:float,d:float,a:=.68):
- var base:=p+U*.033
- var ink:=Color(.033,.039,.037,a)
- var fade:=Color(.033,.039,.037,0.)
- for i in 12:
-  var lo:=TAU*i/12.
-  var hi:=TAU*(i+1)/12.
-  _shadows.append_array([base,base+Vector3(w*sin(lo),0,d*cos(lo)),base+Vector3(w*sin(hi),0,d*cos(hi))])
-  _opacity.append_array([ink,fade,fade])
+ if p.y>13. or absf(p.x)>30. or absf(p.z)>21.:return false
+ return _blocked(p)
 
 func _cross(p:Vector3,r:float,bg:Color,t:Color):
  _panel(p,R*r,U*r,bg)
@@ -426,20 +346,127 @@ func _yard():
  _sign(Vector3(-9.51,2.445,3.596),"ОТДЫХ",.426)
  _sign(Vector3(9.744,2.443,4.795),"СКЛАД",.426)
 
+func _landing_area():
+ var base:=PAD-medic+U*.072
+ var amber:=Color("ffc15b")
+ _box(base-U*.083,Vector3(9.77,.16,9.77),DARK)
+ # Невысокий настил. Геометрия знака и разметки лежит на самом настиле.
+ for j in 20:
+  var slab:=base+Z*(j-9.5)*.49
+  _box(slab,Vector3(9.8,.124,.482),DARK.lightened(_rng.randf_range(.04,.12)))
+  for x in [-4.56,-2.27,0.,2.27,4.56]:
+   _line(slab+R*float(x),slab+R*float(x)+U*.068,.048,STEEL)
+ var p:=base+U*.077
+ for i in 48:
+  var a:=R.rotated(U,i*TAU/48.)
+  var b:=R.rotated(U,(i+1)*TAU/48.)
+  _quad(p+a*3.59,p+b*3.59,p+b*3.94,p+a*3.94,amber)
+ _box(p,Vector3(2.42,.022,.56),LIGHT)
+ for side in [-1.,1.]:
+  _box(p+R*float(side)*1.41,Vector3(.59,.022,4.06),LIGHT)
+  for end in [-1.,1.]:
+   var corner:=base+Vector3(side*4.74,0.,end*4.74)
+   _line(corner,corner+U*.21,.156,STEEL)
+   _line(corner+U*.21,corner+U*.34,.11,LAMP,8)
+   _box(corner-U*.01-R*float(side)*.91+U*.09,Vector3(1.81,.018,.13),amber)
+   _box(corner-Z*float(end)*.91+U*.08,Vector3(.13,.018,1.81),amber)
+ var stem:=base+Vector3(6.,0.,-.7)
+ _post(stem,5.6)
+ for i in 6:
+  var a:=stem+U*5.2+Vector3(i*.392,-i*i*.017,i*.055)
+  var b:=stem+U*5.2+Vector3((i+1)*.392,-(i+1)*(i+1)*.017,(i+1)*.055)
+  _line(a,b,.36-.04*i,Color("d96226") if i%2==0 else LIGHT,10)
+ for i in 3:
+  var stack:=base+Vector3(6.51+i*.89,0,3.8)
+  for j in i+1:_prop(CRATE,stack+U*.301*j)
+ _sign(base+Vector3(7.7,1.48,3.8),"ПОПОЛНЕНИЕ",.262)
+ _box(base+Vector3(7.7,1.48,3.743),Vector3(2.4,.51,.05),DARK)
+ for i in [6.68,8.72]:_post(base+Vector3(i,0.,3.71),1.68)
+
+func _tower(p:Vector3):
+ var deck:=p+U*4.65
+ _shade(p+Vector3(1.,0.,-.61),5.4,4.27)
+ _box(deck,Vector3(4.,.23,4.),WOOD,true)
+ for i in 4:
+  var outward:=R.rotated(U,i*PI*.5)
+  var edge:=Z.rotated(U,i*PI*.5)
+  var corner:=p+outward*1.72-edge*1.72
+  _post(corner,7.12,.154)
+  _line(corner+U*.24,corner+edge*3.44+U*4.45,.107,WOOD,4)
+  _line(corner+edge*3.44+U*.24,corner+U*4.45,.107,WOOD,4)
+  _solid(p+outward*1.72+U*2.96,outward.abs()*.24+edge.abs()*3.54+U*5.84)
+  for j in 6:
+   _box(deck+outward*1.72+U*(.18+.181*j),outward.abs()*.13+edge.abs()*3.48+U*.173,WOOD.darkened(.1+.1*sin(j)))
+  _line(corner+U*7.,corner+edge*3.44+U*7.,.146,DARK,4)
+  _quad(deck+outward*2.25+edge*2.25+U*2.44,deck+outward*2.25-edge*2.25+U*2.44,deck+U*3.36,deck+U*3.36,MOSS.darkened(.1*i))
+  _box(deck+outward*1.87+U*2.06,Vector3(.41,.21,.41),DARK)
+  _box(deck+outward*2.09+U*2.06,outward.abs()*.03+edge.abs()*.36+U*.162,LAMP)
+ _solid(deck+U*2.71,Vector3(4.24,.72,4.24))
+ for edge in [-.46,.46]:
+  _line(p+R*float(edge)+Z*2.63,deck+R*float(edge)+Z*2.02,.051,DARK)
+ for j in 15:
+  var rung:=p.lerp(deck,j/15.)+Z*(2.63-.61*j/15.)
+  _line(rung-R*.46,rung+R*.46,.046,STEEL)
+ _solid(p+Vector3(0.,2.32,2.29),Vector3(.93,4.68,.39))
+
+func _service_yard():
+ _landing_area()
+ _tower(Vector3(-20.,0.,11.2))
+ _canvas_tent(Vector3(-20.2,0.,-1.),3.83,4.2,2.14,1.41,Color("6d7159"))
+ _sign(Vector3(-20.2,2.54,3.32),"МАСТЕРСКАЯ",.38)
+ _table(Vector3(-22.68,0.,-2.24))
+ _prop("old_military_compressor",Vector3(-17.7,0.,1.46),-.12)
+ _prop("old_military_compressor",Vector3(-15.27,0.,9.2),1.1)
+ for i in 3:
+  _prop(CAN,Vector3(-17.32-i*.49,0.,3.56),-i*.12,Vector3.ONE*1.17)
+  _prop(CRATE,Vector3(-22.5,.301*i,1.8))
+  _prop(CRATE,Vector3(-6.34,.301*i,9.73))
+ _canvas_tent(Vector3(-20.2,0.,-12.5),3.22,3.56,2.07,1.36,Color("897c58"))
+ _sign(Vector3(-20.2,2.54,-8.84),"РЕЗЕРВ",.41)
+ for i in 4:
+  _cot(Vector3(-22.24 if i%2==0 else -18.24,0.,-14.+3.*(i/2)))
+ # Открытый ремонтный навес и две стоянки.
+ var bay:=Vector3(-8.97,0.,-12.48)
+ _shade(bay,7.,6.73)
+ for s in [-1.,1.]:
+  for end in [-1.,1.]:_post(bay+Vector3(s*4.13,0,end*3.92),3.52,.092)
+  _line(bay+Vector3(s*4.13,3.24,3.92),bay+Vector3(s*4.13,3.24,-3.92),.08,WOOD)
+ _box(bay+U*3.42,Vector3(8.99,.172,8.63),MOSS,true)
+ for i in 30:
+  _line(bay+Vector3(-4.35+i*.3,3.52,4.29),bay+Vector3(-4.35+i*.3,3.52,-4.29),.058,DARK,4)
+ for i in 2:
+  var truck:=preload("res://vehicle.gd").new()
+  truck.setup(1)
+  add_child(truck)
+  truck.rotation.y=PI
+  truck.position=bay+R*(i-.5)*3.88
+  _solid(truck.position+U*1.18,Vector3(2.48,2.42,5.67))
+  for node in truck.get_children():node.visibility_range_end=156.
+ for i in 9:
+  var wall:=Vector3(18.64,0.,-4.3+i*1.79)
+  _prop(BLOCK,wall,PI*.5,Vector3.ONE*1.14)
+ for i in 5:
+  _prop(BLOCK,Vector3(-24.77,0.,6.08+i*2.),PI*.5,Vector3.ONE*1.25)
+ for sign_x in [-1.,1.]:
+  var stem:=Vector3(sign_x*4.78,0.,15.11)
+  _post(stem,3.84,.113)
+  _box(stem+U*3.56,Vector3(.61,.33,.28),DARK)
+  _box(stem+U*3.56+Z*.15,Vector3(.52,.245,.031),LAMP)
+  for i in 6:
+   _prop(BLOCK,Vector3(sign_x*(5.72+1.91*i),0.,15.78),sign_x*.026,Vector3.ONE*1.21)
+  _garland(stem+U*3.56,Vector3(sign_x*5.1,4.17,7.14))
+ _garland(Vector3(-20.,5.73,9.45),Vector3(-5.1,4.48,7.14))
+ for i in 4:
+  _prop(CAN,Vector3(7.94+.49*i,0.,11.64),.25*i)
+ _place_props("Camp",163.)
+
 func _ready():
  position=medic
  _rng.seed=92726
  _canvas_tent(Vector3.ZERO,4.4,4.,2.52,1.573,CANVAS,true)
  _clinic()
  _yard()
- var mesh:=ArrayMesh.new()
- var arr:=[]
- arr.resize(Mesh.ARRAY_MAX)
- arr[Mesh.ARRAY_VERTEX]=_points
- arr[Mesh.ARRAY_COLOR]=_color
- arr[Mesh.ARRAY_TEX_UV]=_uv
- arr[Mesh.ARRAY_INDEX]=_index
- mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arr)
+ _service_yard()
  var mat:=ShaderMaterial.new()
  mat.shader=Shader.new()
  mat.shader.code="""
@@ -470,21 +497,4 @@ void fragment() {
 }
 """
  mat.set_shader_parameter("grain",preload("res://assets/pad/asphalt.jpg"))
- mesh.surface_set_material(0,mat)
- var shadows:=[]
- shadows.resize(Mesh.ARRAY_MAX)
- shadows[Mesh.ARRAY_VERTEX]=_shadows
- shadows[Mesh.ARRAY_COLOR]=_opacity
- mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,shadows)
- mesh.surface_set_material(1,Figure._mat(true))
- var node:=MeshInstance3D.new()
- node.mesh=mesh
- node.visibility_range_end=415.
- node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
- add_child(node)
- _points.clear()
- _color.clear()
- _uv.clear()
- _index.clear()
- _shadows.clear()
- _opacity.clear()
+ _flush(mat,445.,"FieldHospital")

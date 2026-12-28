@@ -1,13 +1,16 @@
-# Ресурсы версии 0.9
+# Ресурсы версии 0.10
 
 | Содержимое | Каталог или файл | Источник и условия |
 |---|---|---|
 | Обычный FPV, модель и карты материалов | [fpv.glb](../assets/models/drones/fpv.glb) | «FPV drone», NOOB, CC BY 4.0. [Источник и изменения](../licenses/FPV_NOTICE.txt) |
 | КВН, модель и материалы | [kvn.glb](../assets/models/drones/kvn.glb) | Модель создана по фотографии для этого проекта. [Исходник Blender](../extras/blender/kvn.blend) |
+| Гексакоптер Vampire | [Оригинал от Karosio](../assets/models/air/source/vampire_babayaga.glb) и [адаптация](../assets/models/air/vampire.glb) | 16 254 треугольника, шесть винтов, четыре подвески. [CC BY-NC-SA 4.0, только для некоммерческого использования](../licenses/Airframes.txt) |
+| Новые предметы лагеря, руины, пни и бурелом | [assets/front](../assets/front/) | Семь моделей Poly Haven и снимок кирпичной кладки под CC0. [Источники и изменения](../licenses/Front.txt) |
+| Миномёт и опоры КВН | [mortar.gd](../mortar.gd), [main.gd](../main.gd) | Авторские игровые 3D-модели на основе [gear_model.gd](../gear_model.gd) |
 | Квадроцикл, две версии сетки | [Модели транспорта](../assets/models/vehicles/) | Вспомогательные модели проекта. [Исходник Blender](../extras/blender/atv.blend). Исключены из APK в пресете Android |
 | Лес, панорама и покрытие | [Текстуры и шейдеры](../assets/pad/) | Панорама Alps Field, асфальт, трава, лесная почва, камень и кора от Poly Haven под CC0. [Источники](../licenses/Pad.txt). Листва хранится отдельно в foliage.png |
 | Персонаж, предметы и постройки | [hands.gd](../hands.gd), [gear_model.gd](../gear_model.gd), [operator.gd](../operator.gd), [camp.gd](../camp.gd), [village.gd](../village.gd) | Геометрия создаётся игровыми скриптами. Для предметов пешего режима скачивание со Sketchfab не требуется |
-| Аудио | [WAV и OGG](../assets/audio/) | Запись qubodup, CC0, и эффекты Sound. [Обработка и авторство](../licenses/Audio.txt). Часть звуков создаётся в коде |
+| Аудио | [WAV и OGG](../assets/audio/) | 28 файлов из 17 записей CC0. [Источники, обработка и наличие моторов](../licenses/Audio.txt) |
 | Шрифты | [TTF](../assets/fonts/) | [Noto Sans Display](../licenses/Noto.txt) и [Liberation Serif](../licenses/Liberation.txt). Растровые символы индикаторов отрисовывает osd.gd |
 | Движок | Godot 4.7.2 | [Условия использования](../licenses/Godot.txt) |
 
