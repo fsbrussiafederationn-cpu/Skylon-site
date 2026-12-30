@@ -307,9 +307,12 @@ func check_layers():
     expect(f._space.is_empty() and m.motor_ratio==1.,"reset")
     g.phase="menu"
     step()
-    expect(audio("pad") and accent("keys") and accent("drum"),"hangar phrases")
+    var track=m._layers.hangar
+    expect(track.playing and track.stream is AudioStreamMP3 and track.stream.loop,"looped menu soundtrack")
+    expect(absf(track.stream.get_length()-64.)<.2,"full track duration")
+    expect(not audio("pad") and not accent("keys") and not accent("drum"),"no second soundtrack")
     step(12.)
-    expect(not audio("pad"),"music rest")
+    expect(track.playing and not audio("pad"),"menu track still playing")
     for node in f._ones:node.stop()
     g.kind=1
     step()

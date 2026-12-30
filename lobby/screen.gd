@@ -565,7 +565,7 @@ func _popup():
             _btn(x+362,y+102,242,"ops","БОРТ")
             _btn(x+100,y+177,242,"guide","ШКОЛА ПИЛОТАЖА")
             _btn(x+362,y+177,242,"photo","ФОТОРЕЖИМ")
-            _btn(x+100,y+252,242,"layout","РАСКЛАДКА")
+            _btn(x+100,y+252,242,"layout","КНОПКИ HUD")
             _btn(x+362,y+252,242,"plus","ЕЩЁ   +")
             _btn(x+100,y+327,242,"settings","НАСТРОЙКИ")
             _btn(x+362,y+327,242,"menu","В МАГАЗИН" if game.demo_id>=0 else "В АНГАР")
@@ -590,17 +590,18 @@ func _popup():
         "pilots": lines=["В небе 20 компьютерных пилотов на пяти типах машин.","16 пилотов патрулируют отдельные сектора долины,","ещё четверо пересекают карту. Нажми «Карта» в полёте.","В радиусе 3 км видны до четырёх подписей бортов.","В свободном полёте можно выбрать строй ведомых."]
         "mail": lines=["После руления подними тягу и потяни ручку вниз.","Веди по небу. Возврат через 20 с или вручную.","W / S  тяга,  стрелки  тангаж и крен,  Q / E  рыскание.","G  шасси,  Z  закрылки,  X  пилотаж,  B  тормоз.","М  карта,  С  камера,  R  серия,  H  скрыть HUD."]
         "notice": lines=["Цель — набрать 5 очков за один вылет.","У имени пилота указаны модель и расстояние.","Цвет метки зависит от команды.","Звук и зелёная рамка подтверждают выбор.","Пулемёт   /   три попадания по боту дают очко."]
-        "credits": lines=["Позывной   /   тестовая версия 1.6.6   /   Godot 4.7.2","F-15E и Су-57   ·   bohmerang   ·   CC BY-NC-SA 4.0","Cornhusker   ·   ПГГПУ   ·   CC BY 4.0","AH-64  ·  mgg8  ·  CC0      Ми-28НМ  ·  VTX  ·  CC BY-NC-SA 4.0","ENARXIS  ·  projecthermesuop  ·  CC BY 4.0  ·  окраска и LOD","Су-27  ·  Rhine_Lab_Muelsyse     Су-35  ·  Muhamad Mirza Arrafi","Обе модели  ·  CC BY 4.0  ·  адаптация для мобильной версии",
+        "credits": lines=["Позывной   /   тестовая версия 1.6.7   /   Godot 4.7.2","F-15E и Су-57   ·   bohmerang   ·   CC BY-NC-SA 4.0","Cornhusker   ·   ПГГПУ   ·   CC BY 4.0","AH-64  ·  mgg8  ·  CC0      Ми-28НМ  ·  VTX  ·  CC BY-NC-SA 4.0","ENARXIS  ·  projecthermesuop  ·  CC BY 4.0  ·  окраска и LOD",
+            "Missile  ·  Jarlan Perez, Poly by Google  ·  CC BY 3.0  ·  адаптация","Су-27  ·  Rhine_Lab_Muelsyse     Су-35  ·  Muhamad Mirza Arrafi","Обе модели  ·  CC BY 4.0  ·  адаптация для мобильной версии",
             "F14, Yak-38, B17, Pby  ·  manilov.ap  ·  CC BY 4.0  ·  адаптация","Onest, Noto Sans Display   ·   OFL     Lucide   ·   ISC     Godot   ·   MIT"]
     for i in lines.size():
-        txt(x+36,y+132+(29 if panel=="credits" else 48)*i,lines[i],18 if panel=="credits" else 21,WHITE if i==0 else Color("cbd6e3"),550)
+        txt(x+36,y+(106+23*i if panel=="credits" else 132+48*i),lines[i],17 if panel=="credits" else 21,WHITE if i==0 else Color("cbd6e3"),550)
     if panel=="credits":
-        for i in 5:
-            var credits=preload("res://sortie/credits.gd")
+        var credits=preload("res://sortie/credits.gd")
+        for i in credits.NAMES.size():
             var key:="source_"+str(i)
-            var rect:=Rect2(x+29+i*130,y+380,121,45)
-            _keycap(rect,key,credits.NAMES[i] if i<4 else "CC BY 4.0",false,16)
-        _btn(x+176,y+433,352,"done","ГОТОВО",true)
+            var rect:=Rect2(x+30+i%4*163,y+328+i/4*46,155,42)
+            _keycap(rect,key,credits.NAMES[i],false,16)
+        _keycap(Rect2(x+176,y+424,352,44),"done","ГОТОВО",true)
     elif panel not in ["end","pause","loading","guide"]:
         _btn(x+176,y+391,352,"done","ГОТОВО",true)
 
@@ -1088,7 +1089,7 @@ func _controls(x:float,y:float):
         var on:bool=game.assist if i==0 else game.invert
         txt(r,y+325+68*i,["Помощь пилоту","Инверсия тангажа"][i],21)
         _btn(r+279,y+289+68*i,153,"switch"+str(i+2),"ВКЛ" if on else "ВЫКЛ",on)
-    _btn(r,y+430,432,"layout","РАСПОЛОЖЕНИЕ КНОПОК",true)
+    _btn(r,y+430,432,"layout","РАЗМЕР И ПОЛОЖЕНИЕ КНОПОК",true)
     _btn(l,y+513,210,"instruments","ПРИБОРЫ")
     _btn(l+223,y+513,210,"tune","ВЕРТОЛЁТ" if Fleet.rotor(game.vehicle_id()) else "САМОЛЁТ")
     _btn(r,y+513,210,"weather","ПОГОДА")

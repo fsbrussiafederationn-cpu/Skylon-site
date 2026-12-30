@@ -51,7 +51,7 @@ func _start():
                         game.action("tag")
             game._physics_process(dt)
             if game.comet_view.live:
-                if game.comet_view._watched!=game.sparks.token or game.sparks.token.mesh!=preload("res://flight/enarxis.res"):
+                if game.comet_view._watched!=game.sparks.token or game.sparks.token.mesh!=game.sparks.Comet.shape(game.sparks.clip.round_id):
                     push_error("Unexpected preview art")
                     quit(1)
                     return

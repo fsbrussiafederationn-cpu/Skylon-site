@@ -87,7 +87,7 @@ var _skim_used:=false
 var _surface_up:=Vector3.UP
 var _probe_in:=0.
 const WATER_LEVEL:=-12.
-const MAX_GRADE:=.20
+const MAX_GRADE:=.255
 var brake_balance:=0.
 var wake:=Vector3.ZERO
 var spool_kick:=0.
@@ -249,6 +249,7 @@ func tick(delta: float, stick: Vector2, rudder: float, throttle: float, brake: b
         takeoff_speed *= sqrt(mass_ratio/atmosphere)
         if not airborne: takeoff_speed += clampf(-_path.z.dot(wind),-takeoff_speed*.21,takeoff_speed*.21)
     var was_airborne:=airborne
+    var prior_motion:=velocity
     brushed=false
     if airborne:
         _fly(delta,stick,rudder,brake,ground)
@@ -265,7 +266,11 @@ func tick(delta: float, stick: Vector2, rudder: float, throttle: float, brake: b
             if minf(old_y,position.y)<=ground+1.5+velocity.length()*delta:
                 var surface:=_height_at(position,ground)
                 if position.y<=surface and (old_y-ground>position.y-surface or position.y<surface-.1):
-                    _touchdown(surface)
+                    # Interpolate velocity at the instant of contact. The last
+                    # partial frame of lift must not erase a hard impact.
+                    var gap:=maxf(0.,old_y-ground)
+                    var hit:=gap/maxf(.0001,gap+surface-position.y)
+                    _touchdown(surface,prior_motion.lerp(velocity,clampf(hit,0.,1.)))
         elif not airborne:
             var surface:=_height_at(position,ground)
             if _obstructed(surface-ground,surface,delta):
@@ -308,10 +313,13 @@ func _rollout(dt: float, stick: Vector2, rudder: float, brake: bool, ground: flo
     var bias:=rudder if differential_brakes and brake else 0.
     brake_balance=move_toward(brake_balance,bias,dt*4.)
     accel+=absf(brake_balance)*7.*grip if brake else 0.
-    speed = clampf(speed+accel*dt,0.,minf(takeoff_speed*2.15, _profile.top_kmh/3.6))
+    # The skid drag has to be integrated BEFORE the speed update. Once
+    # stopped, let the ground crew extend intact gear for a new departure.
     if skidding:
-        accel=minf(accel,-8.-speed*.048)
+        accel=minf(accel,-7.2-speed*.061)
         _incidence=0.
+        if gear>=.98 and not gear_failure:skidding=false
+    speed = clampf(speed+accel*dt,0.,minf(takeoff_speed*2.15, _profile.top_kmh/3.6))
     var steer := 0. if skidding else clampf(rudder+.6*stick.x,-1.,1.)
     var wheel_rate := 0.49*smoothstep(0.,8.,speed)/(1.+speed*.062)
     if environment_gain>0.:
@@ -327,7 +335,7 @@ func _rollout(dt: float, stick: Vector2, rudder: float, brake: bool, ground: flo
     _yaw_rate = lerpf(_yaw_rate,steer*wheel_rate+braking_turn,1.-exp(-6.*dt))
     _path = _path.rotated(Vector3.DOWN,_yaw_rate*dt).orthonormalized()
     var weight := smoothstep(takeoff_speed*.68,takeoff_speed,speed)
-    _incidence = lerpf(_incidence,deg_to_rad(11.)*weight*smoothstep(.055,.37,stick.y),1.-exp(-4.3*dt))
+    _incidence = 0. if skidding else lerpf(_incidence,deg_to_rad(11.)*weight*smoothstep(.055,.37,stick.y),1.-exp(-4.3*dt))
     position.y = ground
     var rolling:=_path
     if _surface_up!=Vector3.UP:
@@ -521,40 +529,52 @@ func _support(height:float)->Vector3:
     var z0:=_height_at(position-Vector3.BACK*R,height)
     var z1:=_height_at(position+Vector3.BACK*R,height)
     if minf(minf(x0,x1),minf(z0,z1))<=WATER_LEVEL+.01:return Vector3.ZERO
-    if maxf(absf(x1+x0-2.*height),absf(z1+z0-2.*height))>.84:return Vector3.ZERO
+    if maxf(absf(x1+x0-2.*height),absf(z1+z0-2.*height))>1.10:return Vector3.ZERO
     var grade:=Vector2(x1-x0,z1-z0)/(2.*R)
     if grade.length_squared()>MAX_GRADE*MAX_GRADE:return Vector3.ZERO
     return Vector3(-grade.x,1.,-grade.y).normalized()
 
-func _touchdown(ground:float)->void:
+func _touchdown(ground:float,motion:=Vector3.INF)->void:
     afloat=airframe==16 and ground<=WATER_LEVEL+.01 and gear<.1
     var on_strip:=strip_index(position)>=0 or afloat
     var up:=_support(ground)
     if up==Vector3.ZERO or (not grass_landing and not on_strip) or ground-position.y>1.5:
         crashed=true
         return
-    var sink:float=-velocity.dot(up)
+    var sink:float=-motion.dot(up) if motion.is_finite() else -velocity.dot(up)
     var nose:=asin(clampf(-basis.z.dot(up),-1.,1.))
     var bank:=absf(atan2(-basis.x.dot(up),basis.y.dot(up)))
     var forward:=-basis.z.dot(velocity)
-    var heavy:=sink>(9. if on_strip else 7.) or bank>.29 or nose<-.18 or nose>.39
-    if heavy or forward<0. or absf(velocity.dot(basis.x))>maxf(15.,speed*.42):
+    # Closing speed relative to the terrain matters more than airspeed.
+    # A shallow pass, a recoverable belly slide and a hard impact are
+    # distinct contacts. A second touch is never fatal just for being #2.
+    var fast:=speed>minf(takeoff_speed*2.15,_profile.top_kmh*.95/3.6)
+    var belly:=gear<.94 and not afloat
+    var sink_limit:=11. if on_strip else 9.5
+    if belly:sink_limit=6.2
+    if fast:sink_limit=5.1
+    if (sink>sink_limit or bank>.46 or nose<-.265 or nose>.53
+        or forward< -1.5 or absf(velocity.dot(basis.x))>maxf(17.,speed*.47)):
         crashed=true
         return
-    # A brief skim does not award a landing. Give the player one chance
-    # to pull away, without allowing repeated skips with retracted wheels.
-    skidding=gear_failure and on_strip and not afloat and gear<.1 and sink<3.6 and bank<.11 and absf(nose)<.16 and speed<takeoff_speed*1.35
-    if (gear<.98 and not afloat and not skidding) or speed>minf(takeoff_speed*2.15,_profile.top_kmh*.95/3.6):
-        if not _skim_used and sink<2.8 and bank<.16 and absf(nose)<.16 and speed>takeoff_speed*.85:
+    if fast or belly:
+        var scrape:=sink<4.6 and bank<.32 and absf(nose)<.25
+        if fast and not scrape:
+            crashed=true
+            return
+        if (scrape and not gear_failure and speed>takeoff_speed*.84
+            and (fast or not _skim_used)):
             brushed=true
             _skim_used=true
             position.y=ground+.22
-            velocity=velocity.slide(up)*.96+up*2.1
+            # Shed speed on each skim; bleed the normal component, not
+            # the forward motion. A small lift gives time to pull away.
+            velocity=velocity.slide(up)*(.88 if belly else .94)+up*clampf(2.6+sink*.29,2.4,4.2)
             _pitch_rate=maxf(0.,_pitch_rate)
             speed=(velocity-wind).length()
             return
-        crashed=true
-        return
+    skidding=belly
+    _skim_used=false
     position.y=ground
     # The first rollout sample must compare to actual touchdown height.
     _last_ground=ground

@@ -29,3 +29,15 @@ CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
 Источник предоставлен автором игры. Для мобильного рендера уменьшено количество полигонов,
 изменены масштаб, ориентация и цвет. Добавлены декоративные полосы и подсветка. В версии 1.6.5 на этой же модели основаны варианты окраски, пропорций и превью подвесок.
 SHA-256 GLB dea6322fc14365125799bcb941b827b56c43f1062b54769e3b4fdc8455a220d4
+
+Подвески, груз на машине, полёт, миниатюры выбора (версия 1.6.7)
+Missile by Jarlan Perez, https://poly.pizza/m/1Xid2Qhqn2s
+GLB: https://static.poly.pizza/bae77cff-57c6-4cb4-8ccf-7bc61a9b1d20.glb
+Missile by Poly by Google, https://poly.pizza/m/dPVCvXP-S58
+GLB: https://static.poly.pizza/908a29de-a70c-467a-ad90-0348e0a5e1cb.glb
+Both models: Creative Commons Attribution 3.0 Unported (CC BY 3.0).
+https://creativecommons.org/licenses/by/3.0/
+Adapted for Позывной: non-uniform scale, mounting orientation, normals,
+material grouping, replacement finishes and branding, mobile mesh conversion
+and thumbnail renders. Game labels are fictional roles, not original titles.
+The artists do not endorse this game.

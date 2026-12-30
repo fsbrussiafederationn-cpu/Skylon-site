@@ -236,7 +236,7 @@ func _test():
     g.to_menu()
     g.queue_free()
     await process_frame
-    # The mixer releases the last hangar.ogg playback asynchronously.
+    # The mixer releases the last hangar.mp3 playback asynchronously.
     # Headless frames can finish before the next audio buffer is mixed.
     await create_timer(.48, true, false, true).timeout
     print("[STORY] tests=",count," errors=",bad," render=",visuals)

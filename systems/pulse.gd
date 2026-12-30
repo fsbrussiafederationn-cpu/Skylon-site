@@ -41,6 +41,24 @@ var _gap:=0.
 var _spark:=0.
 var _count:=0
 var held:=false
+# A short thumb drag trims the arcade gun without disturbing flight or
+# free look. Never use the selected opponent or the missile camera as aim.
+var trim:=Vector2.ZERO
+var _wanted:=Vector2.ZERO
+const ARC:=.185
+
+func aim(request:Vector2):
+    _wanted=request.limit_length()
+    if request==Vector2.ZERO:trim=Vector2.ZERO
+
+func relax():
+    _pending=false
+    held=false
+    aim(Vector2.ZERO)
+
+func direction()->Vector3:
+    return _game.player.basis*Vector3(trim.x*ARC,-trim.y*ARC,-1.).normalized()
+
 var hit_flash:=0.
 
 func setup(g):
@@ -75,14 +93,13 @@ func _suspended()->bool:
 
 func tap():
     # Keep a press that began and ended between two game ticks.
-    if not _suspended():
+    if not _suspended() and not stock.locked and stock.remaining>0:
         _pending=true
         set_process(true)
 
 func _process(_dt):
     if _suspended():
-        held=false
-        _pending=false
+        relax()
         for voice in _players:voice.stop()
         if _game.phase!="flight":
             for shot in _shots:shot.alive=false
@@ -110,7 +127,7 @@ func _fire(extra:=Vector3.ZERO):
         if not stock.take():return
         shot.alive=true
         shot.pos=_socket() if extra==Vector3.ZERO else turret_at()
-        shot.axis=-_game.player.basis.z if extra==Vector3.ZERO else extra
+        shot.axis=direction() if extra==Vector3.ZERO else extra
         shot.show_tracer=belt==1 or (belt==0 and _count%2==0)
         shot.age=0.
         var voice:=_players[_count%2]
@@ -193,9 +210,12 @@ func tick(dt:float,pressed:bool):
     _gap=maxf(0.,_gap-dt)
     _spark=maxf(0.,_spark-dt)
     hit_flash=maxf(0.,hit_flash-dt)
-    var request:=held or _pending
-    _pending=false
-    if request and _gap<.00001 and not stock.locked and stock.remaining>0:
+    trim=trim.lerp(_wanted,1.-exp(-dt*39.))
+    if stock.locked or stock.remaining==0:_pending=false
+    # Keep one fast tap until the next round is available, even when
+    # that tap fell entirely between two simulation ticks.
+    if (held or _pending) and _gap<.00001 and not stock.locked and stock.remaining>0:
+        _pending=false
         _fire()
         _gap=GAP
         if stock.locked or stock.remaining==0:held=false
@@ -249,7 +269,7 @@ func _draw_batch():
     var reduced:bool=_game.up.has("mobile") and _game.up.mobile.prefs.get("reduced",false)
     if _spark>0. and not reduced:
         var p:=_socket()
-        var axis:Vector3=-_game.player.basis.z
+        var axis:Vector3=direction()
         _stroke(p,p+axis*2.5,y*.2,Color(INK,.83))
         _stroke(p,p+axis*1.6,x*.115,CORE)
     for fx in _puffs:

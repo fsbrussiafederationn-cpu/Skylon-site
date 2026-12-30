@@ -16,7 +16,8 @@ var burning:=false
 var plumes
 var _nearby:Array[Node3D]=[]
 var _active_count:=0
-var _batch:=MultiMesh.new()
+var _batch:MultiMesh
+var _artwork=preload("res://flight/store_batch.gd").new()
 var remaining:=CAPACITY
 var delay:=0.
 var _slots:Array[Slot]=[]
@@ -30,21 +31,16 @@ var live:=false
 var _saved_fov:=0.
 var _saved_near:=0.
 
-func setup(rotor:bool,key:=0):
-    # All repeat artwork shares a single draw. The light transforms double
+func setup(rotor:bool,key:=0,other:=0):
+    # One draw per selected family. The light transforms double
     # as handles for the spectator camera, including the oldest live repeat.
     _nearby.resize(preload("res://flight/traffic.gd").COUNT)
     var capacity:=ceili(DURATION/(INTERVAL if rotor else Rules.TAG_DELAY))+2
-    var instances:=MultiMeshInstance3D.new()
-    _batch.transform_format=MultiMesh.TRANSFORM_3D
-    _batch.mesh=Art.ART
-    _batch.instance_count=capacity
-    _batch.visible_instance_count=0
-    instances.multimesh=_batch
-    instances.material_override=Art.enamel(key)
-    instances.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-    instances.physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
-    add_child(instances)
+    _artwork.physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
+    _artwork.init_pool(capacity)
+    _artwork.pair(key,other)
+    _batch=_artwork.multimesh
+    add_child(_artwork)
     for i in capacity:
         var anchor:=Slot.new()
         anchor.phase=i%6
@@ -155,6 +151,7 @@ func advance(dt:float,focus=null,g=null):
     delay=maxf(0.,delay-dt)
     burning=false
     var visible_count:=0
+    var secondary:=0
     var cached:=false
     if g and g.sparks.clip.active and g.sparks.clip.round_id in [2101,2201]:
         _contacts(g)
@@ -186,9 +183,13 @@ func advance(dt:float,focus=null,g=null):
         if clip.age<2.6:
             burning=true
             if plumes:plumes.trace(clip.tail,clip.point-f*1.19,clip.smoke*(1.-smoothstep(1.25,2.6,clip.age)),true)
-        _batch.set_instance_transform(visible_count,slot.transform)
-        visible_count+=1
-    if _batch.visible_instance_count!=visible_count:_batch.visible_instance_count=visible_count
+        if _artwork.alternate and clip.round_id==_artwork.alternate:
+            _artwork.extra.multimesh.set_instance_transform(secondary,slot.transform)
+            secondary+=1
+        else:
+            _batch.set_instance_transform(visible_count,slot.transform)
+            visible_count+=1
+    _artwork.counts(visible_count,secondary)
 
 # Pin the selected piece until it disappears. Later button repeats must
 # never yank the viewer from one animation to another.

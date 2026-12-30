@@ -24,6 +24,7 @@ func _start(g,wing):
     transform=Transform3D(Basis(Y,-p.heading),p.position)
     active=true
     _initial=wing.count
+    if _truck_stores.primary!=wing.primary or _truck_stores.alternate!=wing.alternate:prepare(wing)
     _last_time=-1
     elapsed=0.
     _away=0.
@@ -84,10 +85,11 @@ func _pose(wing,t:float):
     else:
         _cart.scale.y=1.-.12*smoothstep(57.,60.,t)
         _cart.position.z+=smoothstep(57.,60.,t)*3.25
+    _lift(wing.alternate if wing.alternate and wing.count%2==0 else wing.primary)
     mobile.visible=picked
     mobile.transform=Transform3D(Basis(Y,truck.rotation.y*(1.-sweep)).scaled(Vector3.ONE*Wing.SCALE),artwork)
     var count:=to_go-int(picked)
-    if cargo.visible_instance_count!=count:cargo.visible_instance_count=count
+    _truck_stores.fill(count,true)
     var folded:Vector3=truck.transform*FOLDED
     var arrival:=smoothstep(7. if first else .5,15.,t)
     var lift:=folded.lerp(tip,arrival)
@@ -166,7 +168,7 @@ func tick(g,dt:float):
         g.sound.cue("select")
         _last_time=-1
         if wing.count>=wing.capacity:
-            cargo.visible_instance_count=0
+            _truck_stores.fill(0,true)
             _exit()
             g._say("Борт готов   ·   %d/%d"%[wing.capacity,wing.capacity])
             return

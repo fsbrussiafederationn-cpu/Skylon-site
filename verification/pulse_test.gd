@@ -82,7 +82,8 @@ func run():
         else:
             for j in 34:fire.tick(1./60.,true)
         check(g.score==1 and b.get_meta("round_hp")==0 and b.visible,"three contacts, single score, visible wreck")
-        for i in 310:
+        g.traffic._eye=origin+Vector3.UP*5000.
+        for i in 9000:
             if g.traffic._pilots[1].down<0.:break
             g.traffic._tumble(1,1./60.)
         check(b.get_meta("round_hp")==3 and b.visible,"fresh hp after timed return")

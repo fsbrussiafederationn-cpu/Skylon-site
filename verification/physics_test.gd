@@ -67,7 +67,19 @@ func _initialize():
         p.gear=0.
         for f in 400:
             p.tick(1./60.,Vector2(0,-.24 if f<24 else 0.),0.,0.,false,.12)
-        test((p.crashed if k!=2 else (p.gear==1. and not p.crashed and not p.airborne)),"gear up collision or fixed wheels")
+        test(not p.crashed and not p.airborne and is_equal_approx(p.position.y,.12),"gentle contact settles at runway height")
+        if k==2:
+            test(p.gear==1. and not p.skidding,"fixed wheels stay down")
+        else:
+            test(p.gear==0. and p.skidding and p.speed<p.takeoff_speed*.5,"shallow gear-up landing slides and sheds speed")
+            for f in 360:p.tick(1./60.,Vector2.ZERO,0.,0.,false,.12)
+            test(p.speed==0. and not p.airborne and not p.crashed,"belly slide comes to rest")
+            p.air_start(k,Vector3(0.,.20,1000.),0.)
+            p.gear=0.
+            p.speed=p.takeoff_speed*1.1
+            p.velocity=Vector3(0.,-16.,-p.speed)
+            p.tick(1./60.,Vector2.ZERO,0.,0.,false,.12)
+            test(p.crashed,"hard gear-up impact is still fatal")
         p.reset_runway(k)
         var normal=p.takeoff_speed
         p.flap=1.

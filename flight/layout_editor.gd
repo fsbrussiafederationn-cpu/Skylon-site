@@ -14,6 +14,10 @@ var _offset:=Vector2.ZERO
 var _target:=Rect2()
 var _possible:=true
 var _draft:Dictionary={}
+var _draft_sizes:Dictionary={}
+var _chosen:=""
+var _sizer:Dictionary={}
+var _tap_start:=Vector2.ZERO
 var _tools:Dictionary={}
 var _taxi:=false
 var _tip:=""
@@ -26,6 +30,7 @@ func _label(key:String)->String:
 
 func _ready():
     _draft=game.layout.duplicate()
+    if game.get("hud_scales") is Dictionary:_draft_sizes=game.hud_scales.duplicate()
     super()
     mouse_filter=Control.MOUSE_FILTER_STOP
 
@@ -44,6 +49,36 @@ func _layout():
         x-=8. if pair[0]!="mirror" else 24.
     _reserved[0]=_reserved[0].merge(_tools.flight).merge(_tools.save)
     _apply_layout(_draft)
+    _sizing_box()
+    queue_redraw()
+
+func _sizes()->Dictionary:
+    return _draft_sizes
+
+func _sizing_box():
+    _sizer.clear()
+    if _chosen.is_empty() or not _buttons.has(_chosen):return
+    var c:=_reserved[5].get_center()
+    if _taxi and _buttons.skip.grow(6.).intersects(_reserved[5]):
+        c.y=_area.end.y-84. if _buttons.skip.get_center().y<c.y else _area.position.y+125.
+    _sizer["less"]=Rect2(c.x-130.,c.y-12.,68.,58.)
+    _sizer["normal"]=Rect2(c.x-54.,c.y-12.,108.,58.)
+    _sizer["more"]=Rect2(c.x+62.,c.y-12.,68.,58.)
+
+func _resize_key(action:String):
+    if not _buttons.has(_chosen):return
+    var prev:int=_draft_sizes.get(_chosen,100)
+    var next:=100 if action=="normal" else clampi(prev+(5 if action=="more" else -5),BUTTON_MIN,BUTTON_MAX)
+    if next==100:_draft_sizes.erase(_chosen)
+    else:_draft_sizes[_chosen]=next
+    _apply_layout(_draft)
+    # Never commit a size the preview could not honour.
+    if absf(_buttons[_chosen].size.x-_defaults[_chosen].size.x*next*.01)>1.:
+        if prev==100:_draft_sizes.erase(_chosen)
+        else:_draft_sizes[_chosen]=prev
+        _apply_layout(_draft)
+        _flash("Мало места. Передвинь кнопку и увеличь снова")
+    _sizing_box()
     queue_redraw()
 
 func _is_active(key:String) -> bool:
@@ -66,18 +101,26 @@ func _tool(key:String):
     match key:
         "save":
             game.layout=_draft.duplicate()
+            if game.get("hud_scales") is Dictionary:game.hud_scales=_draft_sizes.duplicate()
             game.save_state()
             if is_instance_valid(game.hud):game.hud._layout()
             _close()
         "cancel":back()
         "reset":
+            _chosen=""
+            _draft_sizes.clear()
+            _sizer.clear()
             _draft.clear()
             _apply_layout(_draft)
             _flash("Стандартная раскладка")
         "mirror":
+            _chosen=""
+            _sizer.clear()
             _taxi=false
             _left_handed()
         "flight","taxi":
+            _chosen=""
+            _sizer.clear()
             _taxi=key=="taxi"
             _tip_time=0.
     queue_redraw()
@@ -112,6 +155,8 @@ func _process(dt):
 func _locate(p:Vector2) -> String:
     for key in _tools:
         if _tools[key].has_point(p):return key
+    for key in _sizer:
+        if _sizer[key].has_point(p):return key
     for key in _buttons:
         if _is_active(key) and _buttons[key].has_point(p):return key
     return ""
@@ -151,6 +196,7 @@ func _input(e:InputEvent):
         _dragging=_locate(p)
         if _dragging.is_empty():return
         _pointer=index
+        _tap_start=p
         if _buttons.has(_dragging):
             _offset=p-_buttons[_dragging].position
             _target=_buttons[_dragging]
@@ -161,13 +207,17 @@ func _input(e:InputEvent):
         if stop:
             var key:=_dragging
             if _buttons.has(key):
-                if _possible:
-                    if _target.position.distance_to(_buttons[key].position)>3.:
+                _chosen=key
+                _tip_time=0.
+                if p.distance_to(_tap_start)>6.:
+                    if _possible:
                         _draft[key]=_normal(key,_target)
                         _apply_layout(_draft)
-                else:_flash("Место занято. Выбери свободный участок")
+                    else:_flash("Место занято. Выбери свободный участок")
+                _sizing_box()
             _abort()
             if _tools.has(key) and _locate(p)==key:_tool(key)
+            elif _sizer.has(key) and _locate(p)==key:_resize_key(key)
 
 func _draw():
     if _tools.is_empty():return
@@ -194,16 +244,17 @@ func _draw():
     _text("М",_height_center,16,DIM)
     _text("БОЕЗАПАС",_ammo_rect.get_center(),16,DIM)
     _text("УВЕДОМЛЕНИЯ",_reserved[4].get_center(),16,Color("7891a9"))
-    _icon("camera",center+Vector2(0,-14),30,Color("7891a9"))
-    _text("ОБЗОР",center+Vector2(0,20),16,Color("7891a9"))
-    var prompt:="Перетащи кнопку в свободную область"
+    if _chosen.is_empty():
+        _icon("camera",center+Vector2(0,-14),30,Color("7891a9"))
+        _text("ОБЗОР",center+Vector2(0,20),16,Color("7891a9"))
+    var prompt:="Коснись кнопки или перетащи её" if _chosen.is_empty() else "Регулируй размер кнопками − и +"
     var tint:=DIM
     if _tip_time>0.:prompt=_tip
     if _buttons.has(_dragging):
         prompt=_label(_dragging)+"   /   "+("Отпусти для установки" if _possible else "Место занято")
         tint=BLUE if _possible else FAIL
     _text(prompt,_reserved[1].get_center(),18,tint)
-    _text("Серые зоны заняты интерфейсом",_reserved[2].get_center(),16,Color("94aabb"))
+    _text("Серые зоны заняты интерфейсом" if _chosen.is_empty() else "Нажми на процент, чтобы вернуть 100 %",_reserved[2].get_center(),16,Color("94aabb"))
     var title_space:float=_tools.flight.position.x-a.x-12.
     if title_space>360.:
         _text("УПРАВЛЕНИЕ",Vector2(a.x+title_space*.5+71.*_unit,a.y+28),21,GOLD)
@@ -230,6 +281,15 @@ func _draw():
         if not _is_active(key):continue
         var pos:Vector2=_buttons[key].position+Vector2(2,2)
         draw_polyline(PackedVector2Array([pos+Vector2(0,9),pos,pos+Vector2(9,0)]),GOLD,2.)
+    if _buttons.has(_chosen) and not _sizer.is_empty():
+        var reference:Vector2=_sizer.normal.get_center()
+        draw_rect(_buttons[_chosen].grow(2.),Color(GOLD,.87),false,1.8,true)
+        _text(_label(_chosen),reference-Vector2(0,54.),20,GOLD)
+        for key in _sizer:
+            var button:Rect2=_sizer[key]
+            _plate(button,BLUE if key!="normal" else EDGE,key==_dragging)
+            var word:=str(_draft_sizes.get(_chosen,100))+" %" if key=="normal" else "+" if key=="more" else "−"
+            _text(word,button.get_center(),21 if key=="normal" else 30,WHITE)
     if _buttons.has(_dragging):
         if not _possible:
             for other in _buttons:

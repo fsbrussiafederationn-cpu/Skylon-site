@@ -40,7 +40,7 @@ var pass_pos := Vector3.ZERO
 var pass_dir := Vector3.FORWARD
 
 func start_effect(actor:Node3D,player:Node3D=null,offset:=Vector3.ZERO,key:=0):
-    token.material_override=Comet.enamel(key)
+    token.select(key)
     _key=key
     _offset=offset
     other=actor
@@ -67,6 +67,7 @@ func miss():
 
 func begin_reply(actor:Node3D,offset:Vector3):
     opponent=actor
+    response.select(Comet.Stores.standard(actor.get_meta("vehicle_id",0)))
     reply_tail.reset()
     _attached_reply=true
     _reply_start=actor.transform*Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*Wing.SCALE),offset)

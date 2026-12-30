@@ -4,19 +4,12 @@ extends Node
 const Mix=preload("res://sound/audio.gd")
 const Bank=preload("res://sound/field.gd")
 const C=Mix.Channel
-const TUNES := [
-    [0,7,-99,12,10,-99,7,-99,3,-99,0,7,-99,2,-99,-99],
-    [12,-99,7,5,-99,3,-99,0,7,10,-99,7,-99,5,3,-99],
-    [0,-99,3,7,-99,12,7,-99,5,3,-99,2,0,-99,-99,-99]
-]
 var _g
 var _mix:Mix
 var _loops:Dictionary={}
 var _ones:Array[AudioStreamPlayer]=[]
 var _space:Dictionary={}
 var _clock:=0.
-var _lobby:=0.
-var _beat:=-1
 var _phase:=""
 var _last_weather:=-1
 var _last_fuel:=1.
@@ -89,7 +82,6 @@ func _stop():
     _mix.motor_gain=1.
     _mix.motor_ratio=1.
     _mix.air_gain=1.
-    _mix.music_gain=1.
     _mix.mechanical_gain=1.
     _mix.reflection(0.,0.)
 
@@ -101,8 +93,6 @@ func reset():
         if is_instance_valid(node):node.queue_free()
     _space.clear()
     _clock=0.
-    _lobby=0.
-    _beat=-1
     _phase=""
     _last_weather=-1
     _last_fuel=1.
@@ -161,23 +151,6 @@ func _accent(id:String,bus:int,level:float,pitch:=1.):
         node.pitch_scale=pitch
         node.play()
         return
-
-func _music(dt:float):
-    # Short countermelodies over the original score, with rests between
-    # phrases and a broad pad as the sequence opens. No continuous arpeggio.
-    _lobby+=dt
-    var t:=fmod(_lobby,24.)
-    var phrase:=smoothstep(.0,2.,t)*(1.-smoothstep(8.,11.,t))
-    _mix.music_gain=1.-phrase*.27
-    _loop("pad",C.MUSIC,.088*phrase,.5 if _g.kind==0 else 1.)
-    var n:=int(t*2.)
-    if n!=_beat:
-        _beat=n
-        if n<16:
-            if n%4==0:_accent("drum",C.MUSIC,.118,.92)
-            var key:int=TUNES[_g.kind][n]
-            if key!=-99:_accent("keys",C.MUSIC,.112,pow(2.,float(key)/12.))
-
 
 # Advisory text is independent of audio levels. Low priority tips cannot
 # displace urgent messages, and routine actions need no commentary.
@@ -445,7 +418,6 @@ func tick(dt:float):
     _weight=1.-exp(-dt*7.7)
     if _g.phase=="menu":
         if _flight_id!=0:reset()
-        _music(dt)
         return
     if not _g.player or not _g.dynamics or not _g.camera:return
     if _flight_id!=_g.player.get_instance_id():

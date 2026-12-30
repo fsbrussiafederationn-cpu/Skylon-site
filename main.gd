@@ -208,6 +208,7 @@ var arena
 var air_effects
 var rivals
 var _victory_time:=0.
+var _victory_fire:=false
 var pulses
 var _drone:=Vector3.ZERO
 var _drone_time:=0.
@@ -611,7 +612,7 @@ func launch(with_escort:=false,continuing:=false):
     player.add_child(craft)
     craft.setup(vehicle_id())
     if not range_mode:craft.show_slots()
-    if craft.wing:craft.wing.configure(sortie.active.hardpoints,Stores.resolve(vehicle_id(),sortie.active))
+    if craft.wing:craft.wing.load_plan(vehicle_id(),sortie.active)
     if vehicle_id()<3 or Fleet.flanker(vehicle_id()):career.decorate(self,craft)
     camera=Camera3D.new()
     camera.near=.48
@@ -645,7 +646,7 @@ func launch(with_escort:=false,continuing:=false):
         comet_view=preload("res://fleet/controls/comet_view.gd").new()
         world.add_child(comet_view)
         comet_view.plumes=sparks.plumes
-        comet_view.setup(player.is_rotor(),Stores.resolve(vehicle_id(),sortie.active))
+        comet_view.setup(player.is_rotor(),Stores.resolve(vehicle_id(),sortie.active),Stores.second(vehicle_id(),sortie.active))
     hud=HUD.new()
     hud.game=self
     add_child(hud)
@@ -748,6 +749,7 @@ func launch(with_escort:=false,continuing:=false):
         turnaround=preload("res://airfield/turnaround.gd").new()
         world.add_child(turnaround)
         turnaround.build(up.world.ops)
+        turnaround.prepare(craft.wing)
     recorder.begin(self)
     radio=preload("res://sound/radio.gd").new()
     world.add_child(radio)
@@ -813,6 +815,8 @@ func _clear():
     air_effects=null
     rivals=null
     _victory_time=0.
+    _victory_fire=false
+    observer=null
     pulses=null
     region_world=null
     recorder.ring.clear()
@@ -935,7 +939,9 @@ func _credit(win:bool):
     if win: wins+=1
     save_state()
 
-func _finish(message:String,win:=false):
+var observer
+
+func _finish(message:String,win:=false,killer:Node3D=null):
     if phase=="end": return
     recorder.tick(self,0.)
     phase="end"
@@ -944,12 +950,22 @@ func _finish(message:String,win:=false):
     plus.emit("end",win)
     _credit(win)
     hud.clear_input()
-    if air_effects and win and score>=5:
-        # Credit the win immediately, then let the final burst play out.
+    if air_effects and win and traffic.has_hot_wreck():
+        # Credit immediately, including custom rounds with a smaller goal.
+        _victory_fire=true
+        live_preview=true
+        performance.sync(self,true)
         _victory_time=1.15
         hud.queue_redraw()
         return
     hud.hide()
+    if not win and air_effects and (lives<=0 or player.crashed or is_instance_valid(killer)):
+        observer=preload("res://flight/observer.gd").new()
+        observer.game=self
+        screen=observer
+        add_child(observer)
+        observer.begin(killer)
+        return
     sound.cue("score" if win else "crash")
     _screen("end")
 
@@ -1133,15 +1149,26 @@ func _edge(dt:float):
     player.turn_course(clampf(err,-speed_limit,speed_limit))
 
 func _physics_process(dt):
-    if _victory_time>0. and phase=="end":
-        if paused or not is_instance_valid(traffic):return
+    if observer:
+        if not paused and not starting:observer.tick(dt)
+        return
+    if _victory_fire and phase=="end":
+        if paused or starting or not is_instance_valid(traffic):return
+        if _victory_time<=0. and is_instance_valid(screen) and is_instance_valid(screen.editor):return
+        # The result remains immediately actionable. The last wreck still
+        # reaches terrain behind it. Never re-enter scoring or weapon logic.
+        if not live_preview:activate_preview(true)
         traffic.tick(dt,player.position,player.velocity)
         air_effects.tick(dt)
-        _victory_time=maxf(0.,_victory_time-dt)
-        if _victory_time<=0.:
-            hud.hide()
-            sound.cue("score")
-            _screen("end")
+        if _victory_time>0.:
+            _victory_time=maxf(0.,_victory_time-dt)
+            if _victory_time<=0.:
+                hud.hide()
+                sound.cue("score")
+                _screen("end")
+        if _victory_time<=0. and not traffic.has_hot_wreck():
+            _victory_fire=false
+            activate_preview(false)
         return
     if starting or paused or phase in ["menu","end"]: return
     if up.has("races") and up.races.hold(dt):return
@@ -1192,6 +1219,9 @@ func _physics_process(dt):
         elif player.crashed or contact:
             _finish("Вертолёт потерян" if player.is_rotor() else "Самолёт потерян")
             return
+        if player.skidding and not player.gear_failure and player.speed<.5:
+            gear_down=true
+            throttle=0.
         if player.brushed:
             _say("Касание  ·  выпусти шасси" if player.gear<.98 else "Касание  ·  снизь скорость")
         elif player.airborne and not gear_down and not player._fixed_gear and altitude<70. and player.velocity.y< -1. and notice_time<=0.:
@@ -1216,7 +1246,7 @@ func _physics_process(dt):
             if not last_air: sound.cue("liftoff")
         elif last_air:
             phase="runway"
-            var landing:String=dynamics.landing_message()
+            var landing:String="На фюзеляже  ·  дождись остановки" if player.skidding else dynamics.landing_message()
             if pulses and not escort and _at_base(player.position):
                 var used:bool=pulses.stock.remaining<pulses.stock.capacity
                 pulses.stock.refill()
@@ -1581,6 +1611,7 @@ func action(key:String):
                 _say("Ответный ход сброшен")
 
 func _input(e):
+    if observer:return
     if comet_view and e is InputEventKey and not e.echo and e.keycode==KEY_SPACE:
         comet_view._keyboard=e.pressed and not paused and phase=="flight"
     if e is InputEventJoypadButton and e.pressed and pad_enabled and e.device==_pad_id:

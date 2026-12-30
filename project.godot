@@ -5,11 +5,11 @@ config_version=5
 config/name="Позывной"
 config/icon="res://lobby/launcher16.png"
 config/quit_on_go_back=false
-config/version="1.6.6"
+config/version="1.6.7"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-run/main_scene="res://main.tscn"
+run/main_scene="res://lobby/ident.tscn"
 boot_splash/show_image=false
-boot_splash/bg_color=Color(0.055,0.11,0.16,1)
+boot_splash/bg_color=Color(0,0,0,1)
 
 [display]
 window/size/viewport_width=1280

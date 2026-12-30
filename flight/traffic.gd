@@ -13,8 +13,7 @@ const SECTOR := preload("res://maps/registry.gd").WIDTH/GRID
 const LOCAL := GRID*GRID
 const COUNT := LOCAL+4
 const THINK_FRAMES := 6
-const TUMBLE:=1.85
-const REJOIN:=5.0
+const Fall=preload("res://flight/airframe_fall.gd")
 const BASE_SPEED := [182., 207., 51.]
 const YAW_LIMIT := [.305, .365, .33]
 const LIMIT := 28650.
@@ -25,6 +24,7 @@ class Pilot:
     var stock=Stock.new()
     var wing
     var down:=-1.
+    var fall=Fall.new()
     var chasing:=false
     var trail_point:=Vector3.ZERO
     var series:=0
@@ -205,25 +205,31 @@ func retire(index:int)->bool:
     var p:=_pilots[index]
     if p.down>=0.:return false
     p.down=0.
+    p.fall.start(p.node,p.course*p.speed,p.hand,p.node.get_meta("vehicle_id",p.kind))
     p.chasing=false
     p.series=0
     p.node.set_meta("round_hp",0)
     p.node.set_meta("round_health",0)
     return true
 
+func has_hot_wreck()->bool:
+    for p in _pilots:
+        if p.down>=0. and (not p.fall.grounded or p.fall.rest<Fall.FIRE_TIME):return true
+    return false
+
+func _wreck_ground(at:Vector3)->float:
+    return _g._ground(at) if _g and _g.has_method("_ground") else _floor_at(at)
+
 func _tumble(i:int,dt:float):
     var p:=_pilots[i]
     p.down+=dt
-    if p.down>=REJOIN:
+    if p.fall.step(p.node,dt,_wreck_ground):
+        if _g and is_instance_valid(_g.get("air_effects")):
+            _g.air_effects.impact(p.fall.contact,i)
+    # Keep wrecks on the ground while they are being inspected. The pool
+    # is bounded by the aircraft count; a far, cold wreck can be recycled.
+    if p.fall.rest>=Fall.FIRE_TIME and p.node.position.distance_squared_to(_eye)>1900.*1900.:
         respawn(i)
-        return
-    if not p.node.visible:return
-    var slide:=p.course*p.speed*(1.-smoothstep(0.,2.8,p.down)*.8)
-    slide.y-=p.down*54.
-    p.node.position+=slide*dt
-    p.node.rotate_object_local(Vector3.FORWARD,p.hand*dt*2.35)
-    p.node.rotate_object_local(Vector3.RIGHT,-dt*1.04)
-    if p.down>=TUMBLE or p.node.position.y<_floor_at(p.node.position)+2.:p.node.hide()
 
 func respawn(index: int) -> void:
     if index<0 or index>=bots.size(): return
@@ -235,6 +241,7 @@ func respawn(index: int) -> void:
 func _place(i: int, replacing: bool) -> void:
     var p := _pilots[i]
     p.down=-1.
+    p.fall.reset()
     p.chasing=false
     p.series=0
     p.break_left=0.

@@ -137,7 +137,7 @@ func _wind_shadow(dt:float):
         _wake_sample=.05
         for group in [_wing,_traffic]:
             for a in group:
-                if not is_instance_valid(a) or not a.visible:continue
+                if not is_instance_valid(a) or not a.visible or a.get_meta("round_hp",3)<=0:continue
                 var delta:Vector3=_p.position-a.position
                 if delta.length_squared()>360.*360.:continue
                 var local:Vector3=a.basis.transposed()*delta

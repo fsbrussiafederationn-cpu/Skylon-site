@@ -1,0 +1,62 @@
+Godot 4.7.2 Standard, GL Compatibility
+Release package preflight
+
+Pozyvnoy-1.6.4.apk 1.6.4 23 9ab654e206534b71942f6db5a576dcbf2f3ad7abcf74c7ef7ab073e09ee6492e
+Distinct Android provider authorities OK
+lib/arm64-v8a/libc++_shared.so ARM64 ELF alignment OK (16 KiB)
+lib/arm64-v8a/libgodot_android.so ARM64 ELF alignment OK (16 KiB)
+Pozyvnoy-1.6.7.apk 1.6.7 26 fcb1bd1c62a4bfd0717763c4f77c475f873a432b1980bbf42d1c3b9c4cfb32d7
+Preflight passed. Signing certificate SHA-256 c182b470d8d27996a4e4fc973f659a1b82e4fcc1fbd4ebcef95b8cd85a0cf5bb
+Static checks only. Android install was not requested.
+
+Headless game checks, resources extracted from the signed APK
+[Cold start] 13 checks, 0 failures
+[Ident] 30 checks, 0 failures
+[Ground] 293 checks, 0 failures
+[Observer] 14 checks, 0 failures
+[Touch fire] 114 checks, 0 failures
+[Store art] 717 checks, 0 failures
+[Air FX] 45 checks, 0 failures
+[Arcade shots] 60 checks, 0 failures
+[Air stores] 689 checks, 0 failures
+[Flight panel] 437 checks, 0 failures
+[Round] 3 wins out of 3
+[Spectator] 1803 frames
+
+Direct Android download, full file and resume
+HTTP/2 200
+content-type: application/vnd.android.package-archive
+content-length: 104614931
+accept-ranges: bytes
+content-disposition: attachment; filename="Pozyvnoy-1.6.7.apk"
+APK GET 200 bytes 104614931
+fcb1bd1c62a4bfd0717763c4f77c475f873a432b1980bbf42d1c3b9c4cfb32d7
+HTTP/2 206
+content-range: bytes 10000000-10004095/104614931
+File and partial transfer both match.
+
+Android mobile browser user agent, 4096-byte suffix
+HTTP/2 206
+content-type: application/vnd.android.package-archive
+content-length: 4096
+content-range: bytes 104610835-104614930/104614931
+accept-ranges: bytes
+content-disposition: attachment; filename="Pozyvnoy-1.6.7.apk"
+
+Public download, independent verification
+zipalign -c -P 16 4
+zipalign -P 16: OK
+package: name='com.pozyvnoy.valley' versionCode='26' versionName='1.6.7' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+sdkVersion:'24'
+targetSdkVersion:'36'
+application-label:'Позывной'
+native-code: 'arm64-v8a'
+All ZIP entries passed the CRC test.
+apksigner verify --verbose --min-sdk-version 21 --print-certs
+Including older platforms in the signature check forces JAR verification. The game itself requires API 24.
+Verifies
+Verified using v1 scheme (JAR signing): true
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Number of signers: 1
+Signer #1 certificate SHA-256 digest: c182b470d8d27996a4e4fc973f659a1b82e4fcc1fbd4ebcef95b8cd85a0cf5bb

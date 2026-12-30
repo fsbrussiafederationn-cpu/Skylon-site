@@ -72,6 +72,8 @@ var _last_spot:=Vector2.ZERO
 var _neutral:=Vector2.ZERO
 var _pad_finger:=false
 var _pedal_axis:=0.0
+var _fire_origin:=Vector2.ZERO
+var _fire_held:=false
 func _rotor_display()->bool:
     return game!=null and game.has_method("vehicle_id") and Fleet.rotor(game.vehicle_id())
 
@@ -172,7 +174,7 @@ func _build_defaults() -> void:
     if game and game.get("condition")!=null:
         if game.show_state or has_method("_tool"):
             _defaults["status"]=_box(Vector2(left,lower),46,66)
-        _defaults["pulse"]=_box(Vector2(b.x-259.*u,b.y-70.*u),92,98)
+        _defaults["pulse"]=_box(Vector2(b.x-266.*u,b.y-65.*u),110,105)
         if game.get("comet_view")!=null or has_method("_tool"):
             _defaults["watch"]=_box(Vector2(b.x-263.*u,b.y-161.*u),98,71)
             _defaults["cycle"]=_box(Vector2(b.x-363.*u,b.y-161.*u),88,71)
@@ -246,14 +248,20 @@ func _reflow(key:String,r:Rect2) -> Rect2:
                 best=at
     return best
 
+const BUTTON_MIN:=75
+const BUTTON_MAX:=155
+
+func _sizes()->Dictionary:
+    return game.hud_scales if game and game.get("hud_scales") is Dictionary else {}
+
 func _apply_layout(layout:Dictionary) -> void:
     _buttons=_defaults.duplicate()
     var fit_later:Array=[]
-    if game and game.get("hud_scales") is Dictionary:
-        for key in _defaults:
-            if key in ["manual","status","pulse","watch","cycle"] or game.hud_scales.get(key,100)!=100:
-                fit_later.append(key)
-                _buttons.erase(key)
+    var sizes:=_sizes()
+    for key in _defaults:
+        if key in ["manual","status","pulse","watch","cycle"] or sizes.get(key,100)!=100:
+            fit_later.append(key)
+            _buttons.erase(key)
     # Remove all moved keys first, so an exchanged pair can occupy each
     # other's original slots. Do not trust the contents of a saved profile.
     var moved: Array[String]=[]
@@ -279,14 +287,18 @@ func _apply_layout(layout:Dictionary) -> void:
         if uv is Vector2 and uv.is_finite():
             r.position=_area.position+(_area.size-r.size)*uv.clamp(Vector2.ZERO,Vector2.ONE)
         var anchor:=r.get_center()
-        var factor:=clampf(float(game.hud_scales.get(key,100))/100.,.80,1.25)
+        var pct=sizes.get(key,100)
+        var factor:=clampi(pct if pct is int else 100,BUTTON_MIN,BUTTON_MAX)
         var target:=Rect2()
-        while factor>=.799:
-            r.size=(seed.size*factor).round()
+        while factor>=BUTTON_MIN:
+            r.size=(seed.size*(factor*.01)).round()
+            # Size the throttle handle sideways. Keep a long travel at
+            # every setting, otherwise fine adjustments become impossible.
+            if key=="throttle":r.size.y=seed.size.y
             r.position=anchor-r.size*.5
             target=_reflow(key,_fit(r))
             if target.has_area():break
-            factor-=.05
+            factor-=5
         if not target.has_area():
             _buttons=_defaults.duplicate()
             break
@@ -352,6 +364,8 @@ func clear_input(keep_angle:=false) -> void:
     _terrain_ahead=false
     _terrain_refresh=0.
     _held.clear()
+    _fire_held=false
+    if game and game.get("pulses") and game.pulses.has_method("relax"):game.pulses.relax()
     round_drag=Vector2.ZERO
     if game and game.get("comet_view")!=null:game.comet_view.cancel()
     _pad_finger=false
@@ -426,6 +440,10 @@ func _hit(p: Vector2) -> String:
     # after checking real buttons so a custom layout always takes precedence.
     if not _area.has_point(p):return ""
     if p.distance_to(_pad)<=maxf(_throw_radius()*1.23,_buttons.stick.size.x*.54):return "stick"
+    # A few forgiving pixels around the fire pad only in empty space.
+    # An explicit neighbouring button always owns its whole hit area.
+    if (_buttons.has("pulse") and not _driving() and not game.get("escort")
+        and _buttons.pulse.grow(12.*_unit).has_point(p)):return "pulse"
     # The thinner arrow artwork still has a thumb-sized outer edge. Real
     # controls win in a custom layout, including the centre status button.
     var pad:=10.*_unit
@@ -472,6 +490,23 @@ func _input(event: InputEvent) -> void:
     if not _held.has(id): return
     get_viewport().set_input_as_handled()
     var name_key: String = _held[id]
+    if name_key=="pulse" and not game.get("escort") and game.get("pulses"):
+        if down:
+            _fire_origin=p
+            _fire_held=true
+            game.pulses.tap()
+        elif up:
+            _fire_held=false
+            _held.erase(id)
+            game.pulses.aim(Vector2.ZERO)
+            if event is InputEventScreenTouch and event.canceled:game.pulses.relax()
+        elif _option6("fire_drag",true):
+            # Dead band for thumb tremor. Small corrections have a softer
+            # gain; retaining touch ownership permits dragging off the pad.
+            var v:Vector2=(p-_fire_origin)/maxf(44.,minf(92.*_unit,_buttons.pulse.size.x*.78))
+            var x:=clampf((v.length()-.062)/.938,0.,1.)
+            game.pulses.aim(v.normalized()*x*(.58+.42*x))
+        return
     if name_key=="tag":
         if down:_drag_origin=p
         if up:round_drag=Vector2.ZERO
@@ -546,7 +581,9 @@ func _input(event: InputEvent) -> void:
             game.looking.x-=wrap
     elif name_key == "stick":
         var v:Vector2 = (p-(_neutral if _pad_finger else _pad))/(_throw_radius())
-        stick = v.normalized()*clampf((v.length()-.08)/.92,0.,1.)
+        var travel:=clampf((v.length()-.055)/.945,0.,1.)
+        # Finer correction around the centre without losing full deflection.
+        stick = v.normalized()*travel*lerpf(.72,1.,smoothstep(.0,.90,travel))
         if game.get("up")!=null and game.up.has("mobile"):stick=game.up.mobile.shape(stick)
     elif name_key=="pedal":
         var axis:Rect2=_buttons.left.merge(_buttons.right)
@@ -562,9 +599,8 @@ func _input(event: InputEvent) -> void:
         # drag increments out of the detent in precision mode.
         if _rotor_display() and down and absf(game.throttle-.5)<.055:game.throttle=.5
         _throttle_anchor=p
-    elif down and name_key=="pulse":
-        if game.get("escort"):game.action("station")
-        elif game.get("pulses"):game.pulses.tap()
+    elif down and name_key=="pulse" and game.get("escort"):
+        game.action("station")
     elif down and name_key in ["systems","quick"]:
         game.action(name_key)
         return
@@ -681,7 +717,9 @@ func _draw() -> void:
     if game.get("air_effects") and not _watching():
         game.air_effects.layout(self)
         contacts.avoid=game.air_effects.notice_rect
-    if not _watching():_marker()
+    if not _watching():
+        _marker()
+        _fire_sight()
     if game.get("rivals"):game.rivals.indicator(self)
     if _plot_rect.has_area():plot.paint(self,_plot_rect)
     if _mini_rect.has_area() and game.minimap:game.minimap.paint(self,_mini_rect)
@@ -708,6 +746,31 @@ func _draw() -> void:
         _message("ВНИМАНИЕ   /   %.1f с"%game.warning,mid,y,HOT)
     elif not hint.is_empty():_message(hint,mid,y,GOLD)
 
+func _fire_sight():
+    var gun=game.get("pulses")
+    if not gun or game.phase!="flight" or game.get("escort") or not gun.has_method("direction"):return
+    if not (_fire_held or gun.held or gun.hit_flash>.0):return
+    if game.get("sortie") and game.sortie.live and game.sortie.live.eyes.strict:return
+    var distance:=560.
+    if motion_dot.active and is_instance_valid(motion_dot.plane):
+        distance=clampf(game.player.position.distance_to(motion_dot.plane.position),65.,1357.)
+    var focus:Vector3=gun._socket()+gun.direction()*distance
+    if game.camera.is_position_behind(focus):return
+    var at:Vector2=game.camera.unproject_position(focus)*size/Vector2(game.surface.size)
+    if not _area.grow(-20.*_unit).has_point(at):return
+    var tone:=HOT if gun.stock.locked or gun.stock.remaining<=0 else GOLD
+    var u:=_unit
+    draw_circle(at,10.5*u,SHADE,false,3.4*u,true)
+    draw_circle(at,10.5*u,tone,false,1.55*u,true)
+    draw_circle(at,1.85*u,WHITE)
+    var mark:float=clampf(gun.hit_flash/.15,0.,1.)
+    for j in 4:
+        var d:=Vector2.RIGHT.rotated(PI*.5*j)*u
+        _stroke(at+d*11.,at+d*16.,tone,1.45*u)
+        if mark>.0:
+            var other:=d.rotated(PI*.25)
+            _stroke(at+other*13.,at+other*(15.+8.*mark),Color(WHITE,mark),2.*u)
+
 func _pulse_key(preview:=false):
     var stock=null if preview or not game.get("pulses") else game.pulses.stock
     var heat:float=stock.heat if stock else 0.
@@ -716,7 +779,15 @@ func _pulse_key(preview:=false):
     var empty:bool=stock!=null and stock.remaining==0
     var warn:=heat>=80. or locked
     var title:="ПУСТО" if empty else "ПЕРЕГРЕВ" if locked else "ЖАР  %d%%"%int(heat) if warn else "ОГОНЬ"
-    _action_pad("pulse",SIGHT,title,HOT if warn else DIM if empty else WHITE,held)
+    _action_pad("pulse",SIGHT,title,HOT if warn else DIM if empty else WHITE,held or _fire_held)
+    if stock and (_fire_held or heat>15.):
+        var box:Rect2=_buttons.pulse
+        var gain:=minf(box.size.x/88.,box.size.y/98.)
+        var origin:=box.get_center()-Vector2(0,14.*gain)
+        var k:=clampf(heat/100.,0.,1.)
+        draw_arc(origin,24.*gain,-PI*.5,-PI*.5+TAU*k,22,_ink(GOLD.lerp(HOT,k)),2.25*gain,true)
+        var pos:Vector2=origin+game.pulses.trim*21.*gain
+        if _fire_held:draw_circle(pos,3.8*gain,GOLD)
     if stock and game.pulses.hit_flash>0.:
         var r:Rect2=_buttons.pulse
         var hot:=Color(GOLD,clampf(game.pulses.hit_flash*6.,0.,1.))
@@ -739,8 +810,9 @@ func _graph():
 func _skip():
     var r: Rect2 = _buttons.skip
     _corners(r.get_center(),r.size.x-8.,r.size.y-8.,10.,GOLD)
-    _text("ПРОПУСТИТЬ",r.get_center()-Vector2(16,0),21)
-    _icon("skip",r.get_center()+Vector2(78,0),29,GOLD)
+    var z:=r.size.x/214.
+    _text("ПРОПУСТИТЬ",r.get_center()-Vector2(16.*z,0.),roundi(21.*z))
+    _icon("skip",r.get_center()+Vector2(78.*z,0.),roundi(29.*z),GOLD)
 
 func _mechanisms(preview:=false):
     var save:=_fade

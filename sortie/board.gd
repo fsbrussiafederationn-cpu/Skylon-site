@@ -67,7 +67,7 @@ func open(host,initial:=0,direct:=false):
     s.hover=""
     s._paint_requested=true
     if not airborne:
-        if s.display_plane.wing:s.display_plane.wing.configure(config.hardpoints,Plan.Stores.resolve(craft,config))
+        if s.display_plane.wing:s.display_plane.wing.load_plan(craft,config)
         if tab==5:open_tasks()
 
 func close():
@@ -503,5 +503,5 @@ func tap(key:String):
         plan.data.paint.erase(craft)
         finish.info="Возвращена заводская окраска"
         s._select(craft)
-    if s.display_plane.wing:s.display_plane.wing.configure(config.hardpoints,Plan.Stores.resolve(craft,config))
+    if s.display_plane.wing:s.display_plane.wing.load_plan(craft,config)
     if g.save_state()!=OK:status="Изменения не сохранены. Проверь свободное место."

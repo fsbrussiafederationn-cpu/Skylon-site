@@ -40,7 +40,8 @@ func pages()->Dictionary:
             ["reset","Двойной тап · взгляд вперёд",_yn("reset",true)],
             ["text","Размер подписей HUD","%d %%"%prefs.get("text",100)],
             ["symbol","Знаки на схеме состояния",_yn("symbol",true)],
-            ["reduced","Меньше вспышек и тряски",_yn("reduced")]],
+            ["reduced","Меньше вспышек и тряски",_yn("reduced")],
+            ["fire_drag","Прицеливание на кнопке «Огонь»",_yn("fire_drag",true)]],
         "Графика и частота":[
             ["fly","Лимит в полёте","%d FPS"%g.fps_cap],
             ["hangar","Лимит в ангаре","%d FPS"%prefs.get("hangar",30)],
@@ -105,7 +106,7 @@ func choose(key:String,dir:int):
             g.performance.sync(g,true)
         _:
             if key==_mode():prefs[key]=posmod(prefs[key]+dir,3)
-            else:prefs[key]=not prefs.get(key,key in ["fine","reset","palm","symbol","slide"])
+            else:prefs[key]=not prefs.get(key,key in ["fine","reset","palm","symbol","slide","fire_drag"])
 
 func shape(v:Vector2)->Vector2:
     var preset:int=prefs.get(_mode(),0)

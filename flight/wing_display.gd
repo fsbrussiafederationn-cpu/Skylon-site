@@ -1,5 +1,5 @@
-extends MultiMeshInstance3D
-## Cosmetic slots in the local coordinates of the four art assets.
+extends "res://flight/store_batch.gd"
+## Cosmetic slots in the local coordinates of each fighter.
 ## The populated prefix is also the visible count, so consuming one takes
 ## no allocations, scene tree operations or hidden duplicate meshes.
 const Art=preload("res://flight/comet.gd")
@@ -17,45 +17,42 @@ var capacity:=COUNT
 var anchors:=PackedVector3Array()
 var slots:=PackedVector3Array()
 var count:int:
-    get:return multimesh.visible_instance_count if multimesh else 0
+    get:return multimesh.visible_instance_count+(extra.multimesh.visible_instance_count if extra else 0) if multimesh else 0
 
 func setup(id:int,distant:bool):
     var row:Array=ANCHORS[Fleet.JETS.find(id)]
     name="WingDisplay"
-    cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-    material_override=Art.enamel()
-    multimesh=MultiMesh.new()
-    multimesh.mesh=Art.ART
-    multimesh.transform_format=MultiMesh.TRANSFORM_3D
-    multimesh.instance_count=COUNT
+    init_pool(COUNT)
     for i in COUNT:
         var anchor:Vector3=row[i/2]
         if i%2==0:anchor.x=-anchor.x
         anchors.append(anchor)
         slots.append(anchor)
-        multimesh.set_instance_transform(i,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*SCALE),anchor))
     if distant:
         visibility_range_end=420.
         visibility_range_end_margin=30.
-    reset()
+    configure(7,Art.Stores.standard(id))
 
-func configure(mask:int,key:=0):
-    material_override=Art.enamel(key)
+func load_plan(id:int,cfg:Dictionary):
+    configure(cfg.hardpoints,Art.Stores.resolve(id,cfg),Art.Stores.second(id,cfg))
+
+func configure(mask:int,key:=0,other:=0):
+    pair(key,other)
     capacity=0
     for i in COUNT:
         if mask & (1<<(i/2)):
             slots[capacity]=anchors[i]
-            multimesh.set_instance_transform(capacity,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*SCALE),anchors[i]))
+            slot(capacity,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*SCALE),anchors[i]))
             capacity+=1
     reset()
 
 func reset():
-    multimesh.visible_instance_count=capacity
+    fill(capacity)
 
 func pop()->Vector3:
     if count==0:return Vector3.ZERO
-    multimesh.visible_instance_count=count-1
+    fill(count-1)
     return slots[count]
 
 func complete():
-    if count<capacity:multimesh.visible_instance_count=count+1
+    if count<capacity:fill(count+1)

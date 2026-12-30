@@ -63,7 +63,9 @@ func setup(game,keep:bool):
         g.pulses.belt=cfg.belt
         g.pulses.stock._cost*=[1.,1.07,.945][cfg.belt]
     if g.arena:g.arena._service_time=5.-_tech*.68
-    if g.traffic or _breakage:
+    # Combat has one pooled, textured trail per burning aircraft. A
+    # second emitter would sit between the wreck and its follow camera.
+    if not g.air_effects and _breakage:
         _smoke=_effect(false)
         _flame=_effect(true)
 

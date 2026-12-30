@@ -67,7 +67,7 @@ func tap(b,key:String):
             b.status="Не удалось сохранить набор. Проверь свободное место."
         else:
             b.status="Установлено   /   "+Stores.title(_selected)
-        if b.s.display_plane.wing:b.s.display_plane.wing.configure(b.config.hardpoints,Stores.resolve(b.craft,b.config))
+        if b.s.display_plane.wing:b.s.display_plane.wing.load_plan(b.craft,b.config)
         visible=false
 
 func _hints(key:int)->Array:
@@ -136,9 +136,14 @@ func paint(b):
     var span:=minf(side-36.,535.)
     var mid:=panel.get_center().x
     s.fade(Rect2(right,top+50.,side,146.),Color("263b48"),Color("14202a"))
-    var style:=Model.finish(_selected)
-    var source:=Rect2((style%2)*512,(style/2)*128,512,128)
-    s.draw_texture_rect_region(ART,Rect2(mid-span*.5,top+123.-span*.125,span,span*.25),source)
+    var mixed:=_selected==0
+    for i in (2 if mixed else 1):
+        var style:=Model.finish(Stores.standard(b.craft,i==1) if mixed else _selected)
+        var source:=Rect2((style%4)*512,(style/4)*128,512,128)
+        var width:=span*.58 if mixed else span
+        var center:=mid+(i-.5)*span*.31 if mixed else mid
+        var y_pos:=top+123.+(i-.5)*66. if mixed else top+123.
+        s.draw_texture_rect_region(ART,Rect2(center-width*.5,y_pos-width*.125,width,width*.25),source)
     s.txt(cursor,top+228.,Stores.title(_selected),25,b.WHITE,790,true,inner)
     var info:=_hints(_selected)
     b.label(cursor,top+263.,info[0],b.HOT,18,inner)
@@ -146,5 +151,5 @@ func paint(b):
     var pt:=17 if inner>=390. else 16
     s.draw_multiline_string(font,Vector2(cursor,top+295.),info[1],HORIZONTAL_ALIGNMENT_LEFT,inner,pt,4,b.ICE)
     var auto_lock:=Stores.reach(_selected)
-    b.label(cursor,top+416.,"До %.2f км   /   захват 1,5 с"%(auto_lock*.001) if auto_lock>0. else "ИК и РЛ по очереди" if _selected==0 else "Без автоматического захвата",b.SKY,16,inner)
+    b.label(cursor,top+416.,"ИК и РЛ по очереди" if _selected==0 else "До %.2f км   /   захват 1,5 с"%(auto_lock*.001) if auto_lock>0. else "Без автоматического захвата",b.SKY,16,inner)
     b._key(Rect2(right,top+464.,side,58.),"apply","ГОТОВО" if _selected==_installed else "УСТАНОВИТЬ",true,20)

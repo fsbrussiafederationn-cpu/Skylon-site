@@ -24,7 +24,9 @@ const PARK:=Vector3(-3.7,0,14.4)
 
 var _paint=StandardMaterial3D.new()
 var truck:Node3D
-var cargo=MultiMesh.new()
+var cargo:MultiMesh
+var _truck_stores=preload("res://flight/store_batch.gd").new()
+var _mobile_key:=-1
 var mobile:=MeshInstance3D.new()
 var _arm:Node3D
 var _slider:Node3D
@@ -142,20 +144,23 @@ func build(services):
     truck.rotation.y=PI*.5
     _parts()
     for i in 2:_person(i)
-    var stack:=MultiMeshInstance3D.new()
-    cargo.mesh=Art.ART
-    cargo.transform_format=MultiMesh.TRANSFORM_3D
-    cargo.instance_count=Wing.COUNT
-    for i in Wing.COUNT:cargo.set_instance_transform(i,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*Wing.SCALE),BAYS[i]))
-    stack.multimesh=cargo
-    stack.material_override=Art.enamel()
-    stack.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-    truck.add_child(stack)
-    mobile.mesh=Art.ART
-    mobile.material_override=Art.enamel()
+    _truck_stores.init_pool(Wing.COUNT)
+    truck.add_child(_truck_stores)
+    cargo=_truck_stores.multimesh
     mobile.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     add_child(mobile)
     visible=false
+
+func prepare(wing):
+    _truck_stores.pair(wing.primary,wing.alternate)
+    for i in Wing.COUNT:
+        _truck_stores.slot(i,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*Wing.SCALE),BAYS[i]),true)
+
+func _lift(key:int):
+    if key==_mobile_key:return
+    _mobile_key=key
+    mobile.mesh=Art.shape(key)
+    mobile.material_override=Art.enamel(key)
 
 func _link(node:Node3D,a:Vector3,b:Vector3):
     var d:=b-a

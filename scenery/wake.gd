@@ -70,7 +70,7 @@ func advance(g,dt:float,tier:int,night:float,humidity:float):
             var bot=g.traffic.bots[i]
             var dist:=eye.distance_to(bot.position)
             var weight:=0.
-            if tier>0 and bot.visible and int(bot.get_meta("kind",2))<2:
+            if tier>0 and bot.visible and bot.get_meta("round_hp",3)>0 and int(bot.get_meta("kind",2))<2:
                 weight=(1.-smoothstep(3200.+tier*1700.,4300.+tier*2400.,dist))*smoothstep(lower,lower+1200.,bot.position.y)
             _take(i+2,bot.position,weight*.58)
     _ribbon.clear_surfaces()

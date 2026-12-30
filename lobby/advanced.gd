@@ -87,7 +87,7 @@ func _buttons(s,l:float,r:float,y:float):
     var g=s.game
     for i in 3:
         s._btn(l+i*150,y+164,140,"adv_slot"+str(i),"Схема "+str(i+1),g.layout_slot==i)
-    s._btn(r,y+164,440,"layout","ПЕРЕМЕСТИТЬ КНОПКИ",true)
+    s._btn(r,y+164,440,"layout","РАЗМЕР И ПОЛОЖЕНИЕ",true)
     s.draw_line(Vector2(l,y+239),Vector2(r+440,y+239),LINE)
     s.txt(l,y+272,"ЭЛЕМЕНТ НА ЭКРАНЕ",17,s.GOLD)
     s.txt(r,y+272,NAMES[item].to_upper(),17,s.GOLD)
@@ -99,7 +99,7 @@ func _buttons(s,l:float,r:float,y:float):
     _step(s,r,y+292,"scale","Размер",str(scale_pct)+"%")
     _step(s,r,y+357,"opacity","Непрозрачность",str(opacity)+"%")
     var center:=Vector2(r+116,y+483)
-    var sample:=Vector2(152.,60.)*(scale_pct*.01)
+    var sample:=Vector2(143.,60.)*(scale_pct*.01)
     var paint:=Color(CYAN,opacity*.01)
     var rect:=Rect2(center-sample*.5,sample)
     s.draw_rect(rect,Color(CYAN,opacity*.0014))
@@ -153,7 +153,7 @@ func click(s,k:String):
             g.hud_scales.erase(key)
             g.hud_opacity.erase(key)
         elif action.begins_with("scale"):
-            g.hud_scales[key]=clampi(int(g.hud_scales.get(key,100))+5*signum,80,125)
+            g.hud_scales[key]=clampi(int(g.hud_scales.get(key,100))+5*signum,75,155)
         elif action.begins_with("opacity"):
             g.hud_opacity[key]=clampi(int(g.hud_opacity.get(key,100))+5*signum,30,100)
     if tab==0:g.apply_options()

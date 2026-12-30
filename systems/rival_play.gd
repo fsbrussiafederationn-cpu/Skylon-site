@@ -124,7 +124,7 @@ func hit(source:Node3D,full:=false,point:=Vector3.INF):
         var flash:Vector3=_g.air_effects.marks.contact(_g.player,point,_g.lives<=1 or lost_pips==0)
         _g.pulses.spark(flash,false,_g.player)
     _g.sound.cue("hit",1. if full else .67)
-    if _g.lives<=0:_g._finish("Очки прочности закончились")
+    if _g.lives<=0:_g._finish("Очки прочности закончились",false,source)
 
 func tick(dt:float):
     _protected=maxf(0.,_protected-dt)

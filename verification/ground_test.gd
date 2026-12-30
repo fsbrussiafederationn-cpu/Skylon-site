@@ -81,11 +81,34 @@ func cycle(k:int,rate:int):
     p.position.y=90.002
     p.velocity.y=-1.
     advance()
-    check(p.crashed,"no ground skating without wheels")
+    check(not p.crashed and not p.airborne and p.skidding,"second gentle touch becomes a slide")
+    var entry:float=p.speed
+    for i in rate*15:advance(Vector2.DOWN,1.)
+    check(not p.crashed and not p.airborne and p.speed<.1 and entry>5.,"skid friction under power")
+    p.gear=1.
+    advance()
+    check(not p.skidding,"restored wheels")
     start(k,"plain",3.9)
     p.gear=0.
     advance()
-    check(p.crashed,"firm arrival without wheels")
+    check(not p.crashed and p.brushed,"recoverable gear-up scrape")
+    start(k,"plain",7.9)
+    p.gear=0.
+    advance()
+    check(p.crashed,"hard arrival without wheels")
+    start(k,"plain",2.,2.8)
+    p.basis=Basis(Vector3.BACK,.22)
+    advance()
+    check(not p.crashed and p.airborne and p.brushed,"fast shallow brush at 12 degrees")
+    for j in 3:
+        p.position.y=90.002
+        p.velocity.y=-1.
+        advance()
+        check(not p.crashed,"successive low pass contacts")
+    start(k,"slope",4.)
+    p.basis=Basis(Vector3.BACK,.32)
+    advance()
+    check(not p.airborne and not p.crashed,"angled contact on shallow ground")
 
 func run():
     root.add_child(p)

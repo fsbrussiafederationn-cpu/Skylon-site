@@ -6,6 +6,7 @@ const BURSTS:=4
 const BITS:=16
 const TRAILS:=5
 const STEPS:=14
+const Fall=preload("res://flight/airframe_fall.gd")
 const Skins=preload("res://systems/skin_marks.gd")
 const MAX_CELLS:=BURSTS*18+TRAILS*(STEPS+3)+Skins.MAX_DRAW
 var marks=Skins.new()
@@ -33,6 +34,10 @@ var clouds:=MultiMesh.new()
 var debris:=MultiMesh.new()
 var _shader:=ShaderMaterial.new()
 var _trails:Array[Trail]=[]
+var _slots:=PackedInt32Array()
+var _distances:=PackedFloat32Array()
+var own_fall=Fall.new()
+var impacts:=0
 var _bursts:Array[Blast]=[]
 var _next:=0
 var _count:=0
@@ -75,6 +80,8 @@ func setup(g):
     _batch(clouds,true)
     _batch(debris,false)
     marks.setup(self,g)
+    _slots.resize(TRAILS)
+    _distances.resize(TRAILS)
     for j in BURSTS:_bursts.append(Blast.new())
     for i in g.traffic.bots.size()+1:_trails.append(Trail.new())
 
@@ -91,7 +98,7 @@ func burst(at:Vector3,flow:Vector3,seed_id:int):
     event.age=0.
     event.phase=seed_id*1.73
     _next=(_next+1)%BURSTS
-    var dist:float=_g.player.position.distance_to(at)
+    var dist:float=_g.camera.position.distance_to(at)
     _g.sound.cue("blast",clampf(510./maxf(1.,dist),.23,1.),1.13)
 
 func boom(bot:Node3D,i:int):
@@ -108,7 +115,7 @@ func _trail(i:int,node:Node3D,dt:float):
     var trail:=_trails[i]
     var at:=node.position+node.basis*Vector3(0.,2.,3.7)
     trail.update(at,dt)
-    var dist:float=_g.player.position.distance_to(node.position)
+    var dist:float=_g.camera.position.distance_to(node.position)
     var scale:=clampf(dist*.0028,1.,3.2)
     if i==_trails.size()-1:scale=.52
     var skip:=2 if _lite or dist>1700. else 1
@@ -122,10 +129,46 @@ func _trail(i:int,node:Node3D,dt:float):
     _puff(at,8.*scale,6.*scale,flame,i*.07+_clock*.41,0.,.9)
     _puff(at+node.basis.z*1.3,12.*scale,8.*scale,.95,0.,1.,.34 if _reduced else .68)
 
+func impact(at:Vector3,i:int):
+    impacts+=1
+    if at.distance_squared_to(_g.camera.position)<5500.*5500.:
+        burst(at+Vector3.UP*1.9,Vector3.UP*3.1,43+i)
+    var trail:=_trails[i]
+    trail.used=0
+    trail.age=0.
+
+func _burn(i:int,node:Node3D,fall,dt:float):
+    if not fall.grounded:
+        _trail(i,node,dt)
+        return
+    # Ground smoke rises and shears in the wind instead of piling up
+    # identical trail quads at a stationary exhaust. No per-wreck nodes.
+    var life:float=1.-smoothstep(Fall.FIRE_TIME-12.,Fall.FIRE_TIME,fall.rest)
+    if life<=0.:return
+    var source:Vector3=fall.contact+Vector3.UP*1.5
+    var wind:Vector3=_g.dynamics.wind*.35 if _g.dynamics else Vector3.ZERO
+    var far:=source.distance_squared_to(_g.camera.position)>1200.*1200.
+    var phase:=i*1.73
+    var drift:=Vector3(sin(phase)*2.1,0.,cos(phase)*2.4)+wind
+    var count:=5 if _lite or far else 9
+    for j in count:
+        var age:=fposmod(_clock*.145+phase+float(j)/count,1.)
+        var size:=(9.+29.*age)*(1.23 if far else 1.)
+        var curl:=Vector3(cos(phase+age*7.),0.,sin(phase+age*6.))*age*4.
+        var pos:=source+drift*age*4.+curl+Vector3.UP*(2.+age*(32.+age*15.))
+        var alpha:=smoothstep(.0,.11,age)*(1.-smoothstep(.50,1.,age))
+        _puff(pos,size,size*1.28,.05,phase+age*.26,.817,alpha*.94*life)
+    for j in (2 if _lite or far else 4):
+        var t:=phase+float(j)*2.13
+        var flame:=.65 if _reduced else .76+.13*sin(t+_clock*8.)+.075*cos(_clock*14.+t)
+        var at:=source+node.basis*Vector3(cos(t)*1.9,flame*1.1,sin(t)*3.2)
+        _puff(at,5.8,6.+flame*5.,flame,t+_clock*.24,0.,.95*life)
+    _puff(source,16.,8.,.95,0.,1.,(.29 if _reduced else .51)*life)
+
 func _burst(event:Blast,dt:float):
     var age:=event.age
     event.age+=dt
-    var range_m:float=_g.player.position.distance_to(event.origin)
+    var range_m:float=_g.camera.position.distance_to(event.origin)
     if range_m>5400.:return
     var scale:=clampf(range_m*.0025,1.,3.8)
     var center:=event.origin+event.flow*minf(1.,age)*.77+Vector3.UP*(age*5.)
@@ -163,16 +206,45 @@ func tick(dt:float):
     for b in _bursts:
         if b.age<4.2:_burst(b,dt)
     var used:=0
-    if _g.lives==1 and _g.rivals and _g.rivals.lost_pips>0 and _g.phase=="flight":
+    var eye:Vector3=_g.camera.position
+    var engine_fire:bool=_g.sortie.live!=null and _g.sortie.live.health.burning
+    if own_fall.active and own_fall.rest<Fall.FIRE_TIME and eye.distance_squared_to(_g.player.position)<4500.*4500.:
+        _burn(_trails.size()-1,_g.player,own_fall,dt)
+        used+=1
+    elif not own_fall.active and (engine_fire or (_g.lives==1 and _g.rivals and _g.rivals.lost_pips>0 and _g.phase=="flight")):
         _trail(_trails.size()-1,_g.player,dt)
         used+=1
     else:_trails[-1].used=0
+    # Retain the nearest hot hulls without sorting the whole formation.
+    # A small bias prevents trails from swapping at nearly equal distances.
+    var budget:=TRAILS-used
+    var count:=0
     for i in _g.traffic.bots.size():
         var node:Node3D=_g.traffic.bots[i]
-        if node.visible and node.get_meta("round_health",100)<30 and used<TRAILS and node.position.distance_squared_to(_g.player.position)<4500.*4500.:
-            _trail(i,node,dt)
-            used+=1
-        else:_trails[i].used=0
+        var trail:=_trails[i]
+        if not node.visible or node.get_meta("round_health",100)>=30 or _g.traffic._pilots[i].fall.rest>=Fall.FIRE_TIME:
+            trail.used=0
+            continue
+        var distance:=node.position.distance_squared_to(eye)
+        if distance>=4500.*4500.:
+            trail.used=0
+            continue
+        var rank:=distance*(.86 if trail.used>0 else 1.)
+        var slot:=count
+        while slot>0 and rank<_distances[slot-1]:slot-=1
+        if slot>=budget:
+            trail.used=0
+            continue
+        if count==budget:_trails[_slots[budget-1]].used=0
+        else:count+=1
+        for j in range(count-1,slot,-1):
+            _slots[j]=_slots[j-1]
+            _distances[j]=_distances[j-1]
+        _slots[slot]=i
+        _distances[slot]=rank
+    for j in count:
+        var i:=_slots[j]
+        _burn(i,_g.traffic.bots[i],_g.traffic._pilots[i].fall,dt)
     marks.tick(dt,self)
     if _count>0:_shader.set_shader_parameter("plume_time",_clock)
     if clouds.visible_instance_count!=_count:clouds.visible_instance_count=_count

@@ -1,5 +1,5 @@
 extends Node
-## Original lobby score, processed field recordings and arcade cues (SOURCES.txt).
+## User-provided lobby music, processed field recordings and arcade cues (SOURCES.txt).
 ## All levels below are linear gain. The game's Master bus handles user volume.
 enum Channel { ENGINE, WIND, MECHANICS, TRAFFIC, PILOT, EFFECTS, UI, MUSIC }
 const LABELS := ["Двигатель", "Ветер", "Механика", "Другие борта", "Сигналы", "Эффекты", "Интерфейс", "Музыка"]
@@ -11,7 +11,7 @@ func is_rotor()->bool:
 const TRACKS := {
     "rotor3": preload("res://scenery/velocity/rotor3.ogg"),
     "rotor4": preload("res://scenery/velocity/rotor4.ogg"),
-    "hangar": preload("res://sound/hangar.ogg"),
+    "hangar": preload("res://sound/hangar.mp3"),
     "motor0": preload("res://sound/motor0.ogg"),
     "motor1": preload("res://sound/motor1.ogg"),
     "motor2": preload("res://sound/motor2.ogg"),
@@ -75,7 +75,6 @@ var _master_duck := 1.0
 var motor_gain := 1.
 var motor_ratio := 1.
 var air_gain := 1.
-var music_gain := 1.
 var canopy:=0.
 var _delay:AudioEffectDelay
 var _compressors:Dictionary={}
@@ -130,7 +129,7 @@ func _ready() -> void:
         var p := _add_player(key)
         p.bus = _buses[_channel(key)]
         var loop:AudioStream = TRACKS[key]
-        if loop is AudioStreamOggVorbis: loop.loop = true
+        if loop is AudioStreamOggVorbis or loop is AudioStreamMP3:loop.loop=true
         p.stream = loop
         p.volume_db = -72.
         _layers[key] = p
@@ -145,7 +144,7 @@ func _ready() -> void:
     for i in 7:
         _voices.append(_add_player("Effect%d" % i))
     var music: AudioStreamPlayer = _layers["hangar"]
-    music.volume_linear = .36
+    music.volume_linear=.095
     music.play()
 
 func _layer(key: String, gain: float, pitch: float, weight: float) -> void:
@@ -230,7 +229,7 @@ func mix_state(phase: String, kind: int, throttle: float, speed: float, airborne
     if airframe==11:prop_tone=.91+.047*_spool
     elif airframe==12:prop_tone=1.08-.036*slip
     var wheels := smoothstep(1., 21. if prop else 47., _speed) if not airborne else 0.
-    _layer("hangar", (.39 if lobby else .0)*_master_duck*music_gain, 1., 1.-exp(-delta*2.8))
+    _layer("hangar", (.32 if lobby else .0)*_master_duck, 1., 1.-exp(-delta*2.8))
     for i in 3:
         var gain := flight_level * (.19+.26*_spool) if i==k and not rotor else 0.
         _layer(MOTORS[i], gain*motor_gain, (IDLE[i]+PITCH_RANGE[i]*_spool)*motor_ratio*prop_tone, w)

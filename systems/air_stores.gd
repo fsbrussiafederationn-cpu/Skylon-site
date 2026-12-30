@@ -73,6 +73,9 @@ static func resolve(craft:int,cfg:Dictionary,left:=0)->int:
     if cfg.get("round_id",0)>0:return cfg.round_id
     return standard(craft,cfg.seek==1 or (cfg.seek==2 and left%2==1))
 
+static func second(craft:int,cfg:Dictionary)->int:
+    return standard(craft,true) if cfg.get("round_id",0)==0 and cfg.seek==2 and Fleet.jet(craft) else 0
+
 static func title(key:int)->String:
     if key==0:return "ИК + РЛ"
     return FAMILIES[key/100][key%100-1]

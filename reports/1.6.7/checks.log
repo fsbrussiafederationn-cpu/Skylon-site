@@ -1,0 +1,118 @@
+Godot 4.7.2, verification/check.sh, isolated profile per test, exit 0
+Import OK, 98 individual tests and one stress test.
+Selected summaries follow the list of commands.
+
+OK    verification/aero_test.gd
+OK    verification/aerobatics_test.gd
+OK    verification/air_effects_test.gd
+OK    verification/air_plot_test.gd
+OK    verification/air_stores_test.gd
+OK    verification/airbridge_test.gd
+OK    verification/airport_forest_test.gd
+OK    verification/arena_test.gd
+OK    verification/audio_loop_test.gd
+OK    verification/avionics_test.gd
+OK    verification/blast_test.gd
+OK    verification/bots_test.gd
+OK    verification/career_style_test.gd
+OK    verification/career_test.gd
+OK    verification/championship_test.gd
+OK    verification/clip_time_test.gd
+OK    verification/coastal_test.gd
+OK    verification/cockpit_test.gd
+OK    verification/cold_start_test.gd
+OK    verification/comet_test.gd
+OK    verification/contact_test.gd
+OK    verification/controls_test.gd
+OK    verification/course_test.gd
+OK    verification/crossing_test.gd
+OK    verification/demo_test.gd
+OK    verification/dynamics_test.gd
+OK    verification/expedition_test.gd
+OK    verification/fire_drag_test.gd
+OK    verification/fleet_test.gd
+OK    verification/fleet_upgrade_test.gd
+OK    verification/flight_panel_test.gd
+OK    verification/flight_test.gd
+OK    verification/focus_test.gd
+OK    verification/governor_test.gd
+OK    verification/ground_drive_test.gd
+OK    verification/ground_maps_test.gd
+OK    verification/ground_test.gd
+OK    verification/hangar_test.gd
+OK    verification/ident_test.gd
+OK    verification/instructor_test.gd
+OK    verification/instruments_test.gd
+OK    verification/layout_test.gd
+OK    verification/map_input_test.gd
+OK    verification/map_test.gd
+OK    verification/maps_test.gd
+OK    verification/marks_test.gd
+OK    verification/minimap_test.gd
+OK    verification/missions_test.gd
+OK    verification/mixer_test.gd
+OK    verification/mobile_limits_test.gd
+OK    verification/mobile_test.gd
+OK    verification/navigation_test.gd
+OK    verification/new_jets_test.gd
+OK    verification/observer_test.gd
+OK    verification/paint_test.gd
+OK    verification/parts_test.gd
+OK    verification/physics_test.gd
+OK    verification/pilot6_test.gd
+OK    verification/preview_test.gd
+OK    verification/promo_test.gd
+OK    verification/pulse_test.gd
+OK    verification/radio_test.gd
+OK    verification/ramp_test.gd
+OK    verification/records_test.gd
+OK    verification/relief_test.gd
+OK    verification/replay_test.gd
+OK    verification/rita_budget_test.gd
+OK    verification/rita_fleet_test.gd
+OK    verification/rita_test.gd
+OK    verification/rivals_test.gd
+OK    verification/rotor_attitude_test.gd
+OK    verification/rotor_flight_test.gd
+OK    verification/round_test.gd
+OK    verification/scenarios_test.gd
+OK    verification/scenery_test.gd
+OK    verification/school_test.gd
+OK    verification/showroom_test.gd
+OK    verification/sonic_test.gd
+OK    verification/sortie_ui_test.gd
+OK    verification/soundscape_test.gd
+OK    verification/speed_test.gd
+OK    verification/speedfeel_test.gd
+OK    verification/stock_test.gd
+OK    verification/store_art_test.gd
+OK    verification/story_test.gd
+OK    verification/systems_test.gd
+OK    verification/tablet_test.gd
+OK    verification/theatre_test.gd
+OK    verification/traffic_test.gd
+OK    verification/trial_test.gd
+OK    verification/turnaround_test.gd
+OK    verification/tyres_test.gd
+OK    verification/update_test.gd
+OK    verification/view_gesture_test.gd
+OK    verification/visual_fx_test.gd
+OK    verification/vortices_test.gd
+OK    verification/wing_test.gd
+OK    verification/world6_test.gd
+OK    verification/physics_stress.gd
+
+[Air FX] 45 checks, 0 failures
+[Air stores] 689 checks, 0 failures
+[Cold start] 13 checks, 0 failures
+[Touch fire] 114 checks, 0 failures
+[Flight panel] 437 checks, 0 failures
+[Ground] 293 checks, 0 failures
+[Ident] 30 checks, 0 failures
+[Layout] 717 checks, 0 failures
+[Mixer] 273 checks, 0 failures
+[Observer] 14 checks, 0 failures
+[Arcade shots] 60 checks, 0 failures
+[Round] 3 wins out of 3
+[Store art] 717 checks, 0 failures
+[Stress] 64800 ticks, 0 failures
