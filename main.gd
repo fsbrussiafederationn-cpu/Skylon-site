@@ -7,6 +7,7 @@ var purchases:Array=[]
 var demo_id:=-1
 var comet_view
 const Rules=preload("res://systems/match_rules.gd")
+const Stores=preload("res://systems/air_stores.gd")
 var focus_ring
 var _visibility_ray:=PhysicsRayQueryParameters3D.new()
 var pace
@@ -123,7 +124,8 @@ var nav_points:Array=[]
 var nav
 var weather:=0
 var climate
-var instruments:Array=[true,false,false,false,false,false,false,false,false,false]
+const STANDARD_INSTRUMENTS:=[true,false,true,true,true,false,true,false,false,false]
+var instruments:Array=STANDARD_INSTRUMENTS.duplicate()
 var mix_values:Array=[1.,1.,1.,1.,1.,1.,1.,1.]
 var course:=0
 var course_bests:Dictionary={}
@@ -310,6 +312,12 @@ func _ready():
     if not conf.has_section_key("pilot","metric_hud"):instruments[HUD.VARIO]=false
     if not conf.has_section_key("pilot","center_hud"):
         instruments[0]=true
+    # Upgrade only the old untouched preset. A pilot who later hides
+    # every extra readout can still keep that exact choice after restart.
+    if not conf.has_section_key("pilot","flight_scales") and (
+        not conf.has_section_key("pilot","instruments")
+        or instruments==[true,false,false,false,false,false,false,false,false,false]):
+        instruments=STANDARD_INSTRUMENTS.duplicate()
     if mix_values.size()!=8:mix_values=[1.,1.,1.,1.,1.,1.,1.,1.]
     callsign=callsign.strip_edges().left(14)
     if callsign.is_empty(): callsign="Сокол"
@@ -354,6 +362,7 @@ func save_state()->Error:
     for k in FIELDS: conf.set_value("pilot",k,get(k))
     conf.set_value("pilot","center_hud",true)
     conf.set_value("pilot","metric_hud",true)
+    conf.set_value("pilot","flight_scales",true)
     if up.get("story") and up.story.training:up.story._records.write(conf)
     else:records.write(conf)
     conf.set_value("tablet","preferences",options_v6)
@@ -602,7 +611,7 @@ func launch(with_escort:=false,continuing:=false):
     player.add_child(craft)
     craft.setup(vehicle_id())
     if not range_mode:craft.show_slots()
-    if craft.wing:craft.wing.configure(sortie.active.hardpoints)
+    if craft.wing:craft.wing.configure(sortie.active.hardpoints,Stores.resolve(vehicle_id(),sortie.active))
     if vehicle_id()<3 or Fleet.flanker(vehicle_id()):career.decorate(self,craft)
     camera=Camera3D.new()
     camera.near=.48
@@ -630,11 +639,13 @@ func launch(with_escort:=false,continuing:=false):
         air_effects.setup(self)
     sparks=Sparks.new()
     sparks.reduced=effective_quality==0 or (up.has("mobile") and up.mobile.prefs.get("reduced",false))
+    sparks.dark=weather==3
     world.add_child(sparks)
     if not free_flight:
         comet_view=preload("res://fleet/controls/comet_view.gd").new()
         world.add_child(comet_view)
-        comet_view.setup(player.is_rotor())
+        comet_view.plumes=sparks.plumes
+        comet_view.setup(player.is_rotor(),Stores.resolve(vehicle_id(),sortie.active))
     hud=HUD.new()
     hud.game=self
     add_child(hud)
@@ -1299,6 +1310,9 @@ func _seen_by(actor:Node3D,other:Node3D) -> bool:
     var destination:=other.position+other.basis.y*1.8
     var local:=actor.basis.transposed()*(destination-origin)
     if local.z>=0 or absf(local.x)>-local.z or absf(local.y)>-local.z*.72: return false
+    return clear_view(origin,destination)
+
+func clear_view(origin:Vector3,destination:Vector3)->bool:
     _visibility_ray.from=origin
     _visibility_ray.to=destination
     return world.get_world_3d().direct_space_state.intersect_ray(_visibility_ray).is_empty()
@@ -1333,7 +1347,8 @@ func _round(dt:float):
     if phase=="end":return
     tag_cd=maxf(tag_cd-dt,0.)
     if comet_view:
-        comet_view.advance(dt,focus_ring)
+        comet_view.advance(dt,focus_ring,self)
+        if phase=="end":return
         if player.is_rotor() and phase=="flight" and (comet_view._keyboard or "tag" in hud._held.values()):
             _series_tap()
     flare_cd=maxf(flare_cd-dt,0.)
@@ -1341,13 +1356,29 @@ func _round(dt:float):
         missed=true
         sparks.miss()
     sparks.reply_actor=focus_ring.reply_actor
+    sparks.reply_silver=Stores.radio(focus_ring.fired_key)
     sparks.reply_flash=focus_ring.flash
     if warning>0 and (not player.airborne or not is_instance_valid(sparks.opponent) or not _seen_by(sparks.opponent,player)):
         sparks.break_reply()
         warning=0.
         alert_time=randf_range(7.,13.)
     sparks.incoming=warning
-    sparks.tick(dt,player,camera.basis)
+    sparks.breeze=dynamics.wind if dynamics else Vector3.ZERO
+    var clip=sparks.clip
+    var controlled:bool=clip.active and clip.round_id in [2101,2201]
+    var before:Vector3=clip.point
+    if controlled:clip.steer(dt,player,hud.round_drag)
+    sparks.tick(dt,player,camera.basis,comet_view)
+    if clip.active and clip.point.y<=_ground(clip.point):
+        clip.active=false
+        sparks.miss()
+        sparks.token.hide()
+        sparks.sweep=0.
+    if controlled and clip.active and comet_view and comet_view.touch_actor(self,before,clip.point,16. if clip.round_id==2101 else 12.):
+        clip.active=false
+        sparks.sweep=0.
+        sparks.token.hide()
+        if phase=="end":return
     if tag_target>=0 and sparks.lost:missed=true
     if tag_target>=0 and missed:
         tag_target=-1
@@ -1421,17 +1452,23 @@ func _tips(dt):
         elif altitude<130. and player.velocity.y< -1. and player.gear<.999 and absf(player.position.x)<180 and absf(player.position.z)<2400.: hint="Выпусти шасси"
 
 func _cast():
-    tag_target=focus_ring.index if focus_ring.ready else -1
-    if sortie.live:sortie.live.fired_type=sortie.live.guidance()
+    var key:int=sortie.live.round_id() if sortie.live else 902
+    var mode:=Stores.mode(key)
+    tag_target=focus_ring.index if mode<Stores.MANUAL and focus_ring.ready else -1
+    if sortie.live:
+        sortie.live.fired_type=mode
+        if tag_target>=0 and sortie.live.cfg.radar==2:sortie.live.tracking=focus_ring.current
     missed=tag_target<0
-    focus_ring.begin_round_point(tag_target)
+    var nearby:bool=not missed and player.position.distance_squared_to(focus_ring.current.position)<=focus_ring.HANDOVER*focus_ring.HANDOVER
+    focus_ring.begin_round_point(tag_target,key,nearby)
     if comet_view:comet_view.keep_tail(sparks)
-    sparks.start_effect(focus_ring.current if not missed else null,player,craft.wing.pop() if craft.wing else Vector3.ZERO)
+    var offset:Vector3=comet_view.rail() if player.is_rotor() else craft.wing.pop() if craft.wing else Vector3.ZERO
+    sparks.start_effect(focus_ring.current if not missed else null,player,offset,key)
     if missed:sparks.miss()
 
 func _series_tap():
     if not comet_view or comet_view.delay>.0001 or comet_view.remaining<=0:return
-    if tag_target<0 and focus_ring.ready:
+    if tag_target<0 and focus_ring.ready and sortie.live.guidance()==Stores.IR:
         _cast()
         comet_view.add_token(self,sparks.token)
     else:comet_view.add_token(self)

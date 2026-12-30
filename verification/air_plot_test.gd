@@ -92,7 +92,7 @@ func run():
             h._layout()
             var r:Rect2=h._plot_rect
             check(r.has_area() and h._area.encloses(r),"inside safe frame")
-            check(r.position.y>h._buttons.camera.end.y and r.end.x==h._area.end.x and r.size.x>=190.,"under top controls")
+            check(r.end.y<h._buttons.chart.position.y and r.position.x<h._area.position.x+55. and r.size.x>=118.,"above left navigation")
             for key in h._buttons:check(not r.intersects(h._buttons[key]),"clear "+key)
             check(not r.intersects(h._mini_rect) and (mode==0 or h._mini_rect.has_area()),"both overlays")
     g.to_menu()

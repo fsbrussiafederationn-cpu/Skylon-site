@@ -31,7 +31,7 @@ func run():
     await process_frame
     var iopath:=sandbox+"/serial.txt"
     if stage=="write":
-        check(version=="1.4.3" if legacy else version in ["1.5.0","1.6.0","1.6.1","1.6.2","1.6.3"],"source version")
+        check(version=="1.4.3" if legacy else version in ["1.5.0","1.6.0","1.6.1","1.6.2","1.6.3","1.6.4"],"source version")
         g.callsign="Альтаир"
         g.gold=50179
         g.xp=4576
@@ -47,12 +47,17 @@ func run():
         check(g.redeem_code("Skylon")=="","fixture credit")
         check(g.buy_vehicle(3) and g.buy_vehicle(10),"legacy purchases")
         if not legacy:add_flankers(g)
+        if version=="1.6.4":
+            g.sortie.preset(1).seek=2
+            g.sortie.preset(1).fab=1
+            g.sortie.preset(1).hardpoints=3
+            g.instruments=[true,false,false,false,false,false,false,false,false,false]
         check(g.save_state()==OK,"legacy save")
         var f:=FileAccess.open(iopath, FileAccess.WRITE)
         f.store_line(g.service.serial)
         f.close()
     else:
-        check(version=="1.6.4","upgrade version")
+        check(version=="1.6.5","upgrade version")
         check(g.service.serial==FileAccess.get_file_as_string(iopath).strip_edges(),"serial")
         check(g.callsign=="Альтаир" and g.xp==4576 and g.runs==123,"profile, history and XP")
         check(g.owns_vehicle(10) and g.owns_vehicle(3),"legacy fleet")
@@ -63,7 +68,15 @@ func run():
         check(not g.radio_on and g.show_fps,"preferences")
         check(g.rita_on==(stage=="migrate"),"independent voice preference")
         check(not g.redeem_code("Skylon").is_empty(),"no duplicated promotion")
+        if OS.get_environment("CHECK_SOURCE_CODE")=="23":
+            var old=g.sortie.preset(1)
+            check(old.round_id==0 and old.seek==2 and old.fab==1 and old.hardpoints==3,"existing mixed rack and bombs")
         if stage=="migrate":
+            if OS.get_environment("CHECK_SOURCE_CODE")=="23":
+                check(g.instruments==g.STANDARD_INSTRUMENTS,"first HUD migration")
+            g.instruments=[true,false,false,false,false,false,false,false,false,false]
+            g.sortie.preset(12).round_id=1901
+            g.sortie.preset(3).round_id=1004
             if legacy:
                 check(g.gold==80179 and g.vehicle_id()==10,"pre-1.5.0 balance and selection")
                 check(not g.owns_vehicle(11) and not g.owns_vehicle(12),"no unexpected unlocks")
@@ -89,6 +102,8 @@ func run():
             g.rita_on=false
             check(g.save_state()==OK,"new save")
         else:
+            check(g.sortie.preset(12).round_id==1901 and g.sortie.preset(3).round_id==1004,"two new loadouts")
+            check(g.instruments==[true,false,false,false,false,false,false,false,false,false],"respect customised HUD after migration")
             check(g.gold==179 and g.vehicle_id()==16,"reopened with purchase")
             check(g.owns_vehicle(13) and g.owns_vehicle(16),"new licences")
             check(g.sortie.slot(13)==2 and g.sortie.preset(13).seek==2,"loadout")

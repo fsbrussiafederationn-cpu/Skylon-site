@@ -2,6 +2,7 @@ extends Node3D
 ## Single owner for per-flight state. No aircraft or effects survive _clear().
 const Fleet=preload("res://fleet/catalog.gd")
 const Plan=preload("res://sortie/plan.gd")
+const Stores=Plan.Stores
 const Kit=preload("res://cockpit/shell.gd")
 const RADARS:=["Обзор 360°","Сектор","Сопровождение"]
 const DEFENCE:=["Тепловые","Диполи","Смешанные"]
@@ -71,12 +72,17 @@ func _make_dipoles():
     _strips=kit.finished(self,"Dipoles",mat)
     _strips.hide()
 
+func round_id()->int:
+    return Stores.resolve(vehicle,cfg,game.craft.wing.count if game.craft.wing else 0)
+
 func guidance()->int:
-    if cfg.seek!=2:return cfg.seek
-    return game.craft.wing.count%2 if game.craft.wing else 0
+    return Stores.mode(round_id())
 
 func guidance_name()->String:
-    return Plan.MISSILES[guidance()]
+    return Stores.caption(round_id())
+
+func radar_round()->bool:
+    return Stores.radio(round_id())
 
 func can_track(other:Node3D)->bool:
     if not other:return false
@@ -96,7 +102,7 @@ func radar_show(other:Node3D)->bool:
     return can_track(other)
 
 func enter_scan(other:Node3D)->bool:
-    if guidance()!=1:return true
+    if not radar_round():return true
     if health._jammed:return false
     return can_track(other) and game.player.position.distance_squared_to(other.position)<=radar_range()*radar_range()
 
@@ -265,6 +271,9 @@ func step(dt:float):
         if _on_strip>=4.:
             thermal=12
             chaff=12
+            if p.is_rotor() and g.comet_view and g.comet_view.remaining<g.comet_view.CAPACITY:
+                g.comet_view.remaining=g.comet_view.CAPACITY
+                g._say("Ракетный блок пополнен   /   60")
     else:_on_strip=0.
     if p.afloat:
         _water_held+=dt
@@ -283,15 +292,9 @@ func _hud():
     var g=game
     if not _configured or g.paused or g.phase not in ["flight","runway"] or not is_instance_valid(g.hud) or g.hidden_ui:return
     var h=g.hud
-    var box:Rect2=h.system_tray
-    if box.has_area():
-        var l:=Rect2(box.position,Vector2(box.size.x*.47,box.size.y))
-        var right:=Rect2(l.end.x+6.,box.position.y,box.size.x-l.size.x-6.,box.size.y)
-        h._plate(l,h.EDGE,false)
-        h._text("БОРТ",l.get_center(),16,h.WHITE)
+    if h.system_tray.has_area():
         var key:=quick()
-        h._plate(right,ALERT if health.burning else h.EDGE,false)
-        h._text(_quick_name(key),right.get_center(),14,ALERT if health.burning else AMBER)
+        h._system_keys(key,_quick_name(key),eyes.glasses>0 or health.burning or (key=="radar" and cfg.radar>0) or (key=="hook" and rig.hook_down))
     if rig._point_in>0.:
         var k:Vector2=rig.cursor
         h.draw_arc(k,17.,0.,TAU,24,TONE,2.,true)

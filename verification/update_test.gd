@@ -121,6 +121,8 @@ func _start():
         g.to_menu()
         await process_frame
     g.screen._click("plane0")
+    # This fixture requires continuous illumination, unlike autonomous IR.
+    g.sortie.preset(0).round_id=605
     g.free_flight=false
     g.screen._click("start")
     g.screen._click("launch")

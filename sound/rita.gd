@@ -218,7 +218,7 @@ func _traffic(g,live):
     if g.player.is_rotor():
         if not g.comet_view or g.comet_view.remaining<=0:return
     elif not g.craft.wing or g.craft.wing.count<=0:return
-    var radio:bool=live!=null and live.guidance()==1
+    var radio:bool=live!=null and live.radar_round()
     if radio and failed:return
     _offer(Alert.LOCK,"ShootShoot" if radio else "LaunchAuthorised",35)
 
@@ -308,7 +308,7 @@ func _systems(g,live):
         # the radio unit must both be out before reporting the combined fault.
         if health.parts[2]<=0.:_offer(Alert.ELECTRIC,"ECMFailure",73)
         if _optical:_offer(Alert.OPTICS,"EOSFailure",76)
-        if live.cfg.visor>0 and live.guidance()==1:_offer(Alert.HELMET,"NCSFailure",75)
+        if live.cfg.visor>0 and live.radar_round():_offer(Alert.HELMET,"NCSFailure",75)
         if g.warning>0. or live.rwr>0. or live._illumination:
             _offer(Alert.RECEIVER,"MLWSFailure" if live.threat_type==0 else "TWSFailure",80)
         _offer(Alert.RADAR,"RadarFailure",70)

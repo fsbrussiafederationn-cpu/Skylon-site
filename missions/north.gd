@@ -579,9 +579,8 @@ func _tap(h,key:String):
 func paint(h):
     if not _active or _finished or g.paused or g.hidden_ui:return
     var area:Rect2=h._area
-    var tag:=Rect2(area.end.x-344.,area.position.y,192,58)
+    var tag:=Rect2(h.objective_corner(),Vector2(192,58))
     var mid:=tag.get_center()
-    h._plate(tag)
     var course:=flat(_pin)-flat(g.player.position)
     var angle:=atan2(course.x,-course.y)-float(g.player.heading)
     var tip:=Vector2.UP.rotated(angle)*15.
@@ -609,9 +608,7 @@ func paint(h):
     var prompt:=_brief if _until>elapsed else "Камера группы • полёт продолжается" if _follow else _prompt
     sz=18
     while sz>12 and h._width(prompt,sz)>379.:sz-=1
-    var half:=Vector2(h._width(prompt,sz)*.5+14.,21)
-    var where:=Vector2(area.get_center().x,area.end.y-110)
-    h._plate(Rect2(where-half,half*2),SKY)
+    var where:Vector2=h._reserved[4].get_center()
     h._text(prompt,where,sz,ORANGE if _until>elapsed else h.WHITE)
 
 # Only serialize game data. Rescue trucks and the local chart are rebuilt

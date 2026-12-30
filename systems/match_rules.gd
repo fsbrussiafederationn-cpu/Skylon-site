@@ -20,9 +20,10 @@ const CLIP_MULTIPLIER:=1.8
 const CLIP_MAX_AGE:=9.
 const CLIP_HOVER_FLOOR:=85.
 const CLIP_TURN:=2.1
+# One aircraft-length scoring bubble for an already locked arcade target.
+const CLIP_TOUCH:=22.
 const CLIP_SALVO_GAP:=.20
 const CLIP_SALVO_COUNT:=60
-const CLIP_TRAIL:=17
 const BREAK_CHANCE:=.24
 const BREAK_DELAY:=.36
 const BREAK_REST:=9.

@@ -555,18 +555,13 @@ func _hud():
     for i in range(_falls.size()-1,maxi(-1,_falls.size()-4),-1):
         var clip=_falls[i]
         Preview.paint(h,clip.end,true,busy,clip.cursor/clip.duration)
-    var pos:=Vector2(h._area.end.x-344.,h._area.position.y)
-    var c:Color=h.GOLD
-    h._plate(Rect2(pos,Vector2(192,58)),c)
-    h._text("%s  ×%d   /   %d из %d"%[Plan.FAB[fab],stock,cleared,TOTAL],pos+Vector2(96,17),15,c)
-    if nearest>=0:
+    # Stores and the selected base share the main flight instruments.
+    # The world-space direction cue becomes useful after takeoff.
+    if nearest>=0 and game.player.airborne:
+        var c:Color=h.GOLD
         var target:Vector3=HOME if homeward else centers[nearest]
         var delta:Vector3=target-game.player.position
         var text:="%s  %.1f км"%["ДОМ" if homeward else TITLES[nearest],delta.length()/1000.]
-        if servicing>0.:text="Снаряжение   %d с"%ceili(_service_time-servicing)
-        if not homeward:
-            for n in 4:h.draw_rect(Rect2(pos.x+14.+42*n,pos.y+53.,38.,3.),Color("fbaa5b") if hp[nearest]>n else Color("4a4741"))
-        h._text(text,pos+Vector2(96,39),16,h.WHITE)
         var camera:Camera3D=game.camera
         var above:=target+Y*62
         var edge:Rect2=h._area.grow_individual(-90,-116,-90,-169)
@@ -585,13 +580,10 @@ func _hud():
         if (h._on(h.HORIZON) or h._on(h.VECTOR)) and avoid.intersects(h._reserved[5]):return
         for box in busy:
             if avoid.intersects(box):return
-        for button in h._buttons.values():
-            if avoid.intersects(button):return
+        if not h._clear_label(avoid):return
         if at.distance_to(h._area.get_center())>36. and delta.length()>570.:
             h.draw_polyline(PackedVector2Array([at+Vector2(-9,-7),at+Vector2(0,-1),at+Vector2(9,-7)]),c,2,true)
-            h._plate(Rect2(at-Vector2(76,38),Vector2(152,25)))
-            h._text(text,at-Vector2(0,26),14,c)
-    else:h._text("ВЫПОЛНЕНО",pos+Vector2(96,39),16,h.WHITE)
+            h._caption(text,at-Vector2(0,26),14.,h.WHITE,149.)
 
 # Submit an invisible sample with the actual instance format for one frame.
 func prime(enabled:bool):

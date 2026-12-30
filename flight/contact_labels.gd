@@ -53,7 +53,7 @@ func refresh(h,dt:float,focus:Node3D=null):
         card.chosen=false
         if not actor.visible or actor.get_meta("round_hp",3)<=0:continue
         var d:=at.distance_to(actor.position)
-        if d>(EXIT if keep else ENTER):continue
+        if actor!=focus and d>(EXIT if keep else ENTER):continue
         card.rank=-1. if actor==focus else d-(175. if keep else 0.)
         var n:=count
         while n>0 and order[n-1].rank>card.rank:

@@ -2,6 +2,7 @@ extends RefCounted
 ## Additive section of the local pilot profile. All old aircraft and lesson
 ## numbers retain their indices. A demo never writes or spends pilot funds.
 const Fleet=preload("res://fleet/catalog.gd")
+const Stores=preload("res://systems/air_stores.gd")
 const FAB:=["ФАБ-500","ФАБ-1000","ФАБ-5000"]
 const STOCK:=[20,10,2]
 const DAMAGE:=[1,2,4]
@@ -17,7 +18,7 @@ const MODES:=["Ручка","Указатель"]
 const VIEWS:=["Обычный","Из кабины","VR • телефон"]
 const OPTICS:=["Обычный","Ночное видение","Тепловизор"]
 const LIMITS:={"fab":2,"belt":2,"fuel":3,"tanks":1,"seek":2,"hardpoints":7,"radar":2,"visor":1,"counter":2}
-const DEFAULT:={"fab":0,"belt":0,"fuel":3,"tanks":0,"seek":0,"hardpoints":7,"radar":0,"visor":0,"counter":2}
+const DEFAULT:={"fab":0,"belt":0,"fuel":3,"tanks":0,"seek":0,"round_id":0,"hardpoints":7,"radar":0,"visor":0,"counter":2}
 const COST:=[250,550,900]
 const SKILL_COST:=[180,330,550]
 var data:={}
@@ -72,6 +73,9 @@ func preset(id:int,which:=-1)->Dictionary:
     if cfg is Dictionary:
         for k in LIMITS:
             if cfg.get(k) is int:result[k]=clampi(cfg[k],0,LIMITS[k])
+        # A hole in the catalogue must not turn into a different item on read.
+        var rid=cfg.get("round_id",0)
+        if rid is int and Stores.allowed(id,rid):result.round_id=rid
     if not Fleet.jet(id):
         result.tanks=0
         result.hardpoints=0

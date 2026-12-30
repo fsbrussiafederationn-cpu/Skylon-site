@@ -77,7 +77,7 @@ func _start():
     for width in [1280,1440,1600,1784]:
         h.size=Vector2(width,720)
         h._layout()
-        check(h._buttons.status.size.x>106 and h._area.encloses(h._buttons.status),"state size")
+        check(h._buttons.status.size.x>h._defaults.status.size.x and h._area.encloses(h._buttons.status),"state size")
         for key in h._buttons:
             if key!="skip":check(h._valid(key,h._buttons[key]),"valid layout %d %s"%[width,key])
         check(h._mini_rect.has_area(),"map at "+str(width))

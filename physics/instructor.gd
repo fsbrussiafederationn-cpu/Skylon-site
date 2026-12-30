@@ -407,7 +407,7 @@ func _indicate(a,h):
         h.draw_rect(h._buttons[cue].grow(2.),HOT,false,2.,true)
     elif cue!="":
         var center:Vector2=h._neutral if h._pad_finger else h._pad
-        var travel:float=h._buttons.stick.size.x*.342
+        var travel:float=h._throw_radius()
         var offset:=Cues.stick(cue,g.invert)*travel
         var src:=center
         var dst:=center+offset

@@ -39,7 +39,8 @@ func setup(id:int,distant:bool):
         visibility_range_end_margin=30.
     reset()
 
-func configure(mask:int):
+func configure(mask:int,key:=0):
+    material_override=Art.enamel(key)
     capacity=0
     for i in COUNT:
         if mask & (1<<(i/2)):

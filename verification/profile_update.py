@@ -1,4 +1,4 @@
-"""Check 1.4.3, 1.5.0 or 1.6.0–1.6.3 -> 1.6.4 profile compatibility using two trusted game APKs.
+"""Check 1.4.3, 1.5.0 or 1.6.0–1.6.4 -> 1.6.5 profile compatibility using two trusted game APKs.
 
 Linux, Python 3, Godot 4.7.2 and Android build tools. Nothing is installed.
 Only the resource pack is loaded by Godot. Device startup is a separate test.
@@ -28,7 +28,7 @@ def main():
     args = parser.parse_args()
     old, signer = apk(args.previous)
     new, current = apk(args.candidate, release=True)
-    require(signer == current and old in (17, 18, 19, 20, 21, 22) and new == 23, "Expected build 17 through 22 and signed build 23")
+    require(signer == current and old in (17, 18, 19, 20, 21, 22, 23) and new == 24, "Expected build 17 through 23 and signed build 24")
     with tempfile.TemporaryDirectory() as work:
         root = Path(work).resolve()
         repack(args.previous, root / "old.zip")

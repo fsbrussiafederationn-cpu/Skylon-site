@@ -83,7 +83,7 @@ func _start():
     await process_frame
     ensure(editor)
     var center:Vector2=editor._buttons.gear.get_center()
-    var to:=Vector2(356,388)
+    var to:=Vector2(406,477)
     contact(center,true)
     move(to)
     contact(to,false,1,true)
@@ -105,7 +105,7 @@ func _start():
     for key in standard:
         if key=="skip":click("taxi")
         var orig:Rect2=standard[key]
-        var pos:Vector2=Vector2(362,420) if key!="throttle" else Vector2(351,431)
+        var pos:Vector2=Vector2(130,420) if key=="stick" else Vector2(390,385) if key=="throttle" else Vector2(403,478)
         drag(orig.get_center(),pos)
         expect(editor._buttons[key].get_center().distance_to(pos)<4.,"move "+key)
         click("reset")
@@ -117,7 +117,7 @@ func _start():
     click("reset")
     expect(standard==editor._buttons,"reset")
     click("taxi")
-    var skip_pos:=Vector2(200,280)
+    var skip_pos:=Vector2(195,300)
     mouse(editor._buttons.skip.get_center(),skip_pos)
     expect(editor._buttons.skip.get_center().distance_to(skip_pos)<4.,"mouse taxi control")
     click("flight")

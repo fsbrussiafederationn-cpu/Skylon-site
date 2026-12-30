@@ -30,6 +30,7 @@ var g
 var plan
 var airborne:=false
 var config:Dictionary
+var rack_view=preload("res://sortie/rack_picker.gd").new()
 var finish:=Finish.new()
 var missions
 var x:=0.
@@ -48,6 +49,7 @@ func open(host,initial:=0,direct:=false):
     s=host
     g=s.game
     plan=g.sortie
+    rack_view.visible=false
     from=s.panel
     airborne=g.phase!="menu"
     _back_to_flight=direct
@@ -65,7 +67,7 @@ func open(host,initial:=0,direct:=false):
     s.hover=""
     s._paint_requested=true
     if not airborne:
-        if s.display_plane.wing:s.display_plane.wing.configure(config.hardpoints)
+        if s.display_plane.wing:s.display_plane.wing.configure(config.hardpoints,Plan.Stores.resolve(craft,config))
         if tab==5:open_tasks()
 
 func close():
@@ -83,6 +85,10 @@ func close():
     g.save_state()
 
 func back():
+    if rack_view.visible:
+        rack_view.visible=false
+        s._paint_requested=true
+        return
     if _pending!="":
         _pending=""
         return
@@ -129,6 +135,9 @@ func paint():
     y=s.cy-330.
     s.draw_rect(Rect2(Vector2.ZERO,s.size),Color("060d16fa"))
     s.fade(Rect2(0,0,s.w,s.h*.76),Color("1a2732e8"),Color("0a101600"))
+    if rack_view.visible:
+        rack_view.paint(self)
+        return
     _key(Rect2(x,y,122,53),"ops_back","‹   НАЗАД")
     s.txt(x+149.,y+37.,("БОРТОВЫЕ СИСТЕМЫ" if airborne else "АНГАР") + "    /    "+Fleet.NAMES[craft].to_upper(),30,WHITE,830,true,w-450.)
     s.txt(e-240.,y+35.,("%d%%   /   БАК"%roundi(g.dynamics.fuel*100.) if airborne else s.shop.amount(g.gold)+"  G"),23,HOT,720,true,240,END)
@@ -181,8 +190,10 @@ func _kit():
         if i==2 and config.tanks:text="Баки"
         elif ok:text+="   × "+("2" if on else "0")
         _key(rect,"pair"+str(i),text,on,17,ok)
-    var rack:="Ракеты    /    "+str(n) if ok else "Ракетный блок" if Fleet.rotor(craft) else "Подвесные ракеты"
-    _row(Rect2(x,a+195.,ww,57.),"seek",rack,Plan.MISSILES[config.seek] if ok and n>0 else "60 шт." if Fleet.rotor(craft) else "Нет",false,ok and n>0)
+    var carrier:=ok and n>0 or Fleet.rotor(craft)
+    var rack:="Ракеты    /    "+str(n) if ok else "Блок    /    60" if Fleet.rotor(craft) else "Подвесные ракеты"
+    var kind:=0 if config.seek==2 and config.round_id==0 else Plan.Stores.resolve(craft,config)
+    _row(Rect2(x,a+195.,ww,57.),"seek",rack,Plan.Stores.title(kind) if carrier else "Нет",carrier,carrier)
     _row(Rect2(x,a+252.,ww,57.),"belt","Лента   /   %d шт."%Fleet.PULSE[craft][0],Plan.BELTS[config.belt])
     _row(Rect2(x,a+309.,ww,57.),"fuel","Заправка","%d%%"%roundi(Systems.TANKS[config.fuel]*100.))
     _row(Rect2(x,a+366.,ww,57.),"tanks","Подвесные баки","+32%" if config.tanks else "Нет" if ok else "Недоступны",config.tanks==1,ok)
@@ -408,6 +419,9 @@ func tap(key:String):
     if key in ["ops_back","back","done"]:
         back()
         return
+    if rack_view.visible:
+        rack_view.tap(self,key)
+        return
     if key=="ops_done":
         if airborne:
             s.panel="pause"
@@ -441,7 +455,10 @@ func tap(key:String):
         if index==2 and config.tanks:config.tanks=0
         config.hardpoints^=1<<index
     elif key.begins_with("fab"):config.fab=int(key.right(1))
-    elif key in ["fuel","belt","seek","visor","counter","radar","tanks"]:
+    elif key=="seek":
+        if (Fleet.jet(craft) and config.hardpoints!=0) or Fleet.rotor(craft):rack_view.open(self)
+        return
+    elif key in ["fuel","belt","visor","counter","radar","tanks"]:
         config[key]=(config[key]+1)%(Plan.LIMITS[key]+1)
         if key=="tanks":
             if config.tanks:config.hardpoints&=3
@@ -486,5 +503,5 @@ func tap(key:String):
         plan.data.paint.erase(craft)
         finish.info="Возвращена заводская окраска"
         s._select(craft)
-    if s.display_plane.wing:s.display_plane.wing.configure(config.hardpoints)
+    if s.display_plane.wing:s.display_plane.wing.configure(config.hardpoints,Plan.Stores.resolve(craft,config))
     if g.save_state()!=OK:status="Изменения не сохранены. Проверь свободное место."

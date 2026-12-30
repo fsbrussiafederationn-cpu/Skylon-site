@@ -1,6 +1,6 @@
 # Карта проекта для разработчика
 
-[Назад к игре](../README.md) · [Инструкции для Codex](../AGENTS.md) · [Памятка пилота](pilot-guide-1.6.4.pdf) · [Проверки 1.6.4](../reports/1.6.4.md)
+[Назад к игре](../README.md) · [Инструкции для Codex](../AGENTS.md) · [Памятка 1.6.4](pilot-guide-1.6.4.pdf) · [Проверки 1.6.5](../reports/1.6.5.md)
 
 ## Первая рабочая копия
 
@@ -31,10 +31,12 @@ godot --headless --import
 |---|---|---|
 | Модели и лётные параметры 17 машин | `fleet/catalog.gd`, `planes/aircraft.gd`, `fleet/rotors/model.gd`, `sortie/airframe.gd` | `fleet`, `new_jets`, `parts` |
 | Тяга, крен, посадка, вертолёты | `flight/player.gd`, `physics/dynamics.gd`, `fleet/controls/rotor.gd`, `physics/suspension.gd`, `planes/tyres.gd` | `flight`, `rotor_flight`, `dynamics`, `tyres`, `physics_stress.gd` |
-| Сенсорное управление и камера | `flight/hud.gd`, `flight/controls.gd`, `flight/layout_editor.gd`, `main.gd`, `next/mobile.gd` | `view_gesture`, `controls`, `layout` |
-| Приборы, карта и мини-радар | `cockpit/`, `flight/chart.gd`, `systems/minimap.gd`, `flight/contact_labels.gd` | `avionics`, `minimap`, `map_input`, `contact` |
+| Сенсорное управление и камера | `flight/hud.gd`, `flight/controls.gd`, `flight/layout_editor.gd`, `main.gd`, `next/mobile.gd` | `view_gesture`, `controls`, `layout`, `flight_panel` |
+| Приборы, карта и мини-радар | `cockpit/`, `flight/chart.gd`, `flight/air_plot.gd`, `systems/minimap.gd`, `flight/contact_labels.gd` | `avionics`, `minimap`, `map_input`, `contact` |
 | Трафик и боты | `flight/traffic.gd`, `systems/rival_play.gd`, `systems/match_rules.gd`, `traffic/` | `traffic`, `bots`, `rivals` |
 | Оружие, боезапас, захват и повреждения | `systems/pulse.gd`, `systems/stock.gd`, `systems/focus.gd`, `flight/comet.gd`, `sortie/live.gd`, `sortie/systems.gd` | `stock`, `pulse`, `focus`, `comet`, `systems` |
+| Воздушные подвески, селектор и залпы | `systems/air_stores.gd`, `sortie/plan.gd`, `sortie/rack_picker.gd`, `flight/score_clip.gd`, `fleet/controls/comet_view.gd` | `air_stores`, `comet`, `focus` |
+| Сход с подвески и след | `flight/wing_display.gd`, `flight/sparks.gd`, `flight/exhaust.gd`, `flight/exhaust.gdshader`, `flight/ember.gdshader` | `wing`, `air_stores` и визуальный полёт |
 | Район 20 баз, эффекты и обслуживание | `systems/arena.gd`, `systems/compound.gd`, `sortie/frontier.gd`, `airfield/turnaround.gd`, `airfield/ground_drive.gd` | `arena`, `blast`, `turnaround`, `ground_drive` |
 | Пять регионов, рельеф и лес | `maps/registry.gd`, `maps/regions.gd`, `terrain/terrain.gd`, `forest/`, `weather/` | `maps`, `relief`, `airport_forest`, `scenery` |
 | Школа и демонстрации | `physics/academy.gd`, `physics/syllabus.gd`, `physics/instruction.gd`, `physics/instructor.gd`, `physics/example.gd`, `physics/examples/` | `school`, `instructor`, `aerobatics` |
@@ -50,18 +52,20 @@ godot --headless --import
 - [career/profiles.gd](../career/profiles.gd) выбирает один из трёх локальных профилей через `user://pilot.slot`. Для первого профиля файлы находятся в `user://`, для двух остальных — в `user://pilots/1/` и `user://pilots/2/`. Основной файл — `pilot.cfg`, резервный — `pilot.prev.cfg`. Перенос выполняется через `pilot-transfer.pzpilot`.
 - В `main.gd` список `FIELDS` относится к секции `pilot`. Отдельно записываются статистика, настройки `tablet/preferences` и `sortie/profile`. При добавлении полей задавайте безопасные значения по умолчанию и проверяйте профиль предыдущей версии.
 
+В 1.6.5 поле `round_id` хранится в наборе каждого борта. Сотни задают семейство, младшие две цифры задают номер от единицы. Сохраняйте порядок вариантов в `FAMILIES` и `TIER`. Ноль включает совместимость со старым `seek`, включая чередование. Значение проверяется для выбранной техники. В полёте каждый пуск сохраняет собственный вариант и поколение цели. В профиле флаг `flight_scales` отмечает однократное обновление стандартного комплекта приборов.
+
 ## Воспроизводимые проверки
 
 На Linux после импорта можно выполнить выборочные тесты в отдельных каталогах.
 
 ```bash
 set -e
-for test in update view_gesture rita_fleet mixer; do
+for test in air_stores flight_panel update view_gesture rita_fleet mixer; do
     XDG_DATA_HOME="$(mktemp -d)" godot --headless --script "res://verification/${test}_test.gd"
 done
 ```
 
-Полный прогон — `bash verification/check.sh`. В снимке 1.6.4 это 91 файл `*_test.gd` и дополнительный `physics_stress.gd`. Для сравнения приложены [результаты исходной версии](../reports/1.6.4/suite.log). Отдельно проверяйте визуальные изменения, сенсорный ввод, звук и нагрев на телефоне. Частота 60 Гц в физике сама по себе не подтверждает 60 FPS.
+Полный прогон — `bash verification/check.sh`. В версии 1.6.5 это 93 файла `*_test.gd` и дополнительный `physics_stress.gd`. Для сравнения приложены [результаты исходной версии](../reports/1.6.4/suite.log). Отдельно проверяйте визуальные изменения, сенсорный ввод, звук и нагрев на телефоне. Частота 60 Гц в физике сама по себе не подтверждает 60 FPS.
 
 ### Что проверить вручную
 
@@ -73,6 +77,6 @@ done
 
 ## Android и материалы
 
-Для сборки следуйте [разделу README](../README.md#сборка-и-проверка-android). Базовый пакет `com.pozyvnoy.valley`, версия 1.6.4, код 23, ABI `arm64-v8a`. В 1.6.4 подготовка шаблона, адресов провайдеров, выравнивание и подпись идут отдельными шагами. Подписывать обновление нужно прежним ключом владельца. Тестовые APK и ключи в ветку не входят.
+Для сборки следуйте [разделу README](../README.md#сборка-и-проверка-android). Базовый пакет `com.pozyvnoy.valley`, версия 1.6.5, код 24, ABI `arm64-v8a`. Подготовка шаблона, адресов провайдеров, выравнивание и подпись идут отдельными шагами. Подписывать обновление нужно прежним ключом владельца. Тестовые APK и ключи в ветку не входят.
 
 Публичный исходный код не меняет лицензии сторонних материалов. См. [самолёты](../planes/CREDITS.txt), [вертолёты](../fleet/rotors/CREDITS.txt), [рельеф](../planes/TERRAIN.txt), [звук](../sound/SOURCES.txt), [шрифты и значки](../fonts/) и [источники в README](../README.md#источники). Отчёты в `reports/` описывают соответствующие версии игры.

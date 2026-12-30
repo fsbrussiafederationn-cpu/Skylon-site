@@ -221,18 +221,16 @@ func _hud():
     var h=g.hud
     if not is_instance_valid(h) or g.escort!=self or g.starting or g.paused or not h.visible or g.phase!="flight" or not is_instance_valid(liner):return
     var area:Rect2=h._area
-    var r:=Rect2(area.end.x-344.,area.position.y,192.,58.)
+    var r:=Rect2(h.objective_corner(),Vector2(192.,58.))
     var tone:Color=h.HOT if distance>LIMIT or distance<50. else SKY
-    h._plate(r,tone)
     var c:=r.get_center()
     h._text("BOEING   /   1383",c-Vector2(0,12),14,tone)
     h._text(h._format_distance(distance)+"   ·   "+phase,c+Vector2(0,9),16,h.WHITE)
     if not h.looking:
-        c=Vector2(area.get_center().x,area.end.y-110.)
+        c=h._reserved[4].get_center()
         var label:="До города %s   ·   %.1f км"%[_designation,(DISTANCE-metres)*.001]
         if lost>0.:label="Вернись к лайнеру   ·   %d с"%ceili(GRACE-lost)
         elif distance<55.:label="Слишком близко"
-        h._plate(Rect2(c-Vector2(197.,25.),Vector2(394.,50.)),tone)
         h._text(label,c-Vector2(0,4),17,tone if lost>0. else h.WHITE)
         h.draw_line(c+Vector2(-169.,14.),c+Vector2(169.,14.),h.EDGE,3.)
         h.draw_line(c+Vector2(-169.,14.),c+Vector2(-169.+338.*metres/DISTANCE,14.),tone,3.)

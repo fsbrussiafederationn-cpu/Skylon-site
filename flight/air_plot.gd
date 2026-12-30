@@ -9,12 +9,9 @@ const WARM:=Color("ffdc6b")
 const DIAL=preload("res://flight/instruments/dial.svg")
 const JET=preload("res://flight/instruments/silhouette.svg")
 const STREAK=preload("res://flight/instruments/streak.svg")
-const LABELS:=["С","В","Ю","З"]
-const BLIP:=Color("77ff9f")
-const FRONT:=Color("59ff8a")
-const TRAIL:=Color("28f567")
-const ART_SCALE:=.831
-const FACE:=204.
+const FRONT:=Color("d4f1ff")
+const TRAIL:=Color("83cce8")
+const ART_SCALE:=.959
 var center:=Vector2.ZERO
 var scale:=0.
 var _origin:=Vector2.ZERO
@@ -49,8 +46,8 @@ func _quad(batch:MultiMesh,count:int,box:Rect2):
     batch.visible_instance_count=0
 
 func _init():
-    _quad(_planes,MAX_AIR,Rect2(-11,-11,22,22))
-    _quad(_clips,MAX_CLIPS,Rect2(-7,-6,14,24))
+    _quad(_planes,MAX_AIR,Rect2(-8,-8,16,16))
+    _quad(_clips,MAX_CLIPS,Rect2(-5,-4,10,16))
     _quad(_lights,MAX_CLIPS,Rect2(-1.6,-3.6,3.2,3.2))
     _at.resize(MAX_AIR+MAX_CLIPS)
     _paper.resize(_at.size())
@@ -64,9 +61,9 @@ func _init():
         pos.append(Vector2.ZERO)
         pos.append(Vector2.RIGHT.rotated(-1.51*w))
         pos.append(Vector2.RIGHT.rotated(-1.51*v))
-        colors.append(Color(FRONT,.068))
-        colors.append(Color(TRAIL,.51*pow(1.-w,2.1)))
-        colors.append(Color(TRAIL,.51*pow(1.-v,2.1)))
+        colors.append(Color(FRONT,.018))
+        colors.append(Color(TRAIL,.16*pow(1.-w,2.1)))
+        colors.append(Color(TRAIL,.16*pow(1.-v,2.1)))
     var data:=[]
     data.resize(Mesh.ARRAY_MAX)
     data[Mesh.ARRAY_VERTEX]=pos
@@ -116,24 +113,35 @@ func paint(h,box:Rect2):
     var c:=center
     var r:=scale
     h.draw_texture_rect(DIAL,box,false)
-    var a:float=fposmod(h.game.clock*1.95,TAU)-.63
+    var a:float=fposmod(h.game.clock*1.17,TAU)-.63
     if not h._option6("reduced",false):
         h.draw_mesh(_sweep,null,Transform2D(a,Vector2.ONE*r,0.,c))
         var edge:=c+Vector2.RIGHT.rotated(a)*r
-        h.draw_line(c,edge,Color(FRONT,.21),5.,true)
-        h.draw_line(c,edge,Color(FRONT,.95),1.6,true)
-        h.draw_circle(edge,1.9,BLIP,true,-1.,true)
-    for i in 4:
-        var north:=c+Vector2.UP.rotated(_turn+i*PI*.5)*(r-10.)
-        h._bearing(LABELS[i],north,13,Color("d4ffdd") if i==0 else Color("94e6ac"))
+        h.draw_line(c,edge,Color(FRONT,.29),1.2,true)
+    var u:=box.size.x/120.
+    var up:=c-Vector2(0,55.*u)
+    h.draw_colored_polygon(PackedVector2Array([up-Vector2(0,6.*u),up+Vector2(5.,5.)*u,up+Vector2(-5.,5.)*u]),h.GOLD)
+    var game=h.game
+    var field=game.get("arena")
+    var direction:=Vector2.ZERO
+    if field and field.nearest>=0:
+        var target:Vector3=field.HOME if field.homeward else field.centers[field.nearest]
+        direction=Vector2(target.x,target.z)-_origin
+    elif game.get("nav") and game.nav.active(game):
+        direction=game.nav_points[game.nav.cursor]-game.nav.location(game)
+    elif h._on(h.RUNWAY) and not h._on_strip(game.player.position):
+        direction=-_origin
+    if not direction.is_zero_approx():
+        var pos:=c+direction.normalized().rotated(_turn)*r*.77
+        var v:=Vector2(0,4.7*u)
+        var w:=Vector2(4.7*u,0)
+        h.draw_polyline(PackedVector2Array([pos+v,pos+w,pos-v,pos-w,pos+v]),h.GOLD,1.35*u,true)
     _update_batches()
     if aircraft:h.draw_multimesh(_planes,JET)
     if tokens:
         h.draw_multimesh(_clips,STREAK)
         h.draw_multimesh(_lights,null)
-    h.draw_set_transform(c)
-    h.draw_texture_rect(JET,Rect2(-13,-13,26,26),false,Color("e9fff0"))
-    h.draw_set_transform(Vector2.ZERO)
+    h._glyph(h.JET,c,23.*u)
 
 func _update_batches():
     for i in aircraft:

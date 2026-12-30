@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="512" viewBox="0 0 384 256" fill="none" stroke="#fff" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
+  <!-- Six 64-unit cells per row. All cockpit keys use one white mask. -->
+  <g>
+    <!-- Bomb, cannon, pipper, landing gear, wing, brake -->
+    <path d="M9 25H39L47 28L52 25H61L56 32L61 39H52L47 36L39 39H9A7 7 0 0 1 9 25Z"/>
+    <path transform="translate(64)" d="M2 32H9M9 27H23V37H9ZM13 27V37M17 27V37M23 29H37L62 31M23 35H37L62 33M30 29V35M9 30H5V34H9" stroke-width="1.7"/>
+    <g transform="translate(128)" stroke-width="2.35">
+      <circle cx="32" cy="32" r="20.5"/>
+      <path d="M32 2V17M32 47V62M2 32H17M47 32H62"/>
+      <circle cx="32" cy="32" r="1" fill="#fff" stroke="none"/>
+    </g>
+    <g transform="translate(192)">
+      <path d="M16 5H48M24 5V20H29V45M40 5V20H35V45M29 26H35"/>
+      <circle cx="32" cy="46" r="13"/>
+      <circle cx="32" cy="46" r="4"/>
+    </g>
+    <path transform="translate(256)" d="M3 38Q21 20 57 31Q59 32 57 34Q31 41 3 38Z" stroke-width="1.7"/>
+    <g transform="translate(320)" stroke-width="2.8">
+      <circle cx="32" cy="32" r="24"/>
+      <path d="M27 44V20H34Q41 20 41 27Q41 33 34 33H27"/>
+    </g>
+  </g>
+  <g transform="translate(0 64)">
+    <!-- Rudder, planform, photo, pause, cockpit menu, night vision -->
+    <path d="M59 49Q56 25 25 26L26 16L4 32L26 46L25 35Q48 32 59 49Z" fill="#fff" stroke="none"/>
+    <path transform="translate(64)" d="M32 2Q35 4 35 17L36 24L59 41V46L36 39L35 50L44 58V61L32 58L20 61V58L29 50L28 39L5 46V41L28 24L29 17Q29 4 32 2Z" fill="#fff" stroke="none"/>
+    <g transform="translate(128)" stroke-width="3">
+      <path d="M9 19H17L22 11H41L46 19H55Q59 19 59 24V49Q59 54 54 54H10Q5 54 5 49V24Q5 19 9 19Z"/>
+      <circle cx="32" cy="36" r="11"/>
+      <path d="M49 26H51"/>
+    </g>
+    <path transform="translate(192)" d="M18 10H25V54H18ZM39 10H46V54H39Z" fill="#fff" stroke="none"/>
+    <g transform="translate(256)" stroke-width="3">
+      <path d="M7 16H20M30 16H57M7 32H38M48 32H57M7 48H17M27 48H57"/>
+      <circle cx="25" cy="16" r="5"/><circle cx="43" cy="32" r="5"/><circle cx="22" cy="48" r="5"/>
+    </g>
+    <path transform="translate(320)" d="M53 42A23 23 0 0 1 26 9A24 24 0 1 0 53 42Z" stroke-width="3.3"/>
+  </g>
+  <g transform="translate(0 128)" stroke-width="3.2">
+    <!-- Ground steering, aerobatics, side view, radar mode, optics, target cycle -->
+    <circle cx="32" cy="32" r="24"/><circle cx="32" cy="32" r="5"/>
+    <path d="M9 26Q32 21 55 26M11 31Q27 31 28 55M53 31Q37 31 36 55"/>
+    <path transform="translate(64)" d="M4 50H28C54 50 54 12 32 12C8 12 11 50 35 50H59M50 41L59 50L50 59"/>
+    <g transform="translate(128)">
+      <rect x="5" y="12" rx="4" width="54" height="40"/>
+      <rect x="29" y="28" width="22" height="16" rx="1"/>
+    </g>
+    <g transform="translate(192)">
+      <circle cx="32" cy="32" r="24"/>
+      <path d="M46 31A14 14 0 1 1 32 18M32 32L49 15"/>
+    </g>
+    <g transform="translate(256)">
+      <path d="M3 32Q32 -5 61 32Q32 69 3 32Z"/><circle cx="32" cy="32" r="10"/>
+    </g>
+    <path transform="translate(320)" d="M23 13L5 32L23 51M41 13L59 32L41 51"/>
+  </g>
+  <g transform="translate(0 192)" stroke-width="2.3">
+    <!-- Guided round, countermeasures, chute, hook, fire extinguisher, rotor -->
+    <path d="M4 32L13 28H33L47 18L52 18L48 28L57 26H61L59 32L61 38H57L48 36L52 46H47L33 36H13Z"/>
+    <g transform="translate(64)">
+      <path d="M8 16Q32 24 33 44M8 16Q43 10 54 29M8 16Q17 35 14 48"/>
+      <circle cx="34" cy="51" r="3"/><circle cx="55" cy="36" r="3"/><circle cx="13" cy="55" r="3"/>
+    </g>
+    <path transform="translate(128)" d="M5 33A27 25 0 0 1 59 33Q50 28 41 33Q32 28 23 33Q14 28 5 33L32 57L59 33M23 33L32 57L41 33"/>
+    <g transform="translate(192)" stroke-width="3"><circle cx="32" cy="11" r="6"/><path d="M32 17V42A13 13 0 0 1 6 42V35L13 41"/></g>
+    <g transform="translate(256)" stroke-width="3"><path d="M29 5Q38 25 24 30L22 16Q-2 42 23 54C50 66 66 39 45 22L42 34Q45 13 29 5Z"/></g>
+    <g transform="translate(320)" stroke-width="3"><circle cx="32" cy="32" r="17"/><path d="M32 4V22M32 42V60M4 32H22M42 32H60"/></g>
+  </g>
+</svg>

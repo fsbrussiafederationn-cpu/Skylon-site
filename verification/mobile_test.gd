@@ -74,7 +74,7 @@ func _start():
     g.screen._click("layout")
     await process_frame
     editor=g.screen.editor
-    var dst:=Vector2(356,388)
+    var dst:=Vector2(406,477)
     var center:Vector2=editor._buttons.gear.get_center()
     drag(center,dst)
     click("save")
@@ -86,10 +86,11 @@ func _start():
     g.screen._click("inc0")
     g.screen._click("done")
     g.screen._click("instruments")
-    expect(g.instruments[0] and g.instruments.count(true)==1,"attitude scale enabled by default")
+    expect(g.instruments==[true,false,true,true,true,false,true,false,false,false],"attitude scale enabled by default")
     g.screen._click("set0")
     expect(not g.instruments[0],"can disable attitude scale")
-    for j in 10:g.screen._click("set"+str(j))
+    for j in 10:
+        if not g.instruments[j]:g.screen._click("set"+str(j))
     g.screen.back()
     g.screen._click("weather")
     g.screen._click("set2")

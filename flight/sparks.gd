@@ -1,7 +1,8 @@
 extends MeshInstance3D
-## Short decorative trails and stars for the arcade scoring animation.
+## Shared draw for the hot exhaust, flare bursts and hit accents.
 var reply_actor:Node3D
 var reply_flash:=0.
+var reply_silver:=false
 const Cinders=preload("res://flight/cinders.gd")
 var embers=Cinders.new()
 var distant_embers=Cinders.new()
@@ -11,6 +12,7 @@ var sweep := 0.
 var glint := 0.
 var other:Node3D
 var end := Vector3.ZERO
+var _drawing:=false
 var painter := ImmediateMesh.new()
 var paint := ShaderMaterial.new()
 const Comet=preload("res://flight/comet.gd")
@@ -20,9 +22,12 @@ var opponent:Node3D
 var incoming:=0.
 const Rules=preload("res://systems/match_rules.gd")
 var clip=preload("res://flight/score_clip.gd").new()
-var trail:=PackedVector3Array()
-var _head:=0
-var _length:=0
+const Exhaust=preload("res://flight/exhaust.gd")
+var plumes=Exhaust.new()
+var reply_tail=Exhaust.PathSample.new()
+var dark:=false
+var breeze:=Vector3.ZERO
+var _key:=0
 var lost:=false
 var _pending:=false
 var _offset:=Vector3.ZERO
@@ -34,12 +39,12 @@ var pass_time := 0.
 var pass_pos := Vector3.ZERO
 var pass_dir := Vector3.FORWARD
 
-func start_effect(actor:Node3D,player:Node3D=null,offset:=Vector3.ZERO):
+func start_effect(actor:Node3D,player:Node3D=null,offset:=Vector3.ZERO,key:=0):
+    token.material_override=Comet.enamel(key)
+    _key=key
     _offset=offset
     other=actor
     lost=actor==null
-    _length=0
-    _head=0
     token.visible=false
     sweep=Rules.CLIP_MAX_AGE
     _pending=true
@@ -48,7 +53,7 @@ func start_effect(actor:Node3D,player:Node3D=null,offset:=Vector3.ZERO):
 func _begin(player):
     _pending=false
     var attached:=_offset!=Vector3.ZERO
-    clip.begin(player,other,_offset if attached else Vector3(4.4,1.4,1.))
+    clip.begin(player,other,_offset if attached else Vector3(4.4,1.4,1.),_key)
     _art_origin=player.basis.orthonormalized()
     if attached:
         token.visible=true
@@ -62,6 +67,7 @@ func miss():
 
 func begin_reply(actor:Node3D,offset:Vector3):
     opponent=actor
+    reply_tail.reset()
     _attached_reply=true
     _reply_start=actor.transform*Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*Wing.SCALE),offset)
     response.transform=_reply_start
@@ -79,13 +85,17 @@ func break_reply():
 
 func _ready():
     add_child(token)
-    trail.resize(Rules.CLIP_TRAIL)
+    plumes.setup(reduced,dark)
+    add_child(plumes)
     add_child(response)
     mesh=painter
     cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     paint.shader=preload("res://flight/ember.gdshader")
 
 func line(a:Vector3,b:Vector3,right:Vector3,color:Color,kind:=0.):
+    if not _drawing:
+        painter.surface_begin(Mesh.PRIMITIVE_TRIANGLES,paint)
+        _drawing=true
     painter.surface_set_color(color)
     painter.surface_set_uv(Vector2(kind,0))
     painter.surface_add_vertex(a-right)
@@ -103,15 +113,26 @@ func star(a:Vector3,rad:float,c:Color,eye:Basis):
     var x:=eye.x*rad*1.63
     line(a-x,a+x,eye.y*rad*1.63,c,2.)
 
-func tick(dt:float,player:Node3D,eye:Basis):
+func _flame(at:Vector3,back:Vector3,scale_fx:float,age:float,eye:Basis):
+    var fade:=1.-smoothstep(2.1,3.8,age)
+    if fade<=.0:return
+    var rad:=scale_fx*(1.+.065*sin(age*52.))
+    var normal:=back.cross(eye.z)
+    if normal.length_squared()<.0001:normal=eye.y
+    line(at,at+back*rad*5.2,normal.normalized()*rad*.46,Color(1.,.85,.56,fade),6.)
+    star(at,rad*.66,Color(1.,.55,.18,.88*fade),eye)
+    if not reduced:star(at,rad*.29,Color(1.,.98,.9,fade),eye)
+
+func tick(dt:float,player:Node3D,eye:Basis,series=null):
+    plumes.advance(dt,breeze,reduced)
     if painter.get_surface_count(): painter.clear_surfaces()
     if _pending and sweep>0.:_begin(player)
     token.visible=false
     response.visible=false
-    if reply_flash>_prior_flash and is_instance_valid(reply_actor):distant_embers.open(reply_actor,false)
+    if reply_flash>_prior_flash and is_instance_valid(reply_actor):distant_embers.open(reply_actor,false,reply_silver)
     _prior_flash=reply_flash
-    if embers.age>=Cinders.LIFE and distant_embers.age>=Cinders.LIFE and sweep<=0 and glint<=0 and incoming<=0 and pass_time<=0:return
-    painter.surface_begin(Mesh.PRIMITIVE_TRIANGLES,paint)
+    if embers.age>=Cinders.LIFE and distant_embers.age>=Cinders.LIFE and sweep<=0 and glint<=0 and incoming<=0 and pass_time<=0 and not (series and series.burning):return
+    if series and series.burning:series.draw_fire(self,eye)
     if sweep>0.:
         clip.advance(dt,other)
         var path:Vector3=clip.point
@@ -126,20 +147,9 @@ func tick(dt:float,player:Node3D,eye:Basis):
             if blend<1.:token.basis=_art_origin.slerp(token.basis.orthonormalized(),blend).scaled(Vector3.ONE*d)
         else:token.show_at(path,clip.facing,d)
         var tip:Vector3=path+token.basis.z*1.56
-        star(tip,.43*d,Color(1,.79,.43,.95),eye)
-        trail[_head]=tip
-        _head=(_head+1)%Rules.CLIP_TRAIL
-        _length=mini(_length+1,Rules.CLIP_TRAIL)
-        var j:=posmod(_head-_length,Rules.CLIP_TRAIL)
-        for k in range(1,_length):
-            var a:=trail[j]
-            j=(j+1)%Rules.CLIP_TRAIL
-            var b:=trail[j]
-            var bright:=float(k)/_length
-            var thick:=maxf(.062,player.position.distance_to(b)*.0013)
-            var across:=(b-a).cross(eye.z).normalized()*thick
-            line(a,b,across,Color(1,.82,.59,bright*.65))
-            line(a,b,across*3.,Color(1,.84,.68,bright*.18))
+        var back:Vector3=token.basis.z.normalized()
+        _flame(tip,back,d*(.70 if clip.smoke<.4 else 1.),clip.age,eye)
+        plumes.trace(clip.tail,tip,clip.smoke*(1.-smoothstep(2.6,4.2,clip.age)))
         sweep=Rules.CLIP_MAX_AGE-clip.age if clip.active else 0.
         if not clip.active:
             if not clip.complete:miss()
@@ -149,6 +159,7 @@ func tick(dt:float,player:Node3D,eye:Basis):
         pass_pos+=pass_dir*dt*720.
         response.show_at(pass_pos,pass_dir,1.)
         star(pass_pos,1.55,Color(1,.48,.2,pass_time/.54),eye)
+        plumes.trace(reply_tail,pass_pos,.68*pass_time/.54)
     if incoming>0. and is_instance_valid(opponent):
         var f:=1.-incoming/3.5
         var pos:=opponent.position.lerp(player.position,pow(f,1.5))
@@ -158,8 +169,9 @@ func tick(dt:float,player:Node3D,eye:Basis):
         var dir:=(player.position-pos).normalized()
         if dir!=Vector3.ZERO:response.show_at(pos,dir,d)
         if _attached_reply and blend<1.:response.basis=Transform3D(_reply_start.basis,Vector3.ZERO).interpolate_with(Transform3D(response.basis,Vector3.ZERO),blend).basis
-        star(pos,1.4*d,Color(1,.26,.1,.95),eye)
-        line(pos,pos-dir*6*d,eye.y*.15*d,Color(1,.35,.15,.65))
+        var tip:=pos-dir*d*1.99
+        _flame(tip,-dir,d,f*3.5,eye)
+        plumes.trace(reply_tail,tip,.86)
     if embers.age<Cinders.LIFE:embers.draw(self,dt,player,eye,reduced)
     if distant_embers.age<Cinders.LIFE:distant_embers.draw(self,dt,player,eye,reduced)
     if glint>0:
@@ -172,4 +184,6 @@ func tick(dt:float,player:Node3D,eye:Basis):
             line(end+v*age,end+v*age*.62,eye.y*rad*.025,Color(1,.52,.17,1.-age))
             star(end+v*age,rad*.10,Color(1,.74,.38,1.-age),eye)
         glint=maxf(0.,glint-dt)
-    painter.surface_end()
+    if _drawing:
+        painter.surface_end()
+        _drawing=false

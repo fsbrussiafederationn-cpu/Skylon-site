@@ -3,6 +3,7 @@ extends Node3D
 ## score token. Only the game runs the round and awards points.
 const Art=preload("res://flight/comet.gd")
 const Rules=preload("res://systems/match_rules.gd")
+const Stores=preload("res://systems/air_stores.gd")
 const CAPACITY:=Rules.CLIP_SALVO_COUNT
 const INTERVAL:=Rules.CLIP_SALVO_GAP
 const DURATION:=Rules.CLIP_MAX_AGE
@@ -10,6 +11,11 @@ class Slot extends Node3D:
     var clip=preload("res://flight/score_clip.gd").new()
     var actor:Node3D
     var index:=-1
+    var phase:=0
+var burning:=false
+var plumes
+var _nearby:Array[Node3D]=[]
+var _active_count:=0
 var _batch:=MultiMesh.new()
 var remaining:=CAPACITY
 var delay:=0.
@@ -24,9 +30,10 @@ var live:=false
 var _saved_fov:=0.
 var _saved_near:=0.
 
-func setup(rotor:bool):
+func setup(rotor:bool,key:=0):
     # All repeat artwork shares a single draw. The light transforms double
     # as handles for the spectator camera, including the oldest live repeat.
+    _nearby.resize(preload("res://flight/traffic.gd").COUNT)
     var capacity:=ceili(DURATION/(INTERVAL if rotor else Rules.TAG_DELAY))+2
     var instances:=MultiMeshInstance3D.new()
     _batch.transform_format=MultiMesh.TRANSFORM_3D
@@ -34,12 +41,13 @@ func setup(rotor:bool):
     _batch.instance_count=capacity
     _batch.visible_instance_count=0
     instances.multimesh=_batch
-    instances.material_override=Art.paint
+    instances.material_override=Art.enamel(key)
     instances.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     instances.physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
     add_child(instances)
     for i in capacity:
         var anchor:=Slot.new()
+        anchor.phase=i%6
         anchor.hide()
         add_child(anchor)
         _slots.append(anchor)
@@ -67,7 +75,7 @@ func letterbox()->bool:
 
 func toggle():
     if armed or live:
-        cancel()
+        _close_view()
     elif is_instance_valid(_newest) and _newest.visible:
         _watched=_newest
         live=true
@@ -77,6 +85,9 @@ func toggle():
 
 func cancel():
     _keyboard=false
+    _close_view()
+
+func _close_view():
     armed=false
     live=false
     _watched=null
@@ -89,8 +100,12 @@ func track(art:Node3D):
         live=true
         _cut=true
 
+func rail()->Vector3:
+    return Vector3(-3.1 if remaining%2 else 3.1,2.,-.3)
+
 func add_token(g,active_art:Node3D=null):
     if delay>.0001 or remaining<=0 or g.phase!="flight":return
+    var offset:=rail()
     remaining-=1
     delay=INTERVAL
     g.sound.cue("launch")
@@ -98,29 +113,79 @@ func add_token(g,active_art:Node3D=null):
         track(active_art)
         return
     var item:=_take()
-    var side:=1. if remaining%2 else -1.
-    if g.focus_ring.ready:
+    var key:int=g.sortie.live.round_id()
+    if g.focus_ring.ready and Stores.mode(key)==Stores.IR:
         item.actor=g.focus_ring.current
         item.index=g.focus_ring.index
-    item.clip.begin(g.player,item.actor,Vector3(side*3.1,2.,-.3))
+    item.clip.begin(g.player,item.actor,offset,key)
     item.transform=Transform3D(g.player.basis.scaled(Vector3.ONE*.6),item.clip.point)
     item.reset_physics_interpolation()
     track(item)
 
-func advance(dt:float,focus=null):
+func _contacts(g):
+    _active_count=0
+    for a in g.traffic.bots:
+        if not a.visible or a.get_meta("team",1)==0 or a.get_meta("round_hp",0)<=0:continue
+        _nearby[_active_count]=a
+        _active_count+=1
+
+# Small swept arcade hit zones, tested only for manual, beam and non-seeking
+# shots. A missed guided clip may never switch to a different aircraft.
+func touch_actor(g,before:Vector3,after:Vector3,window:float)->bool:
+    var center:=(before+after)*.5
+    var radius:=window+before.distance_to(after)*.5
+    for i in _active_count:
+        var actor:=_nearby[i]
+        if actor.position.distance_squared_to(center)>radius*radius:continue
+        if actor.get_meta("round_hp",0)<=0:continue
+        var near:=Geometry3D.get_closest_point_to_segment(actor.position,before,after)
+        if near.distance_squared_to(actor.position)>window*window:continue
+        if not g.clear_view(before,actor.position+actor.basis.y*1.8):continue
+        g.bot_out(actor)
+        return true
+    return false
+
+func draw_fire(engine,eye:Basis):
+    for slot in _slots:
+        if slot.visible and slot.clip.age<2.6:
+            var back:Vector3=-slot.clip.facing
+            engine._flame(slot.clip.point+back*1.19,back,.58,slot.clip.age*1.45,eye)
+
+func advance(dt:float,focus=null,g=null):
     delay=maxf(0.,delay-dt)
+    burning=false
     var visible_count:=0
+    var cached:=false
+    if g and g.sparks.clip.active and g.sparks.clip.round_id in [2101,2201]:
+        _contacts(g)
+        cached=true
     for slot in _slots:
         if not slot.visible:continue
-        if slot.actor and (not focus or not focus.in_view[slot.index] or focus.flash>0. and focus.reply_actor==slot.actor):
-            slot.actor=null
-        slot.clip.advance(dt,slot.actor)
-        if not slot.clip.active:
+        var clip=slot.clip
+        slot.phase=(slot.phase+1)%6
+        if slot.actor:
+            if not focus or not slot.actor.visible or slot.actor.get_meta("round_hp",0)<=0 or slot.actor.get_meta("life",0)!=clip.life:
+                slot.actor=null
+            elif (focus.flash>0. and focus.reply_actor==slot.actor) or (g and (slot.phase==0 or slot.actor.position.distance_squared_to(clip.point)<4096.) and focus._obscured(g,slot.actor,clip)):
+                slot.actor=null
+        var before:Vector3=clip.point
+        clip.advance(dt,slot.actor)
+        if g and slot.phase==0 and clip.active and clip.point.y<=g._ground(clip.point):clip.active=false
+        if g and clip.complete and slot.actor:g.bot_out(slot.actor)
+        if g and clip.active and Stores.mode(clip.round_id)==Stores.SALVO:
+            if not cached:
+                _contacts(g)
+                cached=true
+            if touch_actor(g,before,clip.point,13.):clip.active=false
+        if not clip.active:
             slot.hide()
             continue
-        var f:Vector3=slot.clip.facing
+        var f:Vector3=clip.facing
         var up:=Vector3.RIGHT if absf(f.y)>.99 else Vector3.UP
-        slot.transform=Transform3D(Basis.looking_at(f,up).scaled(Vector3.ONE*.6),slot.clip.point)
+        slot.transform=Transform3D(Basis.looking_at(f,up).scaled(Vector3.ONE*.6),clip.point)
+        if clip.age<2.6:
+            burning=true
+            if plumes:plumes.trace(clip.tail,clip.point-f*1.19,clip.smoke*(1.-smoothstep(1.25,2.6,clip.age)),true)
         _batch.set_instance_transform(visible_count,slot.transform)
         visible_count+=1
     if _batch.visible_instance_count!=visible_count:_batch.visible_instance_count=visible_count
@@ -128,7 +193,7 @@ func advance(dt:float,focus=null):
 # Pin the selected piece until it disappears. Later button repeats must
 # never yank the viewer from one animation to another.
 func camera_tick(g):
-    if live and (not is_instance_valid(_watched) or not _watched.visible):cancel()
+    if live and (not is_instance_valid(_watched) or not _watched.visible):_close_view()
     if not live:
         if _saved_fov>0.:
             g.camera.near=_saved_near

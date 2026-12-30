@@ -517,13 +517,11 @@ func tick(dt:float):
 func _hud():
     if finished or game.paused or game.phase not in ["runway","flight"]:return
     var hud=game.hud
-    var area:Rect2=hud._area
-    var box:=Vector2(area.end.x-344.,area.position.y)
+    var box:Vector2=hud.objective_corner()
     var gold:Color=COLORS[0]
     var color:Color=COLORS[1]
     var at:=box+Vector2(96,29)
     var shift:=0.
-    hud._plate(Rect2(box,Vector2(192,58)))
     if tracked:
         var d:Vector3=target-pilot.position
         var axis:float=atan2(d.x,-d.z)-pilot.heading
@@ -542,10 +540,7 @@ func _hud():
     hud._text(detail,at+Vector2(shift,10),detail_size,color)
     hud.draw_rect(Rect2(box.x+11,box.y+54,170.*progress,2.5),color)
     if game.toast_left>0. or hud.looking or Input.is_key_pressed(KEY_V):return
-    var prompt:=area.get_center()
-    prompt.y=area.end.y-110.
+    var prompt:Vector2=hud._reserved[4].get_center()
     var size:=18
     while size>14 and hud._width(instruction,size)>375.:size-=1
-    var half:=Vector2(hud._width(instruction,size)*.5+16,20)
-    hud._plate(Rect2(prompt-half,half*2),gold)
     hud._text(instruction,prompt,size,hud.WHITE)
