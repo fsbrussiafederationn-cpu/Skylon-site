@@ -1,0 +1,32 @@
+Godot 4.7.2, signed 1.6.6 game resources, Linux Xvfb, simulated InputEventScreenTouch pairs.
+Verification script added only to the separate local testing copy.
+
+800x450
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+[Touch] Су-57 70 options, selection 1901 accepted
+[Touch] AH-64 10 options, selection 1003 accepted
+[Touch] Saved profile verified for both aircraft
+[Touch] (800, 450) 115 touch pairs, 80 selections passed
+
+1280x587
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+[Touch] Су-57 70 options, selection 1901 accepted
+[Touch] AH-64 10 options, selection 1003 accepted
+[Touch] Saved profile verified for both aircraft
+[Touch] (1280, 587) 115 touch pairs, 80 selections passed
+
+1600x720
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+[Touch] Су-57 70 options, selection 1901 accepted
+[Touch] AH-64 10 options, selection 1003 accepted
+[Touch] Saved profile verified for both aircraft
+[Touch] (1600, 720) 115 touch pairs, 80 selections passed
+
+1024x768
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+[Touch] Су-57 70 options, selection 1901 accepted
+[Touch] AH-64 10 options, selection 1003 accepted
+[Touch] Saved profile verified for both aircraft
+[Touch] (1024, 768) 115 touch pairs, 80 selections passed
+
+All four runs passed. 460 touch pairs, 320 checks of round selection.

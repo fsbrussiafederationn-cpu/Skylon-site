@@ -10,7 +10,7 @@
 
 [Руководство разработчика](docs/DEVELOPMENT.md) · [Для Codex](AGENTS.md) · [Памятка 1.6.4](docs/pilot-guide-1.6.4.pdf) · [Проверки 1.6.6](reports/1.6.6.md)
 
-![Главное меню «Позывного» на эмуляторе Android 15](reports/1.6.4/menu.png)
+![Главное меню «Позывного» на эмуляторе Android 15](reports/1.6.6/menu15.png)
 
 Ветка `skylon` содержит игру целиком. В Codex выберите репозиторий `fsbrussiafederationn-cpu/Skylon-site` и ветку `skylon`. Для локальной работы используйте отдельную копию.
 

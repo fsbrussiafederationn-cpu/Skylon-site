@@ -1,0 +1,49 @@
+Pozyvnoy 1.6.6. Android SDK emulator 37.3.10, software CPU, no physical device.
+Signed files tested via adb install --no-incremental --no-streaming -r
+Pozyvnoy-1.6.4.apk 1.6.4 23 9ab654e206534b71942f6db5a576dcbf2f3ad7abcf74c7ef7ab073e09ee6492e
+download-final166.apk 1.6.6 25 614f7c25bd1ffca6f86316670f6e757ab0d19cbf085d5f6b7f84d005ea7e7f77
+Preflight passed. Signing certificate SHA-256 c182b470d8d27996a4e4fc973f659a1b82e4fcc1fbd4ebcef95b8cd85a0cf5bb
+download-final166.apk is an unmodified HTTPS download of Pozyvnoy-1.6.6.apk.
+Package installation and game startup were tested separately.
+
+Android 15, API 35, ABIs x86_64,arm64-v8a, emulator-5564
+package:com.pozyvnoy.valley versionCode:23 uid:10209 firstInstallTime=2026-12-30 16:29:09 ARM64 OK
+package:com.pozyvnoy.valley versionCode:25 uid:10209 firstInstallTime=2026-12-30 16:29:09 ARM64 OK
+Both providers registered by Android
+UPDATE VERIFIED, same UID and firstInstallTime
+First run on SwiftShader 4.0, GLES 3.0
+Watching Godot process 4147
+Main loop started. Checking stability for 60 Android seconds.
+Game window is not in the foreground
+I/godot   ( 4147): OpenGL API OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1) - Compatibility - Using Device: Google (Google Inc.) - Android Emulator OpenGL ES Translator (Google SwiftShader)
+V/Godot   ( 4147): OnGodotMainLoopStarted
+System overlay dismissed. Same PID confirmed in foreground. Menu and hangar UI responded to touch.
+4147
+mCurrentFocus=Window{be5103a u0 com.pozyvnoy.valley/com.godot.game.GodotAppLauncher}
+The legacy software renderer did not draw the hangar aircraft at Full HD and drew a silhouette at HD.
+Second boot of the same installed package using ANGLE on SwiftShader
+package:com.pozyvnoy.valley versionCode:25 uid:10209
+firstInstallTime=2026-12-30 16:29:09
+Watching Godot process 1601
+Main loop started. Checking stability for 60 Android seconds.
+Renderer: I/godot   ( 1601): OpenGL API OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947)) - Compatibility - Using Device: Google (Google Inc. (Google)) - Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+Stable for at least 60 Android seconds.
+Equipped F-15E with AIM-120C-5 and started a solo flight via the installed app.
+E/godot   ( 1601): WARNING: Failed to load cached shader, recompiling.
+I/godot   ( 1601): [Region] Арктика tiles=400+300 tris=1040000 60000 x 60000 m
+I/godot   ( 1601): [Display] HD (960, 540) cap=60 interpolation=true
+I/godot   ( 1601): [Sortie] 0 set 1 radar 0 view 0 mission solo
+I/godot   ( 1601): [Flight] F-15E  bots=20  start=(221.0, 0.12, 1380.0)
+I/godot   ( 1601): [Flight] Manual control (0.0, 0.12, 1348.0)
+1601
+mCurrentFocus=Window{2c2dbcc u0 com.pozyvnoy.valley/com.godot.game.GodotAppLauncher}
+
+Android 17, API 37, ABIs x86_64,arm64-v8a, emulator-5570
+package:com.pozyvnoy.valley versionCode:23 uid:10234 firstInstallTime=2026-12-30 16:40:27 ARM64 OK
+package:com.pozyvnoy.valley versionCode:25 uid:10234 firstInstallTime=2026-12-30 16:40:27 ARM64 OK
+Both providers registered by Android
+UPDATE VERIFIED, same UID and firstInstallTime
+On x86_64 the separate launch test stopped before Godot, after the ARM64 bridge initialized.
+I/berberis( 5520): Initialized Berberis ((null)), version 16.0.0
+F/libc    ( 5520): Fatal signal 4 (SIGILL), code 2 (ILL_ILLOPN), fault addr 0x524bb488 in tid 5536 (pozyvnoy.valley), pid 5520 (pozyvnoy.valley)
+F/DEBUG   ( 5542):       #00 pc 0000000000025488  /memfd:exec (deleted)
