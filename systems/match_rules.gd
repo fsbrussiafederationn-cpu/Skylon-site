@@ -19,6 +19,7 @@ const CLIP_RAMP:=1.75
 const CLIP_MULTIPLIER:=1.8
 const CLIP_MAX_AGE:=9.
 const CLIP_HOVER_FLOOR:=85.
+const PROP_CLIP_FLOOR:=131. # Arcade mounts on the slow piston aircraft.
 const CLIP_TURN:=2.1
 # One aircraft-length scoring bubble for an already locked arcade target.
 const CLIP_TOUCH:=22.

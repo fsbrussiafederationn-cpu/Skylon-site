@@ -1,0 +1,31 @@
+Android Build Tools 36.0.0, ARM64
+Pozyvnoy-1.6.4.apk 1.6.4 23 9ab654e206534b71942f6db5a576dcbf2f3ad7abcf74c7ef7ab073e09ee6492e
+Distinct Android provider authorities OK
+lib/arm64-v8a/libc++_shared.so ARM64 ELF alignment OK (16 KiB)
+lib/arm64-v8a/libgodot_android.so ARM64 ELF alignment OK (16 KiB)
+Pozyvnoy-1.6.6.apk 1.6.6 25 614f7c25bd1ffca6f86316670f6e757ab0d19cbf085d5f6b7f84d005ea7e7f77
+Preflight passed. Signing certificate SHA-256 c182b470d8d27996a4e4fc973f659a1b82e4fcc1fbd4ebcef95b8cd85a0cf5bb
+Static checks only. Android install was not requested.
+API 23
+Verified using v1 scheme (JAR signing): true
+API 24
+Verified using v2 scheme (APK Signature Scheme v2): true
+API 28
+Verified using v3 scheme (APK Signature Scheme v3): true
+API 33
+Verified using v3 scheme (APK Signature Scheme v3): true
+API 35
+Verified using v3 scheme (APK Signature Scheme v3): true
+API 36
+Verified using v3 scheme (APK Signature Scheme v3): true
+API 37
+Verified using v3 scheme (APK Signature Scheme v3): true
+No errors detected in compressed data of Pozyvnoy-1.6.6.apk.
+API 23: separate JAR signing check only. Minimum install SDK is 24.
+
+HTTPS GET 200 OK. Signed build equals downloaded file. Size 103325460
+Download by ranges without authentication
+HTTP 206 0 to 8388607 inclusive, 8388608 bytes OK
+HTTP 206 8388608 to 68157439 inclusive, 59768832 bytes OK
+HTTP 206 68157440 to 103325459 inclusive, 35168020 bytes OK
+Resumed APK matches full download, SHA-256 614f7c25bd1ffca6f86316670f6e757ab0d19cbf085d5f6b7f84d005ea7e7f77

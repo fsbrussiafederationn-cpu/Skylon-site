@@ -33,6 +33,10 @@ func begin(p,actor:Node3D,local:Vector3,key:=0):
     start_rate=maxf(0.,p.speed)
     rate=start_rate
     top_rate=maxf(rate*Stores.PACE[tier],Rules.CLIP_HOVER_FLOOR)
+    # Propeller aircraft kept the original score action. At their low
+    # airspeeds a matching bot could otherwise outlast every valid shot.
+    var craft=p.get("airframe")
+    if craft is int and Stores.Fleet.prop(craft):top_rate=maxf(top_rate,Rules.PROP_CLIP_FLOOR)
     if key in [1002,1003,1004]:top_rate=maxf(top_rate,285.)
     if Stores.mode(key)==Stores.SALVO:top_rate=maxf(top_rate,150.)
     ramp=Stores.ACCEL[tier]

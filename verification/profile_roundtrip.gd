@@ -31,7 +31,7 @@ func run():
     await process_frame
     var iopath:=sandbox+"/serial.txt"
     if stage=="write":
-        check(version=="1.4.3" if legacy else version in ["1.5.0","1.6.0","1.6.1","1.6.2","1.6.3","1.6.4"],"source version")
+        check(version=="1.4.3" if legacy else version in ["1.5.0","1.6.0","1.6.1","1.6.2","1.6.3","1.6.4","1.6.5"],"source version")
         g.callsign="Альтаир"
         g.gold=50179
         g.xp=4576
@@ -47,7 +47,11 @@ func run():
         check(g.redeem_code("Skylon")=="","fixture credit")
         check(g.buy_vehicle(3) and g.buy_vehicle(10),"legacy purchases")
         if not legacy:add_flankers(g)
-        if version=="1.6.4":
+        if version=="1.6.5":
+            g.sortie.preset(1,1).round_id=202
+            g.sortie.preset(4,2).round_id=3402
+            g.instruments=[true,false,false,false,false,false,false,false,false,false]
+        if version in ["1.6.4","1.6.5"]:
             g.sortie.preset(1).seek=2
             g.sortie.preset(1).fab=1
             g.sortie.preset(1).hardpoints=3
@@ -57,7 +61,7 @@ func run():
         f.store_line(g.service.serial)
         f.close()
     else:
-        check(version=="1.6.5","upgrade version")
+        check(version=="1.6.6","upgrade version")
         check(g.service.serial==FileAccess.get_file_as_string(iopath).strip_edges(),"serial")
         check(g.callsign=="Альтаир" and g.xp==4576 and g.runs==123,"profile, history and XP")
         check(g.owns_vehicle(10) and g.owns_vehicle(3),"legacy fleet")
@@ -68,7 +72,10 @@ func run():
         check(not g.radio_on and g.show_fps,"preferences")
         check(g.rita_on==(stage=="migrate"),"independent voice preference")
         check(not g.redeem_code("Skylon").is_empty(),"no duplicated promotion")
-        if OS.get_environment("CHECK_SOURCE_CODE")=="23":
+        if OS.get_environment("CHECK_SOURCE_CODE")=="24":
+            check(g.sortie.preset(1,1).round_id==202 and g.sortie.preset(4,2).round_id==3402,"named stores on inactive slots")
+            check(g.instruments==[true,false,false,false,false,false,false,false,false,false],"manually hidden scales preserved")
+        if OS.get_environment("CHECK_SOURCE_CODE") in ["23","24"]:
             var old=g.sortie.preset(1)
             check(old.round_id==0 and old.seek==2 and old.fab==1 and old.hardpoints==3,"existing mixed rack and bombs")
         if stage=="migrate":

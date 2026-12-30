@@ -1,0 +1,21 @@
+Godot 4.7.2 headless
+air_stores_test.log
+[Air stores] 689 checks, 0 failures
+flight_panel_test.log
+[Flight panel] 437 checks, 0 failures
+round_test.log
+Run F-15E / end / Победа   /   Альпы  flight=26.4666666666664 s  path=13768 m  score=5  warnings=1  closest tag=500.0
+Run Су-57 / end / Победа   /   Альпы  flight=26.0333333333331 s  path=13618 m  score=5  warnings=0  closest tag=500.0
+Run Cornhusker / end / Победа   /   Альпы  flight=48.2499999999985 s  path=8294 m  score=5  warnings=1  closest tag=499.999877929688
+[Round] 3 wins out of 3
+[Spectator] 1806 frames
+
+Godot 4.7.2 Mesa
+mesa-air_stores_test.log
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+[Air stores] 697 checks, 0 failures
+mesa-flight_panel_test.log
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+[Flight panel] 437 checks, 0 failures

@@ -1,10 +1,14 @@
-# Позывной · 1.6.5
+# Позывной · 1.6.6
 
-Одиночная игра для Android, пакет `com.pozyvnoy.valley`, ARM64, код сборки 24. Проект открывается в Godot 4.7.2 Standard с рендерером Compatibility. Для запуска откройте `project.godot`, дождитесь импорта и нажмите F5. Внешние расширения и сеть для полёта не требуются.
+Одиночная игра для Android, пакет `com.pozyvnoy.valley`, ARM64, код сборки 25. Проект открывается в Godot 4.7.2 Standard с рендерером Compatibility. Для запуска откройте `project.godot`, дождитесь импорта и нажмите F5. Внешние расширения и сеть для полёта не требуются.
+
+[Скачать 1.6.6 для Android ARM64, 103,3 МБ](https://pozyvnoy-flight.wholeherring64.chatgpt.site/Pozyvnoy-1.6.6.apk) · [Проверить скачанный APK](https://pozyvnoy-flight.wholeherring64.chatgpt.site/1.6.6#check)
+
+Откройте скачанный файл и нажмите **Обновить**. С 1.6.4 можно перейти сразу на 1.6.6. Установочные файлы 1.6.5 и 1.6.6 одинаковы по размеру. Страница проверки различает их по SHA-256 и обрабатывает файл прямо на телефоне.
 
 Для обновления на телефоне нужен APK с прежней подписью. Ключи и готовые сборки в эту ветку не входят. Удаление приложения очистит локальный профиль. Настройка «РИТА» добавляется отдельно, при первом запуске она включена. Старая настройка ручного возврата камеры сохраняется.
 
-[Руководство разработчика](docs/DEVELOPMENT.md) · [Для Codex](AGENTS.md) · [Памятка 1.6.4](docs/pilot-guide-1.6.4.pdf) · [Проверки 1.6.5](reports/1.6.5.md)
+[Руководство разработчика](docs/DEVELOPMENT.md) · [Для Codex](AGENTS.md) · [Памятка 1.6.4](docs/pilot-guide-1.6.4.pdf) · [Проверки 1.6.6](reports/1.6.6.md)
 
 ![Главное меню «Позывного» на эмуляторе Android 15](reports/1.6.4/menu.png)
 
@@ -16,7 +20,9 @@ cd Pozyvnoy
 godot --headless --import
 ```
 
-## Воздушный бой в 1.6.5
+## Воздушный бой в 1.6.6
+
+Сборка 25 продолжает [тест 1.6.5](reports/1.6.5.md). Винтовые борта сохранили прежний игровой пуск. Для них отдельно настроена минимальная конечная скорость, чтобы очко за встречу с движущимся соперником можно было получить и на Cornhusker.
 
 Откройте **Ангар → Оснащение**, выберите один из трёх наборов и нажмите строку **Ракеты** на истребителе или **Блок / 60** на вертолёте. Первой открывается подборка для борта. Остальные вкладки показывают полный список по типу наведения. Название открывает карточку с подсказкой. Нажмите **Установить**, затем **Готово**. Кнопка «Назад» закрывает просмотр без покупки и смены подвески.
 
@@ -243,22 +249,23 @@ airfield/airfield.tscn — покрытие, рулёжные дорожки, р
     godot --headless --export-release Android ../unsigned.apk
     python3 verification/prepare_android.py ../unsigned.apk ../providers.apk
     zipalign -P 16 4 ../providers.apk ../aligned.apk
-    apksigner sign --ks "$KEYSTORE" --ks-key-alias "$ALIAS" --out ../Pozyvnoy-1.6.5.apk ../aligned.apk
+    apksigner sign --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false --ks "$KEYSTORE" --ks-key-alias "$ALIAS" --out ../Pozyvnoy-1.6.6.apk ../aligned.apk
 
 Для проверки перед публикацией используйте Python 3.11 или новее. Первая команда проверяет версии, идентификатор, адреса компонентов, сертификат подписи, ABI, выравнивание библиотеки и архива для страниц 16 КБ и целостность. Вторая команда дополнительно устанавливает обе версии по порядку в пустой эмулятор с поддержкой ARM64. Нужен adb из Android SDK Platform Tools. Если игра уже установлена, проверка остановится без удаления данных.
 
-    python3 verification/android_update.py ../Pozyvnoy-1.6.4.apk ../Pozyvnoy-1.6.5.apk
-    python3 verification/android_update.py ../Pozyvnoy-1.6.4.apk ../Pozyvnoy-1.6.5.apk --emulator emulator-5554 --menu-png ../menu-android.png
+    python3 verification/android_update.py ../Pozyvnoy-1.6.4.apk ../Pozyvnoy-1.6.6.apk
+    python3 verification/android_update.py ../Pozyvnoy-1.6.4.apk ../Pozyvnoy-1.6.6.apk --emulator emulator-5554 --menu-png ../menu-android.png
 
-На Linux для проверки профиля на скомпилированных ресурсах двух доверенных APK запустите команду ниже. Она создаёт профиль в отдельном временном каталоге, переносит его в 1.6.5, покупает новые самолёты и проверяет повторное открытие и запуск вылета.
+На Linux для проверки профиля на скомпилированных ресурсах двух доверенных APK запустите команду ниже. Она создаёт профиль в отдельном временном каталоге, переносит его в 1.6.6, покупает новые самолёты и проверяет повторное открытие и запуск вылета.
 
-    python3 verification/profile_update.py ../Pozyvnoy-1.4.3.apk ../Pozyvnoy-1.6.5.apk
-    python3 verification/profile_update.py ../Pozyvnoy-1.5.0.apk ../Pozyvnoy-1.6.5.apk
-    python3 verification/profile_update.py ../Pozyvnoy-1.6.0.apk ../Pozyvnoy-1.6.5.apk
-    python3 verification/profile_update.py ../Pozyvnoy-1.6.1.apk ../Pozyvnoy-1.6.5.apk
-    python3 verification/profile_update.py ../Pozyvnoy-1.6.2.apk ../Pozyvnoy-1.6.5.apk
-    python3 verification/profile_update.py ../Pozyvnoy-1.6.3.apk ../Pozyvnoy-1.6.5.apk
-    python3 verification/profile_update.py ../Pozyvnoy-1.6.4.apk ../Pozyvnoy-1.6.5.apk
+    python3 verification/profile_update.py ../Pozyvnoy-1.4.3.apk ../Pozyvnoy-1.6.6.apk
+    python3 verification/profile_update.py ../Pozyvnoy-1.5.0.apk ../Pozyvnoy-1.6.6.apk
+    python3 verification/profile_update.py ../Pozyvnoy-1.6.0.apk ../Pozyvnoy-1.6.6.apk
+    python3 verification/profile_update.py ../Pozyvnoy-1.6.1.apk ../Pozyvnoy-1.6.6.apk
+    python3 verification/profile_update.py ../Pozyvnoy-1.6.2.apk ../Pozyvnoy-1.6.6.apk
+    python3 verification/profile_update.py ../Pozyvnoy-1.6.3.apk ../Pozyvnoy-1.6.6.apk
+    python3 verification/profile_update.py ../Pozyvnoy-1.6.4.apk ../Pozyvnoy-1.6.6.apk
+    python3 verification/profile_update.py ../Pozyvnoy-1.6.5.apk ../Pozyvnoy-1.6.6.apk
 
 С параметром `--menu-png` проверка запускает игру и непрерывно читает журнал её процесса. После запуска основного цикла Godot она ждёт 60 секунд по часам Android, проверяет, что процесс не перезапускался и игра осталась на переднем плане. Если при программной отрисовке кадр ещё пустой, проверка повторяет захват. Просмотрите сохранённый PNG, чтобы подтвердить появление главного меню и 3D-модели. Выберите новое имя файла, чтобы сохранить предыдущий снимок.
 
