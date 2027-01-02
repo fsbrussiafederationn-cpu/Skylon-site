@@ -184,6 +184,9 @@ func broken(g,dt:float)->bool:
     rest[id]=Rules.BREAK_REST
     flash=.82
     reply_actor=a
+    if g.get("sortie") and g.sortie.live:
+        var book=g.sortie.live.logbook
+        book.add("Выпуск · "+("Диполи" if Stores.radio(fired_key) else "ЛТЦ"),book.BATTLE,-1,Vector3.ZERO,id)
     if fired_key==401:
         _blind=.34
         clip.coasting=true

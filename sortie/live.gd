@@ -3,7 +3,6 @@ extends Node3D
 const Fleet=preload("res://fleet/catalog.gd")
 const Plan=preload("res://sortie/plan.gd")
 const Stores=Plan.Stores
-const Kit=preload("res://cockpit/shell.gd")
 const RADARS:=["Поиск","Ближний бой","Сопровождение"]
 const Awareness=preload("res://sortie/awareness.gd")
 var sensors=Awareness.new()
@@ -63,7 +62,7 @@ func setup(g,continuing:bool):
     # Carrier and sea starts relocate the player and reset its flight profile.
     g.player._profile=health.tuned
     sensors.setup(g)
-    if g.traffic:_make_dipoles()
+    if g.traffic:_strips=preload("res://flight/cinders.gd").strips(self)
     eyes.setup(g)
     crew.setup(g)
     g.player.add_child(surface_sounds)
@@ -87,20 +86,6 @@ func setup(g,continuing:bool):
     _configured=true
     if g.sortie.current.size()>0:g._follow(.15)
     print("[Sortie] ",vehicle," set ",g.sortie.slot(vehicle)+1," radar ",cfg.radar," view ",cfg.view," mission ",g.sortie.current.get("type","solo"))
-
-func _make_dipoles():
-    var kit=Kit.new()
-    var rng:=RandomNumberGenerator.new()
-    rng.seed=8764
-    for i in 74:
-        var p:=Vector3(rng.randf_range(-4.,4.),rng.randf_range(-2.,2.),rng.randf_range(-1.,5.))
-        kit.beam(p,p+Vector3(.32,.44,.55).rotated(Vector3.UP,i*1.6),.089,.046,Color("d3f0ff"))
-    var mat:=StandardMaterial3D.new()
-    mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
-    mat.vertex_color_use_as_albedo=true
-    mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
-    _strips=kit.finished(self,"Dipoles",mat)
-    _strips.hide()
 
 func round_id()->int:
     var rail=game.craft.wing
@@ -176,6 +161,8 @@ func _defend():
         _strip_duration=3.3
         _strips.show()
         _strips.reset_physics_interpolation()
+    var message:="ЛТЦ и диполи" if use_flare and use_dipole else "ЛТЦ" if use_flare else "Диполи"
+    logbook.add("Выпуск · "+message,logbook.BATTLE)
     g.sound.cue("flare")
     g.flare_cd=8. if use_flare and use_dipole else 4.5
     if g.warning<=0.:return

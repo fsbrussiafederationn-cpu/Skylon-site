@@ -1,14 +1,14 @@
-# Позывной · 1.7.0
+# Позывной · 1.7.1
 
-Одиночная игра для Android, пакет `com.pozyvnoy.valley`, ARM64, код сборки 27. Проект открывается в Godot 4.7.2 Standard с рендерером Compatibility. Для запуска откройте `project.godot`, дождитесь импорта и нажмите F5. Внешние расширения и сеть для полёта не требуются.
+Одиночная игра для Android, пакет `com.pozyvnoy.valley`, ARM64, код сборки 28. Проект открывается в Godot 4.7.2 Standard с рендерером Compatibility. Для запуска откройте `project.godot`, дождитесь импорта и нажмите F5. Внешние расширения и сеть для полёта не требуются.
 
-[Скачать 1.7.0 для Android ARM64, 104,9 МБ](https://pozyvnoy-flight.wholeherring64.chatgpt.site/Pozyvnoy-1.7.0.apk) · [Проверить скачанный APK](https://pozyvnoy-flight.wholeherring64.chatgpt.site/1.7.0#check)
+[Скачать 1.7.1 для Android ARM64, 104,9 МБ](https://pozyvnoy-flight.wholeherring64.chatgpt.site/Pozyvnoy-1.7.1.apk) · [Проверить скачанный APK](https://pozyvnoy-flight.wholeherring64.chatgpt.site/1.7.1#check)
 
-Откройте скачанный файл и нажмите **Обновить**. Для перехода с 1.6.7 на 1.7.0 промежуточные версии не нужны. Сверить файл по SHA-256 можно на телефоне. Страница читает его локально.
+Откройте скачанный файл и нажмите **Обновить**. С 1.6.7 или 1.7.0 можно сразу перейти на 1.7.1. Сверить файл по SHA-256 можно на телефоне. Страница читает его локально.
 
 Для обновления на телефоне нужен APK с прежней подписью. Ключи и готовые сборки в эту ветку не входят. Удаление приложения очистит локальный профиль. Настройка «РИТА» добавляется отдельно, при первом запуске она включена. Старая настройка ручного возврата камеры сохраняется.
 
-[Руководство разработчика](docs/DEVELOPMENT.md) · [Для Codex](AGENTS.md) · [Памятка 1.6.4](docs/pilot-guide-1.6.4.pdf) · [Что изменилось в 1.7.0](reports/1.7.0.md) · [Проверки 1.6.7](reports/1.6.7.md)
+[Руководство разработчика](docs/DEVELOPMENT.md) · [Для Codex](AGENTS.md) · [Памятка 1.6.4](docs/pilot-guide-1.6.4.pdf) · [Повторы в 1.7.1](reports/1.7.1.md) · [Что изменилось в 1.7.0](reports/1.7.0.md) · [Проверки 1.6.7](reports/1.6.7.md)
 
 [![Су-57 в заставке «Позывного»](reports/1.6.7/title.webp)](https://pozyvnoy-flight.wholeherring64.chatgpt.site/Pozyvnoy-intro.mp4)
 
@@ -19,6 +19,14 @@ git clone --branch skylon --single-branch https://github.com/fsbrussiafederation
 cd Pozyvnoy
 godot --headless --import
 ```
+
+## Новое в 1.7.1
+
+Выпустите ЛТЦ в бою и сразу заложите вираж. В повторе видно, как каждая пара летит по своей траектории, пока самолёт уходит в сторону. Перемотайте захват базы назад, чтобы увидеть патруль и целые ангары. Новые записи сохраняют также полёт ракет, диполи и отрыв частей крыла. Сохранённые ранее вылеты открываются со своим набором данных.
+
+[![Су-57 выпускает ловушки над базой](https://pozyvnoy-flight.wholeherring64.chatgpt.site/Pozyvnoy-171-flare.jpg)](https://pozyvnoy-flight.wholeherring64.chatgpt.site/Pozyvnoy-171-flare.mp4)
+
+[Посмотреть 8 секунд демонстрационного повтора](https://pozyvnoy-flight.wholeherring64.chatgpt.site/Pozyvnoy-171-flare.mp4) · [Как проверить запись](reports/1.7.1.md)
 
 ## Новое в 1.7.0
 
@@ -270,25 +278,26 @@ airfield/airfield.tscn — покрытие, рулёжные дорожки, р
     godot --headless --export-release Android ../unsigned.apk
     python3 verification/prepare_android.py ../unsigned.apk ../providers.apk
     zipalign -P 16 4 ../providers.apk ../aligned.apk
-    apksigner sign --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false --ks "$KEYSTORE" --ks-key-alias "$ALIAS" --out ../Pozyvnoy-1.7.0.apk ../aligned.apk
+    apksigner sign --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false --ks "$KEYSTORE" --ks-key-alias "$ALIAS" --out ../Pozyvnoy-1.7.1.apk ../aligned.apk
 
 Для проверки перед публикацией используйте Python 3.11 или новее. Первая команда проверяет версии, идентификатор, адреса компонентов, сертификат подписи, ABI, выравнивание библиотеки и архива для страниц 16 КБ и целостность. Вторая команда дополнительно устанавливает обе версии по порядку в пустой эмулятор с поддержкой ARM64. Нужен adb из Android SDK Platform Tools. Если игра уже установлена, проверка остановится без удаления данных.
 
-    python3 verification/android_update.py ../Pozyvnoy-1.6.7.apk ../Pozyvnoy-1.7.0.apk
-    python3 verification/android_update.py ../Pozyvnoy-1.6.7.apk ../Pozyvnoy-1.7.0.apk --emulator emulator-5554 --menu-png ../menu-android.png
+    python3 verification/android_update.py ../Pozyvnoy-1.7.0.apk ../Pozyvnoy-1.7.1.apk
+    python3 verification/android_update.py ../Pozyvnoy-1.7.0.apk ../Pozyvnoy-1.7.1.apk --emulator emulator-5554 --menu-png ../menu-android.png
 
-На Linux для проверки профиля на скомпилированных ресурсах двух доверенных APK запустите команду ниже. Она создаёт профиль в отдельном временном каталоге, переносит его в 1.7.0, покупает новые самолёты и проверяет повторное открытие и запуск вылета.
+На Linux для проверки профиля на скомпилированных ресурсах двух доверенных APK запустите команду ниже. Она создаёт профиль в отдельном временном каталоге, переносит его в 1.7.1, покупает новые самолёты и проверяет повторное открытие и запуск вылета.
 
-    python3 verification/profile_update.py ../Pozyvnoy-1.4.3.apk ../Pozyvnoy-1.7.0.apk
-    python3 verification/profile_update.py ../Pozyvnoy-1.5.0.apk ../Pozyvnoy-1.7.0.apk
-    python3 verification/profile_update.py ../Pozyvnoy-1.6.0.apk ../Pozyvnoy-1.7.0.apk
-    python3 verification/profile_update.py ../Pozyvnoy-1.6.1.apk ../Pozyvnoy-1.7.0.apk
-    python3 verification/profile_update.py ../Pozyvnoy-1.6.2.apk ../Pozyvnoy-1.7.0.apk
-    python3 verification/profile_update.py ../Pozyvnoy-1.6.3.apk ../Pozyvnoy-1.7.0.apk
-    python3 verification/profile_update.py ../Pozyvnoy-1.6.4.apk ../Pozyvnoy-1.7.0.apk
-    python3 verification/profile_update.py ../Pozyvnoy-1.6.5.apk ../Pozyvnoy-1.7.0.apk
-    python3 verification/profile_update.py ../Pozyvnoy-1.6.6.apk ../Pozyvnoy-1.7.0.apk
-    python3 verification/profile_update.py ../Pozyvnoy-1.6.7.apk ../Pozyvnoy-1.7.0.apk
+    python3 verification/profile_update.py ../Pozyvnoy-1.4.3.apk ../Pozyvnoy-1.7.1.apk
+    python3 verification/profile_update.py ../Pozyvnoy-1.5.0.apk ../Pozyvnoy-1.7.1.apk
+    python3 verification/profile_update.py ../Pozyvnoy-1.6.0.apk ../Pozyvnoy-1.7.1.apk
+    python3 verification/profile_update.py ../Pozyvnoy-1.6.1.apk ../Pozyvnoy-1.7.1.apk
+    python3 verification/profile_update.py ../Pozyvnoy-1.6.2.apk ../Pozyvnoy-1.7.1.apk
+    python3 verification/profile_update.py ../Pozyvnoy-1.6.3.apk ../Pozyvnoy-1.7.1.apk
+    python3 verification/profile_update.py ../Pozyvnoy-1.6.4.apk ../Pozyvnoy-1.7.1.apk
+    python3 verification/profile_update.py ../Pozyvnoy-1.6.5.apk ../Pozyvnoy-1.7.1.apk
+    python3 verification/profile_update.py ../Pozyvnoy-1.6.6.apk ../Pozyvnoy-1.7.1.apk
+    python3 verification/profile_update.py ../Pozyvnoy-1.6.7.apk ../Pozyvnoy-1.7.1.apk
+    python3 verification/profile_update.py ../Pozyvnoy-1.7.0.apk ../Pozyvnoy-1.7.1.apk
 
 С параметром `--menu-png` проверка запускает игру и непрерывно читает журнал её процесса. После запуска основного цикла Godot она ждёт 60 секунд по часам Android, проверяет, что процесс не перезапускался и игра осталась на переднем плане. Если при программной отрисовке кадр ещё пустой, проверка повторяет захват. Просмотрите сохранённый PNG, чтобы подтвердить появление главного меню и 3D-модели. Выберите новое имя файла, чтобы сохранить предыдущий снимок.
 

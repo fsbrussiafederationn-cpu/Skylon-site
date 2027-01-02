@@ -538,18 +538,8 @@ func _update_sites(pos:Vector3,dt:float,check_flight:bool):
         if _marks[i]>=0. and _marks[i]<2.45:
             _marks[i]+=dt
             var age:=_marks[i]
-            var sections:Array=_blocks[i][0]
-            _blocks[i][4].set_shader_parameter("scorch",smoothstep(.0,.68,age))
             var soften:bool=game.up.has("mobile") and game.up.mobile.prefs.get("reduced",false)
-            _blocks[i][4].set_shader_parameter("burn",(.12 if soften else 1.)*(1.-smoothstep(.03,1.34,age)))
-            if age>.51:_blocks[i][2].show()
-            for band in 3:
-                var elapsed:float=age-[.53,.06,.94][band]
-                if elapsed<0.:continue
-                var collapse:=smoothstep(.0,1.27,elapsed)
-                sections[band].scale.y=maxf(.01,1.-collapse)
-                sections[band].position.y=-1.85*collapse
-                if elapsed>=1.27:sections[band].hide()
+            _collapse(i,age,soften)
         if check_flight and d<335.*335. and game.player.airborne:
             var dst:=_roots[i].to_local(pos)
             var src:=_roots[i].to_local(_previous)
@@ -559,6 +549,19 @@ func _update_sites(pos:Vector3,dt:float,check_flight:bool):
                         if box.intersects_segment(src,dst)!=null:
                             game._finish("Столкновение со зданием")
                             return
+
+func _collapse(i:int,age:float,soften:bool):
+    var sections:Array=_blocks[i][0]
+    _blocks[i][4].set_shader_parameter("scorch",smoothstep(.0,.68,age))
+    _blocks[i][4].set_shader_parameter("burn",(.12 if soften else 1.)*(1.-smoothstep(.03,1.34,age)))
+    if age>.51:_blocks[i][2].show()
+    for band in 3:
+        var elapsed:float=age-[.53,.06,.94][band]
+        if elapsed<0.:continue
+        var collapse:=smoothstep(.0,1.27,elapsed)
+        sections[band].scale.y=maxf(.01,1.-collapse)
+        sections[band].position.y=-1.85*collapse
+        if elapsed>=1.27:sections[band].hide()
 
 func _hud():
     var h=game.hud

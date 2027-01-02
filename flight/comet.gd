@@ -106,7 +106,10 @@ static func enamel(key:=0)->ShaderMaterial:
         _paints[i]=coat
     return _paints[i]
 
+var paint_key:=0
+
 func select(key:int):
+    paint_key=key
     mesh=shape(key)
     material_override=enamel(key)
 

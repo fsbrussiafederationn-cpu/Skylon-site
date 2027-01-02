@@ -28,6 +28,8 @@ var silver:=PackedByteArray()
 var active:=0
 var _head:=0
 var _bank:=0
+var _changed:=false
+var _snapshot:=PackedVector3Array()
 
 func _init():
     for k in BANKS:bursts.append(Burst.new())
@@ -80,10 +82,27 @@ func _fire(b:Burst):
         drift[k]=motion+axis*Vector3(side*(18.+float(i%4)*4.),sin(2.6*i)*9.-3.,12.+4.*cos(float(i)))
         wind[k]=Vector3.ZERO
     b.next+=1
+    _changed=true
 
-func _at(k:int,t:float)->Vector3:
+# Copy only at births. Many consecutive film samples share the same immutable
+# packet. Storing initial conditions keeps a trimmed clip independent of its past.
+func sample(stamp:float)->PackedVector3Array:
+    if age>=LIFE:
+        if not _snapshot.is_empty():_snapshot=PackedVector3Array()
+    elif _changed:
+        _snapshot=PackedVector3Array()
+        for k in LIMIT:
+            if seconds[k]>=lifespan[k]:continue
+            _snapshot.append(Vector3(stamp-seconds[k],lifespan[k],k+LIMIT*silver[k]))
+            _snapshot.append(launch[k])
+            _snapshot.append(drift[k])
+            _snapshot.append(wind[k])
+        _changed=false
+    return _snapshot
+
+static func _flight(origin:Vector3,motion:Vector3,breeze:Vector3,t:float)->Vector3:
     var carry:float=(1.-exp(-1.35*t))*.74074074
-    return launch[k]+drift[k]*carry+wind[k]*(t-carry)+Vector3.DOWN*(3.25*t*t)
+    return origin+motion*carry+breeze*(t-carry)+Vector3.DOWN*(3.25*t*t)
 
 func draw(frame,dt:float,player:Node3D,eye:Basis,compact:bool):
     if age>=LIFE:return
@@ -106,21 +125,55 @@ func draw(frame,dt:float,player:Node3D,eye:Basis,compact:bool):
         var t:=seconds[k]
         if t>=lifespan[k]:continue
         active+=1
-        var to:=_at(k,t)
+        var to:=_flight(launch[k],drift[k],wind[k],t)
         pos[k]=to
-        var d:=player.position.distance_to(to)
-        if d>6800.:continue
-        var fade:=1.-smoothstep(2.55,lifespan[k],t)
-        var size:=clampf(.23+d*.0014,.23,5.)*fade
-        var back:=_at(k,maxf(0.,t-.066))
-        var right:=(back-to).cross(eye.z).normalized()*size
-        if silver[k]:
-            var blink:=.55+.45*cos(k*4.7+t*24.)
-            frame.line(to,back,right*.5,Color(.7,.84,1.,fade*(.46+.47*blink)),4.)
-            frame.star(to,size*.72,Color(.78,.93,1.,blink*fade),eye)
-        else:
-            if not compact:
-                frame.line(to,_at(k,maxf(0.,t-.24)),right*1.1,Color(.78,.69,.58,.23*fade),4.)
-            frame.line(to,back,right*.51,Color(1.,.51,.18,fade*.9),4.)
-            frame.star(to,size*(1.12+.14*cos(17.*t+k)),Color(1.,.83,.56,fade),eye)
+        _paint(frame,player.position,eye,compact,k,t,lifespan[k],silver[k]>0,launch[k],drift[k],wind[k],to)
     age=LIFE if active==0 and not pending else minf(LIFE-.001,age+dt)
+
+static func project(packet:PackedVector3Array,time:float,frame,at:Vector3,eye:Basis,compact:bool)->int:
+    var count:=0
+    for i in range(0,packet.size(),4):
+        var info:=packet[i]
+        var age_s:=time-info.x
+        if age_s<0. or age_s>=info.y:continue
+        var k:=int(info.z)
+        var a:=packet[i+1]
+        var v:=packet[i+2]
+        var w:=packet[i+3]
+        var pos_now:=_flight(a,v,w,age_s)
+        _paint(frame,at,eye,compact,k%LIMIT,age_s,info.y,k>=LIMIT,a,v,w,pos_now)
+        count+=1
+    return count
+
+static func _paint(frame,at:Vector3,eye:Basis,compact:bool,k:int,t:float,duration:float,metal:bool,
+        origin:Vector3,motion:Vector3,breeze:Vector3,to:Vector3):
+    var d:=at.distance_to(to)
+    if d>6800.:return
+    var fade:=1.-smoothstep(2.55,duration,t)
+    var size:=clampf(.23+d*.0014,.23,5.)*fade
+    var back:=_flight(origin,motion,breeze,maxf(0.,t-.066))
+    var right:=(back-to).cross(eye.z).normalized()*size
+    if metal:
+        var blink:=.55+.45*cos(k*4.7+t*24.)
+        frame.line(to,back,right*.5,Color(.7,.84,1.,fade*(.46+.47*blink)),4.)
+        frame.star(to,size*.72,Color(.78,.93,1.,blink*fade),eye)
+    else:
+        if not compact:
+            frame.line(to,_flight(origin,motion,breeze,maxf(0.,t-.24)),right*1.1,Color(.78,.69,.58,.23*fade),4.)
+        frame.line(to,back,right*.51,Color(1.,.51,.18,fade*.9),4.)
+        frame.star(to,size*(1.12+.14*cos(17.*t+k)),Color(1.,.83,.56,fade),eye)
+
+static func strips(host:Node3D)->MeshInstance3D:
+    var kit=preload("res://cockpit/shell.gd").new()
+    var rng:=RandomNumberGenerator.new()
+    rng.seed=8764
+    for i in 74:
+        var p:=Vector3(rng.randf_range(-4.,4.),rng.randf_range(-2.,2.),rng.randf_range(-1.,5.))
+        kit.beam(p,p+Vector3(.32,.44,.55).rotated(Vector3.UP,i*1.6),.089,.046,Color("d3f0ff"))
+    var mat:=StandardMaterial3D.new()
+    mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+    mat.vertex_color_use_as_albedo=true
+    mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+    var strips_mesh=kit.finished(host,"Dipoles",mat)
+    strips_mesh.hide()
+    return strips_mesh

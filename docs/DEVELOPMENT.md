@@ -1,6 +1,6 @@
 # Карта проекта для разработчика
 
-[Назад к игре](../README.md) · [Инструкции для Codex](../AGENTS.md) · [Памятка 1.6.4](pilot-guide-1.6.4.pdf) · [Проверки 1.6.7](../reports/1.6.7.md)
+[Назад к игре](../README.md) · [Инструкции для Codex](../AGENTS.md) · [Памятка 1.6.4](pilot-guide-1.6.4.pdf) · [Смешанный бой](../reports/1.7.0.md) · [Проверки 1.7.1](../reports/1.7.1.md)
 
 ## Первая рабочая копия
 
@@ -40,6 +40,13 @@ godot --headless --import
 | Воздушные подвески, селектор и залпы | `systems/air_stores.gd`, `sortie/plan.gd`, `sortie/rack_picker.gd`, `flight/score_clip.gd`, `fleet/controls/comet_view.gd` | `air_stores`, `comet`, `focus` |
 | Модели подвесок | `flight/comet.gd`, `flight/store_batch.gd`, `flight/stores/`, `verification/rack_bake.gd`, `verification/rack_art.gd` | `store_art`, `round` |
 | Сход с подвески и след | `flight/wing_display.gd`, `flight/sparks.gd`, `flight/exhaust.gd`, `flight/exhaust.gdshader`, `flight/ember.gdshader` | `wing`, `air_stores` и визуальный полёт |
+| Четыре базы в «Воздушном превосходстве» | `sortie/sector.gd`, `sortie/live.gd`, `systems/arena.gd`, `sortie/chart.gd` | `mixed`, `arena`, `round` |
+| Сопровождение целей, рельеф, тепловые ловушки | `sortie/awareness.gd`, `systems/focus.gd`, `flight/cinders.gd`, `flight/burst_mesh.gd` | `sensors`, `decoy_motion`, `focus` |
+| Прочность крыла, отрыв деталей, асимметрия | `sortie/spars.gd`, `sortie/sections.gd`, `sortie/systems.gd` | `structure`, `asymmetric_load`, `systems` |
+| Настройки реализма и управление системами | `sortie/plan.gd`, `sortie/human.gd`, `sortie/checklist.gd`, `lobby/handbook.gd` | `realism`, `checklist`, `handbook` |
+| Ведомый, посадка, катапультирование | `sortie/support.gd`, `sortie/rescue.gd`, `sortie/escape.gd` | `rescue`, `escape` |
+| Разбор, тренировка и журнал борта | `sortie/black_box.gd`, `sortie/debrief.gd`, `sortie/second_chance.gd`, `sortie/service_history.gd` | `debrief`, `recovery`, `service_history` |
+| Эффекты в медиатеке | `flight/replay.gd`, `flight/recorded_tracks.gd`, `flight/replay_effects.gd`, `sortie/field_record.gd`, `traffic/library.gd` | `replay`, `countermeasure_replay` |
 | Район 20 баз, эффекты и обслуживание | `systems/arena.gd`, `systems/compound.gd`, `sortie/frontier.gd`, `airfield/turnaround.gd`, `airfield/ground_drive.gd` | `arena`, `blast`, `turnaround`, `ground_drive` |
 | Пять регионов, рельеф и лес | `maps/registry.gd`, `maps/regions.gd`, `terrain/terrain.gd`, `forest/`, `weather/` | `maps`, `relief`, `airport_forest`, `scenery` |
 | Школа и демонстрации | `physics/academy.gd`, `physics/syllabus.gd`, `physics/instruction.gd`, `physics/instructor.gd`, `physics/example.gd`, `physics/examples/` | `school`, `instructor`, `aerobatics` |
@@ -57,18 +64,26 @@ godot --headless --import
 
 В 1.6.5 поле `round_id` хранится в наборе каждого борта. Сотни задают семейство, младшие две цифры задают номер от единицы. Сохраняйте порядок вариантов в `FAMILIES` и `TIER`. Ноль включает совместимость со старым `seek`, включая чередование. Значение проверяется для выбранной техники. В полёте каждый пуск сохраняет собственный вариант и поколение цели. В профиле флаг `flight_scales` отмечает однократное обновление стандартного комплекта приборов.
 
+## Вылет и повтор
+
+В коротком смешанном бою `sector` хранит свои четыре пункта и 16 машин. После выхода в меню урон и очки этого боя сбрасываются. Прогресс большой кампании на 20 баз лежит отдельно. Обе системы используют одни и те же модели, материалы и анимацию разрушения.
+
+Кольцевой буфер повтора хранит до 45 секунд с частотой 15 отсчётов в секунду. В PZREC2 одна строка по-прежнему содержит 22 поля. Дополнительные каналы `fx` и маски `parts` необязательны. При обрезке начало клипа получает уже активные эффекты. Старые записи открываются без них. Прежде чем добавлять канал, проверьте предел в 3 МиБ на запись, валидацию и первую секунду отрезка, вырезанного из середины манёвра.
+
+Для визуальной проверки задайте `PREVIEW_TEST_OUTPUT` с путём до существующего пустого каталога и завершающим `/`. Запустите `verification/countermeasure_replay_test.gd` с графикой. Тест сохранит кадры выпуска ЛТЦ, пуска ракеты и разрушенной базы. В графическом режиме он также сравнивает вершины следа до и после перемотки.
+
 ## Воспроизводимые проверки
 
 На Linux после импорта можно выполнить выборочные тесты в отдельных каталогах.
 
 ```bash
 set -e
-for test in air_stores flight_panel update view_gesture rita_fleet mixer; do
+for test in mixed sensors structure rescue countermeasure_replay service_history update; do
     XDG_DATA_HOME="$(mktemp -d)" godot --headless --script "res://verification/${test}_test.gd"
 done
 ```
 
-Полный прогон — `bash verification/check.sh`. В версии 1.6.7 это 98 файлов `*_test.gd` и дополнительный `physics_stress.gd`. Для сравнения приложены [результаты исходной версии](../reports/1.6.4/suite.log). Отдельно проверяйте визуальные изменения, сенсорный ввод, звук и нагрев на телефоне. Частота 60 Гц в физике сама по себе не подтверждает 60 FPS.
+Полный прогон — `bash verification/check.sh`. В версии 1.7.1 это 113 файлов `*_test.gd` и дополнительный `physics_stress.gd`. Для сравнения приложены [результаты исходной версии](../reports/1.6.4/suite.log). Отдельно проверяйте визуальные изменения, сенсорный ввод, звук и нагрев на телефоне. Частота 60 Гц в физике сама по себе не подтверждает 60 FPS.
 
 ### Что проверить вручную
 
@@ -80,6 +95,6 @@ done
 
 ## Android и материалы
 
-Для сборки следуйте [разделу README](../README.md#сборка-и-проверка-android). Базовый пакет `com.pozyvnoy.valley`, версия 1.6.7, код 26, ABI `arm64-v8a`. Подготовка шаблона, адресов провайдеров, выравнивание и подпись идут отдельными шагами. Подписывать обновление нужно прежним ключом владельца. Тестовые APK и ключи в ветку не входят.
+Для сборки следуйте [разделу README](../README.md#сборка-и-проверка-android). Базовый пакет `com.pozyvnoy.valley`, версия 1.7.1, код 28, ABI `arm64-v8a`. Подготовка шаблона, адресов провайдеров, выравнивание и подпись идут отдельными шагами. Подписывать обновление нужно прежним ключом владельца. Тестовые APK и ключи в ветку не входят.
 
 Публичный исходный код не меняет лицензии сторонних материалов. См. [самолёты](../planes/CREDITS.txt), [вертолёты](../fleet/rotors/CREDITS.txt), [рельеф](../planes/TERRAIN.txt), [звук](../sound/SOURCES.txt), [шрифты и значки](../fonts/) и [источники в README](../README.md#источники). Отчёты в `reports/` описывают соответствующие версии игры.

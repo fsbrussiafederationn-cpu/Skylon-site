@@ -26,6 +26,7 @@ class Body:
     var life:=0
 class Scrap:
     var slot:Node3D
+    var tag:=Vector3.ZERO
     var center:=Vector3.ZERO
     var velocity:=Vector3.ZERO
     var spin:=Vector3.ZERO
@@ -256,6 +257,12 @@ func detach(actor:Node3D,section:int,velocity:Vector3)->bool:
     _next=(_next+1)%MAX_FALLING
     _remove(s)
     s.slot=part
+    # Plane 0 is the local player. The viewer uses slots 1..20 for the AI.
+    var channel:=0
+    if game and actor!=game.player:
+        channel=game.traffic.bots.find(actor)+1 if game.traffic else -1
+        if channel==0:channel=-1
+    s.tag=Vector3((_next+MAX_FALLING-1)%MAX_FALLING,channel,section)
     s.age=0.
     b.lost|=1<<section
     actor.set_meta("detached",b.lost)

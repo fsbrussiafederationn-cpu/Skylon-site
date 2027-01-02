@@ -1,8 +1,10 @@
 extends "res://flight/hud.gd"
-## Local flight replay. Samples contain transforms only, never scene or media
+## Local flight replay. Samples contain numeric state only, never scene or media
 ## references. The viewer drives a second airframe, not the live simulation.
 signal closed
 
+const Playback=preload("res://flight/replay_effects.gd")
+const Tracks=preload("res://flight/recorded_tracks.gd")
 const Film=preload("res://sortie/film.gd")
 const Modern=preload("res://sortie/airframe.gd")
 const RATES:=[.25,.5,1.,1.5,2.]
@@ -30,6 +32,11 @@ class Frame:
     var marker:=""
     var flags:=PackedInt32Array()
     var traffic:Array[Transform3D]=[]
+    var hot:=PackedVector3Array()
+    var remote:=PackedVector3Array()
+    var objects:=PackedVector3Array()
+    var field:=PackedVector3Array()
+    var fragments:=PackedVector3Array()
     var legs:=Vector3.ZERO
     # Slot 21 was reserved (integer 1) in the original PZREC2 format.
     # Record phase and speed so stills, reverse seeks and cuts are repeatable.
@@ -63,7 +70,7 @@ class Frame:
         if row[21] is Vector2:f.spin=row[21]
         return f
 
-    func _init(g,time_s:float):
+    func _init(g,time_s:float,record_effects:=true):
         if g==null:return
         var p=g.player
         t=time_s
@@ -96,6 +103,7 @@ class Frame:
         gates=g.trial.passed if is_instance_valid(g.trial) else 0
         if is_instance_valid(g.get("dynamics")) and g.dynamics.get("legs") is Vector3:legs=g.dynamics.legs
         flags=Film.capture(g)
+        if record_effects:Playback.record(g,self)
         if is_instance_valid(g.traffic):
             for bot in g.traffic.bots:traffic.append(bot.transform)
         elif g.get("sortie") and g.sortie.live and g.sortie.live.rescue:
@@ -214,6 +222,7 @@ var _actors_info:Array=[]
 var _has_live_traffic:=false
 var _focus:=-1
 var _film
+var _effects:Playback
 var _album_start:=-1.
 var _cuts:Array=[]
 var _in:=0.
@@ -247,7 +256,7 @@ func _ready():
         return
     frames=game.recorder.clip(game)
     _sync_options()
-    _saved=Frame.new(game,0.)
+    _saved=Frame.new(game,0.,false)
     _restored=false
     review_kind=game.vehicle_id() if game.has_method("vehicle_id") else game.kind
     review_region=game.get("region") if game.get("region")!=null else 0
@@ -309,6 +318,11 @@ func _ready():
     seek(0.)
 
 func _bind_film():
+    if Playback.has_effects(frames):
+        _effects=Playback.new()
+        _review_world.add_child(_effects)
+        var quiet:bool=game.get("up")!=null and game.up.has("mobile") and game.up.mobile.prefs.get("reduced",false)
+        _effects.setup(frames,review_region,quiet)
     if not frames.is_empty() and not frames[0].flags.is_empty() and _model is Model:
         _film=Film.new()
         _film.setup(_model,_actors,frames)
@@ -444,6 +458,7 @@ func seek(t:float):
         if line.length_squared()>.01:
             cam.look_at_from_position(eye,target,up)
         cam.fov=54.
+    if _effects:_effects.seek(frames,i,w,cam,_film)
     if not _colors.is_empty():_trails(i,cam.position)
     queue_redraw()
 
@@ -473,6 +488,9 @@ func _restore():
     for stream in [_motor,_wind]:
         if is_instance_valid(stream):stream.stop()
     if is_instance_valid(_ribbon):_ribbon.queue_free()
+    if is_instance_valid(_effects):
+        _effects.hide()
+        _effects.queue_free()
     if is_instance_valid(_subject):
         _subject.hide()
         _subject.queue_free()
@@ -877,9 +895,11 @@ func save_clip()->String:
         return ""
     var rows:=[]
     var flags:=[]
+    var tracks:={}
     for f in frames:
         var t:float=f.t-frames.front().t
         if t>=_in-.0001 and t<=_out+.0001:
+            Tracks.append(tracks,rows.size(),f)
             rows.append(f.serialize())
             if not f.flags.is_empty():flags.append(f.flags)
     var cuts:=[]
@@ -891,7 +911,7 @@ func save_clip()->String:
         cuts.append(item)
     var cap:=16
     if game.get("up") and game.up.has("races"):cap=game.up.races.cap()
-    var file:=Library.store({"kind":review_kind,"region":review_region,"actors":_actors_info,"colors":_colors,"rows":rows,"cuts":cuts,"parts":flags},cap)
+    var file:=Library.store({"kind":review_kind,"region":review_region,"actors":_actors_info,"colors":_colors,"rows":rows,"cuts":cuts,"parts":flags,"fx":tracks},cap)
     _notify("В медиатеке   /   "+_clock(_out-_in) if file!="" else "Нет места. Проверь лимит и избранное.")
     return file
 
@@ -915,6 +935,7 @@ func _reopen():
         if archive.get("parts",[]).size()==archive.rows.size():f.flags=archive.parts[frames.size()]
         frames.append(f)
         if f.marker!="":_events.append(f)
+    Tracks.apply(archive.get("fx",{}),frames)
     duration=frames.back().t-frames.front().t
     _out=duration
     _cuts=archive.cuts

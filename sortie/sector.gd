@@ -32,6 +32,7 @@ var _target:=Vector3.ZERO
 var _from:=Vector3.ZERO
 var _refresh:=0.
 var _win_time:=0.
+var _centres_of_damage:=PackedVector3Array()
 
 func setup(context):
     game=context
@@ -43,24 +44,7 @@ func setup(context):
     stock=capacity
     _service_time=5.-float(game.sortie.active.skills[1])*.6
     _previous=game.player.position
-    for i in SITES:
-        var root:=Node3D.new()
-        root.name=("Camp" if i%2 else "Garrison")+str(i+1)
-        add_child(root)
-        root.position=Lots.LOTS[game.region][i]
-        root.rotation.y=PI*[0,1,.5,1.5][i]
-        centers.append(root.position)
-        _roots.append(root)
-        _blocks.append(Town.new().build(root,i,game.region,paint[0],paint[1],i%2==1))
-        _remaining.append(1)
-        _marks.append(-1.)
-        hp.append(4)
-        _hits.append(0)
-    for k in 6:_vehicles.append(Column.batch(self,paint[0],k,SITES if k>=4 else MAX_UNITS))
-    for j in MAX_UNITS:
-        _health.append([5,4,2][CLASS[j%4]])
-        _positions.append(Vector3.ZERO)
-        _angles.append(0.)
+    _assemble(game.region,paint)
     _prepare_carriage(paint[0])
     _prepare_particles()
     _load()
@@ -71,6 +55,29 @@ func setup(context):
     game.sparks.outposts=self
     game.hud.draw.connect(_hud)
     print("[Sector] ",game.region," / 2 ППД + 2 ПВД / ",MAX_UNITS," machines")
+
+# Replays build only the fixed sites and vehicle batches. They have no
+# connection to flight callbacks, the score, or the real sortie.
+func _assemble(region:int,paint:Array):
+    _centres_of_damage.resize(SITES)
+    for i in SITES:
+        var root:=Node3D.new()
+        root.name=("Camp" if i%2 else "Garrison")+str(i+1)
+        add_child(root)
+        root.position=Lots.LOTS[region][i]
+        root.rotation.y=PI*[0,1,.5,1.5][i]
+        centers.append(root.position)
+        _roots.append(root)
+        _blocks.append(Town.new().build(root,i,region,paint[0],paint[1],i%2==1))
+        _remaining.append(1)
+        _marks.append(-1.)
+        hp.append(4)
+        _hits.append(0)
+    for k in 6:_vehicles.append(Column.batch(self,paint[0],k,SITES if k>=4 else MAX_UNITS))
+    for j in MAX_UNITS:
+        _health.append([5,4,2][CLASS[j%4]])
+        _positions.append(Vector3.ZERO)
+        _angles.append(0.)
 
 func title(i:int)->String:
     return ("ПВД " if i%2 else "ППД ")+TITLES[i]
@@ -131,9 +138,9 @@ func _show(kind:int,j:int,rotation_y:float):
     dest.set_instance_color(_count[kind],PAINT[j>>2])
     _count[kind]+=1
 
-func _move(delta:float):
+func _move(delta:float,view:=Vector3.INF):
     _clock+=delta
-    var player_at:Vector3=game.player.position
+    var player_at:Vector3=game.player.position if view==Vector3.INF else view
     _count.fill(0)
     for i in SITES:
         var draw:=player_at.distance_squared_to(centers[i])<NEAR*NEAR
@@ -297,6 +304,7 @@ func _damage(site:int,amount:int,spot:Vector3)->int:
     if not _remaining[site]:return -1
     hp[site]=maxi(0,hp[site]-amount)
     var local:=_roots[site].to_local(spot)
+    _centres_of_damage[site]=local
     _blocks[site][4].set_shader_parameter("event_at",Vector2(local.x,local.z))
     _show_damage(site,false)
     if hp[site]>0:

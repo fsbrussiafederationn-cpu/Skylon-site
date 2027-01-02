@@ -86,6 +86,7 @@ static func read_clip(f:String)->Dictionary:
     if d.get("colors",[]) is not Array or d.get("colors",[]).size() not in [0,5]:return {}
     for color in d.get("colors",[]):
         if color is not int:return {}
+    if d.has("fx") and not preload("res://flight/recorded_tracks.gd").valid(d.fx,d.rows.size()):return {}
     if d.has("parts"):
         if d.parts is not Array or (not d.parts.is_empty() and d.parts.size()!=d.rows.size()):return {}
         for flags in d.parts:

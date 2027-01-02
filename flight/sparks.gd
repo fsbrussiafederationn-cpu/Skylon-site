@@ -1,4 +1,4 @@
-extends MeshInstance3D
+extends "res://flight/burst_mesh.gd"
 ## Shared draw for the hot exhaust, flare bursts and hit accents.
 var outposts:Node3D
 var reply_actor:Node3D
@@ -13,9 +13,6 @@ var sweep := 0.
 var glint := 0.
 var other:Node3D
 var end := Vector3.ZERO
-var _drawing:=false
-var painter := ImmediateMesh.new()
-var paint := ShaderMaterial.new()
 const Comet=preload("res://flight/comet.gd")
 var token=Comet.new()
 var response=Comet.new()
@@ -90,30 +87,7 @@ func _ready():
     plumes.setup(reduced,dark)
     add_child(plumes)
     add_child(response)
-    mesh=painter
-    cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-    paint.shader=preload("res://flight/ember.gdshader")
-
-func line(a:Vector3,b:Vector3,right:Vector3,color:Color,kind:=0.):
-    if not _drawing:
-        painter.surface_begin(Mesh.PRIMITIVE_TRIANGLES,paint)
-        _drawing=true
-    painter.surface_set_color(color)
-    painter.surface_set_uv(Vector2(kind,0))
-    painter.surface_add_vertex(a-right)
-    painter.surface_set_uv(Vector2(kind,1))
-    painter.surface_add_vertex(a+right)
-    painter.surface_set_uv(Vector2(kind+1.,1))
-    painter.surface_add_vertex(b+right)
-    painter.surface_add_vertex(b+right)
-    painter.surface_set_uv(Vector2(kind+1.,0))
-    painter.surface_add_vertex(b-right)
-    painter.surface_set_uv(Vector2(kind,0))
-    painter.surface_add_vertex(a-right)
-
-func star(a:Vector3,rad:float,c:Color,eye:Basis):
-    var x:=eye.x*rad*1.63
-    line(a-x,a+x,eye.y*rad*1.63,c,2.)
+    super()
 
 func _flame(at:Vector3,back:Vector3,scale_fx:float,age:float,eye:Basis):
     var fade:=1.-smoothstep(2.1,3.8,age)
@@ -127,7 +101,7 @@ func _flame(at:Vector3,back:Vector3,scale_fx:float,age:float,eye:Basis):
 
 func tick(dt:float,player:Node3D,eye:Basis,series=null):
     plumes.advance(dt,breeze,reduced)
-    if painter.get_surface_count(): painter.clear_surfaces()
+    clear()
     if _pending and sweep>0.:_begin(player)
     token.visible=false
     response.visible=false
@@ -187,6 +161,4 @@ func tick(dt:float,player:Node3D,eye:Basis,series=null):
             line(end+v*age,end+v*age*.62,eye.y*rad*.025,Color(1,.52,.17,1.-age))
             star(end+v*age,rad*.10,Color(1,.74,.38,1.-age),eye)
         glint=maxf(0.,glint-dt)
-    if _drawing:
-        painter.surface_end()
-        _drawing=false
+    finish()
