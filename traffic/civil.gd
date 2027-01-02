@@ -91,6 +91,7 @@ func _airway(dt:float,w:int):
     liner.transform=Transform3D(Basis.looking_at(front,Vector3.UP)*Basis(Vector3.BACK,turn*.11),pos)
 
 func _occupied(p:Vector3,v:Vector3)->bool:
+    if is_instance_valid(_g.get("traffic")) and _g.traffic.get("priority"):return true
     for t in [0.,3.,7.,12.,16.]:
         var at:Vector3=p+v*t
         if at.y<140. and absf(at.x)<83. and absf(at.z)<1890.:return true

@@ -201,7 +201,7 @@ static func direction(p,source:Vector3)->String:
 
 func _traffic(g,live):
     var failed:bool=live!=null and live.health._jammed
-    _incoming=g.warning>0.
+    _incoming=g.warning>0. and (live==null or live._warned)
     if _incoming and not failed:
         var line:="MissileMissile"
         if g.sparks and is_instance_valid(g.sparks.opponent):

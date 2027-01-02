@@ -104,7 +104,23 @@ func _park(a:Vector3):
         for k in [-3.,2.,6.]:
             body.tube(p+Vector3(-2.4,1.1,k),p+Vector3(2.4,1.1,k),1.1,1.1,DARK,6)
 
-func build(parent:Node3D,id:int,region:int,surface:Material,bulb:Material):
+func _shelter(at:Vector3):
+    _foot(at,30,11,45)
+    var canvas:=steel.lerp(Color("666a43"),.48)
+    body.box(at+Y*3,Vector3(28,6,43),canvas.darkened(.22))
+    for side in [-1,1]:
+        body.box(at+X*side*7.1+Y*8,Vector3(15.7,.64,45),canvas,Basis(Z,-side*.33))
+        for bar in range(-20,21,10):
+            var p:=at+Vector3(0,0,bar)
+            body.beam(p+Y*10.65,p+X*side*16,.22,.35,PALE)
+            body.beam(p+X*side*13+Y*6,p+X*side*16,.26,.29,DARK)
+        body.box(at+Z*side*21.58+Y*2.7,Vector3(9,5.5,.4),DARK)
+        body.box(at+Z*side*21.8+Y*5.55,Vector3(10,.5,.9),canvas.lightened(.18))
+        var edge:Vector3=at+Z*side*21.44
+        body.quad(edge-X*14+Y*5.8,edge+X*14+Y*5.8,edge+Y*10.6,edge-X*.08+Y*10.6,canvas)
+    ruin.beam(at+Z*21,at-Z*21+Y*3,5.,2.,DARK)
+
+func build(parent:Node3D,id:int,region:int,surface:Material,bulb:Material,temporary:=false):
     var groups:=[]
     rng.seed=273+id
     steel=[Color("636d59"),Color("77888d"),Color("998266"),Color("5b7469"),Color("626d71")][region]
@@ -133,12 +149,24 @@ func build(parent:Node3D,id:int,region:int,surface:Material,bulb:Material):
     var off:float=offsets[id]
     for i in 4:
         var x:float=[-174.,-72.,72.,174.][i]
-        _arch(Vector3(x,0,-94+(off if (id+i)%2==1 else 0.)),79,93)
+        if temporary:
+            for j in [-1,1]:
+                for z in [-115,-49]:_shelter(Vector3(x+j*19,0,z))
+        else:_arch(Vector3(x,0,-94+(off if (id+i)%2==1 else 0.)),79,93)
         for side in [-1,1]:
             road.box(Vector3(x+side*35,.15,-36),Vector3(.55,.08,39),LINE)
     groups.append(body.finished(parent,"Hangars",surface))
     body=Kit.new()
-    _tower(Vector3(51+off,0,52))
+    if temporary:
+        var a:=Vector3(62,0,52)
+        _foot(a,14,34,14)
+        body.box(a+Y*3.,Vector3(12,6,14),steel)
+        body.tube(a+Y*6,a+Y*34,.5,.21,DARK,6)
+        for corner in [X,-X,Z,-Z]:
+            body.beam(a+corner*12.,a+Y*28,.13,.13,PALE)
+        lamps.box(a+Y*34,Vector3(1.,1.,1.),RED)
+        ruin.box(a+Y*1.6,Vector3(12,3,14),DARK)
+    else:_tower(Vector3(51+off,0,52))
     for j in 3:
         _hut(Vector3(-185+j*68,0,126-off),PALE.darkened(.155*j))
     groups.append(body.finished(parent,"Tower",surface))

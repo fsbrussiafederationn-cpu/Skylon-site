@@ -25,6 +25,7 @@ const PARK:=Vector3(-3.7,0,14.4)
 var _paint=StandardMaterial3D.new()
 var truck:Node3D
 var cargo:MultiMesh
+var _cargo_mix:=PackedByteArray([0,0,0,0,0,0,0])
 var _truck_stores=preload("res://flight/store_batch.gd").new()
 var _mobile_key:=-1
 var mobile:=MeshInstance3D.new()
@@ -153,8 +154,15 @@ func build(services):
 
 func prepare(wing):
     _truck_stores.pair(wing.primary,wing.alternate)
-    for i in Wing.COUNT:
-        _truck_stores.slot(i,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*Wing.SCALE),BAYS[i]),true)
+    # The next empty rail is at the back of the truck, even after a
+    # one-sided loss. The two batches keep their own populated prefixes.
+    for i in wing.capacity:
+        var key:int=wing.key_at(wing.capacity-1-i)
+        var secondary:bool=wing.alternate!=0 and key==wing.alternate
+        var batch:MultiMesh=_truck_stores.extra.multimesh if secondary else cargo
+        var n:int=_cargo_mix[i] if secondary else i-_cargo_mix[i]
+        batch.set_instance_transform(n,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*Wing.SCALE),BAYS[i]))
+        _cargo_mix[i+1]=_cargo_mix[i]+int(secondary)
 
 func _lift(key:int):
     if key==_mobile_key:return

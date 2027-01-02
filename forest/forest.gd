@@ -37,7 +37,7 @@ func _ready() -> void:
 				if absf(center.x-dest.x)<1900 and absf(center.z-dest.y)<5150:affected=true
 			var sites:=[]
 			if outposts:
-				for place:Vector3 in preload("res://systems/plateaus.gd").LOTS[0]:
+				for place:Vector3 in preload("res://systems/plateaus.gd").LOTS[region]:
 					if absf(center.x-place.x)<1900 and absf(center.z-place.z)<1900:
 						sites.append(place)
 						affected=true

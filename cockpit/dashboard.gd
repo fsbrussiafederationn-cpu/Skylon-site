@@ -1,5 +1,6 @@
 extends Control
 ## One refresh-limited instrument atlas for the entire 3D panel.
+const Types=preload("res://cockpit/types.gd")
 const FONT=preload("res://fonts/NotoSansDisplay.ttf")
 const Pilot=preload("res://flight/player.gd")
 const BG:=Color("061016")
@@ -45,7 +46,7 @@ func _dial(origin:Vector2,radius:float,value:float,caption:String,reading:String
         draw_circle(origin,radius-6,BG)
         _s("ОТКАЗ",origin.x,origin.y+6,21,AMBER)
         return
-    var brass:bool=game.kind==2
+    var brass:bool=cabin.type_id in Types.VINTAGE
     var shell:=BRASS if brass else EDGE
     draw_circle(origin,radius+4,Color("040608"),true,-1,true)
     draw_circle(origin,radius,shell.darkened(.4),true,-1,true)
@@ -126,7 +127,7 @@ func _value_bar(x:float,title:String,v:float,col:Color):
 func _jets():
     var p=game.player
     var v=data
-    var glass:bool=game.kind==1
+    var glass:bool=cabin.type_id in Types.GLASS
     var realfuel:float=v.fuel
     if glass:_block(20,18,1160,315)
     else:
@@ -135,7 +136,9 @@ func _jets():
         _block(853,22,313,302)
     var speed_color:=AMBER if p.stalled else ink
     var height_color:=RED if v.low else ink
-    if glass:
+    if Pilot.Fleet.rotor(cabin.type_id):
+        _drift(speed_color,height_color)
+    elif glass:
         _s("СКОРОСТЬ",142,72,24,DIM)
         _s("—" if cabin.offline==3 else "%03d"%v.speed,130,141,60 if v.speed>=1000 else 69,speed_color)
         _s("КМ/Ч",253,141,22,DIM)
@@ -148,8 +151,12 @@ func _jets():
     else:
         _dial(Vector2(118,124),79,v.speed_ratio,"КМ/Ч",str(v.speed),speed_color,p.stalled)
         _dial(Vector2(267,124),77,clampf(game.altitude/8000.,0.,1.),"М",str(v.height),height_color,v.low)
-        _s("ПОТОК",100,254,19,DIM)
-        _s("M %.2f"%v.mach,241,258,33,WHITE)
+        if cabin.type_id in [13,14]:
+            _s("КРЫЛО" if cabin.type_id==13 else "СОПЛО",119,254,19,DIM)
+            _s("%d°"%v.angle,244,258,33,WHITE)
+        else:
+            _s("ПОТОК",100,254,19,DIM)
+            _s("M %.2f"%v.mach,241,258,33,WHITE)
         _rect(62,280,257,8,EDGE)
         _rect(62,280,clampf(v.mach,0.,1.)*257,8,AMBER if v.mach>1. else ink)
     _tape(v.heading)
@@ -163,7 +170,20 @@ func _jets():
     _s("G",449,173,19,DIM)
     _s("%+d"%v.climb,748,147,22,ink)
     _s("М/С",748,173,18,DIM)
-    _dial(Vector2(947,119),81,p.engine,"ДВИГ","%d%%"%roundi(p.engine*100.),ink)
+    _s(Types.PANEL[cabin.type_id],976,55,18,ink)
+    if cabin.type_id in Types.TWIN:
+        for i in 2:
+            var output:float=v.output[i]
+            var x:=918+102*i
+            var col:=RED if v.stopped&(1<<i) else ink
+            _s("ЛЕВ" if i==0 else "ПР",x,91,16,DIM)
+            draw_arc(Vector2(x,150),41.,-PI*1.1,.1*PI,26,EDGE,6.,true)
+            draw_arc(Vector2(x,150),41.,-PI*1.1,PI*(1.2*output-1.099),26,col,6.,true)
+            _s("%d"%roundi(output*100.),x,158,28,col)
+    else:
+        _dial(Vector2(967,135),68,p.engine,"ДВИГ","%d%%"%roundi(p.engine*100.),ink)
+    if v.remaining>=0:
+        _s("РЕЗ.  %02d:%02d"%[mini(v.remaining/60,99),v.remaining%60],962,202,18,AMBER if v.leaking else DIM)
     _value_bar(1114,"ТОПЛ",realfuel,AMBER if realfuel<.20 else ink)
     _s(v.status,962,239,23,v.alert)
     if cabin.running or cabin.chrono>0.:
@@ -171,34 +191,68 @@ func _jets():
         if cabin.lap>=0.:_s("L  "+cabin.elapsed(cabin.lap),962,308,20,ink)
     else:
         _s("%02d:%02d"%[int(game.clock/60.)%100,int(game.clock)%60],962,285,32,WHITE)
+    _locks(450.,250.)
     for k in 2:
-        var x:=432+292*k
-        var ratio:float=p.gear if k==0 else p.flap
-        var col:=AMBER if ratio>.01 and ratio<.99 else GREEN if ratio>.99 else DIM
-        _s("ШАС" if k==0 else "ЗАК",x+19,244,17,col)
-        _rect(x-2,260,46,8,EDGE)
-        _rect(x-2,260,46*ratio,8,col)
+        var x:=743
+        var col:=AMBER if v.angles.x!=v.angles.y else GREEN if v.angles[k]>0 else DIM
+        if not Pilot.Fleet.rotor(cabin.type_id):
+            _s(("Л " if k==0 else "П ")+str(v.angles[k])+"°",x,240+k*29,18,col)
 
 func _vintage():
     var p=game.player
     var v=data
-    var dial:=Color("ffe8bb")
+    var dial:=ink
     for x in [142,1058]:
         for y in [45,132,219,306]:
             _l(Vector2(x-36,y),Vector2(x+36,y),BRASS.darkened(.5),3.)
     _dial(Vector2(245,174),94,v.speed_ratio,"КМ/Ч",str(v.speed),dial,p.stalled)
-    _dial(Vector2(414,100),79,p.engine,"ОБ.","%d%%"%roundi(p.engine*100.),dial)
+    if cabin.type_id in Types.TWIN:
+        _dial(Vector2(414,100),79,v.output.x,"ЛЕВ.","%d%%"%roundi(v.output.x*100.),dial,v.stopped&1!=0)
+    else:
+        _dial(Vector2(414,100),79,p.engine,"ОБ.","%d%%"%roundi(p.engine*100.),dial)
     _dial(Vector2(414,261),74,v.heading/360.,"КУРС","%03d"%roundi(v.heading),dial)
     _attitude(Vector2(600,184),101)
-    _dial(Vector2(786,100),79,v.fuel,"БАК","%d%%"%roundi(v.fuel*100.),dial,v.fuel<.2)
+    if cabin.type_id in Types.TWIN:
+        _dial(Vector2(786,100),79,v.output.y,"ПР.","%d%%"%roundi(v.output.y*100.),dial,v.stopped&2!=0)
+        _value_bar(89,"БАК",v.fuel,AMBER if v.fuel<.20 else ink)
+        _locks(1117.,197.)
+    else:
+        _dial(Vector2(786,100),79,v.fuel,"БАК","%d%%"%roundi(v.fuel*100.),dial,v.fuel<.2)
     _dial(Vector2(786,261),74,.5+p.velocity.y/120.,"М/С","%+d"%v.climb,dial)
     _dial(Vector2(955,174),94,clampf(game.altitude/8000.,0.,1.),"М",str(v.height),dial,v.low)
     _s(v.status,600,329,18,v.alert)
     if cabin.running or cabin.chrono>0.:_s(cabin.elapsed(cabin.chrono),600,32,26,AMBER)
+    else:_s(Types.PANEL[cabin.type_id],600,35,23,dial)
+    if v.remaining>=0:_s("%02d:%02d"%[mini(v.remaining/60,99),v.remaining%60],600,63,18,RED if v.leaking else DIM)
+
+func _locks(x:float,y:float):
+    var lo:Color=AMBER if game.player.gear>.02 else EDGE
+    _s("ШАССИ",x,y-24,16,DIM)
+    for k in 3:
+        var c:=Vector2(x+(k-1.5)*32. if k else x,y+20. if k else y)
+        draw_circle(c,7.,GREEN if data.locks&(1<<k) else lo,true,-1,true)
+
+func _drift(speed_color:Color,height_color:Color):
+    var p=game.player
+    var m:Vector3=p.basis.inverse()*p.velocity
+    var offset:=Vector2(m.x,m.z)*5.
+    var origin:=Vector2(184.,164.)
+    for r in [38.,77.]:draw_circle(origin,r,EDGE,false,2.,true)
+    _l(origin-Vector2(94.,0.),origin+Vector2(94.,0.),EDGE)
+    _l(origin-Vector2(0.,92.),origin+Vector2(0.,92.),EDGE)
+    var end:=origin+offset.limit_length(77.)
+    _l(origin,end,ink,3.7)
+    draw_circle(end,6.,ink)
+    _s("ВИСЕНИЕ" if p.rotor.hold else "СНОС",182,61,23,ink)
+    _s("ШАГ  %d%%"%roundi(p.rotor._lift*100.),186,298,23,PALE)
+    _s("—" if cabin.offline==3 else "%d"%data.speed,74,114,27,speed_color)
+    _s("КМ/Ч",74,139,15,DIM)
+    _s("—" if cabin.offline==2 else "%d"%data.height,298,114,25,height_color)
+    _s("М",298,139,15,DIM)
 
 func refresh():
     var p=game.player
-    ink=[GREEN,BLUE,BRASS][game.kind]
+    ink=Color(Types.INK[cabin.type_id])
     var speed:float=p.instrument_speed()*3.6
     var top_kmh:float=Pilot.Fleet.TOP_KMH[p.airframe] if p.airframe>=0 else Pilot.PROFILES[game.kind].top_kmh
     var climb:float=p.velocity.y
@@ -219,12 +273,41 @@ func refresh():
         status="ВЫСОТА" if low else "СРЫВ"
         alert=RED
     data={"speed":roundi(speed),"height":roundi(maxf(0.,game.altitude)),"climb":roundi(climb),"heading":fposmod(rad_to_deg(p.heading),360.),"speed_ratio":clampf(speed/top_kmh,0.,1.),"low":low,"mach":mach,"fuel":f,"slip":lateral*4.,"status":status,"alert":alert}
+    var ops=game.sortie.live if game.get("sortie") else null
+    data.remaining=-1
+    data.leaking=false
+    data.locks=7 if p.gear>.99 else 0
+    data.angles=Vector2i.ONE*roundi(p.flap*30.)
+    data.stopped=0
+    data.step=3
+    data.dead=false
+    data.output=Vector2.ONE*p.engine
+    data.angle=0
+    if ops:
+        var sys=ops.health
+        data.step=ops.crew.step
+        data.dead=sys._jammed
+        data.stopped=sys._motor_out
+        data.locks=sys.locks
+        data.angles=Vector2i(sys.degrees(0),sys.degrees(1))
+        data.leaking=sys.leak>0.
+        data.remaining=sys.fuel_time()
+        if cabin.type_id in Types.TWIN:
+            var a:float=smoothstep(0.,78.,game.condition.integrity[4])
+            var b:float=smoothstep(0.,78.,game.condition.integrity[5])
+            data.output=(Vector2(a,b)*p.engine*2./maxf(.001,a+b)).clamp(Vector2.ZERO,Vector2.ONE)
+        if cabin.type_id==13:data.angle=roundi(20.+48.*ops.rig.model.sweep)
+        if cabin.type_id==14:data.angle=roundi(90.*ops.rig.vector_power)
+        if data.step<3:data.status=["","ПИТАНИЕ","ПУСК"][data.step]
     count+=1
     queue_redraw()
 
 func _draw():
     if data.is_empty() or not is_instance_valid(game) or not is_instance_valid(game.player):return
     draw_set_transform(Vector2.ZERO,0.,size/Vector2(1200.,348.))
-    _rect(0,0,1200,348,Color("2b211b") if game.kind==2 else Color("172029"))
-    if game.kind==2:_vintage()
+    _rect(0,0,1200,348,Color(Types.FACE[cabin.type_id]).darkened(.59))
+    if cabin.type_id in Types.VINTAGE:_vintage()
+    elif data.step==0 or data.dead:
+        _rect(20,18,1160,315,Color("030608"))
+        if data.step>0:_s("РЕЗЕРВНОЕ ПИТАНИЕ",600,176,27,AMBER)
     else:_jets()

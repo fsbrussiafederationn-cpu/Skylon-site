@@ -1,6 +1,7 @@
 extends RefCounted
 ## Local mesh anchors (baked in verification/bake_marks.gd). One draw for
 ## all close aircraft. Hide worn marks during replay and after respawn.
+const Panels=preload("res://sortie/sections.gd")
 const LIMIT:=6
 const MAX_DRAW:=36
 const AGE:=24.
@@ -14,6 +15,7 @@ class Surface:
     var body:MeshInstance3D
     var points:PackedVector3Array
     var marks:Array[Scuff]=[]
+    var model_id:=0
     var cursor:=0
     var aircraft:Node3D
     var life:=-1
@@ -49,6 +51,7 @@ func setup(parent:Node3D,g):
     sheet.material_override=ink
     parent.add_child(sheet)
     _bind(g.player,g.craft,atlas,g.vehicle_id())
+    if not g.traffic:return
     for bot:Node3D in g.traffic.bots:
         _bind(bot,bot,atlas,100+int(bot.get_meta("vehicle_id",bot.get_meta("kind",0))))
 
@@ -58,6 +61,7 @@ func _bind(actor:Node3D,craft:Node3D,atlas:Dictionary,id:int):
     skin.body=craft.find_child("DistantAircraft" if id>=100 else "Body",true,false)
     if not skin.body:return
     skin.points=atlas[id]
+    skin.model_id=id%100
     skin.aircraft=actor
     _parts[actor]=skin
 
@@ -97,11 +101,15 @@ func tick(dt:float,effects):
             skin.timer=0.
             continue
         skin.timer-=dt
+        var gone:=int(actor.get_meta("detached",0))
         var near:=actor.global_position.distance_squared_to(_eye.global_position)<310.*310.
         for m in skin.marks:
             if m.left<=0.:continue
             m.left-=dt
             if m.left<=0. or not near or count>=MAX_DRAW:continue
+            if gone and gone&(1<<Panels.band(skin.model_id,m.pos)):
+                m.left=0.
+                continue
             var point:=skin.body.to_global(m.pos)
             var normal:Vector3=(skin.body.global_basis*m.normal).normalized()
             if normal.length_squared()<.5:continue

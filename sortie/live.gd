@@ -4,12 +4,24 @@ const Fleet=preload("res://fleet/catalog.gd")
 const Plan=preload("res://sortie/plan.gd")
 const Stores=Plan.Stores
 const Kit=preload("res://cockpit/shell.gd")
-const RADARS:=["Обзор 360°","Сектор","Сопровождение"]
+const RADARS:=["Поиск","Ближний бой","Сопровождение"]
+const Awareness=preload("res://sortie/awareness.gd")
+var sensors=Awareness.new()
+var helmet=preload("res://cockpit/helmet.gd").new()
+var _warned:=true
 const DEFENCE:=["Тепловые","Диполи","Смешанные"]
 const TONE:=Color("8eeccb")
 const AMBER:=Color("ffbb79")
 const ALERT:=Color("ff795f")
 var rig=preload("res://sortie/rig.gd").new()
+var escape=preload("res://sortie/escape.gd").new()
+var surface_sounds=preload("res://sound/panels.gd").new()
+var checklist=preload("res://sortie/checklist.gd").new()
+var support=preload("res://sortie/support.gd").new()
+var sections=preload("res://sortie/sections.gd").new()
+var crew=preload("res://sortie/human.gd").new()
+var samples=preload("res://sortie/second_chance.gd").new()
+var logbook=preload("res://sortie/black_box.gd").new()
 var health=preload("res://sortie/systems.gd").new()
 var eyes=preload("res://sortie/optics.gd").new()
 var game
@@ -27,6 +39,7 @@ var source:Node3D
 var tracking:Node3D
 var option:=0
 var scenario
+var rescue
 var _strips:MeshInstance3D
 var _strip_duration:=0.
 var _water_held:=0.
@@ -43,15 +56,32 @@ func setup(g,continuing:bool):
     cfg=g.sortie.active
     vehicle=g.vehicle_id()
     g.player.deck_mode=g.sortie.current.get("deck",false)
+    logbook.setup(g)
+    samples.setup(g)
     health.setup(g,continuing)
     rig.setup(g)
     # Carrier and sea starts relocate the player and reset its flight profile.
     g.player._profile=health.tuned
+    sensors.setup(g)
     if g.traffic:_make_dipoles()
     eyes.setup(g)
+    crew.setup(g)
+    g.player.add_child(surface_sounds)
+    surface_sounds.setup(g)
+    add_child(sections)
+    sections.setup(g)
+    add_child(support)
+    support.setup(g)
+    checklist.setup(g)
+    add_child(escape)
+    escape.setup(g)
     if not g.sortie.current.is_empty():
         scenario=preload("res://sortie/scenario.gd").new()
         scenario.setup(g)
+        if g.sortie.current.get("rescue",false):
+            rescue=preload("res://sortie/rescue.gd").new()
+            add_child(rescue)
+            rescue.setup(g,support.wingman)
     g.hud._layout()
     g.hud.draw.connect(_hud)
     _configured=true
@@ -73,6 +103,8 @@ func _make_dipoles():
     _strips.hide()
 
 func round_id()->int:
+    var rail=game.craft.wing
+    if rail and rail.alternate and cfg.seek==2 and cfg.get("round_id",0)==0:return rail.key_at(rail.count-1)
     return Stores.resolve(vehicle,cfg,game.craft.wing.count if game.craft.wing else 0)
 
 func guidance()->int:
@@ -85,7 +117,7 @@ func radar_round()->bool:
     return Stores.radio(round_id())
 
 func can_track(other:Node3D)->bool:
-    if not other:return false
+    if not other or vehicle not in Awareness.EQUIPPED or not health.radar_on():return false
     if game.focus_ring and other==game.focus_ring.current and cfg.radar==2:return true
     if cfg.radar==1:
         var d:Vector3=game.player.to_local(other.position)
@@ -94,10 +126,10 @@ func can_track(other:Node3D)->bool:
 
 func radar_range()->float:
     var span:float=9000. if cfg.radar==1 else 6000.
-    return span*(.35+.65*health.parts[2]*.01)
+    return span*(1.-health.spar.wear[health.Panels.DISH]*.006) if health.radar_on() else 0.
 
 func radar_show(other:Node3D)->bool:
-    if health._jammed:return false
+    if not health.radar_on() or vehicle not in Awareness.EQUIPPED:return false
     if cfg.radar==2:return other==tracking
     return can_track(other)
 
@@ -106,11 +138,16 @@ func enter_scan(other:Node3D)->bool:
     if health._jammed:return false
     return can_track(other) and game.player.position.distance_squared_to(other.position)<=radar_range()*radar_range()
 
-func on_warning(actor:Node3D):
+func on_warning(actor:Node3D,key:=-1):
     _illumination=false
     source=actor
-    threat_type=repeated%2
+    threat_type=int(Stores.radio(key)) if key>=0 else repeated%2
     repeated+=1
+    sensors.launched(key if key>=0 else (2 if threat_type==1 else 301))
+    _warned=sensors.warning_available()
+    if not _warned:
+        rwr=0.
+        return
     rwr=3.5
     _announce=0.
     _direction()
@@ -148,13 +185,23 @@ func _defend():
         rwr=0.
         g.alert_time=randf_range(9.,16.)
         g._say("Захват сорван   /   "+("Тепловые" if threat_type==0 else "Диполи"))
-    else:g._say("Нужны "+("тепловые ловушки" if threat_type==0 else "диполи"))
+    elif _warned:g._say("Нужны "+("тепловые ловушки" if threat_type==0 else "диполи"))
 
 func action(key:String)->bool:
     if not _configured:return false
     var g=game
+    if crew.step<3 and key not in ["pause","camera"]:
+        if key in ["power","skip"]:crew.press()
+        return true
+    if crew.unconscious>0. and key not in ["pause","camera"]:return true
     if rig.action(key):return true
     match key:
+        "status":checklist.toggle()
+        "eject":
+            if g.player.airborne and Fleet.jet(vehicle):
+                escape.requested=true
+                g._finish("Катапультирование")
+            else:g._say("Катапультирование недоступно")
         "systems":
             g.action("pause")
             if g.screen:g.screen._click("ops_live")
@@ -169,19 +216,25 @@ func action(key:String)->bool:
         "flare":_defend()
         "gear":
             if health.gear_fault:g._say("Шасси повреждены")
+            elif health.released:g._say("Резервный выпуск · уборка заблокирована")
+            elif health.jammed_gear:g._say("Нет давления · Борт → Резервный выпуск")
             elif g.player.afloat:g._say("Для выхода на сушу взлети с воды")
             else:return false
         "flap":
             if not health.flap_fault:return false
             g._say("Закрылки повреждены")
         "visor":
-            if Fleet.jet(vehicle):
+            if health._jammed:g._say("Нет питания шлема")
+            elif Fleet.jet(vehicle):
                 cfg.visor=1-cfg.visor
                 g._say("Нашлемный прицел" if cfg.visor else "Прицел по курсу")
         "optic":
             if not health._jammed:eyes.cycle()
             g._say(Plan.OPTICS[eyes.glasses] if not health._jammed else "Отказ электрики")
         "radar":
+            if not sensors.equipment() or not health.radar_on():
+                g._say("Отказ РЛС" if sensors.equipment() else "На борту нет РЛС")
+                return true
             cfg.radar=(cfg.radar+1)%3
             tracking=null
             g._say(RADARS[cfg.radar])
@@ -203,7 +256,7 @@ func quick()->String:
     if vehicle==14:return "vector"
     if rig.chute and not game.player.airborne and game.player.speed>6. and (not rig.chute_spent or rig.chute_open):return "chute"
     if vehicle==15 and game.traffic:return "turret"
-    if game.traffic:return "radar"
+    if game.traffic and sensors.equipment():return "radar"
     return "optic"
 
 func _quick_name(key:String)->String:
@@ -214,7 +267,7 @@ func _quick_name(key:String)->String:
         "chute":return "ОТЦЕПИТЬ" if rig.chute_open else "ПАРАШЮТ"
         "vector":return "МАРШ" if rig.vector_mode else "ВВП"
         "turret":return "ТУРЕЛЬ"
-        "radar":return ["ОБЗОР","СЕКТОР","ЦЕЛЬ"][cfg.radar]
+        "radar":return ["ПОИСК","БЛИЖНИЙ","ЦЕЛЬ"][cfg.radar]
     return ["НОЧЬ","ОПТИКА","ТЕПЛО"][eyes.glasses]
 
 func _scan(dt:float):
@@ -223,15 +276,9 @@ func _scan(dt:float):
     if _next_scan>0.:return
     _next_scan=.16
     var g=game
-    var prev:=_illumination
-    var other=g.nearest
-    _illumination=false
-    if not health._jammed and g.player.airborne and g.warning<=0. and g.alert_time<2.8 and is_instance_valid(other) and other.visible and other.get_child_count()>0:
-        var rack=other.get_child(0).get("wing")
-        if rack and rack.count>0 and g._seen_by(other,g.player):
-            source=other
-            _illumination=true
-            if not prev:g.sound.cue("chime",.26,.94)
+    sensors.scan()
+    _illumination=sensors.stage in [1,2]
+    if _illumination:source=sensors.emitter
     _thermal_contacts.clear()
     if eyes.glasses==2 and not health._jammed:
         for bot in g.traffic.bots:
@@ -243,6 +290,9 @@ func step(dt:float):
     var g=game
     var p=g.player
     if eyes.strict and g.distance_mode!=2:g.distance_mode=2
+    sections.tick(dt)
+    support.tick(dt)
+    checklist.tick(dt)
     rig.tick(dt)
     if g.phase=="end":return
     if g.traffic:
@@ -258,7 +308,7 @@ func step(dt:float):
             _strips.scale=Vector3.ONE*(.36+life*3.2)
             _strips.transparency=smoothstep(1.75,3.3,life)
             if _strip_duration==0.:_strips.hide()
-        if g.warning>0.:
+        if g.warning>0. and _warned and sensors.receiver():
             rwr=g.warning
             _direction()
             _announce-=dt
@@ -286,7 +336,8 @@ func step(dt:float):
     if health._jammed and eyes.glasses!=0:
         eyes.glasses=0
         eyes.apply()
-    if scenario:scenario.tick(dt)
+    if rescue:rescue.tick(dt)
+    elif scenario:scenario.tick(dt)
 
 func _hud():
     var g=game
@@ -307,9 +358,8 @@ func _hud():
         h.draw_line(c+d*13.,c+side*11.,color,3.,true)
         h.draw_line(c+d*13.,c-side*11.,color,3.,true)
         if rwr>0.:h._text("%s %.1f"%["ИК" if threat_type==0 else "РЛ",rwr],c-d*18.,16,color)
-        else:h._text("ОБЛУЧЕНИЕ",c-d*22.,14,color)
-    if cfg.visor and g.traffic and not eyes.strict:
-        h.draw_arc(h.size*.5,24.,.15,TAU-.15,36,TONE,1.3,true)
+        else:h._text(Awareness.STAGE[sensors.stage],c-d*22.,14,color)
+    if cfg.visor and g.traffic:helmet.paint(h,self)
     if rig.approach and not eyes.strict:
         var t:Vector3=rig.approach.PLAN-Vector3(6.5,0.,-73.)
         if not h.looking and not Input.is_key_pressed(KEY_V):
@@ -332,4 +382,4 @@ func _hud():
                 var scale:=clampf(4600./maxf(1.,g.player.position.distance_to(bot.position)),3.,12.)
                 h.draw_line(point-Vector2.RIGHT*scale,point+Vector2.RIGHT*scale,Color("fffff1c0"),2.4,true)
                 h.draw_line(point-Vector2.DOWN*scale*.72,point+Vector2.DOWN*scale*.72,Color("fffffff5"),2.,true)
-    if scenario:scenario.paint(h)
+    if scenario and not rescue:scenario.paint(h)

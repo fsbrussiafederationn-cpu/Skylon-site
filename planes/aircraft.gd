@@ -41,6 +41,17 @@ var _nose_angle := 0.0
 var _tail_angle := 0.0
 var _gear: MeshInstance3D
 var _doors: MeshInstance3D
+# -1/2 mean that no local damage override is present (e.g. gallery).
+var panel_flaps:=Vector2(-1.,-1.)
+var aileron_hold:=Vector2(2.,2.)
+var leg_loss:=0:
+    set(value):
+        if leg_loss!=value:_travel=-1.
+        leg_loss=value
+var engine_out:=0:
+    set(value):
+        if _material and value!=engine_out:_material.set_shader_parameter("running",Vector2(float((value&1)==0),float((value&2)==0)))
+        engine_out=value
 var _prop: MeshInstance3D
 var _glow: MeshInstance3D
 var _material: ShaderMaterial
@@ -91,6 +102,7 @@ func _apply_fabric():
     if _cloth.is_empty():return
     var on:bool=_custom.get("pattern",0)>0 or _custom.get("registration",false) or _custom.get("finish_type",0)>0 or _wear!=Vector4.ZERO or not _personal.is_empty()
     for piece:MeshInstance3D in _visual.find_children("*","MeshInstance3D",true,false):
+        if not piece.mesh:continue
         for i in piece.mesh.get_surface_count():
             var mat:=piece.mesh.surface_get_material(i) as StandardMaterial3D
             if mat and mat.albedo_texture:
@@ -212,6 +224,7 @@ func set_quality(tier: int) -> void:
     if _kind==0:
         glass.set_shader_parameter("glass_tint",Color("ac7c4c"))
     for piece: MeshInstance3D in _visual.find_children("*","MeshInstance3D",true,false):
+        if not piece.mesh:continue
         for i in piece.mesh.get_surface_count():
             var orig := piece.mesh.surface_get_material(i) as StandardMaterial3D
             if orig == null: continue
@@ -238,6 +251,10 @@ func setup(kind: int, simple: bool = false) -> void:
     _visual = Node3D.new()
     _visual.name = "Airframe"
     add_child(_visual)
+    panel_flaps=Vector2(-1.,-1.)
+    aileron_hold=Vector2(2.,2.)
+    leg_loss=0
+    engine_out=0
     _glow = null
     _prop = null
     _material = null
@@ -323,6 +340,10 @@ func _deflect(part: String, pivot: Vector3, axis: Vector3, degrees: float) -> vo
 
 func controls(stick: Vector2, rudder: float, flap: float, gear: float) -> void:
     if _fleet_model:
+        if not Fleet.rotor(model_id):
+            _fleet_model.panel_flaps=panel_flaps
+            _fleet_model.aileron_hold=aileron_hold
+            if model_id>=13:_fleet_model.leg_loss=leg_loss
         _fleet_stick=stick
         _fleet_yaw=rudder
         if model_id>=13:_fleet_model.deflect(stick,rudder,flap,gear)
@@ -340,24 +361,26 @@ func controls(stick: Vector2, rudder: float, flap: float, gear: float) -> void:
     if _kind == 2:
         _deflect("Elevator", Vector3(0,2.382,2.707), Vector3.RIGHT, -28*pitch)
         _deflect("Rudder", Vector3(0,2.4,2.79), Vector3.UP, 27*yaw)
-        _deflect("AileronL", Vector3(-1.667,2.9,-1.23), Vector3(1,-0.078,0), 24*roll)
-        _deflect("AileronR", Vector3(1.667,2.9,-1.23), Vector3(1,0.078,0), -24*roll)
+        _deflect("AileronL", Vector3(-1.667,2.9,-1.23), Vector3(1,-0.078,0), 24*_aileron(0,roll))
+        _deflect("AileronR", Vector3(1.667,2.9,-1.23), Vector3(1,0.078,0), -24*_aileron(1,roll))
         return
     for side in [-1, 1]:
         var s := float(side)
         var suffix := "R" if s > 0 else "L"
+        var motion:=_aileron(int(s>0.),roll)
+        deployment=_angle(int(s>0.),flap)
         # Positive stick Y raises both trailing edges, right stick raises
         # only the right aileron and mixes in differential tail motion.
         var tail := -21*pitch - 6*roll*s
         if _kind == 0:
             _deflect("Elevator"+suffix, Vector3(s*1.8,2.286,7.865), Vector3.RIGHT, tail)
             _deflect("Rudder"+suffix, Vector3(s*1.73,2.98,7.55), Vector3(0,1,0.226), 26*yaw)
-            _deflect("Aileron"+suffix, Vector3(s*3.932,2.724,4.391), Vector3(1,-s*0.013,s*0.417), -23*s*roll)
+            _deflect("Aileron"+suffix, Vector3(s*3.932,2.724,4.391), Vector3(1,-s*0.013,s*0.417), -23*s*motion)
             _deflect("Flap"+suffix, Vector3(s*2.044,2.722,4.391), Vector3.RIGHT, 32*deployment)
         else:
             _deflect("Elevator"+suffix, Vector3(s*2.3,2.24,7.06), Vector3.RIGHT, tail)
             _deflect("Rudder"+suffix, Vector3(s*2.43,2.45,5.78), Vector3(s*0.445,1,0), 17*yaw)
-            _deflect("Aileron"+suffix, Vector3(s*4.99,2.39,5.10), Vector3(1,-s*0.02,s*0.16), -24*s*roll)
+            _deflect("Aileron"+suffix, Vector3(s*4.99,2.39,5.10), Vector3(1,-s*0.02,s*0.16), -24*s*motion)
             _deflect("Flap"+suffix, Vector3(s*3.2,2.31,5.48), Vector3(1,s*0.04,-s*0.22), 30*deployment)
             _deflect("Slat"+suffix, Vector3(s*3.19,2.39,0.65), Vector3(1,-s*0.013,s*1.12), -14*deployment - 5*maxf(0,pitch))
             _deflect("Fore"+suffix, Vector3(s*1.8,2.49,-2.16), Vector3(1,0,s*0.53), -9*pitch - 4*deployment)
@@ -366,15 +389,23 @@ func controls(stick: Vector2, rudder: float, flap: float, gear: float) -> void:
         _travel = position_gear
         _fold_gear()
 
+func _aileron(side:int,value:float)->float:
+    return aileron_hold[side] if aileron_hold[side]<=1. else value
+
+func _angle(side:int,value:float)->float:
+    return panel_flaps[side] if panel_flaps[side]>=0. else clampf(value,0.,1.)
+
 func _flanker(pitch:float,roll:float,yaw:float,flaps:float,gear:float):
     var first:=model_id==11
     for side in [-1.,1.]:
         var suffix:="L" if side<0. else "R"
         _deflect("Elevator"+suffix,Vector3(side*2.,2.10 if first else 1.93,6.45),Vector3.RIGHT,-pitch*23.-side*roll*5.5)
         _deflect("Rudder"+suffix,Vector3(side*2.045,2.9,5.54 if first else 6.),Vector3.UP,yaw*23.)
+        var deployment:=_angle(int(side>0.),flaps)
+        var motion:=_aileron(int(side>0.),roll)
         var pivot:=Vector3(side*2.46,2.42,3.04 if first else 3.52)
-        _deflect("Flap"+suffix,pivot,Vector3(1.,0.,side*(.43 if first else .282)),flaps*24.-side*roll*18.)
-        if first:_deflect("Slat"+suffix,Vector3(side*2.28,2.43,.30),Vector3(1.,0.,side*.72),-flaps*14.-maxf(pitch,0.)*4.)
+        _deflect("Flap"+suffix,pivot,Vector3(1.,0.,side*(.43 if first else .282)),deployment*24.-side*motion*18.)
+        if first:_deflect("Slat"+suffix,Vector3(side*2.28,2.43,.30),Vector3(1.,0.,side*.72),-deployment*14.-maxf(pitch,0.)*4.)
     var amount:=clampf(gear,0.,1.)
     if amount==_travel:return
     _travel=amount
@@ -385,7 +416,7 @@ func _flanker(pitch:float,roll:float,yaw:float,flaps:float,gear:float):
         var hinge:=Vector3(0.,1.94,-3.3) if code=="N" else Vector3(s*1.95,2.08,2.03)
         node.transform=_hinge(hinge,Vector3.RIGHT,fold*(-87. if code=="N" else 91.))
         node.position.y+=fold*.32
-        node.visible=amount>.09
+        node.visible=amount>.09 and not (leg_loss&(4 if code=="N" else 1 if code=="L" else 2))
         _parts["Wheel"+code].visible=node.visible
     roll_wheels(0.)
 
@@ -396,7 +427,7 @@ func _fold_gear() -> void:
     var front := Vector3(0,1.8,-3.27) if eagle else Vector3(0,1.985,-3.6)
     _gear.transform = _hinge(front, Vector3.RIGHT, 96.0*retraction)
     _gear.position.y += 0.27*retraction
-    _gear.visible = _travel > 0.08
+    _gear.visible = _travel > 0.08 and not (leg_loss&4)
     _doors.visible = _travel < 0.13
     _doors.position.y = smoothstep(0.0, 0.13, _travel)*0.25
     _parts["DoorN"].position.y = 0.36*closing
@@ -411,9 +442,9 @@ func _fold_gear() -> void:
         leg.transform = _hinge(main, Vector3.RIGHT, 98*retraction)
         leg.position += Vector3(-s*0.3,0.31,0)*retraction
         _deflect("Door"+suffix, door, Vector3.BACK, -s*closing*(36.0 if eagle else 81.0))
-        leg.visible = _gear.visible
-        _parts["Door"+suffix].visible = _gear.visible
-        _parts["Wheel"+suffix].visible = _gear.visible
+        leg.visible = _travel>.08 and not (leg_loss & (1 if s<0. else 2))
+        _parts["Door"+suffix].visible = leg.visible
+        _parts["Wheel"+suffix].visible = leg.visible
     roll_wheels(0.0)
 
 func wheel_step(dt:float,speed:float,flying:bool,gear:float):

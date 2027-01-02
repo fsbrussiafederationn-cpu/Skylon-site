@@ -1,5 +1,6 @@
 extends MeshInstance3D
 ## Shared draw for the hot exhaust, flare bursts and hit accents.
+var outposts:Node3D
 var reply_actor:Node3D
 var reply_flash:=0.
 var reply_silver:=false
@@ -132,7 +133,8 @@ func tick(dt:float,player:Node3D,eye:Basis,series=null):
     response.visible=false
     if reply_flash>_prior_flash and is_instance_valid(reply_actor):distant_embers.open(reply_actor,false,reply_silver)
     _prior_flash=reply_flash
-    if embers.age>=Cinders.LIFE and distant_embers.age>=Cinders.LIFE and sweep<=0 and glint<=0 and incoming<=0 and pass_time<=0 and not (series and series.burning):return
+    if embers.age>=Cinders.LIFE and distant_embers.age>=Cinders.LIFE and sweep<=0 and glint<=0 and incoming<=0 and pass_time<=0 and not (series and series.burning) and not (outposts and outposts._stream>0.):return
+    if outposts:outposts.draw_fire(self,eye)
     if series and series.burning:series.draw_fire(self,eye)
     if sweep>0.:
         clip.advance(dt,other)

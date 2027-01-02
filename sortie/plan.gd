@@ -5,6 +5,7 @@ const Fleet=preload("res://fleet/catalog.gd")
 const Stores=preload("res://systems/air_stores.gd")
 const FAB:=["ФАБ-500","ФАБ-1000","ФАБ-5000"]
 const STOCK:=[20,10,2]
+const MIXED:=[4,2,1]
 const DAMAGE:=[1,2,4]
 const LOSS:=[90.,400.,0.]
 const BELTS:=["Обычная","Трассирующая","Скрытая"]
@@ -14,6 +15,7 @@ const SKILLS:=["Выносливость","Техники","Стрелки"]
 const MODULES:=["Двигатель","Планер","Управление","Защита баков"]
 const TECH:=["ОКБ • Восток","Заводы • Запад","Винтовая авиация","Вертолёты"]
 const TREE:=[[1,11,12,14],[0,13],[2,5,6,7,8,9,10,16,15],[3,4]]
+const REALISM:=["Аркада","Реализм","Симулятор"]
 const MODES:=["Ручка","Указатель"]
 const VIEWS:=["Обычный","Из кабины","VR • телефон"]
 const OPTICS:=["Обычный","Ночное видение","Тепловизор"]
@@ -35,13 +37,18 @@ var _preview_texture:Texture2D
 var _preview_hash:=""
 
 func restore(saved):
-    data={"schema":1,"presets":{},"slot":{},"skills":[0,0,0],"mods":{},"research":{},
+    data={"schema":2,"realism":0,"logbook":{},"patches":false,"presets":{},"slot":{},"skills":[0,0,0],"mods":{},"research":{},
         "loadout_seen":false,"strict":0,"steer":0,"wear":false,"ipd":64,"motion":1,
         "campaign":{},"editor":{},"maps":{},"paint":{},"campaigns":{},"arena":{}}
     if not saved is Dictionary:return
     for k in data:
         if not saved.has(k) or typeof(data[k])!=typeof(saved[k]):continue
         data[k]=saved[k]
+    # Schema 1 stored independent view/physics choices. Keep those, with
+    # arcade assistance by default, and start with empty per-aircraft records.
+    data.schema=2
+    data.logbook=preload("res://sortie/service_history.gd").read(data.logbook)
+    data.realism=clampi(data.realism,0,2)
     data.strict=clampi(data.strict,0,2)
     data.steer=clampi(data.steer,0,1)
     data.ipd=clampi(data.ipd,54,74)
@@ -152,7 +159,11 @@ func begin(g):
         active.view=0
         active.point=false
         active.mods=[0,0,0,0]
-    active.wear=data.wear
+    active.realism=0 if g.demo_id>=0 else data.realism
+    if active.realism==2:
+        active.view=maxi(1,active.view)
+        active.point=false
+    active.wear=data.wear or active.realism>0
     active.external=active.tanks!=0 and not g.range_mode
     pending_sector=-1
 

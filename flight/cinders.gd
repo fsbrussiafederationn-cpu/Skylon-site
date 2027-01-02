@@ -1,58 +1,126 @@
 extends RefCounted
-## A small fan of embers. Each starts in the pose at the time of the flash.
-## The two layers use the existing pooled streak painter and no new lights.
+## Pair births are sampled at the dispenser. After birth all motion is in
+## world coordinates, independent of the pilot, the camera and later shots.
 const LIFE:=4.8
 const PAIRS:=8
+const STRIDE:=.115
+const LIMIT:=48
+const BANKS:=3
 const SIDES:=[-1.,1.]
+
+class Burst:
+    var owner:Node3D
+    var generation:=0
+    var elapsed:=0.
+    var next:=0
+    var silver:=false
+    var local:=false
+
 var age:=LIFE
-var _source:=Transform3D.IDENTITY
-var _speed:=0.
-var _near:=true
-var _silver:=false
-var _fan:=PackedVector3Array()
-var _angles:=PackedFloat32Array()
+var bursts:Array[Burst]=[]
+var pos:=PackedVector3Array()
+var launch:=PackedVector3Array()
+var drift:=PackedVector3Array()
+var wind:=PackedVector3Array()
+var seconds:=PackedFloat32Array()
+var lifespan:=PackedFloat32Array()
+var silver:=PackedByteArray()
+var active:=0
+var _head:=0
+var _bank:=0
 
 func _init():
-    for k in PAIRS:
-        _fan.append(Vector3(5.4+.9*(k%4),.6+sin(k*1.35)*5.45,3.8+cos(k*.83)*1.2))
-        _angles.append(float(k)*2.87)
+    for k in BANKS:bursts.append(Burst.new())
+    pos.resize(LIMIT)
+    launch.resize(LIMIT)
+    drift.resize(LIMIT)
+    wind.resize(LIMIT)
+    seconds.resize(LIMIT)
+    seconds.fill(LIFE)
+    lifespan.resize(LIMIT)
+    lifespan.fill(LIFE)
+    silver.resize(LIMIT)
 
-func open(actor:Node3D,local:bool,silver:=false):
-    _silver=silver
-    _source=actor.transform
-    _near=local
-    _speed=clampf(float(actor.speed),0.,750.) if local else 0.
+func open(actor:Node3D,local:bool,metal:=false):
+    if not is_instance_valid(actor):return
+    var b:=bursts[_bank]
+    _bank=(_bank+1)%BANKS
+    b.owner=actor
+    b.generation=int(actor.get_meta("life",0))
+    b.elapsed=0.
+    b.next=0
+    b.local=local
+    b.silver=metal
+    _fire(b)
     age=0.
+
+func _fire(b:Burst):
+    var actor:=b.owner
+    var motion:Vector3
+    if b.local:
+        motion=actor.velocity
+    else:
+        var team=actor.get_parent()
+        var id:int=team.bots.find(actor) if team and team.get("bots")!=null else -1
+        if id>=0:
+            var pilot=team._pilots[id]
+            motion=pilot.course*pilot.speed
+    var axis:=actor.basis.orthonormalized()
+    var i:=b.next
+    for side in SIDES:
+        var k:=_head
+        _head=(_head+1)%LIMIT
+        seconds[k]=0.
+        # Stagger the fading lights inside one 4.8 s dispenser cycle.
+        # Do not keep the fan alive for another full cycle after the last pair.
+        lifespan[k]=LIFE-STRIDE*(i*.82+.07*(k%2))
+        silver[k]=int(b.silver)
+        launch[k]=actor.position+axis*Vector3(1.7*side,1.04,3.8)
+        pos[k]=launch[k]
+        drift[k]=motion+axis*Vector3(side*(18.+float(i%4)*4.),sin(2.6*i)*9.-3.,12.+4.*cos(float(i)))
+        wind[k]=Vector3.ZERO
+    b.next+=1
+
+func _at(k:int,t:float)->Vector3:
+    var carry:float=(1.-exp(-1.35*t))*.74074074
+    return launch[k]+drift[k]*carry+wind[k]*(t-carry)+Vector3.DOWN*(3.25*t*t)
 
 func draw(frame,dt:float,player:Node3D,eye:Basis,compact:bool):
     if age>=LIFE:return
-    var u:=age/LIFE
-    var count:=(5 if compact else PAIRS) if _near else (3 if compact else 5)
-    var width_scale:=maxf(1.,_source.origin.distance_to(player.position)*.003) if not _near else 1.
-    var base:=_source.origin
-    if _near:
-        # Keep a bright fan in the chase view before leaving its layer
-        # behind. Looking around never rotates the old trails with the eye.
-        var lag:=4.6*smoothstep(0.,2.8,age)+minf(.86,_speed*.004)*age
-        base=player.position+_source.basis.z*lag
-    for i in count:
-        var local:=age-.115*i
-        if local<0.:break
-        var fade:=(1.-smoothstep(.64,1.,u))*(1.-smoothstep(2.6,4.8-.13*(i%3),local))
-        var life:=1.-exp(-local*1.26)
-        var height:=2.+_fan[i].y*life-4.1*u*u
-        var tail:=1.52+.33*cos(_angles[i]+local*2.85)
-        var size:=.30*width_scale*(1.+.152*cos(17.*age+_angles[i]))*fade
-        for sign_x in SIDES:
-            var to:=base+_source.basis*Vector3(sign_x*(2.3+_fan[i].x*life+.31*sin(i*3.4+age)*sign_x*life),height,4.2+life*_fan[i].z)*width_scale
-            var delta:=_source.basis*Vector3(sign_x*tail,.31*_fan[i].y-.91*u,.72)*width_scale
-            var n:=delta.cross(eye.z).normalized()*size
-            if _silver:
-                var blink:=.5+.5*cos(_angles[i]*4.7+age*24.)
-                frame.line(to,to-delta*.53,n*.25,Color(.7,.84,1.,fade*(.46+.47*blink)),4.)
-                frame.star(to,size*.52,Color(.78,.93,1.,blink*fade),eye)
-                continue
-            frame.line(to,to-delta,n*.24,Color(1.,.51,.18,fade*.85),4.)
-            frame.line(to,to-delta*1.7,n*.74,Color(1.,.36,.1,fade*.32),4.)
-            frame.star(to,size,Color(1.,.83,.56,fade),eye)
-    age=minf(LIFE,age+dt)
+    var pending:=false
+    for b in bursts:
+        if not is_instance_valid(b.owner):continue
+        if int(b.owner.get_meta("life",0))!=b.generation or b.owner.get_meta("round_hp",1)<=0:
+            b.owner=null
+            continue
+        b.elapsed+=dt
+        var n:=(5 if compact else PAIRS) if b.local else (3 if compact else 5)
+        while b.next<n and b.elapsed>=b.next*STRIDE:_fire(b)
+        if b.next>=n:b.owner=null
+        else:pending=true
+    active=0
+    for k in LIMIT:
+        if seconds[k]>=lifespan[k]:continue
+        if seconds[k]==0.:wind[k]=frame.breeze
+        seconds[k]+=dt
+        var t:=seconds[k]
+        if t>=lifespan[k]:continue
+        active+=1
+        var to:=_at(k,t)
+        pos[k]=to
+        var d:=player.position.distance_to(to)
+        if d>6800.:continue
+        var fade:=1.-smoothstep(2.55,lifespan[k],t)
+        var size:=clampf(.23+d*.0014,.23,5.)*fade
+        var back:=_at(k,maxf(0.,t-.066))
+        var right:=(back-to).cross(eye.z).normalized()*size
+        if silver[k]:
+            var blink:=.55+.45*cos(k*4.7+t*24.)
+            frame.line(to,back,right*.5,Color(.7,.84,1.,fade*(.46+.47*blink)),4.)
+            frame.star(to,size*.72,Color(.78,.93,1.,blink*fade),eye)
+        else:
+            if not compact:
+                frame.line(to,_at(k,maxf(0.,t-.24)),right*1.1,Color(.78,.69,.58,.23*fade),4.)
+            frame.line(to,back,right*.51,Color(1.,.51,.18,fade*.9),4.)
+            frame.star(to,size*(1.12+.14*cos(17.*t+k)),Color(1.,.83,.56,fade),eye)
+    age=LIFE if active==0 and not pending else minf(LIFE-.001,age+dt)

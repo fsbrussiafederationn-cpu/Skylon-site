@@ -1,6 +1,7 @@
 extends Node3D
 ## First person cockpit in the flight camera's space. Instances are built only
 ## when the pilot enters the cabin, with no second 3D camera or shadow pass.
+const Deck=preload("res://cockpit/types.gd")
 const Kit=preload("res://cockpit/shell.gd")
 const Structure=preload("res://cockpit/structure.gd")
 const Instruments=preload("res://cockpit/dashboard.gd")
@@ -16,6 +17,8 @@ const GLOVE:=Color("39372f")
 const PAD:=Color("57564e")
 const LEATHER:=Color("242627")
 var game
+var type_id:=0
+var exterior
 var enabled:=false
 var load_factor:=1.
 var fatigue:=0.
@@ -45,17 +48,28 @@ func setup(g):
     game=g
     visible=false
     _sun=game.world.get_node_or_null("Sun") as DirectionalLight3D
-    _origin=EYES[game.kind]
+    type_id=Deck.frame(game)
+    _origin=Deck.EYES[type_id]
+    if g.get("sortie"):
+        exterior=preload("res://cockpit/exterior.gd").new()
+        exterior.bind(g)
     name="FlightDeck"
     set_process(false)
 
 func eye()->Vector3:
-    return _origin+_sway+_seat()
+    var seat:=_origin+_sway+_seat()
+    if is_instance_valid(exterior):
+        # Lean out from under the headrest, without sliding the cockpit.
+        var yaw:float=game.looking.x
+        var strength:=smoothstep(.72,1.98,absf(yaw))
+        seat+=Vector3(-.285*clampf(sin(yaw)*1.75,-1.,1.),.173,-.062)*strength
+    return seat
 
 func active(on:bool):
     if enabled==on:return
     enabled=on
     visible=on
+    if is_instance_valid(exterior) and not on:exterior.hide()
     if is_instance_valid(game.craft):game.craft.visible=not on
     if on:
         _focus=0.
@@ -86,7 +100,7 @@ func _process(_dt):
 func _build():
     _shell=ShaderMaterial.new()
     _shell.shader=preload("res://cockpit/shell.gdshader")
-    _shell.set_shader_parameter("accent",[Color("5af7a6"),Color("86cdff"),Color("e1b370")][game.kind])
+    _shell.set_shader_parameter("accent",Color(Deck.INK[type_id]))
     Structure.new().create(game,self,_shell)
     _glazing()
     _panel()
@@ -148,6 +162,7 @@ func _controls():
     kit.ellipsoid(Y*.342,Vector3(.043,.047,.034),CUFF,Basis(X,-.1),12)
     kit.tube(Vector3(-.016,.356,.025),Vector3(-.016,.36,.038),.011,.010,Structure.IRON)
     kit.tube(Vector3(.013,.353,.028),Vector3(.013,.355,.037),.013,.011,Structure.ORANGE)
+    Deck.grip(type_id,kit)
     _glove(kit,1,Vector3(0,.271,0))
     stick=kit.finished(self,"ControlColumn",_shell)
     stick.position=Vector3(.081,-.663,-.432)
@@ -155,6 +170,7 @@ func _controls():
     kit.box(Vector3(0,.044,0),Vector3(.027,.09,.028),Structure.IRON)
     kit.tube(Vector3(-.074,.095,0),Vector3(.071,.095,0),.029,.026,DARK,10)
     kit.tube(Vector3(.067,.095,0),Vector3(.076,.095,0),.027,.023,Structure.ORANGE,10)
+    Deck.power(type_id,kit)
     _glove(kit,-1,Vector3(0,.094,0))
     lever=kit.finished(self,"PowerLever",_shell)
     lever.position=Vector3(-.442,-.329,-.312)
@@ -220,9 +236,9 @@ func _digit(kit,a:Vector3,b:Vector3,d:Vector3,e:Vector3,r:float):
     kit.tube(d,e,r*.91,r*.81,LEATHER,8,false)
     kit.ellipsoid(e,Vector3.ONE*r*.83,CUFF)
 
-func _audio():
-    _breath=AudioStreamPlayer.new()
-    _breath.name="Mask"
+static var _mask_loop:AudioStreamWAV
+static func mask_loop()->AudioStreamWAV:
+    if _mask_loop:return _mask_loop
     var stream:=AudioStreamWAV.new()
     stream.mix_rate=11025
     stream.format=AudioStreamWAV.FORMAT_16_BITS
@@ -243,6 +259,13 @@ func _audio():
         bytes.encode_s16(i*2,roundi(clampf(27000.*(hiss-base)*strength,-32767.,32767.)))
     bytes.encode_s16(stream.loop_end*2,bytes.decode_s16(0))
     stream.data=bytes
+    _mask_loop=stream
+    return stream
+
+func _audio():
+    _breath=AudioStreamPlayer.new()
+    _breath.name="Mask"
+    var stream:=mask_loop()
     _breath.stream=stream
     _breath.volume_db=-28.
     var sound=game.get("sound")
@@ -293,9 +316,13 @@ func tick(dt:float):
     _panel_focus(dt,camera)
     # Cancel head rotation only. Coaming stays bolted to aircraft under free look.
     basis=(camera.global_basis.inverse()*p.global_basis).orthonormalized()
-    position=basis*(-_sway-_seat())
+    position=basis*(_origin-eye())
+    if is_instance_valid(exterior):exterior.sync(basis.z.z<.79)
     stick.rotation=Vector3(-game.sticks.y*.245,0,-game.sticks.x*.31)
     lever.position.z=-.307-game.throttle*.111
+    if Deck.Fleet.rotor(type_id):
+        lever.rotation.x=-.37*game.throttle
+        lever.position.y=-.377+game.throttle*.087
     for i in 2:
         var amount:float=game.pedals*(-1. if i==0 else 1.)
         feet[i].position.z=-.53-amount*.066
@@ -419,6 +446,8 @@ func _panel_focus(dt:float,cam:Camera3D):
         _hold=0.
     _focus=lerpf(_focus,1. if _hold>.24 else 0.,1.-exp(-14.*dt))
     var normal:float=settings.get("fov%d"%game.kind,70.)
+    if game.get("sortie") and game.sortie.live:
+        normal=lerpf(normal,minf(normal,44.),smoothstep(0.,1.,game.sortie.live.checklist.blend))
     cam.fov=lerpf(normal,minf(40.,normal*.68),_focus)
     if _focus>.002:
         var desired:Basis=game.player.global_basis*Basis.looking_at(Structure.ORIGIN-_seat(),Y)

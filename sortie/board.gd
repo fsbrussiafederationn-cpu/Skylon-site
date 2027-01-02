@@ -208,9 +208,9 @@ func _kit():
             s.txt(r.position.x+22,r.position.y+31,Plan.FAB[i],23,HOT if hot else WHITE,810,true)
             label(r.position.x+22,r.position.y+57.,["¼ базы    /    −90 км/ч","½ базы    /    −400 км/ч","База целиком    /    большой взрыв"][i],ICE,16,r.size.x-144.)
             label(r.end.x-112.,r.position.y+44.,"× "+str(Plan.STOCK[i]),HOT if hot else SKY,27,84.,END)
-        label(rx+24.,a+351.,"20 баз    /    район 300 × 300 км",WHITE,19)
+        label(rx+24.,a+351.,"20 баз    /    Превосходство ×%d"%Plan.MIXED[config.fab],WHITE,18,side-45.)
         label(rx+24.,a+382.,"Для пополнения вернись домой и остановись.",MUTED,16,side-45.)
-        label(rx+24.,a+409.,"При сбросе груза скорость восстанавливается.",MUTED,16,side-45.)
+        label(rx+24.,a+409.,"В бою нажми на боезапас для выбора ФАБ.",MUTED,16,side-45.)
     else:
         s.shop.picture(s,Rect2(rx+30,a+45,side-60,225.),craft)
         _row(Rect2(rx,a+288,side,60),"","Макс. скорость","%s км/ч"%Fleet.TOP_KMH[craft],false,false)
@@ -228,8 +228,8 @@ func _systems():
     _row(Rect2(x,a+176,ww,62),"motion","Гироскоп VR",["Выкл.","Обычный","Быстрый"][plan.data.motion])
     _row(Rect2(x,a+238,ww,62),"ipd","Расстояние глаз","%d мм"%plan.data.ipd)
     _row(Rect2(x,a+300,ww,62),"wear","Срыв механизации","Вкл." if plan.data.wear else "Выкл.",plan.data.wear)
-    label(x+19,a+407,"Режим VR использует два вида из кабины.",MUTED,16,ww-35)
-    _row(Rect2(rx,a+52,ww,62),"radar","Режим РЛС",InFlight.RADARS[config.radar])
+    _row(Rect2(x,a+362,ww,62),"realism","Условия полёта",Plan.REALISM[plan.data.realism],plan.data.realism>0)
+    _row(Rect2(rx,a+52,ww,62),"radar","Режим РЛС",InFlight.RADARS[config.radar] if craft in InFlight.Awareness.EQUIPPED else "Нет РЛС",false,craft in InFlight.Awareness.EQUIPPED)
     _row(Rect2(rx,a+114,ww,62),"visor","Нашлемный прицел","Вкл." if config.visor else "Выкл." if jet else "Недоступен",config.visor==1,jet)
     _row(Rect2(rx,a+176,ww,62),"counter","Помехи",InFlight.DEFENCE[config.counter])
     _row(Rect2(rx,a+238,ww,62),"","Оптика","ПНВ и тепловизор" if craft in [0,3,4,12,13] else "ПНВ",false,false)
@@ -379,7 +379,7 @@ func _live():
     else:
         slab(Rect2(x,a,ww,442.),"ПРИБОРЫ И НАБЛЮДЕНИЕ")
         slab(Rect2(rx,a,ww,442.),"МЕХАНИЗАЦИЯ")
-        _row(Rect2(x,a+54,ww,61),"act_radar","Радар",InFlight.RADARS[config.radar],false,g.traffic!=null)
+        _row(Rect2(x,a+54,ww,61),"act_radar","Радар",InFlight.RADARS[config.radar] if b.sensors.equipment() else "Нет РЛС",false,g.traffic!=null and b.sensors.equipment() and not u._jammed)
         _row(Rect2(x,a+115,ww,61),"act_visor","Нашлемный прицел","Вкл." if config.visor else "Выкл.",config.visor==1,Fleet.jet(craft))
         _row(Rect2(x,a+176,ww,61),"act_optic","Оптика",Plan.OPTICS[b.eyes.glasses],false,not u._jammed)
         _row(Rect2(x,a+237,ww,61),"act_counter","Помехи",InFlight.DEFENCE[config.counter],false,g.traffic!=null)
@@ -467,6 +467,7 @@ func tap(key:String):
     elif key=="steer":plan.data.steer=1-plan.data.steer
     elif key=="motion":plan.data.motion=(plan.data.motion+1)%3
     elif key=="ipd":plan.data.ipd=54+posmod(plan.data.ipd-54+2,22)
+    elif key=="realism":plan.data.realism=(plan.data.realism+1)%3
     elif key=="wear":plan.data.wear=not plan.data.wear
     elif key.begins_with("skill") or key.begins_with("module"):
         _pending=key

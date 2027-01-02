@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, blend_add;
 
+uniform vec2 running = vec2(1.0);
 uniform float intensity = 0.0;
 
 void fragment() {
@@ -28,4 +29,5 @@ void fragment() {
             ALPHA = alpha*heat*(.15+.16*bands*bands);
         }
     }
+    ALPHA *= UV2.y < 0.0 ? running.x : running.y;
 }

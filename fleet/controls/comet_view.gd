@@ -167,6 +167,7 @@ func advance(dt:float,focus=null,g=null):
                 slot.actor=null
         var before:Vector3=clip.point
         clip.advance(dt,slot.actor)
+        if g and g.get("sector") and not slot.actor and clip.active and g.sector.trace(before,clip.point,true):clip.active=false
         if g and slot.phase==0 and clip.active and clip.point.y<=g._ground(clip.point):clip.active=false
         if g and clip.complete and slot.actor:g.bot_out(slot.actor)
         if g and clip.active and Stores.mode(clip.round_id)==Stores.SALVO:

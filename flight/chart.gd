@@ -209,7 +209,23 @@ func back():
 func _area(p:Vector2) -> String:
     if CLOSE.grow(9).has_point(p): return "close"
     if RESUME.has_point(p): return "resume"
-    if MAP.has_point(p): return "relief"
+    if game.get("sector") and not _editing and _home:
+        for i in 4:
+            if game.sector.hp[i] and _site_button(i).has_point(p):return "site_"+str(i)
+    if MAP.has_point(p):
+        var mixed=game.get("sector")
+        if mixed and not _editing:
+            var best:=26.
+            var result:="relief"
+            for i in mixed.centers.size():
+                if not mixed.hp[i]:continue
+                var at:Vector3=mixed.centers[i]
+                var distance:=p.distance_to(_point(Vector2(at.x,at.z)))
+                if distance<best:
+                    best=distance
+                    result="site_"+str(i)
+            return result
+        return "relief"
     if not is_instance_valid(game.trial):
         for key in NAV_KEYS:
             if (_editing or key=="editor") and NAV_KEYS[key].has_point(p):return key
@@ -323,6 +339,9 @@ func _input(e):
         _id=-2
         queue_redraw()
         if key in ["close","resume"]:back()
+        elif key.begins_with("site_") and game.get("sector"):
+            game.sector.choose(int(key.right(1)))
+            back()
         elif key in NAV_KEYS:_press(key)
 
 func _notification(what:int):
@@ -443,6 +462,7 @@ func _terrain(position2:Vector2,heading:float,canvas:Control=self):
         for center in game.region_world.roofs():
             canvas.draw_rect(Rect2(_point(center)-Vector2.ONE*1.6*_zoom,Vector2.ONE*3.2*_zoom),Color("273c59aa"))
     var arena=game.get("arena")
+    if game.get("sector"):arena=game.sector
     if is_instance_valid(arena):
         for i in arena.centers.size():
             var center:Vector3=arena.centers[i]
@@ -452,6 +472,11 @@ func _terrain(position2:Vector2,heading:float,canvas:Control=self):
             canvas.draw_rect(Rect2(pt-Vector2(12,12),Vector2(24,24)),GOLD if left else DIM,false,2.)
             _text(pt.x,pt.y+6,str(i+1) if left else "×",17,GOLD if left else DIM,true,.5,canvas)
             var key:String=arena.TITLES[i]
+            if game.get("sector"):
+                if i==arena.selected and arena.ground_mode:
+                    canvas.draw_arc(pt,18.,0.,TAU,32,WHITE,2.,true)
+                    if pt.distance_to(marker)>40.:canvas.draw_dashed_line(marker,pt,GOLD,1.8,7.)
+                continue
             _text(pt.x+1,pt.y-15,key,14,INK,true,.5,canvas)
             _text(pt.x,pt.y-16,key,14,GOLD if left else DIM,true,.5,canvas)
     if focus.distance_to(marker)>16. and (not _editing or _selected!=game.nav.cursor):
@@ -464,6 +489,20 @@ func _terrain(position2:Vector2,heading:float,canvas:Control=self):
         elif _layer("sights"):
             canvas.draw_circle(_point(point),5.,INK,true,-1,true)
             canvas.draw_circle(_point(point),3.,WHITE,true,-1,true)
+    if game.get("sortie") and game.sortie.live and game.sortie.live.rescue:
+        var pair=game.sortie.live.rescue
+        var leader:=_point(Vector2(pair.mate.position.x,pair.mate.position.z))
+        if pair.destination>=0:
+            var approach:=_point(Vector2(pair.gate.x,pair.gate.z))
+            var site:=_point(Vector2(pair.location.x,pair.location.z))
+            if pair.stage==pair.Stage.ESCORT:
+                canvas.draw_dashed_line(marker,approach,GOLD,1.8,7.)
+                canvas.draw_circle(approach,7.,GOLD,false,1.7,true)
+            canvas.draw_line(approach,site,GOLD,1.9,true)
+            canvas.draw_circle(site,15.,GOLD,false,2.,true)
+        canvas.draw_circle(leader,5.,pair.TRACK,true,-1,true)
+        _text(leader.x+1,leader.y-17,"Борт 27",16,INK,true,.5,canvas)
+        _text(leader.x,leader.y-18,"Борт 27",16,pair.TRACK,true,.5,canvas)
     if is_instance_valid(game.get("director")) and game.director.tracked:
         var task:=_point(Vector2(game.director.target.x,game.director.target.z))
         if game.nav_points.is_empty() and not _editing and task.distance_to(marker)>24.:
@@ -479,7 +518,17 @@ func _terrain(position2:Vector2,heading:float,canvas:Control=self):
     if _layer("vehicles") and is_instance_valid(game.traffic):
         for plane in game.traffic.bots:
             if not plane.visible or plane.get_meta("round_hp",3)<=0:continue
-            _bot(_point(Vector2(plane.position.x,plane.position.z)),canvas)
+            var loc:Vector3=plane.position
+            if game.get("sortie") and game.sortie.live:
+                var sensors=game.sortie.live.sensors
+                var fix=sensors.read(plane)
+                if sensors.sampled or game.sortie.active.realism>0:
+                    if not fix:continue
+                    loc=fix.at
+                    if fix.stale:
+                        canvas.draw_arc(_point(Vector2(loc.x,loc.z)),5.,0.,TAU,12,DIM,1.5)
+                        continue
+            _bot(_point(Vector2(loc.x,loc.z)),canvas)
     if not is_instance_valid(game.trial):_plan(marker,canvas)
     if not _home and not _at_gate() and _selected<0:
         canvas.draw_circle(focus,9.,INK,true,-1,true)
@@ -556,6 +605,30 @@ func _nav_button(key:String,label:String,hot:=false):
     _panel(r,Color("584637") if _pressed==key else Color("1f2c3c"),edge)
     _text(r.get_center().x,r.get_center().y+6,label,17,GOLD if hot else WHITE,true,.5)
 
+func _site_button(i:int)->Rect2:
+    return Rect2(688.,158.+83.*i,404.,75.)
+
+func _sites():
+    var s=game.sector
+    _text(688.,130.,"НАЗЕМНЫЕ ЦЕЛИ",18,BLUE,true)
+    _text(1092.,130.,"%d / 4"%s.cleared,18,GOLD,true,1.)
+    for i in 4:
+        var r:=_site_button(i)
+        var hot:bool=s.selected==i and s.ground_mode
+        var live:bool=s.hp[i]>0
+        var state:Color=GOLD if hot else WHITE if live else DIM
+        _panel(r,Color("412f25") if hot or _pressed=="site_"+str(i) else Color("1b2939"),GOLD if hot else EDGE)
+        var t:float=r.position.y
+        _text(709,t+30.,str(i+1)+"    "+s.title(i),21,state,true)
+        var d:float=game.player.position.distance_to(s.centers[i])
+        _text(1074,t+30.,"%.1f км"%(d*.001),19,state,false,1.)
+        var line:="Разрушена"
+        if live:line="ПВО активна" if s._health[i*4+2] else "ПВО подавлена"
+        _text(748,t+56.,line,17,DIM)
+        for k in 4:draw_rect(Rect2(984.+23.*k,t+46.,19.,5.),GOLD if s.hp[i]>k else EDGE)
+    _text(688.,550.,"Выбери цель",17,DIM)
+    _nav_button("editor","МАРШРУТ  ›",true)
+
 func _planner():
     var remaining:float=game.nav.remaining(game)
     _text(688,121,"МАРШРУТ    %d / 8"%game.nav_points.size(),20,BLUE,true)
@@ -589,6 +662,7 @@ func _draw():
         var v:=Vector2(sign_x*11.,11.)
         draw_line(mid-v,mid+v,WHITE,2.9,true)
     if _editing:_planner()
+    elif game.get("sector") and _home:_sites()
     else:
         for y in [110.,307.,515.]:
             draw_line(Vector2(688,y),Vector2(1092,y),EDGE,1.)
@@ -607,7 +681,7 @@ func _draw():
             _bot(Vector2(704,273))
             _text(732,280,"Другие пилоты",21)
             _text(1092,280,str(game.traffic.bots.size() if is_instance_valid(game.traffic) else 0),21,WHITE,false,1.)
-    _profile(p)
+    if _editing or not game.get("sector") or not _home:_profile(p)
     _panel(RESUME,Color("674833") if _pressed=="resume" else Color("392f29"),GOLD)
     _text(RESUME.get_center().x,615,"ПРОДОЛЖИТЬ ПОЛЁТ",23,GOLD,true,.5)
     draw_set_transform(Vector2.ZERO)

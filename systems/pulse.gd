@@ -186,8 +186,10 @@ func _advance(shot:Shot,dt:float):
         target.set_meta("round_hp",left)
         target.set_meta("round_health",maxi(0,100-(HP-left)*36))
         spot=_game.air_effects.marks.contact(target,spot,left<=1)
+        if _game.traffic.has_method("strike"):_game.traffic.strike(target,spot)
         spark(spot,left<=0,target)
         if left<=0:_game.bot_out(target)
+    elif _game.get("sector") and _game.sector.trace(start,finish,false):shot.alive=false
     elif _parked(start,finish):shot.alive=false
     elif wall:spark(finish)
 

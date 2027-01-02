@@ -6,6 +6,7 @@ const EXIT_TIME:=6.
 var active:=false
 var elapsed:=0.
 var _away:=0.
+var _service_capacity:=0
 var _initial:=0
 var _previous:=Vector3.ZERO
 var _truck_exit:=Vector3.ZERO
@@ -24,7 +25,8 @@ func _start(g,wing):
     transform=Transform3D(Basis(Y,-p.heading),p.position)
     active=true
     _initial=wing.count
-    if _truck_stores.primary!=wing.primary or _truck_stores.alternate!=wing.alternate:prepare(wing)
+    prepare(wing)
+    _service_capacity=wing.capacity
     _last_time=-1
     elapsed=0.
     _away=0.
@@ -85,11 +87,11 @@ func _pose(wing,t:float):
     else:
         _cart.scale.y=1.-.12*smoothstep(57.,60.,t)
         _cart.position.z+=smoothstep(57.,60.,t)*3.25
-    _lift(wing.alternate if wing.alternate and wing.count%2==0 else wing.primary)
+    _lift(wing.key_at(wing.count))
     mobile.visible=picked
     mobile.transform=Transform3D(Basis(Y,truck.rotation.y*(1.-sweep)).scaled(Vector3.ONE*Wing.SCALE),artwork)
     var count:=to_go-int(picked)
-    _truck_stores.fill(count,true)
+    _truck_stores.counts(count-_cargo_mix[count],_cargo_mix[count])
     var folded:Vector3=truck.transform*FOLDED
     var arrival:=smoothstep(7. if first else .5,15.,t)
     var lift:=folded.lerp(tip,arrival)
@@ -151,7 +153,7 @@ func tick(g,dt:float):
     if g.paused or dt<=0.:return
     var wing=g.craft.wing
     if not wing:return
-    var parked:bool=wing.count<wing.capacity and _at_rest(g)
+    var parked:bool=wing.count<wing.capacity and _at_rest(g) and not wing.broken
     view=move_toward(view,float(parked or _away>3.),dt*.55)
     if not parked:
         if active:
@@ -159,7 +161,7 @@ func tick(g,dt:float):
             g._say("Обслуживание прервано   ·   %d/%d"%[wing.count,wing.capacity])
         if _away>0.:_depart(dt)
         return
-    if not active:_start(g,wing)
+    if not active or wing.capacity!=_service_capacity:_start(g,wing)
     elapsed+=dt
     while elapsed+1e-7>=SECONDS and wing.count<wing.capacity:
         _previous=wing.slots[wing.count]*Vector3(1.,0.,1.)

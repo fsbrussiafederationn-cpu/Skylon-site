@@ -21,6 +21,8 @@ class Card:
     var arrow:=Vector2.ZERO
     var point:=Vector2.ZERO
     var chosen:=false
+    var sample:=Vector3.ZERO
+    var age:=0.
 
 var cards:Array[Card]=[]
 var order:Array[Card]=[]
@@ -47,12 +49,25 @@ func refresh(h,dt:float,focus:Node3D=null):
     _focus=focus
     count=0
     var at:Vector3=h.game.player.position
+    var live=h.game.sortie.live if h.game.get("sortie") else null
+    if live and live.cfg.realism==2:
+        for card in cards:
+            card.chosen=false
+            card.box=Rect2()
+        return
     for card in cards:
         var actor:=card.plane
         var keep:=card.chosen
         card.chosen=false
         if not actor.visible or actor.get_meta("round_hp",3)<=0:continue
-        var d:=at.distance_to(actor.position)
+        card.age=0.
+        card.sample=actor.position
+        if live and (live.sensors.sampled or live.cfg.realism>0):
+            var contact=live.sensors.read(actor)
+            if not contact:continue
+            card.age=contact.age
+            card.sample=contact.at
+        var d:=at.distance_to(card.sample)
         if actor!=focus and d>(EXIT if keep else ENTER):continue
         card.rank=-1. if actor==focus else d-(175. if keep else 0.)
         var n:=count
@@ -66,7 +81,8 @@ func refresh(h,dt:float,focus:Node3D=null):
         var card:=order[i]
         card.chosen=true
         card.team=card.plane.get_meta("team",1)
-        card.info=str(card.plane.get_meta("callsign","Борт"))+"   ·   "+h._format_distance(at.distance_to(card.plane.position),true)
+        card.info=str(card.plane.get_meta("callsign","Борт"))+"   ·   "+h._format_distance(at.distance_to(card.sample),true)
+        if card.age>0.:card.info="Потерян  ·  %.1f с"%card.age
     for card in cards:
         if not card.chosen:
             card.box=Rect2()
@@ -91,9 +107,10 @@ func arrange(h):
         var prior:=c.box
         c.box=Rect2()
         if not c.plane.visible or c.plane.get_meta("round_hp",3)<=0:continue
-        var rel:=camera.to_local(c.plane.global_position)
+        var fix:=c.sample if c.age>0. else c.plane.global_position
+        var rel:=camera.to_local(fix)
         var outside:=rel.z>=-.05
-        var p:=center if outside else camera.unproject_position(c.plane.global_position)*scale
+        var p:=center if outside else camera.unproject_position(fix)*scale
         var d:=Vector2(rel.x,-rel.y) if outside else p-center
         if d.length_squared()<.001:d=Vector2.DOWN
         d=d.normalized()
@@ -162,6 +179,7 @@ func paint(h):
         var box:=c.box
         if not box.has_area():continue
         var color:=FRIEND if c.team==0 else ENEMY
+        if c.age>0.:color=Color(h.DIM,clampf(1.-c.age/5.6,.18,.84))
         var mid:=box.get_center()
         if c.arrow==Vector2.ZERO:
             var end:=c.point+(mid-c.point).normalized()*9.
@@ -173,12 +191,13 @@ func paint(h):
         if not box.has_area():continue
         var mid:=box.get_center()
         var color:=FRIEND if c.team==0 else ENEMY
+        if c.age>0.:color=Color(h.DIM,clampf(1.-c.age/5.6,.18,.84))
         h._plate(box,h.GOLD if c.plane==_focus else Color(color,.65),c.plane==_focus)
         var selected:=c.plane==_focus
         var title:=mid-Vector2(0,12 if selected else 0)
         var height:=box.size.y-(24. if selected else 0.)
         h._text(c.name,title-Vector2(0,height*.213),17,color)
-        h._text(c.info,title+Vector2(0,height*.185),14,h.WHITE)
+        h._text(c.info,title+Vector2(0,height*.185),14,h.WHITE if c.age==0. else color)
         if selected and h.game.focus_ring:
             var ring=h.game.focus_ring
             var accent:Color=Color("95f2cf") if ring.ready else h.GOLD
@@ -200,5 +219,5 @@ func paint(h):
             h.draw_line(tail+side,tip,color,2.4,true)
             h.draw_line(tail-side,tip,color,2.4,true)
         var hp:=int(c.plane.get_meta("round_hp",3))
-        if hp>0 and hp<3:
+        if c.age==0. and hp>0 and hp<3:
             h.draw_rect(Rect2(box.position.x,box.end.y-2.,box.size.x*hp/3.,2.),color)

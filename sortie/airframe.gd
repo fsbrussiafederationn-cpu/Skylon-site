@@ -2,6 +2,9 @@ extends Node3D
 ## Flight rig for the four licensed, UV-textured airframes. Geometry and
 ## attribution are in mesh/ and credits.gd. Axes match planes/aircraft.gd.
 const Tyres=preload("res://planes/tyres.gd")
+var panel_flaps:=Vector2(-1.,-1.)
+var aileron_hold:=Vector2(2.,2.)
+var leg_loss:=0
 var frame:=13
 var hull:MeshInstance3D
 var wing_panels:Array[MeshInstance3D]=[]
@@ -61,14 +64,16 @@ func setup(id:int):
 
 func deflect(stick:Vector2,turn:float,flaps:float,gear:float):
     for i in legs.size():
-        legs[i].visible=gear>.08
+        legs[i].visible=gear>.08 and not (leg_loss & (1<<i))
         legs[i].rotation.x=(1.-gear)*(-1.48 if i<2 else 1.5)
     if frame==16:
         for i in tyres.size():
             tyres[i].position=_centres[i]+Vector3(-.69 if i==0 else .69,-.649,.16)*gear
     for i in trailing.size():
         var s:=1. if i==1 else -1.
-        trailing[i].rotation.x=flaps*.381+stick.x*s*.281
+        var actual:=aileron_hold[i] if aileron_hold[i]<=1. else stick.x
+        var flap:=panel_flaps[i] if panel_flaps[i]>=0. else flaps
+        trailing[i].rotation.x=flap*.381+actual*s*.281
     for i in elevators.size():
         var side:=.0 if frame==16 else (1. if i==1 else -1.)
         elevators[i].rotation.x=stick.y*.318+side*stick.x*.083

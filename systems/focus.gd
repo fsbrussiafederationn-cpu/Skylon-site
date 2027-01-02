@@ -10,6 +10,8 @@ var fired_key:=0
 var autonomous:=false
 var _resume:=0.
 var _blind:=0.
+var _ground_roll:=1.
+var _ground_time:=0.
 var _reach:=0.
 var _kind:=0
 var options:=PackedInt32Array()
@@ -50,7 +52,10 @@ func _inside(g,a:Node3D,id:int,ops)->bool:
     if _reach<=0. or not a.visible or a.get_meta("team",1)==0 or a.get_meta("round_hp",3)<=0:return false
     var distance:=a.position.distance_squared_to(g.player.position)
     if distance>_reach*_reach:return false
-    var visor:bool=ops!=null and ops.cfg.visor>0 and g.distance_mode<=2 and not (g.comet_view and g.comet_view.live)
+    var visor:bool=preload("res://cockpit/helmet.gd").enabled(g,ops)
+    if visor and ops.cfg.realism>0 and ops.sensors.sampled:
+        var last=ops.sensors.read(a)
+        if not last or last.stale or not (last.optical or (last.return_seen and ops.health.radar_on())):return false
     var delta:Vector3=g.camera.to_local(a.position) if visor else g.player.to_local(a.position)
     if delta.z>=0. or delta.x*delta.x+delta.y*delta.y>delta.z*delta.z*Rules.FOCUS_RADIUS*Rules.FOCUS_RADIUS:return false
     if ops:
@@ -106,6 +111,8 @@ func tick(g,dt:float):
 
 func begin_round_point(id:int,key:=902,nearby:=false):
     fired_key=key
+    _ground_roll=_roll.randf()
+    _ground_time=0.
     autonomous=Stores.mode(key)!=Stores.SEMI and (not Stores.linked(key) or nearby)
     _resume=0.
     _blind=0.
@@ -158,6 +165,12 @@ func broken(g,dt:float)->bool:
         clip.coasting=false
         if Stores.linked(fired_key) and near_goal:autonomous=true
     if autonomous and _obscured(g,a,clip):return true
+    if Stores.radio(fired_key) and g.get("ground_map"):
+        var risk:=preload("res://sortie/awareness.gd").interference(g.ground_map,a,fired_key)
+        _ground_time=move_toward(_ground_time,1. if _ground_roll<risk else 0.,dt)
+        if _ground_time>.29:
+            g._say("РЛ   ·   Отражение от поверхности")
+            return true
     if _reply<0.:return false
     _reply-=dt
     if _reply>0.:return false
@@ -166,6 +179,8 @@ func broken(g,dt:float)->bool:
         _reply=0.
         return false
     _reply=-1.
+    var rival=g.traffic._pilots[id]
+    if rival.get("patrol") and not rival.patrol.consume(fired_key):return false
     rest[id]=Rules.BREAK_REST
     flash=.82
     reply_actor=a

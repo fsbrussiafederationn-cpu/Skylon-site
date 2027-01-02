@@ -411,6 +411,15 @@ func _taxi_rect()->Rect2:
     return Rect2(at,_area.end.y-64,250,64)
 
 func _hit(p: Vector2) -> String:
+    if game.get("sortie") and game.sortie.live and game.sortie.live.crew.step<3:
+        if _buttons.pause.has_point(p):return "pause"
+        return "power" if game.sortie.live.crew.rectangle(self).has_point(p) else ""
+    if game.get("sortie") and game.sortie.live and game.condition.expanded>0.:
+        var panel_key:String=game.sortie.live.checklist.hit(self,p)
+        if not panel_key.is_empty():return panel_key
+    if game.get("sortie") and game.sortie.live and game.sortie.live.rescue:
+        var strip_key:String=game.sortie.live.rescue.hit(self,p)
+        if not strip_key.is_empty():return strip_key
     if game.phase!="taxi" and system_tray.has_area() and system_tray.has_point(p):
         return "systems" if p.x<system_tray.position.x+.49*system_tray.size.x else "quick"
     if game.phase == "taxi":
@@ -423,6 +432,7 @@ func _hit(p: Vector2) -> String:
         if _buttons.gear.has_point(p):return "taxi_back"
         if _buttons.flap.has_point(p):return "taxi_forward"
     if _mini_rect.has_point(p):return "mini"
+    if game.get("sector") and _ammo_rect.has_point(p):return "domain"
     if _plot_rect.has_point(p) and p.distance_to(_plot_rect.get_center())<=_plot_rect.size.x*.5:return "chart"
     if _buttons.has("status") and _buttons.status.has_point(p):return "status"
     if _joined_pedals() and _buttons.left.merge(_buttons.right).has_point(p):return "pedal"
@@ -520,6 +530,23 @@ func _input(event: InputEvent) -> void:
         if up:_held.erase(id)
         game.minimap.touch(game,down,(event is InputEventScreenTouch and event.canceled) or not _mini_rect.has_point(p))
         return
+    if name_key.begins_with("rescue/"):
+        if up:
+            _held.erase(id)
+            if not (event is InputEventScreenTouch and event.canceled) and _hit(p)==name_key:
+                game.sortie.live.rescue.choose(name_key.right(1).to_int())
+        return
+    if name_key.begins_with("panel/"):
+        if up:
+            _held.erase(id)
+            if not (event is InputEventScreenTouch and event.canceled) and _hit(p)==name_key:
+                game.sortie.live.checklist.press(name_key.substr(6))
+        return
+    if name_key=="status" and not _joined_pedals() and game.get("sortie") and game.sortie.live:
+        if up:
+            _held.erase(id)
+            if _buttons.status.has_point(p) and not (event is InputEventScreenTouch and event.canceled):game.sortie.live.checklist.silhouette(self,p)
+        return
     if name_key=="status" and _joined_pedals():
         # A tap checks the aircraft. A slide across the central silhouette
         # is still one continuous pedal movement, including a neutral start.
@@ -528,7 +555,8 @@ func _input(event: InputEvent) -> void:
             _held[id]="pedal"
             name_key="pedal"
         elif up and _buttons.status.has_point(p) and not (event is InputEventScreenTouch and event.canceled):
-            game.action("status")
+            if game.get("sortie") and game.sortie.live:game.sortie.live.checklist.silhouette(self,p)
+            else:game.action("status")
     if up:
         _held.erase(id)
         if name_key=="pedal":_pedal_axis=0.
@@ -604,7 +632,7 @@ func _input(event: InputEvent) -> void:
     elif down and name_key in ["systems","quick"]:
         game.action(name_key)
         return
-    elif down and name_key in ["taxi_control","taxi_back","taxi_forward","cycle","side","manual","camera","pause","skip","tag","watch","flare","gear","flap","acro","chart","status","drop","mini"]:
+    elif down and name_key in ["power","domain","taxi_control","taxi_back","taxi_forward","cycle","side","manual","camera","pause","skip","tag","watch","flare","gear","flap","acro","chart","status","drop","mini"]:
         game.action(name_key)
     rudder = _pedal_axis+float(_held.values().has("right")) - float(_held.values().has("left"))
     brake = "brake" in _held.values()
@@ -662,6 +690,12 @@ func _plate(r: Rect2, edge: Color = EDGE, hot: bool = false) -> void:
         draw_line(c-span,c+span,edge,2.1,true)
 
 func _draw() -> void:
+    _paint_flight()
+    if game and game.get("sortie") and game.sortie.live and not game.paused and game.phase in ["flight","runway"] and not game.hidden_ui:
+        if game.sortie.live.rescue:game.sortie.live.rescue.paint(self)
+        game.sortie.live.checklist.paint(self)
+
+func _paint_flight() -> void:
     if game and game.phase=="end" and game.get("air_effects") and game._victory_time>0.:
         game.air_effects.layout(self)
         return
@@ -671,6 +705,9 @@ func _draw() -> void:
     _sync_options()
     _daylight=game.get("weather")!=3
     _key("pause")
+    if game.get("sortie") and game.sortie.live and game.sortie.live.crew.step<3:
+        game.sortie.live.crew.paint(self)
+        return
     if game.phase == "taxi":
         _icon("taxi",a+Vector2(32,29),30,GOLD)
         _text("АВТ. РУЛЕНИЕ",a+Vector2(142,29),21)
@@ -742,7 +779,7 @@ func _draw() -> void:
         return
     if game.get("turnaround") and game.turnaround.active:
         game.turnaround.paint(self,y)
-    elif not game.free_flight and game.warning>0.:
+    elif not game.free_flight and game.warning>0. and _inbound():
         _message("ВНИМАНИЕ   /   %.1f с"%game.warning,mid,y,HOT)
     elif not hint.is_empty():_message(hint,mid,y,GOLD)
 
@@ -867,6 +904,11 @@ func _mechanisms(preview:=false):
             _line(hinge,hinge+fin,GOLD,3.8)
             draw_circle(hinge,3.1*u,_ink(SHADE),true,-1.,true)
             draw_circle(hinge,2.4*u,_ink(tone),false,1.3*u,true)
+            if not preview and game.get("sortie") and game.sortie.live:
+                var sys=game.sortie.live.health
+                if sys.degrees(0)!=sys.degrees(1):
+                    _caption("Л %d°    П %d°"%[sys.degrees(0),sys.degrees(1)],label,15.,HOT,r.size.x-3.)
+                    continue
             _caption("ЗАКРЫЛКИ  %d°"%roundi(degrees*t),label,14.7,tone,r.size.x-3.)
     _fade=save
 
@@ -876,7 +918,7 @@ func _airframe(preview:=false):
     _fade*=_alpha("status")
     if _rotor_display():RotorUI.status(self,r,preview)
     elif not preview and (game.condition.expanded>0. or game.condition.integrity.min()<99.):
-        game.condition.paint(self,r,game.player.gear)
+        game.condition.paint(self,r,game.player.gear,game.get("sortie")!=null and game.sortie.live!=null)
     else:
         var c:=r.get_center()
         var w:=r.size.x*.84
@@ -1090,10 +1132,15 @@ func _compass(mid:float):
     var foot:=Vector2(mid,top+21.*u)
     for direction in [-1.,1.]:_line(foot,foot+Vector2(direction*6.*u,-7.*u),GOLD,2.6)
 
+func _inbound()->bool:
+    return not game.get("sortie") or not game.sortie.live or game.sortie.live._warned
+
 func _stores():
     var u:=_unit
     var g=game
     var arena=g.get("arena")
+    var mixed=g.get("sector")
+    if mixed and mixed.ground_mode and mixed.capacity:arena=mixed
     var rack=g.craft.get("wing") if g.get("craft") else null
     var label:=""
     var count:=0
@@ -1117,6 +1164,8 @@ func _stores():
         elif clip.active and clip.round_id==2101:caption="ВЕДИ ПАЛЬЦЕМ"
         elif clip.active and clip.round_id==2201:caption="В ЛУЧЕ" if clip.in_beam else "ЛУЧ ПОТЕРЯН"
         elif g.focus_ring.ready and _watching():caption="ЗАХВАЧЕН"
+        if mixed and caption=="":
+            caption="ЗЕМЛЯ   /   "+str(mixed.cleared)+" ИЗ 4    ›" if mixed.ground_mode else "ВОЗДУХ   /   ЗЕМЛЯ   ›"
         if caption!="":
             _caption(caption,_ammo_rect.position+Vector2(94.,69.)*u,13.4,HOT if clip.coasting else GOLD,172.*u,true)
     if not g.get("pulses") or g.get("escort"):return
@@ -1142,6 +1191,8 @@ func _navigation():
     var g=game
     var p=g.player
     var field=g.get("arena")
+    var mixed=g.get("sector")
+    if mixed and mixed.ground_mode:field=mixed
     var chart:Rect2=_buttons.chart
     var target:=""
     var home:bool=_on(RUNWAY) and not g.get("trial") and not g.get("escort")
@@ -1163,7 +1214,7 @@ func _navigation():
     if home:
         _row(chart,first.y+chart.size.y*.42,"ВПП    "+_format_distance(Vector2(p.position.x,p.position.z).length()))
     _fade=saved
-    if field and (p.airborne or field.cleared>0 or field.servicing>0.):
+    if field and not mixed and (p.airborne or field.cleared>0 or field.servicing>0.):
         var at:=objective_corner()+Vector2(96,24)
         _caption("БАЗЫ    %d / %d"%[field.cleared,field.TOTAL],at,14.,WHITE)
         if field.nearest>=0 and not field.homeward:
@@ -1259,8 +1310,12 @@ func _game_tokens(preview:=false):
     var view=game.get("comet_view")
     if _buttons.has("watch"):
         var on:bool=not preview and view!=null and view.letterbox()
+        if not preview and game.get("sector") and game.sector.ground_mode and game.sector.capacity:on=game.side_camera
         _action_pad("watch",EYE,"НАЗАД" if on else "СЛЕДИТЬ",GOLD if on else WHITE,"watch" in _held.values())
-    if _rotor_display():
+    if not preview and game.get("sector") and game.sector.ground_mode and game.sector.capacity:
+        var possible:bool=game.sector.ready_to_drop
+        _action_pad("tag",BOMB,"СБРОС" if game.sector.stock else "ПУСТО",GOLD if possible else DIM,"tag" in _held.values())
+    elif _rotor_display():
         var count:int=view.remaining if view and not preview else 60
         var holding:bool=count>0 and ("tag" in _held.values() or (view and view._keyboard))
         _action_pad("tag",ROCKET,"РАКЕТЫ" if count else "ПУСТО",WHITE if count else DIM,holding)
@@ -1277,7 +1332,7 @@ func _ability(key:String,label:String,cooldown:float,preview:=false):
     var ready:=cooldown<=0.
     var col:=WHITE if ready else DIM
     if key=="tag" and not preview and game.get("focus_ring") and game.focus_ring.ready:col=GOLD
-    if key=="flare" and not preview and game.warning>0. and ready:col=HOT
+    if key=="flare" and not preview and game.warning>0. and _inbound() and ready:col=HOT
     _action_pad(key,ROCKET if key=="tag" else DECOY,label,col,key in _held.values(),"" if ready else "%.1f"%cooldown)
 
 func _clear_label(box:Rect2) -> bool:

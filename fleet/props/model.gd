@@ -43,6 +43,8 @@ var speed:=0.
 var _angle:=0.
 var _wheel_angle:=0.
 var _tail_angle:=0.
+var panel_flaps:=Vector2(-1.,-1.)
+var aileron_hold:=Vector2(2.,2.)
 var _flaps:=0.
 var _pose_received:=false
 var _links:Dictionary={}
@@ -185,8 +187,11 @@ func animate(dt:float,running:bool,power:float,pitch:float,roll:float,yaw:float)
     for s:float in [-1.,1.]:
         var start:=_wing_pt(s,.49,.765,0.,false)
         var axis:=(_wing_pt(s,.96,.765,0.,false)-start).normalized()
-        _hinge("Starboard" if s>0. else "Port",start,axis,-.436*clampf(roll,-1.,1.))
-        _hinge("FlapR" if s>0. else "FlapL",start,axis,.50*_flaps*s)
+        var side:=int(s>0.)
+        var actual:=aileron_hold[side] if aileron_hold[side]<=1. else roll
+        var position_flap:=panel_flaps[side] if panel_flaps[side]>=0. else _flaps
+        _hinge("Starboard" if s>0. else "Port",start,axis,-.436*clampf(actual,-1.,1.))
+        _hinge("FlapR" if s>0. else "FlapL",start,axis,.50*position_flap*s)
 
 # Longitude and latitude arcs use half-height and half-width independently.
 func _skin_point(section:Vector4,a:float)->Vector3:

@@ -1,4 +1,5 @@
 extends RefCounted
+const Deck=preload("res://cockpit/types.gd")
 const MeshKit=preload("res://cockpit/shell.gd")
 
 const X:=Vector3.RIGHT
@@ -26,10 +27,11 @@ var coating:=EDGE
 var model:=0
 
 func create(g,root:Node,material:Material):
+    var id:=Deck.frame(g)
     model=g.kind
     vintage=model==2
     coating=[Color("67788e"),Color("607083"),Color("dbad45")][model]
-    color=[Color("232935"),Color("2a454e"),Color("693f27")][model]
+    color=Color(Deck.FACE[id])
     trim=[IRON,Color("738987"),Color("c09855")][model]
     if g.get("up")!=null:
         var tilt:=Basis(X,-1.24)
@@ -39,9 +41,11 @@ func create(g,root:Node,material:Material):
         for side in [-1,1]:
             frame.box(knee+tilt.y*.13*side,Vector3(.1,.013,.024),SEAMS,tilt)
     _pod()
-    _bow()
+    if id in Deck.SQUARE:Deck.brace(id,frame)
+    else:_bow(id)
+    Deck.brow(id,frame)
     _sides()
-    _wings()
+    if not g.get("sortie"):_wings()
     frame.finished(root,"Frame",material)
 
 func _pod():
@@ -103,10 +107,10 @@ func _knob(x:float,y:float,b:Basis,col:Color):
     frame.tube(at+b.z*.019,at+b.z*.024,.011,.01,col,8)
     frame.box(at+b.z*.025,Vector3(.013,.002,.003),BLACK,b)
 
-func _bow():
-    var rx:float=[.575,.653,.525][model]
+func _bow(id:int):
+    var rx:float=Deck.RADIUS[id]
     var ry:float=[.69,.75,.622][model]
-    var length:float=[.67,.70,.82][model]
+    var length:float=Deck.ARCH[id]
     var origin:=Vector3(0,-.204,-length)
     for i in 24:
         var a:=PI*i/24.
@@ -118,7 +122,7 @@ func _bow():
         frame.tube(p-Z*.022,q-Z*.022,.006,.006,trim,6)
         if i%2==0:frame.tube(p+Z*.022,p+Z*.032,.009,.008,trim,6)
         if not vintage:
-            var aft:=Vector3(0,.026,1.057)
+            var aft:=Vector3(0,.026,1.55 if Deck.Fleet.jet(id) else 1.057)
             frame.tube(p+aft,q+aft,.036,.036,SOFT,7)
     if not vintage:
         for side in [-1,1]:
@@ -161,7 +165,8 @@ func _sides():
         # Knee and articulated boot silhouette in footwell.
         frame.ellipsoid(Vector3(d*.217,-.551,-.112),Vector3(.126,.108,.334),Color("414a41"),Basis(X,.097),10)
         frame.tube(Vector3(d*.218,-.551,-.387),Vector3(d*.195,-.615,-.054),.096,.125,Color("303a36"),9)
-    frame.box(Vector3(0,-.36,.428),Vector3(.72,1.138,.19),RUBBER)
+    frame.box(Vector3(0,-.529,.428),Vector3(.669,.80,.19),RUBBER)
+    frame.box(Vector3(0,.015,.428),Vector3(.396,.309,.19),RUBBER)
     frame.box(Vector3(0,-.12,.323),Vector3(.454,.546,.098),SEAMS if vintage else SOFT)
     for side in [-1,1]:
         frame.beam(Vector3(side*.164,-.021,.239),Vector3(side*.307,-.421,.218),.068,.022,Color("4a5242"))

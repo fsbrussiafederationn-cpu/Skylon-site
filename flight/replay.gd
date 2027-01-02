@@ -3,6 +3,7 @@ extends "res://flight/hud.gd"
 ## references. The viewer drives a second airframe, not the live simulation.
 signal closed
 
+const Film=preload("res://sortie/film.gd")
 const Modern=preload("res://sortie/airframe.gd")
 const RATES:=[.25,.5,1.,1.5,2.]
 const CAMERAS:=["Запись","Слева","Справа","Сверху","Орбита"]
@@ -27,6 +28,7 @@ class Frame:
     var score:int
     var gates:int
     var marker:=""
+    var flags:=PackedInt32Array()
     var traffic:Array[Transform3D]=[]
     var legs:=Vector3.ZERO
     # Slot 21 was reserved (integer 1) in the original PZREC2 format.
@@ -93,8 +95,11 @@ class Frame:
         score=g.score
         gates=g.trial.passed if is_instance_valid(g.trial) else 0
         if is_instance_valid(g.get("dynamics")) and g.dynamics.get("legs") is Vector3:legs=g.dynamics.legs
+        flags=Film.capture(g)
         if is_instance_valid(g.traffic):
             for bot in g.traffic.bots:traffic.append(bot.transform)
+        elif g.get("sortie") and g.sortie.live and g.sortie.live.rescue:
+            traffic.append(g.sortie.live.rescue.mate.transform)
         elif is_instance_valid(g.get("formation")) and g.formation._started:
             for wing in g.formation.members:traffic.append(wing.transform)
         elif is_instance_valid(g.trial) and g.trial.has_meta("opponents"):
@@ -121,8 +126,10 @@ class Recorder:
     var cursor:=0
     var now:=0.
     var next_sample:=0.
+    var _last_stamp:=0
     func begin(g):
         ring.clear()
+        _last_stamp=0
         cursor=0
         now=0.
         next_sample=1./RATE
@@ -133,12 +140,19 @@ class Recorder:
         now+=maxf(0.,dt)
         if dt>0. and now+.00001<next_sample:return
         next_sample=(floorf(now*RATE+.00001)+1.)/RATE
-        _push(Frame.new(g,now))
+        var f:=Frame.new(g,now)
+        if g.get("sortie") and g.sortie.live:
+            var book=g.sortie.live.logbook
+            if book._id!=_last_stamp and book.events.size():
+                var change:Dictionary=book.events.back()
+                f.marker=change.title
+                _last_stamp=book._id
+        _push(f)
 
     func _push(f:Frame):
         if not ring.is_empty():
             var previous:Frame=ring[posmod(cursor-1,ring.size())]
-            f.marker=f.transition(previous)
+            if f.marker=="":f.marker=f.transition(previous)
             if is_equal_approx(previous.t,f.t):
                 if f.marker=="":f.marker=previous.marker
                 ring[posmod(cursor-1,ring.size())]=f
@@ -199,6 +213,8 @@ var _actors:Array=[]
 var _actors_info:Array=[]
 var _has_live_traffic:=false
 var _focus:=-1
+var _film
+var _album_start:=-1.
 var _cuts:Array=[]
 var _in:=0.
 var _out:=0.
@@ -245,6 +261,10 @@ func _ready():
     _trace()
     _hide_world_item(game.player)
     _hide_world_item(game.sparks)
+    if game.get("sortie") and game.sortie.live:
+        _hide_world_item(game.sortie.live)
+        _hide_world_item(game.get("sector"))
+        _hide_world_item(game.get("pace"))
     # Live gate colours and the ghost pacer refer to the current frame.
     _hide_world_item(game.trial)
     for key in ["formation","director","arena","pulses","scenery","dynamics","air_effects","comet_view"]:
@@ -256,11 +276,15 @@ func _ready():
         _hide_world_item(game.climate.get("_rain"))
     _disable_interpolation(game.camera)
     if is_instance_valid(game.traffic):
-        _has_live_traffic=true
+        _has_live_traffic=frames[0].flags.is_empty()
+        if not _has_live_traffic:_hide_world_item(game.traffic)
         for bot in game.traffic.bots:
-            _disable_interpolation(bot)
-            _actors.append(bot)
+            if _has_live_traffic:
+                _disable_interpolation(bot)
+                _actors.append(bot)
             _actors_info.append([bot.get_meta("vehicle_id",bot.get_meta("kind",0)),bot.get_meta("callsign",str(_actors.size()))])
+    elif game.get("sortie") and game.sortie.live and game.sortie.live.rescue:
+        _actors_info.append([11,"Борт 27"])
     elif is_instance_valid(game.get("formation")):
         for bot in game.formation.members:_actors_info.append([game.kind,bot.get_meta("callsign","Борт")])
     elif is_instance_valid(game.trial) and game.trial.has_meta("opponents"):
@@ -279,8 +303,24 @@ func _ready():
     _model.setup(review_kind)
     _model.set_quality(game.quality)
     if game.get("career"):game.career.decorate(game,_model)
+    _bind_film()
+    _layout()
     playing=duration>.01
     seek(0.)
+
+func _bind_film():
+    if not frames.is_empty() and not frames[0].flags.is_empty() and _model is Model:
+        _film=Film.new()
+        _film.setup(_model,_actors,frames)
+
+func event_view(when:float,actor:int):
+    _focus=actor if actor>=0 and actor<_actors.size() else -1
+    view_mode=2
+    rate=1
+    _album_start=clampf(when-frames[0].t,0.,duration)
+    _layout()
+    seek(maxf(0.,_album_start-1.6))
+    playing=duration>.01
 
 func _hide_world_item(node):
     if is_instance_valid(node) and node is Node3D:
@@ -370,10 +410,11 @@ func seek(t:float):
         if j>=a.traffic.size():
             _actors[j].hide()
             continue
-        if not _has_live_traffic:_actors[j].show()
+        if not _has_live_traffic and not _film:_actors[j].show()
         var ta:=a.traffic[j]
         var tb:=b.traffic[j] if j<b.traffic.size() else ta
         _actors[j].transform=ta.interpolate_with(tb,w) if ta.origin.distance_squared_to(tb.origin)<6400. else ta
+    if _film:_film.seek(a.flags)
     var cam:Camera3D=_review_cam
     if _focus>=0 and _focus<_actors.size() and _actors[_focus].visible:
         body=_actors[_focus].transform
@@ -473,6 +514,8 @@ func _layout():
         _zones[item[0]]=Rect2(x,b.y-59.,item[1]*scale_x,59.)
         x+=(item[1]+8.)*scale_x
     _zones.edit=Rect2(b.x-152.,a.y+68.,152.,50.)
+    if not _actors.is_empty() or not _actors_info.is_empty():_zones.pilot=Rect2(a.x,a.y+68.,218.,50.)
+    if _album_start>=0.:_zones.incident=Rect2(a.x+226.,a.y+68.,159.,50.)
     if _tools:
         var w:=minf(125.,(_area.size.x-8.*8)/9.)
         var p:=_area.get_center().x-(9.*w+64.)*.5
@@ -528,7 +571,11 @@ func _act(key:String):
             _out=frames[_index(elapsed)].t-frames.front().t
             if _out<=_in:_in=0.
             _notify("B    "+_clock(_out))
-        "actor":
+        "incident":
+            seek(maxf(0.,_album_start-1.6))
+            playing=true
+            return
+        "actor","pilot":
             _focus+=1
             if _focus>=_actors.size():_focus=-1
             _notify("Свой борт" if _focus<0 else "Камера   /   "+str(_actors_info[_focus][1]))
@@ -654,6 +701,13 @@ func _draw():
     _text(values,data.get_center(),17 if _width(values,19)>450 else 19)
     _plate(_zones.close)
     _text("Закрыть",_zones.close.get_center(),20)
+    if _zones.has("pilot"):
+        _plate(_zones.pilot,GOLD if _focus>=0 else EDGE)
+        var pilot:String=str(_actors_info[_focus][1]) if _focus>=0 else "Свой борт"
+        _caption(pilot+"    ›",_zones.pilot.get_center(),18.,WHITE,195.)
+    if _zones.has("incident"):
+        _plate(_zones.incident,GOLD)
+        _text("К событию",_zones.incident.get_center(),17,GOLD)
     var strip:=Rect2(a.x,b.y-157.,_area.size.x,90.)
     _plate(strip)
     var r:Rect2=_zones.seek
@@ -693,7 +747,7 @@ func _draw():
         draw_line(center+Vector2(-55.,61.),center+Vector2(55.,61.),EDGE,4.)
         draw_circle(center+Vector2(55.*_input_pedal,61.),6.,WHITE)
     for key in _zones:
-        if key in ["seek","close"]:continue
+        if key in ["seek","close","pilot","incident"]:continue
         var box:Rect2=_zones[key]
         var active:bool=key=="play" or (key=="loop" and looping)
         active=active or (key=="edit" and _tools) or (key=="inputs" and _show_input) or (key=="mix" and _play_cuts)
@@ -822,9 +876,12 @@ func save_clip()->String:
         _notify("Выбери более длинный фрагмент")
         return ""
     var rows:=[]
+    var flags:=[]
     for f in frames:
         var t:float=f.t-frames.front().t
-        if t>=_in-.0001 and t<=_out+.0001:rows.append(f.serialize())
+        if t>=_in-.0001 and t<=_out+.0001:
+            rows.append(f.serialize())
+            if not f.flags.is_empty():flags.append(f.flags)
     var cuts:=[]
     for mark in _cuts:
         if mark[0]>_out+.0001:break
@@ -834,7 +891,7 @@ func save_clip()->String:
         cuts.append(item)
     var cap:=16
     if game.get("up") and game.up.has("races"):cap=game.up.races.cap()
-    var file:=Library.store({"kind":review_kind,"region":review_region,"actors":_actors_info,"colors":_colors,"rows":rows,"cuts":cuts},cap)
+    var file:=Library.store({"kind":review_kind,"region":review_region,"actors":_actors_info,"colors":_colors,"rows":rows,"cuts":cuts,"parts":flags},cap)
     _notify("В медиатеке   /   "+_clock(_out-_in) if file!="" else "Нет места. Проверь лимит и избранное.")
     return file
 
@@ -855,6 +912,7 @@ func _reopen():
     review_region=archive.region
     for row in archive.rows:
         var f:=Frame.parse(row)
+        if archive.get("parts",[]).size()==archive.rows.size():f.flags=archive.parts[frames.size()]
         frames.append(f)
         if f.marker!="":_events.append(f)
     duration=frames.back().t-frames.front().t
@@ -893,6 +951,8 @@ func _reopen():
     _model.setup(review_kind)
     _model.set_quality(game.effective_quality)
     _spawn_actors()
+    _bind_film()
+    _layout()
     _start_audio()
     _restored=false
     seek(0.)

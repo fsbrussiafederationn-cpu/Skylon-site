@@ -70,17 +70,18 @@ func _init():
     data[Mesh.ARRAY_COLOR]=colors
     _sweep.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data)
 
-func _sample(actor:Node3D,tint:Color,plane:bool):
-    var flat:=Vector2(actor.position.x,actor.position.z)-_origin
+func _sample(actor:Node3D,tint:Color,plane:bool,contact=null):
+    var at:Vector3=contact.at if contact else actor.position
+    var flat:=Vector2(at.x,at.z)-_origin
     var d:=flat.length()
-    if d>_span:return
+    if _span<=0. or d>_span:return
     var index:=aircraft+tokens
     # Open up the very small distances around the centre of a phone screen.
     var local:=flat.rotated(_turn)
     var unit:=local.normalized() if d>.001 else Vector2.UP
     var radius:=lerpf(18. if plane else 5.,scale-8.,sqrt(d/_span))
     _at[index]=center+unit*radius
-    _direction[index]=atan2(-actor.basis.z.x,actor.basis.z.z)+_turn
+    _direction[index]=(contact.course if contact else atan2(-actor.basis.z.x,actor.basis.z.z))+_turn
     _paper[index]=tint
     if plane:aircraft+=1
     else:tokens+=1
@@ -97,12 +98,20 @@ func capture(g,box:Rect2):
     if is_instance_valid(g.traffic):
         for other in g.traffic.bots:
             if aircraft>=MAX_AIR:break
-            if ops and not ops.radar_show(other):continue
-            if other.visible and other.get_meta("round_hp",3)>0:
-                _sample(other,Cards.ENEMY if other.get_meta("team",1)==1 else Cards.FRIEND,true)
+            if ops and (not ops.sensors.equipment() or not ops.health.radar_on()):continue
+            if not other.visible or other.get_meta("round_hp",3)<=0:continue
+            var echo=ops.sensors.read(other) if ops else null
+            if ops and (ops.sensors.sampled or ops.cfg.realism>0):
+                if not echo:continue
+                if ops.cfg.radar==2 and ops.tracking!=other:continue
+                if not echo.stale and not echo.return_seen and not (ops.cfg.realism==0 and echo.optical):continue
+            elif ops and not ops.radar_show(other):continue
+            var tint:Color=Cards.ENEMY if other.get_meta("team",1)==1 else Cards.FRIEND
+            if echo and echo.stale:tint=Color(FRONT,clampf(1.-echo.age/5.6,.14,.76))
+            _sample(other,tint,true,echo)
     if is_instance_valid(g.sparks):
         if g.sparks.token.visible:_sample(g.sparks.token,WARM,false)
-        if g.sparks.response.visible:_sample(g.sparks.response,Color("ff9f4f"),false)
+        if g.sparks.response.visible and (not ops or ops._warned):_sample(g.sparks.response,Color("ff9f4f"),false)
     if g.comet_view:
         for slot in g.comet_view._slots:
             if tokens>=MAX_CLIPS:break
@@ -114,7 +123,8 @@ func paint(h,box:Rect2):
     var r:=scale
     h.draw_texture_rect(DIAL,box,false)
     var a:float=fposmod(h.game.clock*1.17,TAU)-.63
-    if not h._option6("reduced",false):
+    var ops=h.game.sortie.live if h.game.get("sortie") else null
+    if not h._option6("reduced",false) and (not ops or (ops.sensors.equipment() and ops.health.radar_on())):
         h.draw_mesh(_sweep,null,Transform2D(a,Vector2.ONE*r,0.,c))
         var edge:=c+Vector2.RIGHT.rotated(a)*r
         h.draw_line(c,edge,Color(FRONT,.29),1.2,true)
@@ -123,8 +133,11 @@ func paint(h,box:Rect2):
     h.draw_colored_polygon(PackedVector2Array([up-Vector2(0,6.*u),up+Vector2(5.,5.)*u,up+Vector2(-5.,5.)*u]),h.GOLD)
     var game=h.game
     var field=game.get("arena")
+    if game.get("sector") and game.sector.ground_mode:field=game.sector
     var direction:=Vector2.ZERO
-    if field and field.nearest>=0:
+    if ops and ops.rescue:
+        direction=Vector2(ops.rescue.target.x,ops.rescue.target.z)-_origin
+    elif field and field.nearest>=0:
         var target:Vector3=field.HOME if field.homeward else field.centers[field.nearest]
         direction=Vector2(target.x,target.z)-_origin
     elif game.get("nav") and game.nav.active(game):

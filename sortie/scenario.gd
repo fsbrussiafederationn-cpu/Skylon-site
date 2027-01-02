@@ -72,6 +72,12 @@ static func chapter(plan,episode:int)->Dictionary:
     cfg["title"]=STORIES[episode][step]
     return cfg
 
+static func recovery(region:int,weather:int)->Dictionary:
+    var cfg:=checked({"type":5,"region":region,"spawn":1,"weather":weather})
+    cfg["rescue"]=true
+    cfg["title"]="Дотянуть до полосы"
+    return cfg
+
 static func start(g,layout:Dictionary):
     g.sortie.scenario=layout.duplicate(true)
     g.region=layout.region
@@ -104,7 +110,8 @@ func setup(g):
     cfg=g.sortie.current
     if cfg.type==1 and g.rivals:g.rivals.grade=cfg.grade
     if cfg.type==0 or cfg.type==2:_go()
-    if cfg.has("title"):g._say(cfg.title+"   /   "+TYPES[cfg.type])
+    if cfg.get("rescue",false):g._say(cfg.title)
+    elif cfg.has("title"):g._say(cfg.title+"   /   "+TYPES[cfg.type])
     elif cfg.type in [0,1,2]:g._say("Задача   /   "+TYPES[cfg.type])
 
 func _go():
@@ -155,6 +162,7 @@ func tick(dt:float):
 func landing_hint()->String:
     var p=game.player
     if p.airborne or finished:return ""
+    if game.sortie.live.rescue:return game.sortie.live.rescue.hint()
     match cfg.type:
         2:
             if not _approach:return ""

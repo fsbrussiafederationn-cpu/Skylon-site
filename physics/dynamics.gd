@@ -47,6 +47,7 @@ var wear:=0.
 var rolling_shake:=0.
 var roll_map:=PackedVector2Array()
 var _roll_distance:=0.
+var wakes:=preload("res://physics/vortices.gd").new()
 var _wake_age:=0.
 var _wake_wave:=0.
 var _wake_sign:=0.
@@ -92,6 +93,8 @@ func setup(g):
     _p=g.player
     _k=g.kind
     mode=clampi(g.simulation,0,2) if g.free_flight and not g.slalom and g.mission<0 else 0
+    if g is Node and g.get("sortie") and g.sortie.active.get("realism",0)>0:
+        mode=g.sortie.active.realism
     _power=[0.,.42,1.][mode]
     _p.strips.assign(g.region_world.strips)
     if g.has_method("_ground"):_p.sample_ground=Callable(g,"_ground")
@@ -103,6 +106,7 @@ func setup(g):
     if g is Node:
         if is_instance_valid(g.traffic):_traffic=g.traffic.bots
         if is_instance_valid(g.formation):_wing=g.formation.members
+    if g is Node and g.has_method("vehicle_id"):wakes.setup(g)
     _body_rest=g.craft.transform
     _has_wheels=g.craft.has_method("roll_wheels") and not g.craft._parts.is_empty()
     _wave=Effects.new()
@@ -133,6 +137,12 @@ func _wind_shadow(dt:float):
     _wake_age=maxf(0.,_wake_age-dt)
     _wake_cooldown=maxf(0.,_wake_cooldown-dt)
     _wake_sample-=dt
+    wakes.update(dt,_p.position,_p.airborne and _wake_cooldown<=0.,wind)
+    if wakes.strength>.06:
+        _wake_age=.88
+        _wake_cooldown=1.5
+        _wake_sign=wakes.side
+        _wake_wave=wakes.strength
     if _p.airborne and _wake_sample<=0. and _wake_cooldown<=0.:
         _wake_sample=.05
         for group in [_wing,_traffic]:
@@ -147,7 +157,7 @@ func _wind_shadow(dt:float):
                 _wake_age=.88
                 _wake_cooldown=1.5
                 _wake_sign=1. if local.x>0. else -1.
-                _wake_wave=(1.-smoothstep(80.,390.,local.z))*(1.-smoothstep(3.,27.,d))
+                _wake_wave=wakes.intensity*(1.-smoothstep(80.,390.,local.z))*(1.-smoothstep(3.,27.,d))
                 break
             if _wake_age>0.:break
     _p.wake=Vector3.ZERO
@@ -266,6 +276,7 @@ func _fuel_tick(dt:float):
     var endurance:float=ENDURANCE[_k]*[2.15,1.62,1.][mode]
     if _g.get("escort"):endurance*=4.5
     elif _g.get("range_mode"):endurance*=4.0
+    if not _p._fixed_gear:mixture*=1.+smoothstep(.88,1.,power)*.62
     burn_rate=mixture/endurance
     fuel=maxf(0.,fuel-dt*burn_rate)
     if power>.05:_forecast=lerpf(_forecast,1./burn_rate,1.-exp(-dt*.9)) if _forecast>0. else 1./burn_rate
@@ -308,7 +319,7 @@ func after(dt:float):
     if _p.airborne and mach>=1.0 and not supersonic:
         supersonic=true
         _shock=1.
-        _wave.boom()
+        _wave.crossed(_p.position,sound_speed)
         _g._say("Звуковой барьер")
     if mach<.948:supersonic=false
     _shock=maxf(0.,_shock-dt*1.65)

@@ -3,11 +3,11 @@ extends RefCounted
 const PARKED_DESTRUCTIBLE:=false
 const MAX_PARKED:=28
 const TAG_RANGE:=3000.
-const GRADES:=["Новичок","Пилот","Ас"]
+const GRADES:=["Курсант","Лётчик","Опытный","Ас"]
 # Arcade behaviour tiers, from forgiving to intense.
-const RIVAL_CHANCE:=[.17,.32,.49]
-const RIVAL_BREAK:=[3.9,2.9,2.2]
-const RIVAL_TAPS:=[3,4,5]
+const RIVAL_CHANCE:=[.17,.32,.43,.55]
+const RIVAL_BREAK:=[3.9,2.9,2.3,1.9]
+const RIVAL_TAPS:=[3,4,5,6]
 const RIVAL_RADIUS:=1200.
 const PULSE_SPEED:=1180.
 const PULSE_RANGE:=1357.

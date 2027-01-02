@@ -127,10 +127,11 @@ func paint():
     _body=_x+_side+18.
     var span:float=panel.e-_body
     panel.slab(Rect2(_x,_y,_side,446.),"ВЫБОР РАЗДЕЛА")
-    for j in 3:panel._key(Rect2(_x+12.,_y+56.+j*65.,_side-24.,55.),"page"+str(j),SECTIONS[j],page==j,17)
-    panel.label(_x+20,_y+282,"ПРАКТИКА",panel.SKY,17)
-    panel._key(Rect2(_x+12.,_y+297.,_side-24.,54.),"deck","ПАЛУБА   /   F-14A",false,16)
-    panel._key(Rect2(_x+12.,_y+362.,_side-24.,54.),"water","ВОДА   /   PBY-5A",false,16)
+    for j in 3:panel._key(Rect2(_x+12.,_y+56.+j*56.,_side-24.,49.),"page"+str(j),SECTIONS[j],page==j,17)
+    panel.label(_x+20,_y+251,"ПРАКТИКА",panel.SKY,17)
+    panel._key(Rect2(_x+12.,_y+264.,_side-24.,49.),"rescue","ДОТЯНУТЬ ДО ПОЛОСЫ",false,15)
+    panel._key(Rect2(_x+12.,_y+321.,_side-24.,49.),"deck","ПАЛУБА   /   F-14A",false,16)
+    panel._key(Rect2(_x+12.,_y+378.,_side-24.,49.),"water","ВОДА   /   PBY-5A",false,16)
     if page==0:_campaign(span)
     else:
         var last:=_body+389.
@@ -235,6 +236,7 @@ func _change(k:String):
 func _start(input:Dictionary):
     var next:Dictionary=input.duplicate(true)
     var id:int=Mission.MACHINES[next.series] if next.has("series") else 13 if next.get("deck",false) else 16 if next.get("water",false) else panel.craft
+    if next.get("rescue",false) and not Fleet.jet(id):id=1
     if not g.owns_vehicle(id):
         s.panel="hangar"
         s._click("shop")
@@ -256,6 +258,9 @@ func tap(key:String):
             cells=_imported.cells
         else:cells=Place.blank()
         _commit()
+        return
+    if key=="rescue":
+        _start(Mission.recovery(g.region,g.weather))
         return
     if key in ["deck","water"]:
         _start(Mission.checked({"type":3 if key=="deck" else 4,"weather":0}))

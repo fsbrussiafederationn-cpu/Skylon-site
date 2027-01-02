@@ -2,6 +2,8 @@ extends Control
 ## Painted in logical landscape coordinates, with full-bleed scenery on wide screens.
 const Deck=preload("res://lobby/deck.gd")
 var deck:=Deck.new()
+var handbook=preload("res://lobby/handbook.gd").new()
+var history=preload("res://lobby/history.gd").new()
 var board16=preload("res://sortie/board.gd").new()
 const Fleet=preload("res://fleet/catalog.gd")
 var shop=preload("res://fleet/shop.gd").new()
@@ -165,7 +167,9 @@ func _select(k:int):
         display_plane.wing.configure(rack.hardpoints,game.sortie.Stores.resolve(k,rack))
     if (k<3 or Fleet.flanker(k)) and game.get("career"):game.career.decorate(game,display_plane)
     update_quality()
-    if game.get("sortie"):preload("res://sortie/finish.gd").paint(game,display_plane)
+    if game.get("sortie"):
+        preload("res://sortie/finish.gd").paint(game,display_plane)
+        history.decal.update(game,display_plane)
     _pose()
 
 func update_quality():
@@ -186,6 +190,9 @@ func update_quality():
     stage.world_3d.environment.ambient_light_energy=.39 if rotor else .62
 
 func _pose():
+    if panel=="maintenance":
+        history.pose(self)
+        return
     var id:int=display_plane.model_id
     if panel=="ops" and board16.tab==4 and board16.finish.focuses:
         var a:float=-.42+yaw
@@ -229,7 +236,7 @@ func _process(dt):
     if _show_tip>0.:
         _show_tip=maxf(0.,_show_tip-dt)
         if _show_tip==0.:_paint_requested=true
-    if stage and panel in ["","hangar","shop","ops"] and not is_instance_valid(editor):
+    if stage and panel in ["","hangar","shop","ops","maintenance"] and not is_instance_valid(editor):
         # The idle orbit is very slow. Use the full display rate only on drag.
         if drag!=-10 or _old_panel!=panel or _paint_requested or t>=_next_pose:
             _pose()
@@ -321,6 +328,12 @@ func _draw():
         right -= maxf(0.,w*(sz.x-safe.end.x)/maxf(1,sz.x)-12) if safe.has_area() else 0.
     cx = w*.5
     cy = h*.5
+    if panel=="handbook":
+        handbook.paint(self)
+        return
+    if panel=="maintenance":
+        history.draw(self)
+        return
     if panel=="academy":
         academy.draw(self)
         return
@@ -476,6 +489,7 @@ func _selector():
     txt(start_x+10,118,"АНГАР    /    %02d"%owned.size(),20,GOLD,750,true)
     _keycap(Rect2(right-228,100,206,56),"shop","МАГАЗИН",false,20,"coins")
     _keycap(Rect2(right-228,166,206,56),"ops","ОСНАЩЕНИЕ",false,18,"settings")
+    _keycap(Rect2(right-228,232,206,56),"history","ЖУРНАЛ БОРТА",false,18)
     if count>1:
         _keycap(Rect2(start_x,top-76.,65.,55.),"shelf_left","")
         ico("chevron-left",start_x+32,top-49.,26)
@@ -553,6 +567,7 @@ func _popup():
     plate(Rect2(x,y,704,480),"",false,true)
     var titles := {"settings":"НАСТРОЙКИ","events":"РЕЖИМ ПОЛЁТА","credits":"КОМАНДА И МОДЕЛИ","pilots":"АВИАГРУППА","money":"ВАЛЮТА   /   G","mail":"ПАМЯТКА ПИЛОТА","notice":"ПОЛЁТНОЕ ЗАДАНИЕ","pause":"ПАУЗА","guide":"ШКОЛА ПИЛОТАЖА","end":"ИТОГИ ВЫЛЕТА","loading":"ПОДГОТОВКА К ВЫЛЕТУ"}
     txt(x+34,y+53,titles.get(panel,""),27,GOLD,750,true)
+    if panel=="pause":_keycap(Rect2(x+387.,y+17.,218.,46.),"handbook","ПАМЯТКА ПИЛОТА",false,17)
     if panel!="end" and panel!="loading":
         zone("back",Rect2(x+618,y+6,76,76))
         ico("x",x+655,y+43,29)
@@ -573,24 +588,31 @@ func _popup():
             _btn(x+362,y+398,242,"clean","ВЕРНУТЬ HUD" if game.hidden_ui else "СКРЫТЬ HUD")
         "end":
             lines=[game.reason,game.vehicle_name()+"    /    "+str(int(game.clock))+" с в воздухе","Очки   %d         Рекорд   %d         Награда   +%d G"%[game.score,game.best,game.reward]]
-            if game.demo_id>=0:
+            if game.get("recovery"):
+                lines[2]="Тренировка   /   Результат исходного боя сохранён"
+            elif game.demo_id>=0:
                 lines[2]="Пробный вылет     /     Без наград" if game.free_flight else "Пробный бой    /    %d очк.    /    Без наград"%game.score
             elif game.get("escort"):
                 lines=[game.reason,game.escort.outcome(),"Награда   +%d G     +%d XP"%[game.reward,200 if game.reward>0 else 0]]
             elif game.director:
                 lines=[game.reason,game.director.summary(),"Награда   +%d G     +%d XP"%[game.reward,game.director.xp if game.director.won else 0]]
+            elif game.get("sector"):
+                var m=game.sector
+                lines=[game.reason,"Воздух   %d     /     Базы   %d из 4     /     Техника   %d"%[maxi(0,game.score-m.contribution),m.cleared,m.kills],"Очки   %d из 5        /        Награда   +%d G"%[game.score,game.reward]]
             elif game.arena:
                 lines=[game.reason,"Базы  %d / 20      Очки  %d     Рекорд  %d"%[game.arena.cleared,game.score,game.range_best],"Награда  +%d G"%game.reward]
             elif game.trial:
                 lines=[game.reason,"Ворота    %d / %d"%[game.trial.passed,game.trial.total],"Время    "+Graphics.format_time(game.trial.elapsed),"Личный рекорд    "+Graphics.format_time(game.course_times()[game.kind]),"Новый рекорд   /   +125 G   +50 XP" if game.trial_record else ("+125 G   +50 XP" if game.trial.done else "Попробуй ещё раз")]
                 txt(x+38,y+364,game.trial.summary(),18,GOLD,600,false,628,ALIGN)
             _btn(x+35,y+390,191,"menu","В МАГАЗИН" if game.demo_id>=0 else "В АНГАР")
+            if game.get("sortie") and game.sortie.live and not game.trial:
+                _btn(x+199,y+305,306,"debrief","ЧЁРНЫЙ ЯЩИК")
             _btn(x+240,y+390,216,"replay","ПРОСМОТР")
             _btn(x+470,y+390,199,"again","ПРОДОЛЖИТЬ" if game.get("escort") and game.escort.can_retry() else game.up.story.again_label() if game.get("up")!=null and game.up.has("story") else "ЕЩЁ РАЗ",true)
         "pilots": lines=["В небе 20 компьютерных пилотов на пяти типах машин.","16 пилотов патрулируют отдельные сектора долины,","ещё четверо пересекают карту. Нажми «Карта» в полёте.","В радиусе 3 км видны до четырёх подписей бортов.","В свободном полёте можно выбрать строй ведомых."]
         "mail": lines=["После руления подними тягу и потяни ручку вниз.","Веди по небу. Возврат через 20 с или вручную.","W / S  тяга,  стрелки  тангаж и крен,  Q / E  рыскание.","G  шасси,  Z  закрылки,  X  пилотаж,  B  тормоз.","М  карта,  С  камера,  R  серия,  H  скрыть HUD."]
         "notice": lines=["Цель — набрать 5 очков за один вылет.","У имени пилота указаны модель и расстояние.","Цвет метки зависит от команды.","Звук и зелёная рамка подтверждают выбор.","Пулемёт   /   три попадания по боту дают очко."]
-        "credits": lines=["Позывной   /   тестовая версия 1.6.7   /   Godot 4.7.2","F-15E и Су-57   ·   bohmerang   ·   CC BY-NC-SA 4.0","Cornhusker   ·   ПГГПУ   ·   CC BY 4.0","AH-64  ·  mgg8  ·  CC0      Ми-28НМ  ·  VTX  ·  CC BY-NC-SA 4.0","ENARXIS  ·  projecthermesuop  ·  CC BY 4.0  ·  окраска и LOD",
+        "credits": lines=["Позывной   /   тестовая версия 1.7.0   /   Godot 4.7.2","F-15E и Су-57   ·   bohmerang   ·   CC BY-NC-SA 4.0","Cornhusker   ·   ПГГПУ   ·   CC BY 4.0","AH-64  ·  mgg8  ·  CC0      Ми-28НМ  ·  VTX  ·  CC BY-NC-SA 4.0","ENARXIS  ·  projecthermesuop  ·  CC BY 4.0  ·  окраска и LOD",
             "Missile  ·  Jarlan Perez, Poly by Google  ·  CC BY 3.0  ·  адаптация","Су-27  ·  Rhine_Lab_Muelsyse     Су-35  ·  Muhamad Mirza Arrafi","Обе модели  ·  CC BY 4.0  ·  адаптация для мобильной версии",
             "F14, Yak-38, B17, Pby  ·  manilov.ap  ·  CC BY 4.0  ·  адаптация","Onest, Noto Sans Display   ·   OFL     Lucide   ·   ISC     Godot   ·   MIT"]
     for i in lines.size():
@@ -650,10 +672,11 @@ func _input(e):
         if panel=="academy" and academy.example.active and down=="movie_seek" and drag==(-1 if e is InputEventMouseMotion else e.index):
             academy.example.scrub(self,e.position.x)
             return
-        if drag==(-1 if e is InputEventMouseMotion else e.index) and down=="" and (panel=="hangar" or (panel=="shop" and not shop.confirm) or (panel=="ops" and board16.tab==4)):
+        if drag==(-1 if e is InputEventMouseMotion else e.index) and down=="" and (panel in ["hangar","maintenance"] or (panel=="shop" and not shop.confirm) or (panel=="ops" and board16.tab==4)):
             _paint_requested=true
             yaw+=e.relative.x*.008
-            if panel=="ops" and board16.tab==4 and board16.finish.focuses:
+            if panel=="maintenance":history.elevation=clampf(history.elevation+e.relative.y*.004,.02,1.48)
+            elif panel=="ops" and board16.tab==4 and board16.finish.focuses:
                 board16.finish.elevation=clampf(board16.finish.elevation+e.relative.y*.002,-.23,.84)
             elif Fleet.rotor(display_plane.model_id):
                 _turn_manual=true
@@ -677,6 +700,12 @@ func _input(e):
         down=""
 
 func back():
+    if panel=="handbook":
+        handbook.action(self,"back")
+        return
+    if panel=="maintenance":
+        history.close(self)
+        return
     if panel=="academy":
         academy.close(self)
         return
@@ -727,6 +756,26 @@ func _click(k:String):
     if game.sound.has_method("button"):game.sound.button(k,game)
     else:game.sound.cue("click")
     if panel=="loading":return
+    if panel=="handbook":
+        handbook.action(self,k)
+        return
+    if k=="handbook" and panel in ["plan","pause"]:
+        handbook.open(self)
+        return
+    if panel=="maintenance":
+        history.action(self,k)
+        return
+    if k=="history" and panel=="hangar":
+        history.open(self)
+        return
+    if k=="debrief" and panel=="end" and game.sortie.live:
+        editor=load("res://sortie/debrief.gd").new()
+        editor.game=game
+        editor.closed.connect(_layout_closed)
+        add_child(editor)
+        drag=-10
+        queue_redraw()
+        return
     if panel=="academy":
         academy.tap(self,k)
         return
@@ -799,6 +848,9 @@ func _click(k:String):
         "operations":panel="operations"
         "selected_craft":panel="hangar"
         "again":
+            if game.get("recovery"):
+                game.sortie.live.samples.start(game)
+                return
             if game.get("sortie") and not game.sortie.current.is_empty() and not game.escort:
                 var active:Dictionary=game.sortie.current
                 if active.has("series"):active=preload("res://sortie/scenario.gd").chapter(game.sortie,active.series)

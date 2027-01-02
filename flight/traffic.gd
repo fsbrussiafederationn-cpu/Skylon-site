@@ -1,6 +1,7 @@
 extends Node3D
 ## Ambient air traffic for Alpine Valley. All distances in scene metres.
 ## Call tick() from the same clock as the player's physics.
+const Spars=preload("res://sortie/spars.gd")
 const Stock=preload("res://systems/stock.gd")
 const Civil=preload("res://traffic/civil.gd")
 # Per-sortie assignment. Profiles are independent of aircraft models.
@@ -25,6 +26,9 @@ class Pilot:
     var wing
     var down:=-1.
     var fall=Fall.new()
+    var spar:=Spars.new()
+    var last_hit:=0
+    var patrol=preload("res://systems/patrol.gd").new()
     var chasing:=false
     var trail_point:=Vector3.ZERO
     var series:=0
@@ -66,6 +70,7 @@ class Pilot:
 
 var civil
 var _g
+var priority:=false
 var _cloud:=0.
 var _weather:=0
 var _styles:=false
@@ -248,6 +253,8 @@ func _place(i: int, replacing: bool) -> void:
     p.node.set_meta("round_hp",3)
     p.node.set_meta("round_health",100)
     p.node.set_meta("life",int(p.node.get_meta("life",0))+1)
+    p.patrol.reset(p.node)
+    restore_airframe(p)
     p.stock.configure(p.node.get_meta("vehicle_id",p.kind))
     if p.wing:p.wing.reset()
     p.show_since=-1.
@@ -266,6 +273,41 @@ func _place(i: int, replacing: bool) -> void:
     p.yaw = atan2(d.x,-d.z)
     p.course = Vector3(sin(p.yaw),0.,-cos(p.yaw))
     p.node.rotation=Vector3(0,-p.yaw,0)
+
+func restore_airframe(p:Pilot):
+    p.spar.reset(p.node.get_meta("vehicle_id",p.kind))
+    p.last_hit=0
+    if _g and _g.get("sortie") and _g.sortie.live:_g.sortie.live.sections.restore(p.node)
+
+func strike(actor:Node3D,where:Vector3,strong:=false):
+    var i:=int(actor.get_meta("air_index",-1))
+    if i<0 or i>=_pilots.size() or not _g or not _g.get("sortie") or not _g.sortie.live:return
+    var p:=_pilots[i]
+    var f:=p.spar
+    var at:=actor.to_local(where)
+    var zone:=f.classify(at)
+    var logbook=_g.sortie.live.logbook
+    p.last_hit=logbook.add(callsign(actor)+" · "+Spars.LABELS[zone],logbook.HIT,zone,at,i)
+    var free:=f.jam
+    f.mark(zone,102. if strong else 37.,at,p.bank,Vector2.ZERO)
+    if f.jam!=free:logbook.add(callsign(actor)+" · "+f.diagnosis(),logbook.SYSTEM,zone,at,i,p.last_hit)
+    if zone in [Spars.DISH,Spars.RADIO,Spars.BUS] and f.wear[zone]>=64.:p.patrol.broken=true
+    _shed(p,i)
+
+func _shed(p:Pilot,i:int):
+    var f:=p.spar
+    var part:=f.pending()
+    while part:
+        var ops=_g.sortie.live
+        f.sever(part)
+        ops.sections.detach(p.node,part,p.course*p.speed)
+        var zone:=Spars.FIN if part==Spars.Sections.TAIL else part-1
+        ops.logbook.add(callsign(p.node)+" · "+f.diagnosis(),ops.logbook.LOSS,zone,f.last_local,i,p.last_hit)
+        p.patrol.broken=true
+        p.patrol._refresh=0.
+        part=f.pending()
+    if f.bend_mask() or p.node.get_meta("bent",0):
+        _g.sortie.live.sections.bend(p.node,f.bend_mask())
 
 func _waypoint(i: int) -> void:
     var p := _pilots[i]
@@ -382,7 +424,16 @@ func _think(i: int) -> void:
             # Follow an old point on the player's trail as in a racing game.
             # Normal terrain, edge and separation rules keep priority.
             dest=p.trail_point
-            pace=lerpf(pace,clampf(_motion.length()+35.,95.,380.),.75)
+            pace=lerpf(pace,clampf((p.patrol.last-p.patrol.prior).length()*5.+35.,95.,380.),.75) if p.patrol.seen else pace
+            p.show_since=-1.
+        if p.patrol.stage in [p.patrol.Stage.HOME,p.patrol.Stage.HOLD]:
+            dest=p.patrol.aim
+            pace*=.9
+            p.show_since=-1.
+        elif p.patrol.risk>.24:
+            dest=pos+p.course*940.
+            dest.y=_floor_at(dest)+8.
+            margin=lerpf(75.,8.,p.patrol.risk)
             p.show_since=-1.
         # Keep low crossings away from the runway axis and the local circuit.
         for center:Vector3 in _homes:
@@ -471,15 +522,27 @@ func tick(delta: float, player_pos: Vector3, player_vel: Vector3) -> void:
             _tumble(i,delta)
             continue
         p.stock.advance(delta)
+        if _g and _g.get("rivals") and p.patrol.service(self,p,delta):continue
         if (i+_frame)%THINK_FRAMES==0:_think(i)
-        p.speed=move_toward(p.speed,p.pace,delta*24.)
-        p.bank=lerpf(p.bank,p.rate*2.77,roll_alpha)
-        p.pitch=lerpf(p.pitch,atan(p.climb),pitch_alpha)
+        var roll_target:=p.rate*2.77
+        var climb_target:=atan(p.climb)
+        var cruise:=p.pace
+        if p.spar.total and _g and _g.get("sortie") and _g.sortie.live:
+            var f:=p.spar
+            var max_g:=4.3 if p.kind==2 else 6.2 if p.kind==0 else 7.5
+            f.load_step(delta,1.+absf(p.rate)*p.speed/11.,max_g,p.bank)
+            if f.pending() or f.bend_mask()!=p.node.get_meta("bent",0):_shed(p,i)
+            roll_target=roll_target*f.response+f.roll_bias*(.39-.2*p.skill)
+            climb_target=climb_target*f.lift-(1.-f.lift)*.095
+            cruise*=clampf(1.-(f.wear[Spars.MOTOR]+f.wear[Spars.MOTOR+1])*.003,.53,1.)
+        p.speed=move_toward(p.speed,cruise,delta*24.)
+        p.bank=lerpf(p.bank,roll_target,roll_alpha)
+        p.pitch=lerpf(p.pitch,climb_target,pitch_alpha)
         p.yaw=wrapf(p.yaw+delta*p.bank/2.77,-PI,PI)
         var horizontal := cos(p.pitch)
         p.course=Vector3(sin(p.yaw)*horizontal,sin(p.pitch),-cos(p.yaw)*horizontal)
         var pos := p.node.position+p.course*(p.speed*delta)
-        pos.y=maxf(pos.y,_floor_at(pos)+145.)
+        pos.y=maxf(pos.y,_floor_at(pos)+lerpf(145.,6.,p.patrol.risk))
         var show_roll:=0.
         if _styles:
             if p.show_since>=0.:

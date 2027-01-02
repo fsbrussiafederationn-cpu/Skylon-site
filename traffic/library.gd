@@ -86,6 +86,12 @@ static func read_clip(f:String)->Dictionary:
     if d.get("colors",[]) is not Array or d.get("colors",[]).size() not in [0,5]:return {}
     for color in d.get("colors",[]):
         if color is not int:return {}
+    if d.has("parts"):
+        if d.parts is not Array or (not d.parts.is_empty() and d.parts.size()!=d.rows.size()):return {}
+        for flags in d.parts:
+            if flags is not PackedInt32Array or flags.size()>21:return {}
+            for flag in flags:
+                if flag<0 or flag>0x3fffff or ((flag>>8)&15)>6:return {}
     var last:=-1.
     for row in d.rows:
         if row is not Array or row.size()!=22 or row[0]<=last or not is_finite(row[0]):return {}

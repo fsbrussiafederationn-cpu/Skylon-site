@@ -83,7 +83,7 @@ func setup(g):
     _slots.resize(TRAILS)
     _distances.resize(TRAILS)
     for j in BURSTS:_bursts.append(Blast.new())
-    for i in g.traffic.bots.size()+1:_trails.append(Trail.new())
+    for i in (g.traffic.bots.size()+1 if g.traffic else 1):_trails.append(Trail.new())
 
 func _puff(at:Vector3,w:float,h:float,energy:float,phase:float,mode:float,opacity:float):
     if opacity<.01 or _count>=MAX_CELLS:return
@@ -219,7 +219,7 @@ func tick(dt:float):
     # A small bias prevents trails from swapping at nearly equal distances.
     var budget:=TRAILS-used
     var count:=0
-    for i in _g.traffic.bots.size():
+    for i in (_g.traffic.bots.size() if _g.traffic else 0):
         var node:Node3D=_g.traffic.bots[i]
         var trail:=_trails[i]
         if not node.visible or node.get_meta("round_health",100)>=30 or _g.traffic._pilots[i].fall.rest>=Fall.FIRE_TIME:

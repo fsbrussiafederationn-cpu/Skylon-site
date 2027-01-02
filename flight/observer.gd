@@ -12,6 +12,12 @@ var target:Node3D
 var watch:=false
 var home:=Rect2()
 var view:=Rect2()
+var pilot_view:=Rect2()
+var breakdown:=Rect2()
+var editor
+var pilot_cam:=false
+var _escape
+var _stage:=-1
 var _press:=-1
 var _finger:=-2
 var _clock:=0.
@@ -46,6 +52,8 @@ func _layout():
     var pos:=Vector2(area.get_center().x-284.*_scale,area.end.y-h-22.*_scale)
     home=Rect2(pos,Vector2(184.*_scale,h))
     view=Rect2(pos+Vector2(196.*_scale,0.),Vector2(372.*_scale,h))
+    pilot_view=Rect2(area.end.x-192.*_scale,area.position.y+9.*_scale,178.*_scale,h*.85)
+    breakdown=Rect2(area.position+Vector2(12.,9.)*_scale,Vector2(162.*_scale,h*.85))
     _finger=-2
     _press=-1
     queue_redraw()
@@ -54,6 +62,7 @@ func _live(n:Node3D)->bool:
     return is_instance_valid(n) and n.visible and n.get_meta("team",1)!=0 and n.get_meta("round_hp",0)>0
 
 func _find(after:Node3D=null)->Node3D:
+    if not game.traffic:return null
     var list:Array=game.traffic.bots
     var best:Node3D
     var d:=INF
@@ -88,12 +97,16 @@ func begin(killer:Node3D):
     game.warning=0.
     game.alert_time=0.
     var p=game.player
+    _escape=game.sortie.live.escape
+    if _escape.requested or game.lives<=0 and game.altitude>18.:_escape.start()
     var fall=game.air_effects.own_fall
     fall.start(p,p.velocity,-1. if p.roll<0. else 1.,game.vehicle_id(),p.gear>.9)
-    game.air_effects.burst(p.position+p.basis.y*1.65,p.velocity*.15,29)
+    if not _escape.requested:game.air_effects.burst(p.position+p.basis.y*1.65,p.velocity*.15,29)
     _set_view(false)
+    pilot_cam=_escape.requested and _escape.stage>0
 
 func _set_view(on:bool):
+    pilot_cam=false
     watch=on and _live(target)
     _yaw=0.
     _pitch=.19
@@ -109,6 +122,9 @@ func _set_view(on:bool):
     queue_redraw()
 
 func _move(dt:float,snap:=false):
+    if pilot_cam:
+        _escape.follow(game.camera,_yaw,_pitch)
+        return
     var actor:Node3D=target if watch else game.player
     var fall=game.air_effects.own_fall
     var axis:Vector3=-actor.basis.z if watch else fall.motion
@@ -135,13 +151,19 @@ func _move(dt:float,snap:=false):
     elif snap:game.sound.fly_by(null,null)
 
 func tick(dt:float):
+    if is_instance_valid(editor):return
     _clock+=dt
     modulate.a=smoothstep(.22,.51,_clock)
     var fx=game.air_effects
+    _escape.tick(dt)
+    game.sortie.live.sections.tick(dt)
+    if _stage!=_escape.stage:
+        _stage=_escape.stage
+        queue_redraw()
     if fx.own_fall.step(game.player,dt,_floor_at):
-        fx.impact(fx.own_fall.contact,game.traffic.bots.size())
-    game.traffic.tick(dt,game.camera.position,Vector3.ZERO)
-    if not _live(target):
+        fx.impact(fx.own_fall.contact,game.traffic.bots.size() if game.traffic else 0)
+    if game.traffic:game.traffic.tick(dt,game.camera.position,Vector3.ZERO)
+    if game.traffic and not _live(target):
         target=_find()
         if watch:_set_view(target!=null)
         queue_redraw()
@@ -153,6 +175,9 @@ func tick(dt:float):
         if game.sortie.field:game.sortie.field.stream(game.camera.position)
 
 func back():
+    if is_instance_valid(editor):
+        editor.back()
+        return
     if _leaving:return
     _leaving=true
     game.sound.cue("back")
@@ -161,9 +186,27 @@ func back():
         game.screen.panel="hangar"
         game.screen.queue_redraw()
 
+func _return_to_sky():
+    editor=null
+    queue_redraw()
+
 func _activate(id:int):
+    if id==3 and not is_instance_valid(editor):
+        editor=load("res://sortie/debrief.gd").new()
+        editor.game=game
+        editor.closed.connect(_return_to_sky)
+        add_child(editor)
+        queue_redraw()
+        return
     if id==0:
         back()
+        return
+    if (id==2 or id==1 and not game.traffic) and _escape.stage>0:
+        var toggle:=not pilot_cam
+        _set_view(false)
+        pilot_cam=toggle
+        _move(0.,true)
+        game.camera.reset_physics_interpolation()
         return
     if id!=1 or not _live(target):return
     if watch:target=_find(target)
@@ -171,10 +214,12 @@ func _activate(id:int):
     _set_view(true)
 
 func _key(point:Vector2)->int:
+    if breakdown.has_point(point):return 3
+    if _escape and _escape.stage>0 and game.traffic and pilot_view.has_point(point):return 2
     return 0 if home.has_point(point) else 1 if view.has_point(point) else -1
 
 func _input(e):
-    if _leaving or not visible or _clock<.27:return
+    if _leaving or not visible or _clock<.27 or is_instance_valid(editor):return
     if e is InputEventKey and e.pressed and not e.echo:
         if e.keycode==KEY_ESCAPE:back()
         elif e.keycode in [KEY_ENTER,KEY_SPACE,KEY_RIGHT]:_activate(1)
@@ -214,7 +259,7 @@ func _button(box:Rect2,title:String,key:int,icon:Texture2D=null):
     var c:=box.get_center()
     var pad:=10.*_scale
     var pts:=PackedVector2Array([box.position+Vector2.RIGHT*pad,Vector2(box.end.x,box.position.y),box.end-Vector2.DOWN*pad,box.end-Vector2.RIGHT*pad,Vector2(box.position.x,box.end.y),box.position+Vector2.DOWN*pad])
-    var bright:=key==1 and _live(target)
+    var bright:bool=key==1 and (_live(target) or not game.traffic)
     var tint:=AMBER if bright else LIGHT if key==0 else Color("96a1af")
     draw_colored_polygon(pts,Color("3e342bee") if _press==key else Color("101822e8"))
     pts.append(pts[0])
@@ -231,8 +276,19 @@ func _button(box:Rect2,title:String,key:int,icon:Texture2D=null):
     draw_string(_font,Vector2(box.position.x+48.*_scale,c.y+7.*_scale),title,HORIZONTAL_ALIGNMENT_CENTER,box.size.x-64.*_scale,n,tint)
 
 func _draw():
+    if is_instance_valid(editor):return
+    _button(breakdown,"Разбор",3)
     _button(home,"В ангар",0,HOME)
-    _button(view,"Следующий противник" if watch else "Наблюдать за противником",1)
+    var mode:="Самолёт" if pilot_cam else "Пилот"
+    if _escape and _escape.stage>0 and game.traffic:_button(pilot_view,mode,2)
+    if game.traffic:_button(view,"Следующий противник" if watch else "Наблюдать за противником",1)
+    else:_button(view,"Камера   /   "+mode,1)
+    if pilot_cam:
+        var p:=Vector2(home.position.x,home.position.y-14.*_scale)
+        var span:=view.end.x-p.x
+        var px:=roundi(18.*_scale)
+        draw_string_outline(_font,p,_escape.STAGES[_escape.stage],HORIZONTAL_ALIGNMENT_CENTER,span,px,4,Color("001327"))
+        draw_string(_font,p,_escape.STAGES[_escape.stage],HORIZONTAL_ALIGNMENT_CENTER,span,px,LIGHT)
     if watch:
         var pt:=Vector2(home.position.x,home.position.y-14.*_scale)
         var w:=view.end.x-pt.x

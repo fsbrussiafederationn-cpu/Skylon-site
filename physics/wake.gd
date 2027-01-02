@@ -8,6 +8,10 @@ var _mist:MultiMeshInstance3D
 var _cone:MeshInstance3D
 var _cone_mat:ShaderMaterial
 var _fx:AudioStreamPlayer
+var travel:=-1.
+var _shock_origin:=Vector3.ZERO
+var _speed:=330.
+var arrived:=0
 var _age:=PackedFloat32Array()
 var _puffs:=PackedVector3Array()
 var _offset:=PackedVector3Array()
@@ -144,6 +148,21 @@ func _impulse()->AudioStreamWAV:
     wav.data=pcm
     return wav
 
+func crossed(origin:Vector3,speed:float):
+    _shock_origin=origin
+    travel=0.
+    _speed=speed
+
+func arrival(dt:float,listener:Vector3,cockpit:bool):
+    if travel<0.:return
+    travel+=dt*_speed
+    if travel>15000. or cockpit:
+        travel=-1.
+    elif listener.distance_squared_to(_shock_origin)<=travel*travel:
+        travel=-1.
+        arrived+=1
+        boom()
+
 func boom():
     if _g.mix_values[5]<.01:return
     if not _fx:
@@ -155,6 +174,9 @@ func boom():
 
 func update_effects(p,wind:Vector3,dt:float,shock:float,wetness:float,cross:float):
     _smoke_step(p,wind,dt,wetness)
+    if travel>=0.:
+        var ear:Vector3=_g.camera.position if _g is Node and _g.get("camera") else p.position
+        arrival(dt,ear,_g is Node and _g.get("distance_mode")==2)
     if shock>0. and p.airborne and _k!=2:
         if not _cone:_build_cone()
         var age:=1.-shock
@@ -162,6 +184,8 @@ func update_effects(p,wind:Vector3,dt:float,shock:float,wetness:float,cross:floa
         var origin:Vector3=p.position+p.basis*Vector3(cross*.015,2.28,1.6+age*6.)
         var dir:Basis=p.basis*Basis(Vector3.RIGHT,-PI*.5)
         _cone.transform=Transform3D(dir.scaled_local(Vector3(radius,1.,radius)),origin)
-        _cone_mat.set_shader_parameter("strength",shock*smoothstep(0.,.135,age)*(.84+.23*wetness))
+        var humidity:float=[.49,.72,.56,.52,.94,1.,1.,1.,.75,.58][clampi(_g.weather,0,9)]
+        if _g.region==2:humidity*=.28
+        _cone_mat.set_shader_parameter("strength",shock*smoothstep(0.,.135,age)*minf(1.,humidity+.44*wetness))
         _cone.visible=true
     elif _cone:_cone.hide()

@@ -68,6 +68,11 @@ var _tyre_slip := 0.
 # for legacy courses. All rates are game values, integrated on physics ticks.
 var assist_blend:=1.
 var wing_bias:=0.
+var asymmetry:=0.
+var panel_lift:=1.
+var roll_authority:=1.
+var yaw_authority:=1.
+var pitch_authority:=1.
 var engine_ceiling:=1.
 var differential_brakes:=false
 # Contact is separate from runway eligibility (missions and fuel).
@@ -79,6 +84,7 @@ var skidding:=false
 var deck_mode:=false
 var afloat:=false
 var water_stay:=0.
+var turn_cost:=1.
 var bolt_drag:=0.
 var armor_mass:=0.
 const Deck=preload("res://sortie/carrier.gd")
@@ -296,7 +302,9 @@ func _rollout(dt: float, stick: Vector2, rudder: float, brake: bool, ground: flo
         accel -= (.00024+.00019*flap)*((speed+axwind)*absf(speed+axwind)-speed*speed)
         accel += _profile.power*engine*(sqrt(atmosphere)-1.)
         accel = accel/mass_ratio - 25.*grip*_brake_pressure
-    elif brake: accel -= 25.
+    else:
+        accel/=mass_ratio
+        if brake:accel-=25.
     if strip_index(position)<0:
         if afloat:accel-=.34+speed*.018
         else:accel-=1.1+speed*.029
@@ -394,7 +402,7 @@ func _fly(dt: float, stick: Vector2, rudder: float, brake: bool, ground: float) 
         var tail:=smoothstep(.08,.84,-facing)*smoothstep(2.,16.,speed)
         var broadside:=clampf(wind.dot(basis.x)*.038+.38*sideflow,-.65,.65)
         _reversed=lerpf(_reversed,broadside*tail*environment_gain,1.-exp(-dt*3.4))
-    var capacity := lift_fraction*lift_max
+    var capacity := lift_fraction*lift_max*panel_lift
     var assist := stability_assist and not acro
     # Assist follows a bank target for small inputs. Full stick always rolls
     # through inverted. Neutral levels towards whichever horizon is nearer.
@@ -431,7 +439,9 @@ func _fly(dt: float, stick: Vector2, rudder: float, brake: bool, ground: float) 
             var recentre:=1.-smoothstep(.06,.68,stick.length())
             elevator-=relative.dot(basis.y)*.0015*recentre*environment_gain*detached
     if _fixed_gear: lateral-=spool_kick*.078*environment_gain*(.55 if assist else 1.)
-    lateral+=wing_bias
+    lateral=lateral*roll_authority+wing_bias
+    rudder=rudder*yaw_authority+engine*asymmetry
+    elevator*=pitch_authority
     _roll_rate = lerpf(_roll_rate,lateral*deg_to_rad(_profile.roll_rate)*roll_eff,damp)
     _pitch_rate = lerpf(_pitch_rate,elevator,damp)
     _yaw_rate = lerpf(_yaw_rate,rudder*yaw_eff,damp*.8)
@@ -466,6 +476,7 @@ func _fly(dt: float, stick: Vector2, rudder: float, brake: bool, ground: float) 
     var fin_normal := right-flow*flow.dot(right)
     var lift := clampf(trim+.49*_pitch_rate*speed-3.85*relative.dot(up),-capacity*.8,capacity)
     var skid := clampf(.42*_yaw_rate*speed-3.8*relative.dot(right),-capacity*.68,capacity*.68)
+    lift*=panel_lift
     var load := lift/GRAVITY
     # Match thrust to drag at two points. Extra drag from turns, flaps,
     # extended gear and weather still costs real speed between them.
@@ -488,6 +499,7 @@ func _fly(dt: float, stick: Vector2, rudder: float, brake: bool, ground: float) 
         thrust = cruise_power*pull
     var drag := maxf(0.,power-level_drag)*ratio*ratio
     drag += turn*(load*load+.2*absf(skid))
+    drag += turn*(turn_cost-1.)*maxf(0.,load*load-1.)
     drag += .19+pressure*((.16 if _fixed_gear else .46)*gear+.92*flap)
     drag += speed*(.42*detached+.08*(1.-facing*facing)) + (.13*speed if brake else .0)
     if environment_gain>0.:
@@ -499,6 +511,7 @@ func _fly(dt: float, stick: Vector2, rudder: float, brake: bool, ground: float) 
         thrust/=mass_ratio
         drag=(drag*(1.-cushion*.11)+transonic+.016*absf(relative.dot(right))*environment_gain)/mass_ratio
         if not fuel_power: drag+=.36*response
+    elif mass_ratio!=1.:thrust/=mass_ratio
     if airframe==13:drag*=1.08-.08*sweep_bonus
     drag+=bolt_drag*smoothstep(0.,130.,speed)
     var force := Vector3.DOWN*GRAVITY+wing_normal*lift+fin_normal*skid-basis.z*thrust-flow*drag

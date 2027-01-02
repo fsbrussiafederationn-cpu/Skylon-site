@@ -12,7 +12,7 @@ const LIGHT:=Color("97dcff")
 const RED:=Color("fb413a")
 const TITLES:=["Воздушное превосходство","Свободный полёт","Горный слалом","Военные базы","Миссии","Сопровождение Boeing"]
 const Rules=preload("res://systems/match_rules.gd")
-const HINTS:=["20 ботов   /   5 очков","Своя точка старта","На время   /   Альпы","Истребители и B-17G","Выбрать задание","500 км   /   Два города"]
+const HINTS:=["20 ботов   /   4 базы","Своя точка старта","На время   /   Альпы","Истребители и B-17G","Выбрать задание","500 км   /   Два города"]
 const ROUTES:=[["Вереск","Вальден"],["Северный","Полярный"],["Рифей","Мираж"],["Лагуна","Сантора"],["Приморск","Лазурный"]]
 var choice:=0
 var region:=0
@@ -317,6 +317,13 @@ func action(s,k:String):
     elif k.begins_with("fab_") and choice==3:
         s.game.sortie.preset(craft).fab=clampi(int(k.right(1)),0,2)
         s.game.save_state()
+    elif k=="mixed_fab" and choice==0:
+        var cfg=s.game.sortie.preset(craft)
+        cfg.fab=(cfg.fab+1)%3
+        s.game.save_state()
+    elif k=="realism":
+        s.game.sortie.data.realism=(s.game.sortie.data.realism+1)%3
+        s.game.save_state()
     elif k=="bot_grade" and choice==0:
         s.game.service["rival_grade"]=posmod(int(s.game.service.get("rival_grade",1))+1,Rules.GRADES.size())
         s.game.save_state()
@@ -363,6 +370,7 @@ func plan(s):
     panel(s,Rect2(x,y,66,54),false,s.down=="back",false,10.,5.)
     s.ico("chevron-left",x+33,y+27,29,ICE)
     s.txt(x+88,y+39,"ПОДГОТОВКА К ВЫЛЕТУ",32,ICE,820,true)
+    _label(s,Rect2(e-571.,y,217.,54.),"handbook","ПАМЯТКА ПИЛОТА")
     _label(s,Rect2(e-341.,y,341.,54.),"ops_tasks","КАМПАНИИ  /  РЕДАКТОР    ›")
     s.draw_line(Vector2(x,y+72),Vector2(e,y+72),Color("c7d7f639"),1.2)
     s.txt(x,y+106,"01    /    РЕЖИМ",17,HOT,710,true)
@@ -394,7 +402,7 @@ func plan(s):
     var city:String=Regions.NAMES[region]
     if choice==5:city=ROUTES[region][0]+"   —   "+ROUTES[region][1]
     s.txt(right+24.,hero.end.y-56.,city.to_upper(),36,ICE,800,true)
-    var subtitle:String=["20 ботов. Набери 5 очков за вылет.","Свободный маршрут, тренировка и фигуры пилотажа.","Пройди все ворота по порядку.","20 баз   /   300 × 300 км   /   Пополнение дома",s.CATALOG.MISSIONS[maxi(0,s.game.mission)][0],"Сопроводи лайнер до следующего города."][choice]
+    var subtitle:String=["5 очков за вылет. Самолёт или база — 1, три машины — 1.","Свободный маршрут, тренировка и фигуры пилотажа.","Пройди все ворота по порядку.","20 баз   /   300 × 300 км   /   Пополнение дома",s.CATALOG.MISSIONS[maxi(0,s.game.mission)][0],"Сопроводи лайнер до следующего города."][choice]
     if choice==3:
         var variant:int=s.game.sortie.preset(craft).fab
         subtitle=["20 баз    /    ¼ базы за попадание    /    −90 км/ч","20 баз    /    ½ базы за попадание    /    −400 км/ч","20 баз    /    1 попадание уничтожает базу"][variant]
@@ -428,8 +436,14 @@ func plan(s):
             panel(s,fr,pick==n,s.down==key,false,10.,7.)
             s.txt(fr.position.x,fr.position.y+33.,kit.FAB[n]+"    × "+str(kit.STOCK[n]),18,HOT if n==pick else ICE,740,true,fw,s.ALIGN)
     elif choice==0:
-        var grade:int=clampi(int(s.game.service.get("rival_grade",1)),0,2)
-        _label(s,Rect2(right,y+498,w2,53),"bot_grade","Сложность ботов    /    "+Rules.GRADES[grade]+"     ›")
+        var grade:int=clampi(int(s.game.service.get("rival_grade",1)),0,3)
+        var kit=s.game.sortie
+        var slot_w:float=(w2-16.)/3. if Fleet.bomber(craft) else (w2-8.)*.5
+        _label(s,Rect2(right,y+498,slot_w,53),"bot_grade","Боты  /  "+Rules.GRADES[grade]+"  ›")
+        _label(s,Rect2(right+slot_w+8.,y+498,slot_w,53),"realism",kit.REALISM[kit.data.realism]+"  ›")
+        if Fleet.bomber(craft):
+            var fab:int=kit.preset(craft).fab
+            _label(s,Rect2(right+slot_w*2+16.,y+498,slot_w,53),"mixed_fab",kit.FAB[fab]+"  ×"+str(kit.MIXED[fab])+"  ›")
     elif choice==1:
         _label(s,Rect2(right,y+498,w2,53),"spawn","Старт    /    "+s.game.START_LABELS[start_point]+"     ›")
     else:

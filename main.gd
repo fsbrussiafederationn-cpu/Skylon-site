@@ -205,6 +205,7 @@ func can_resume_leg()->bool:
 var range_mode:=false
 var range_best:=0
 var arena
+var sector
 var air_effects
 var rivals
 var _victory_time:=0.
@@ -285,7 +286,13 @@ var sortie=preload("res://sortie/plan.gd").new()
 var up:Dictionary={}
 var plus=preload("res://next/panel.gd").new()
 var options_v6:Dictionary={}
+const SecondChance=preload("res://sortie/second_chance.gd")
+var recovery
+
 func _ready():
+    if get_tree().has_meta(SecondChance.META):
+        recovery=get_tree().get_meta(SecondChance.META)
+        get_tree().remove_meta(SecondChance.META)
     var conf := ConfigFile.new()
     if preload("res://career/profiles.gd").read(conf)==OK:
         var saved=conf.get_value("tablet","preferences",{})
@@ -349,6 +356,9 @@ func _ready():
     configure_controls()
     _screen("")
     plus.emit("ready")
+    if recovery:
+        SecondChance.launch.call_deferred(self)
+        return
     if get_tree().has_meta("fleet_return"):
         var id:int=get_tree().get_meta("fleet_return")
         get_tree().remove_meta("fleet_return")
@@ -356,7 +366,7 @@ func _ready():
 
 func save_state()->Error:
     # Demo flights run in a temporary scene. Never persist its state.
-    if demo_id>=0:return OK
+    if demo_id>=0 or recovery:return OK
     AudioServer.set_bus_volume_db(0,linear_to_db(maxf(.00001,volume)))
     AudioServer.set_bus_mute(0,volume<.01)
     var conf := ConfigFile.new()
@@ -374,7 +384,7 @@ func save_state()->Error:
     return result
 
 func _award(title:String,points:int,coins:int):
-    if demo_id>=0 or up.get("story") and up.story.training:return
+    if demo_id>=0 or recovery or up.get("story") and up.story.training:return
     xp+=points
     gold+=coins
     toast="%s   +%d XP   +%d G"%[title,points,coins]
@@ -531,6 +541,7 @@ func launch(with_escort:=false,continuing:=false):
         practice_start=0
         contract=-1
     sortie.begin(self)
+    if recovery:sortie.active=recovery.active.duplicate(true)
     performance.reset_window()
     calibrate()
     configure_controls()
@@ -569,7 +580,7 @@ func launch(with_escort:=false,continuing:=false):
     taxi_time=0.
     ground_drive.reset()
     last_air=false
-    runs+=1
+    if not recovery:runs+=1
     trial_record=false
     toast_left=0.
     records.begin(kind)
@@ -579,6 +590,9 @@ func launch(with_escort:=false,continuing:=false):
     world.get_node("Terrain").region=region
     world.get_node("Forest").region=region
     ground_map=world.get_node("Terrain")
+    if (not free_flight and sortie.current.is_empty()) or (recovery and recovery.combat):
+        ground_map.outposts=true
+        world.get_node("Forest").outposts=true
     if sortie.current.has("cells"):
         ground_map.edited_land=preload("res://sortie/district.gd").new()
         ground_map.edited_land.configure(sortie.current.cells)
@@ -738,6 +752,10 @@ func launch(with_escort:=false,continuing:=false):
         arena=preload("res://systems/arena.gd").new()
         world.add_child(arena)
         arena.setup(self)
+    elif traffic and ground_map.outposts:
+        sector=preload("res://sortie/sector.gd").new()
+        world.add_child(sector)
+        sector.setup(self)
     _mechanisms(0.,Vector2.ZERO,0.)
     _follow(1.)
     hud.draw.connect(plus_draw)
@@ -750,7 +768,9 @@ func launch(with_escort:=false,continuing:=false):
         world.add_child(turnaround)
         turnaround.build(up.world.ops)
         turnaround.prepare(craft.wing)
+    if recovery:SecondChance.restore(self)
     recorder.begin(self)
+    sortie.live.samples.tick(self)
     radio=preload("res://sound/radio.gd").new()
     world.add_child(radio)
     radio.setup(self)
@@ -760,12 +780,14 @@ func launch(with_escort:=false,continuing:=false):
     # should be lost to first-use driver compilation.
     if DisplayServer.get_name()!="headless":
         if arena:arena.prime(true)
+        if sector:sector.prime(true)
         if not escort:pulses.prime(true)
         await RenderingServer.frame_post_draw
         if not is_instance_valid(world):
             starting=false
             return
         if arena:arena.prime(false)
+        if sector:sector.prime(false)
         if not escort:pulses.prime(false)
     starting=false
     save_state()
@@ -812,6 +834,7 @@ func _clear():
     scenery=null
     dynamics=null
     arena=null
+    sector=null
     air_effects=null
     rivals=null
     _victory_time=0.
@@ -836,6 +859,11 @@ func _clear():
     ground_map=null
 
 func to_menu():
+    if recovery:
+        if starting:return
+        starting=true
+        get_tree().call_deferred("reload_current_scene")
+        return
     if demo_id>=0:
         if starting:return
         starting=true
@@ -869,13 +897,14 @@ func resume():
     hud.clear_input(true)
 
 func _credit(win:bool):
-    if demo_id>=0:return
+    if demo_id>=0 or recovery:return
     if up.has("mobile") and up.mobile.benchmark:return
     if up.has("aero") and up.aero.training:
         reward=0
         save_state()
         return
     if up.get("story") and up.story.training:return
+    preload("res://sortie/service_history.gd").commit(self)
     sortie.award_research(self,win)
     preload("res://sortie/scenario.gd").record(self,win)
     records.finish(score,win)
@@ -945,21 +974,30 @@ func _finish(message:String,win:=false,killer:Node3D=null):
     if phase=="end": return
     recorder.tick(self,0.)
     phase="end"
+    if sortie.live:
+        sortie.live.crew.stop()
+        var book=sortie.live.logbook
+        book.add(message,book.BATTLE if win else book.LOSS,-1,Vector3.ZERO,-1,0 if win else maxi(book.last_loss,book.last_hit))
     sound.fly_by(null,null)
     reason=message
-    plus.emit("end",win)
+    if not recovery:plus.emit("end",win)
     _credit(win)
     hud.clear_input()
-    if air_effects and win and traffic.has_hot_wreck():
+    if air_effects and win and (traffic.has_hot_wreck() or (sector and sector._win_time>0.)):
         # Credit immediately, including custom rounds with a smaller goal.
         _victory_fire=true
         live_preview=true
         performance.sync(self,true)
-        _victory_time=1.15
+        _victory_time=sector._win_time if sector and sector._win_time>0. else 1.15
         hud.queue_redraw()
         return
     hud.hide()
-    if not win and air_effects and (lives<=0 or player.crashed or is_instance_valid(killer)):
+    var manual:bool=sortie.live!=null and sortie.live.escape.requested
+    if manual and not air_effects:
+        air_effects=preload("res://systems/air_effects.gd").new()
+        world.add_child(air_effects)
+        air_effects.setup(self)
+    if not win and air_effects and (manual or lives<=0 or player.crashed or is_instance_valid(killer)):
         observer=preload("res://flight/observer.gd").new()
         observer.game=self
         screen=observer
@@ -1008,6 +1046,7 @@ func _follow(dt:float,look_dt:float=-1.):
     if sortie.live:target=sortie.live.eyes.look(dt,target)
     if _pad_camera and not hud.looking:target=_pad_view
     if Input.is_key_pressed(KEY_V): target=Vector2(PI,0.)
+    if sortie.live:target=sortie.live.checklist.glance(target)
     # Positive screen Y means look down. Smooth in camera space rather
     # than applying the pitch inversion selected for the flight controls.
     looking=looking.lerp(target,1.-exp(-dt*(25. if hud.looking else 7.5)))
@@ -1051,6 +1090,7 @@ func _follow(dt:float,look_dt:float=-1.):
             camera.basis=camera.basis*Basis(Vector3.UP,looking.x*gain)*Basis(Vector3.RIGHT,-looking.y*gain)
         camera.fov=clampf(1500./maxf(camera.position.distance_to(aim),1.),4.,63.) if distance_mode==3 else 46.
         if switched or (jump and distance_mode==3):camera.reset_physics_interpolation()
+        if sortie.live:sortie.live.checklist.camera()
         return
     var b:=Basis(cam_frame)
     var d:=1. if kind!=2 else .75
@@ -1114,14 +1154,19 @@ func _follow(dt:float,look_dt:float=-1.):
     if is_instance_valid(pace):pace.chase(dt)
     else:camera.fov=lerpf(camera.fov,float(controls.profile[7])+minf(player.speed*.039,12.),1.-exp(-dt*3.))
 
+    if sortie.live:sortie.live.checklist.camera()
+
 func _mechanisms(dt:float,stick:Vector2,rudder:float):
     sticks=sticks.lerp(stick.limit_length(),1.-exp(-dt*14.))
     pedals=lerpf(pedals,clampf(rudder,-1.,1.),1.-exp(-dt*11.))
     if player.is_rotor():
         gear_down=true
         flap_down=false
-    player.gear=move_toward(player.gear,float(gear_down),dt/2.2)
-    player.flap=move_toward(player.flap,float(flap_down),dt/1.35)
+    if sortie.live:
+        sortie.live.health.move_parts(dt)
+    else:
+        player.gear=move_toward(player.gear,float(gear_down),dt/2.2)
+        player.flap=move_toward(player.flap,float(flap_down),dt/1.35)
     craft.controls(sticks,pedals,player.flap,player.gear)
     var wheel_speed:float=player.speed
     if player.is_rotor() or player.velocity.dot(-player.basis.z)<-.01:
@@ -1160,6 +1205,7 @@ func _physics_process(dt):
         if not live_preview:activate_preview(true)
         traffic.tick(dt,player.position,player.velocity)
         air_effects.tick(dt)
+        if sector and sector._win_time>0.:sector.after_win(dt)
         if _victory_time>0.:
             _victory_time=maxf(0.,_victory_time-dt)
             if _victory_time<=0.:
@@ -1171,6 +1217,9 @@ func _physics_process(dt):
             activate_preview(false)
         return
     if starting or paused or phase in ["menu","end"]: return
+    if sortie.live and sortie.live.crew.step<3:
+        sortie.live.crew.warm_up(dt)
+        return
     if up.has("races") and up.races.hold(dt):return
     if up.has("aero") and up.aero.training and up.aero.instructor.hold(up.aero):return
     var look_dt:float=dt
@@ -1190,8 +1239,11 @@ func _physics_process(dt):
         # Keep full stick travel available even at low sensitivity.
         command=controls.stick(command,handling,dt)
         if sortie.live:
-            command=sortie.live.rig.steer(dt,command)
-            command*=.65+.0035*sortie.live.health.parts[1]
+            sortie.live.crew.before(dt)
+            command=sortie.live.rig.steer(dt,command)*sortie.live.crew._power
+            turn*=sortie.live.crew._power
+            command=sortie.live.health.hydraulics(dt,command)
+            turn*=.33+.0067*sortie.live.health.parts[1]
         turn=controls.pedals(turn)
         _mechanisms(dt,command,turn)
         dynamics.before(dt)
@@ -1206,7 +1258,9 @@ func _physics_process(dt):
         dynamics.after(dt)
         if radio and rita_on:radio.rita.motion(player,dt)
         condition.tick(self,dt)
-        if sortie.live:sortie.live.health.tick(dt)
+        if sortie.live:
+            sortie.live.crew.tick(dt)
+            sortie.live.health.tick(dt)
         altitude=maxf(0.,player.position.y-_ground(player.position))
         var contact:bool=_hit_structure(before)
         if ground_drive.active and contact:
@@ -1229,7 +1283,7 @@ func _physics_process(dt):
         _edge(dt)
         if sortie.field:sortie.field.stream(player.position)
         if not (up.has("aero") and up.aero.training or up.has("mobile") and up.mobile.benchmark):records.tick(player,altitude,dt)
-        if not player.is_rotor():controls.assist(self)
+        if not player.is_rotor() and (not sortie.live or sortie.active.realism<2):controls.assist(self)
         if expedition and not expedition.won:
             expedition.tick(self,dt)
             if expedition.won:
@@ -1278,7 +1332,7 @@ func _physics_process(dt):
     if pulses and not escort:
         var combo:bool="pulse" in hud._held.values() or Input.is_key_pressed(KEY_R)
         if pad_enabled and _pad_id>=0:combo=combo or Input.is_joy_button_pressed(_pad_id,JOY_BUTTON_LEFT_STICK)
-        pulses.tick(dt,combo and phase=="flight")
+        pulses.tick(dt,combo and phase=="flight" and (not sortie.live or sortie.live.crew.unconscious<=0.))
         if phase=="end":return
     if air_effects:air_effects.tick(dt)
     if scenery:scenery.tick(dt)
@@ -1286,12 +1340,16 @@ func _physics_process(dt):
     if director and phase in ["flight","runway"]:
         director.tick(dt)
         if phase=="end":return
+    if sector:
+        sector.tick(dt)
+        if phase=="end":return
     if arena:
         arena.tick(dt)
         if phase=="end":return
     plus.emit("step",dt)
     if phase=="end":return
     recorder.tick(self,dt)
+    if sortie.live:sortie.live.samples.tick(self)
     if not escort and nav and phase in ["flight","runway"]:nav.tick(self,dt)
     toast_left-=dt
     if _persist_in>=0.:
@@ -1343,6 +1401,7 @@ func _seen_by(actor:Node3D,other:Node3D) -> bool:
     return clear_view(origin,destination)
 
 func clear_view(origin:Vector3,destination:Vector3)->bool:
+    if ground_map and not preload("res://sortie/awareness.gd").surface_open(ground_map,origin,destination):return false
     _visibility_ray.from=origin
     _visibility_ray.to=destination
     return world.get_world_3d().direct_space_state.intersect_ray(_visibility_ray).is_empty()
@@ -1351,6 +1410,13 @@ func bot_out(bot:Node3D):
     if not traffic or not is_instance_valid(bot) or phase!="flight" or paused:return
     var i:int=traffic.bots.find(bot)
     if i<0 or not traffic.retire(i):return
+    if sortie.live:
+        var enemy=traffic._pilots[i]
+        if enemy.last_hit==0 or enemy.node.get_meta("round_health",100)>0 or tag_target==i:
+            var wing:float=Fleet.SPAN[int(bot.get_meta("vehicle_id",0))]*.205
+            traffic.strike(bot,bot.to_global(Vector3(wing*enemy.hand,2.1,.3)),true)
+        var ledger=sortie.live.logbook
+        ledger.add("Сбит · "+traffic.callsign(bot),ledger.BATTLE,enemy.spar.last,enemy.spar.last_local,i,enemy.last_hit)
     air_effects.boom(bot,i)
     sparks.end=bot.position
     sparks.glint=.55
@@ -1379,7 +1445,7 @@ func _round(dt:float):
     if comet_view:
         comet_view.advance(dt,focus_ring,self)
         if phase=="end":return
-        if player.is_rotor() and phase=="flight" and (comet_view._keyboard or "tag" in hud._held.values()):
+        if player.is_rotor() and phase=="flight" and sortie.live.crew.unconscious<=0. and (comet_view._keyboard or "tag" in hud._held.values()):
             _series_tap()
     flare_cd=maxf(flare_cd-dt,0.)
     if tag_target>=0 and not missed and focus_ring.broken(self,dt):
@@ -1388,7 +1454,9 @@ func _round(dt:float):
     sparks.reply_actor=focus_ring.reply_actor
     sparks.reply_silver=Stores.radio(focus_ring.fired_key)
     sparks.reply_flash=focus_ring.flash
-    if warning>0 and (not player.airborne or not is_instance_valid(sparks.opponent) or not _seen_by(sparks.opponent,player)):
+    var echo_lost:bool=warning>0. and sortie.live and sortie.live.sensors.bent(dt)
+    if warning>0 and (not player.airborne or not is_instance_valid(sparks.opponent) or not _seen_by(sparks.opponent,player) or echo_lost):
+        if echo_lost and sortie.live._warned:_say("РЛ   ·   Срыв сопровождения у земли")
         sparks.break_reply()
         warning=0.
         alert_time=randf_range(7.,13.)
@@ -1399,7 +1467,7 @@ func _round(dt:float):
     var before:Vector3=clip.point
     if controlled:clip.steer(dt,player,hud.round_drag)
     sparks.tick(dt,player,camera.basis,comet_view)
-    if clip.active and clip.point.y<=_ground(clip.point):
+    if clip.active and ((sector and tag_target<0 and sector.trace(before,clip.point,true)) or clip.point.y<=_ground(clip.point)):
         clip.active=false
         sparks.miss()
         sparks.token.hide()
@@ -1427,15 +1495,16 @@ func _round(dt:float):
             alert_time=randf_range(10.,17.)
     elif nearest:
         alert_time-=dt
-        if alert_time<=0 and _seen_by(nearest,player):
+        if alert_time<=0 and rivals.can_reply(nearest) and _seen_by(nearest,player):
             var model=nearest.get_child(0)
             if not model.get("wing") or model.wing.count<=0:
                 alert_time=2.
                 return
+            var incoming_key:int=model.wing.key_at(model.wing.count-1)
             sparks.begin_reply(nearest,model.wing.pop())
             warning=3.5
-            if sortie.live:sortie.live.on_warning(nearest)
-            sound.cue("warning")
+            if sortie.live:sortie.live.on_warning(nearest,incoming_key)
+            if not sortie.live or sortie.live._warned:sound.cue("warning")
 
 func _say(s:String):
     notice_time=2.1
@@ -1498,7 +1567,7 @@ func _cast():
 
 func _series_tap():
     if not comet_view or comet_view.delay>.0001 or comet_view.remaining<=0:return
-    if tag_target<0 and focus_ring.ready and sortie.live.guidance()==Stores.IR:
+    if tag_target<0 and focus_ring.ready and sortie.live.guidance()==Stores.IR and not (sector and sector.ground_mode):
         _cast()
         comet_view.add_token(self,sparks.token)
     else:comet_view.add_token(self)
@@ -1517,8 +1586,11 @@ func action(key:String):
             map_scale=map_scale%3+1
             _persist_in=1.
         "status":condition.expanded=0. if condition.expanded>0. else 4.
+        "domain":
+            if sector:sector.switch()
         "drop":
             if arena:arena.trigger()
+            elif sector and sector.capacity and not sector.trigger() and sector.stock<=0:_say("Нет ФАБ   ·   Пополнение на базе")
         "taxi_control":
             if ground_drive.active:ground_drive.leave(self)
             else:ground_drive.enter(self)
@@ -1565,6 +1637,7 @@ func action(key:String):
             add_child(screen)
         "watch":
             if arena:arena.monitor.toggle()
+            elif sector and sector.ground_mode and sector.capacity:sector.monitor.toggle()
             elif comet_view:
                 comet_view.toggle()
                 if comet_view.armed:_say("Камера включится при следующем пуске")
@@ -1586,6 +1659,9 @@ func action(key:String):
             if focus_ring and phase=="flight":focus_ring.cycle(self)
         "tag":
             if free_flight or tag_cd>0: return
+            if sector and sector.ground_mode and sector.capacity:
+                action("drop")
+                return
             if phase!="flight":
                 _say("Сначала взлети")
             elif player.is_rotor():
@@ -1623,7 +1699,7 @@ func _input(e):
         if commands.has(e.button_index):action(commands[e.button_index])
         return
     if not e is InputEventKey or not e.pressed or e.echo or paused or phase in ["menu","end"]: return
-    var keys:={KEY_TAB:"cycle",KEY_P:"station",KEY_U:"manual",KEY_T:"watch",KEY_ESCAPE:"pause",KEY_C:"camera",KEY_H:"clean",KEY_SPACE:("drop" if range_mode else "tag"),KEY_F:"flare",KEY_ENTER:"skip",KEY_G:"gear",KEY_Z:"flap",KEY_X:"acro",KEY_M:"chart"}
+    var keys:={KEY_N:"domain",KEY_TAB:"cycle",KEY_P:"station",KEY_U:"manual",KEY_T:"watch",KEY_ESCAPE:"pause",KEY_C:"camera",KEY_H:"clean",KEY_SPACE:("drop" if range_mode else "tag"),KEY_F:"flare",KEY_ENTER:"skip",KEY_G:"gear",KEY_Z:"flap",KEY_X:"acro",KEY_M:"chart"}
     if keys.has(e.keycode):
         get_viewport().set_input_as_handled()
         action(keys[e.keycode])
@@ -1657,6 +1733,7 @@ func _process(dt):
     elif player:
         craft.animate(dt,player.engine)
         sound.mix_state(phase,kind,player.engine,player.speed,player.airborne,dt)
+    if sortie.live and is_instance_valid(sortie.live.surface_sounds):sortie.live.surface_sounds.mix(dt)
     if radio:radio.tick(self,dt)
     if audio_world:audio_world.tick(dt)
     plus.tick()

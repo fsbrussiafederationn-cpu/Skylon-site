@@ -66,6 +66,7 @@ func tick(g,dt:float):
     if g.starting:return
     rita.tick(g,dt)
     var muted:bool=not g.radio_on or g.mix_values[PILOT]<=.0001 or g.volume<=.0001
+    if g.get("sortie") and g.sortie.live and not g.sortie.live.support.connected():muted=true
     if g.phase not in ["taxi","runway","flight"] or g.paused or g.live_preview or muted:
         _cut()
         if not (g.paused or g.live_preview):

@@ -17,8 +17,6 @@ class Cue:
 var _g
 var grade:=1
 var _refresh:=0.
-var _trail:=PackedVector3Array()
-var _at:=0
 var _ticks:=0
 var _random:=RandomNumberGenerator.new()
 var _protected:=0.
@@ -33,8 +31,7 @@ var _rattle:AudioStreamPlayer
 
 func setup(g):
     _g=g
-    grade=clampi(int(g.service.get("rival_grade",1)),0,2)
-    _trail.resize(12)
+    grade=clampi(int(g.service.get("rival_grade",1)),0,Rules.GRADES.size()-1)
     _random.randomize()
     for i in LIMIT:_cues.append(Cue.new())
     _rattle=AudioStreamPlayer.new()
@@ -46,32 +43,42 @@ func setup(g):
 
 func _assign():
     var crew=_g.traffic._pilots
-    for p in crew:p.chasing=false
-    var at:Vector3=_g.player.position
-    if _ticks==0:_trail.fill(at)
-    _trail[_at]=at
-    _at=(_at+1)%_trail.size()
     _ticks+=1
+    for p in crew:
+        p.chasing=false
+        p.patrol.think(_g,p,grade,.20,_random)
     for j in FOLLOWERS:
         var prior:=_following[j]
         _following[j]=-1
-        if _g.clock<6. or j>0 and grade==0:continue
+        if _g.clock<6. or (j>0 and grade==0):continue
         var distance:=9700.
         for i in crew.size():
             var p=crew[i]
-            if p.down>=0. or p.chasing or p.node.get_meta("team",1)==0 or not p.node.visible or p.stock.remaining<=0:continue
-            var d:float=p.node.position.distance_to(at)-(550. if i==prior else 0.)
+            var info=p.patrol
+            if p.down>=0. or info.stage or p.chasing or p.node.get_meta("team",1)==0 or not p.node.visible or p.stock.remaining<=0:continue
+            if j>0 and _following[0]>=0:info.receive(p,crew[_following[0]],_following[0])
+            if info.age>info.SEARCH[grade]:continue
+            var d:float=p.node.position.distance_to(info.last)-(550. if i==prior else 0.)+info.age*290.
+            if info.shared:d-=630.
             if d>=distance:continue
             distance=d
             _following[j]=i
         if _following[j]<0:continue
         var chosen=crew[_following[j]]
         chosen.chasing=true
-        chosen.trail_point=_trail[posmod(_at-5-j*4,_trail.size())]
+        chosen.patrol.role=j
+        chosen.trail_point=chosen.patrol.search(grade,_following[j])
     for p in crew:
         if not p.chasing:p.series=0
 
+func can_reply(actor:Node3D)->bool:
+    var i:=int(actor.get_meta("air_index",-1))
+    if i<0:return false
+    var p=_g.traffic._pilots[i]
+    return p.down<0. and not p.patrol.stage and p.patrol.seen and not p.patrol.broken
+
 func _eligible(p)->bool:
+    if p.patrol.stage or (not p.patrol.seen and p.patrol.age>.45):return false
     if p.down>=0. or not p.node.visible or p.node.get_meta("team",1)==0:return false
     var rel:Vector3=p.node.to_local(_g.player.position)
     if rel.length_squared()>Rules.RIVAL_RADIUS*Rules.RIVAL_RADIUS or rel.z>=0.:return false
@@ -98,15 +105,17 @@ func _play(p):
         c.from=p.node.position+p.node.basis.y*1.9
         # Dice only. A short animation follows the avatar during that roll.
         c.hit=start and _protected<=0. and _random.randf()<Rules.RIVAL_CHANCE[grade]+p.skill*.18
-        var spread:float=(3.-grade)*_random.randf_range(3.,7.)
-        c.offset=Vector3(_random.randf_range(-2.2,2.2),.6,_random.randf_range(-2.,3.)) if c.hit else Vector3(cos(p.series*4.),sin(p.series*4.),0.)*spread
+        var spread:float=(3.4-grade)*_random.randf_range(3.,7.)
+        var radius:float=preload("res://fleet/catalog.gd").SPAN[_g.vehicle_id()]*.487
+        c.offset=Vector3(_random.randf_range(-radius,radius),.6,_random.randf_range(-2.,3.)) if c.hit else Vector3(cos(p.series*4.),sin(p.series*4.),0.)*spread
         c.to=_g.player.position+_g.player.basis*(Vector3.UP*1.85+c.offset)
         busy=true
         break
 
-func hit(source:Node3D,full:=false,point:=Vector3.INF):
+func hit(source:Node3D,full:=false,point:=Vector3.INF,origin:=Vector3.INF):
     if _g.phase!="flight" or not _g.player.airborne or _g.paused:return
     var v:Vector3=_g.player.to_local(source.position) if is_instance_valid(source) else Vector3.BACK
+    if origin.is_finite():v=_g.player.to_local(origin)
     side=Vector2(v.x,v.z).normalized()
     if side==Vector2.ZERO:side=Vector2.DOWN
     _protected=1.1
@@ -119,10 +128,11 @@ func hit(source:Node3D,full:=false,point:=Vector3.INF):
         _g.condition.impact(v.x,_g.lives)
     else:
         _g.condition.mark(1 if v.x<0. else 2,7.,"Попадание")
-    if _g.get("sortie") and _g.sortie.live:_g.sortie.live.health.impact(v,full,full or lost_pips==0)
     if point.is_finite() and not full:
         var flash:Vector3=_g.air_effects.marks.contact(_g.player,point,_g.lives<=1 or lost_pips==0)
         _g.pulses.spark(flash,false,_g.player)
+        point=flash
+    if _g.get("sortie") and _g.sortie.live:_g.sortie.live.health.impact(v,full,full or lost_pips==0,point)
     _g.sound.cue("hit",1. if full else .67)
     if _g.lives<=0:_g._finish("Очки прочности закончились",false,source)
 

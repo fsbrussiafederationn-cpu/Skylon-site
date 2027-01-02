@@ -60,15 +60,9 @@ func setup(g):
     if not _eligible():
         hide()
         return
-    var walls:=StandardMaterial3D.new()
-    walls.vertex_color_use_as_albedo=true
-    walls.vertex_color_is_srgb=true
-    walls.roughness=.91
-    walls.cull_mode=BaseMaterial3D.CULL_DISABLED
-    var glows:=StandardMaterial3D.new()
-    glows.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
-    glows.vertex_color_use_as_albedo=true
-    glows.vertex_color_is_srgb=true
+    var materials:=_palette()
+    var walls:Material=materials[0]
+    var glows:Material=materials[1]
     fab=g.sortie.active.fab
     capacity=Plan.STOCK[fab]
     stock=capacity
@@ -120,9 +114,22 @@ func setup(g):
     add_child(monitor)
     monitor.setup(game)
 
+func _palette()->Array:
+    var walls:=StandardMaterial3D.new()
+    walls.vertex_color_use_as_albedo=true
+    walls.vertex_color_is_srgb=true
+    walls.roughness=.91
+    walls.cull_mode=BaseMaterial3D.CULL_DISABLED
+    var glows:=StandardMaterial3D.new()
+    glows.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+    glows.vertex_color_use_as_albedo=true
+    glows.vertex_color_is_srgb=true
+    return [walls,glows]
+
 func _prepare_carriage(mat):
     _airframe=Node3D.new()
     add_child(_airframe)
+    if capacity<=0:return
     var k=Kit.new()
     var ink:=Color("454c45")
     var cap:=Color("747967")
@@ -145,6 +152,9 @@ func _prepare_carriage(mat):
         var j:=i>>1
         var px:float=(1. if i%2 else -1.)*(minf(4.96*depth,6.)-j%5*.57) if fab<2 else (-2.85 if i==0 else 2.85)
         var pos:=Vector3(px,1.5+(j%5)*.021,2.4-(j%5)*.32-2.15*(j/5))
+        if capacity<Plan.STOCK[fab]:
+            # Mixed loads keep the five outer metres clear for the six rails.
+            pos=Vector3((1. if i%2 else -1.)*.85 if capacity>1 else 0.,1.26,1.42-2.1*j)
         if game.vehicle_id()==15:
             pos.x*=1.33
             pos.y=2.1
@@ -199,7 +209,7 @@ func _preview():
 func _select():
     nearest=-1
     var best:=INF
-    for i in TOTAL:
+    for i in centers.size():
         if not _remaining[i]:continue
         var d:float=centers[i].distance_squared_to(game.player.position)
         if d<best:
@@ -240,7 +250,7 @@ func _animate(f,dt:float)->bool:
     var p:Vector3=f.end
     f.piece.hide()
     var site:=-1
-    for i in TOTAL:
+    for i in centers.size():
         if not _remaining[i]:continue
         var v:=_roots[i].to_local(p)
         if absf(v.x)<=240. and absf(v.z)<=175.:
@@ -504,7 +514,25 @@ func tick(dt:float):
     _cooldown=maxf(0.,_cooldown-dt)
     for i in range(_falls.size()-1,-1,-1):
         if _animate(_falls[i],dt):_falls.remove_at(i)
-    for i in TOTAL:
+    if game.phase=="end":return
+    _update_sites(pos,dt,true)
+    if game.phase=="end":return
+    _previous=pos
+    _effects(dt)
+    _select()
+    if not _complete and cleared==TOTAL and centers.size()==TOTAL:
+        _complete=true
+        preview_point=Vector3.INF
+        ready_to_drop=false
+        _delay=5.8 if fab==2 else 3.1
+    elif _complete:
+        _delay-=dt
+        if _delay<=0.:
+            game.sortie.data.arena.erase(game.region)
+            game._finish("Все 20 баз разрушены",true)
+
+func _update_sites(pos:Vector3,dt:float,check_flight:bool):
+    for i in centers.size():
         var d:=centers[i].distance_squared_to(pos)
         _roots[i].visible=d<14400.*14400.
         if _marks[i]>=0. and _marks[i]<2.45:
@@ -522,7 +550,7 @@ func tick(dt:float):
                 sections[band].scale.y=maxf(.01,1.-collapse)
                 sections[band].position.y=-1.85*collapse
                 if elapsed>=1.27:sections[band].hide()
-        if d<335.*335. and game.player.airborne:
+        if check_flight and d<335.*335. and game.player.airborne:
             var dst:=_roots[i].to_local(pos)
             var src:=_roots[i].to_local(_previous)
             if src.distance_squared_to(dst)<12000.:
@@ -531,19 +559,6 @@ func tick(dt:float):
                         if box.intersects_segment(src,dst)!=null:
                             game._finish("Столкновение со зданием")
                             return
-    _previous=pos
-    _effects(dt)
-    _select()
-    if not _complete and cleared==TOTAL:
-        _complete=true
-        preview_point=Vector3.INF
-        ready_to_drop=false
-        _delay=5.8 if fab==2 else 3.1
-    elif _complete:
-        _delay-=dt
-        if _delay<=0.:
-            game.sortie.data.arena.erase(game.region)
-            game._finish("Все 20 баз разрушены",true)
 
 func _hud():
     var h=game.hud
